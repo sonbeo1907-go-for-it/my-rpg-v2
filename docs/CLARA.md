@@ -4,9 +4,9 @@ Ra mắt chính thức #128, Quang, Hỗ trợ tấn công, Hội Thợ Săn. C�
 
 ## Bộ kỹ năng
 
-- **Theo Dấu Sinh Vật**: vật lí Quang, 120% ATK mục tiêu chính, 70% ATK hai ô kề; 15 MP, không CD. Không nối vòng hoặc dồn ô qua người đã gục.
-- **Quan Sát Điểm Quyết Định**: bản thân và một đồng đội khác, +6% tỷ lệ Bạo Kích/+12% sát thương Bạo Kích, 2 lượt chính người nhận; 20 MP, CD2. Chọn Quang/Ám: cả hai +12%/+24%, 4 lượt chính. Rank chỉ giảm MP, không tăng Crit.
-- **Cùng Nhau Theo Ánh Đèn**: bản thân và một đồng đội khác, +15% khuếch đại cho 2 hành động gây sát thương; +18% ATK/MAG trong 3 lượt chính; mỗi người 1 Lượt Thêm. 32 MP, CD3. Chọn Quang/Ám: cả hai nhận +30%/4 lần, +36% ATK/MAG/6 lượt chính. Rank tăng ATK/MAG theo luật buff và giảm MP theo luật khuếch đại; không tăng mức amp.
+- **Theo Dấu Sinh Vật**: vật lí Quang, 150% ATK mục tiêu chính, 120% ATK hai ô kề; 15 MP, không CD. Không nối vòng hoặc dồn ô qua người đã gục.
+- **Quan Sát Điểm Quyết Định**: bản thân và một đồng đội khác, +5% tỷ lệ Bạo Kích/+10% sát thương Bạo Kích, 2 lượt chính người nhận; 20 MP, CD2. Chọn Quang/Ám: cả hai +10%/+20%, 4 lượt chính. Rank chỉ giảm MP, không tăng Crit.
+- **Cùng Nhau Theo Ánh Đèn**: bản thân và một đồng đội khác, +15% khuếch đại cho 2 hành động gây sát thương; +15% ATK/MAG trong 3 lượt chính; mỗi người 1 Lượt Thêm. 35 MP, CD3. Chọn Quang/Ám: cả hai nhận +30%/4 lần, +30% ATK/MAG/6 lượt chính. Rank tăng ATK/MAG theo luật buff và giảm MP theo luật khuếch đại; không tăng mức amp.
 
 ## Ghi Chép Dưới Đèn
 

@@ -1,3 +1,15 @@
+## Clara: Theo Dấu Sinh Vật — 29/11/2026
+
+Chiêu 1 tăng lên150% ATK chính/120% ATK hai bên,15MP/CD0. Áp dụng cả thi triển chủ động và Liên kích qua nội tại; riêng Liên kích vẫn gắn3/2 Sơ Hở Quang hoặc Ám theo hệ kích hoạt. Rank dùng luật chung. Xem [CLARA](CLARA.md).
+
+## Trấn Shion — 29/11/2026
+
+Song Kiếm Giao Ước: mở công thức bằng Blueprint; Song Kiếm Đồng Hành giảm nửa MP và cấp cho bản thân/đồng đội nhận lượt +20% tỷ lệ Crit, +40% amp Hồn Kiếm, cùng3 hành động gây sát thương. Không phải amp riêng cộng dồn; chỉ nguồn buff cao nhất đủ điều kiện. Xem [SHION_SIGNATURE](SHION_SIGNATURE.md).
+
+## Cân bằng Clara — 29/11/2026
+
+Chiêu 2: +5% tỷ lệ/+10% sát thương Bạo Kích, 2 lượt chính, 20 MP/CD2. Chiêu 3: +15% ATK/MAG, 35 MP/CD3; amp15%/2 lần và Lượt Thêm giữ nguyên. Chọn Quang/Ám vẫn gấp đôi buff cho cả hai người. Rank và mọi clock giữ nguyên. Xem [CLARA](CLARA.md).
+
 ## Trấn Arthur và trần sát thương Bạo Kích — 28/11/2026
 
 ## Clara và font sát thương Nguyệt — 28/11/2026

@@ -125,3 +125,7 @@ Tổng Quan và Cấp Độ dùng helper UI characterBaseStats với nền gốc
 
 ### Hiển thị chỉ số nhân vật — cập nhật 26/11/2026
 Số chính ở Tổng Quan và preview phân bổ = chỉ số gốc + điểm phân bổ + dòng flat của gear đang trang bị (bao gồm roll flat Trấn). Số sau hiệu ứng ở ngoặc là kết quả resolveCharacter đang chuẩn bị; không cộng lại vào số chính. Không lấy actor.gearBonuses làm tổng flat vì field đó còn chứa đóng góp gear %. Không đổi baseStatValue, resolver hay công thức combat.
+
+## Buff khuếch đại theo nguyên tố
+
+elementDamageBonus chỉ đủ điều kiện nếu hit có nguyên tố tương ứng, kể cả đồng hệ. So cùng tập buff khuếch đại và chỉ lấy mức lớn nhất; không tạo lớp cộng dồn riêng. damageUses có thể giữ cả tỷ lệ Crit và amp trong một status, tiêu chung theo hành động của người mang. Xem SHION_SIGNATURE.md.

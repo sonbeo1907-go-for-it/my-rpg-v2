@@ -276,6 +276,7 @@ export function skillScaling(skill, actor, content, choices = {}) {
         else if (key === 'damageTakenBonus') lines.push(`Nhận thêm ${percent(value)} sát thương · ${duration}.`);
         else lines.push(key === 'damageReduction' ? `Giảm ${percent(value)} sát thương nhận · ${duration}.` : `${value >= 0 ? '+' : '−'}${percent(Math.abs(value))} ${labels[key] ?? key} · ${duration}.`);
       }
+      if(status.elementDamageBonus)lines.push('+'+percent(status.elementDamageBonus.ratio)+' khuếch đại sát thương '+ELEMENT_NAMES[status.elementDamageBonus.element]+'.');
       if (status.skipTurn) lines.push(`Bỏ qua hành động trong ${duration}; hiệu ứng đầu lượt vẫn xử lý.`);
       if(status.damageUses)lines.push('Mỗi người: '+status.damageUses+' lần gây sát thương trực tiếp; nhiều hit/diện rộng chỉ tiêu một lần.');
       if (status.regen) lines.push(`Hồi ${percent(status.regen)} HP tối đa của người nhận vào đầu lượt · ${duration}.`);

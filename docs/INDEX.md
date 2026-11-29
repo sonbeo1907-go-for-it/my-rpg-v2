@@ -1,5 +1,7 @@
 # Mục lục tài liệu
 
+- [Trấn Shion: Song Kiếm Giao Ước](SHION_SIGNATURE.md)
+
 - [Clara và font số sát thương Nguyệt](CLARA.md)
 
 

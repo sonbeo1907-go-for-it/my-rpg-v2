@@ -29,6 +29,7 @@ export function criticalChance(actor,weakness=false,content) {
  for(const status of activeStatuses(actor??{})){
   const definition=content?.statuses?.[status.id];
   if(definition?.kind!=='buff'||status.remaining!=null&&status.remaining<=0||(status.stacks??1)<=0)continue;
+  if(definition.damageUses&&(status.charges??0)<=0)continue;
   statusChance+=(status.appliedModifiers?.criticalChanceBonus??definition.modifiers?.criticalChanceBonus??0)*(definition.modifiersPerStack?status.stacks??1:1);
  }
  return Math.min(1,gearChance+exclusiveChance+statusChance+(weakness?WEAKNESS_CRITICAL_CHANCE:0));

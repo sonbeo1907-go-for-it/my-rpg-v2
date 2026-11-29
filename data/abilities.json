@@ -14944,8 +14944,8 @@
         "type": "damage",
         "damageType": "physical",
         "element": "light",
-        "multiplier": 0.7,
-        "primaryMultiplier": 1.2
+        "multiplier": 1.2,
+        "primaryMultiplier": 1.5
       }
     ],
     "description": "Tấn công một địch và hai ô kề.",
@@ -15000,7 +15000,7 @@
     "target": "ally",
     "excludeSelf": true,
     "cost": {
-      "mp": 32
+      "mp": 35
     },
     "cooldown": 3,
     "effects": [

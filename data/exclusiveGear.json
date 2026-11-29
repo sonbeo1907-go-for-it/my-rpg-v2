@@ -1749,5 +1749,60 @@
     "requires": {
       "blueprint": true
     }
+  },
+  {
+    "id": "shion.signature",
+    "characterId": "shion",
+    "name": "Song Kiếm Giao Ước",
+    "description": "Trấn Phái của Shion. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Song Kiếm Giao Ước",
+      "description": "Song Kiếm Đồng Hành giảm một nửa MP; bản thân và đồng đội nhận Lượt Thêm được +20% tỷ lệ Bạo Kích và +40% khuếch đại sát thương Hồn Kiếm trong 3 lần gây sát thương tiếp theo.",
+      "effects": [
+        {
+          "type": "skill_mp_multiplier",
+          "name": "Giao Ước Tiếp Sức",
+          "description": "Song Kiếm Đồng Hành giảm một nửa MP.",
+          "abilityIds": [
+            "shion.offering"
+          ],
+          "mpMultiplier": 0.5
+        },
+        {
+          "type": "skill_extra_effects",
+          "name": "Hai Kiếm Cùng Đường",
+          "description": "Bản thân và đồng đội nhận Lượt Thêm: +20% tỷ lệ Bạo Kích, +40% khuếch đại Hồn Kiếm trong 3 lần gây sát thương tiếp theo.",
+          "abilityIds": [
+            "shion.offering"
+          ],
+          "effects": [
+            {
+              "type": "status",
+              "to": "self",
+              "status": "shion_shared_edge"
+            },
+            {
+              "type": "status",
+              "selectAlly": {
+                "preferTag": "sword_soul",
+                "excludeSelf": true,
+                "requireTag": true
+              },
+              "status": "shion_shared_edge"
+            }
+          ],
+          "rules": [
+            "Mỗi hành động gây sát thương tiêu một lần; nhiều hit hoặc nhiều địch vẫn chỉ một lần.",
+            "Đòn không mang Hồn Kiếm vẫn tiêu lượt dùng; khuếch đại chỉ áp dụng cho Hồn Kiếm.",
+            "Dùng lại làm mới về 3 lần, không cộng dồn."
+          ]
+        }
+      ]
+    }
   }
 ]

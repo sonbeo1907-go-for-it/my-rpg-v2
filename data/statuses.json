@@ -2314,8 +2314,8 @@
     "durationClock": "main_turn",
     "fixedModifiers": true,
     "modifiers": {
-      "criticalChanceBonus": 0.06,
-      "criticalDamageBonus": 0.12
+      "criticalChanceBonus": 0.05,
+      "criticalDamageBonus": 0.1
     }
   },
   {
@@ -2334,8 +2334,22 @@
     "kind": "buff",
     "durationClock": "main_turn",
     "modifiers": {
-      "attack": 0.18,
-      "magic": 0.18
+      "attack": 0.15,
+      "magic": 0.15
+    }
+  },
+  {
+    "id": "shion_shared_edge",
+    "name": "Song Kiếm Giao Ước",
+    "kind": "buff",
+    "persistent": true,
+    "damageUses": 3,
+    "modifiers": {
+      "criticalChanceBonus": 0.2
+    },
+    "elementDamageBonus": {
+      "element": "sword_soul",
+      "ratio": 0.4
     }
   }
 ]
