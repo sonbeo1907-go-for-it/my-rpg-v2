@@ -136,8 +136,9 @@ export function CombatantCard({
       data-element={actor.element}
       data-agony={isInAgony(actor)}
       data-formation-span={actor.formationSpan??1}
-      data-boss-art={actor.bossArt}
+      data-boss-art={actor.bossArt} data-god-part={battle.trial?.definition?.family==='imprisoned_god'&&actor.team==='enemy'?actor.definitionId:undefined}
     >
+      {battle.trial?.definition?.family==='imprisoned_god'&&actor.team==='enemy'&&<div className={'god-part-portrait '+actor.definitionId} aria-hidden="true"/>}
       <MoonlightSeedMark battle={battle} actor={actor}/>
       <button
         className="target-hitbox"

@@ -15049,5 +15049,166 @@
     ],
     "rankable": true,
     "skillLineId": "clara.expedition"
+  },
+  {
+    "id": "protomut.crush",
+    "name": "Trọng Quyền Phá Xiềng",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "dark",
+        "multiplier": 2.4
+      }
+    ],
+    "description": "Gây 240% ATK sát thương vật lí Ám lên một địch.",
+    "cost": {
+      "mp": 0
+    },
+    "cooldown": 0,
+    "growthProfile": "fixed",
+    "skillLineId": "protomut.crush",
+    "rankable": false,
+    "fixedReason": "Cơ chế siêu trùm Protomut theo điều kiện thử thách."
+  },
+  {
+    "id": "protomut.sweep",
+    "name": "Xiềng Sắt Quét Ngang",
+    "target": "all_enemies",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "dark",
+        "multiplier": 1
+      }
+    ],
+    "description": "Gây 100% ATK sát thương vật lí Ám lên toàn đội đối phương.",
+    "cost": {
+      "mp": 0
+    },
+    "cooldown": 2,
+    "growthProfile": "fixed",
+    "skillLineId": "protomut.sweep",
+    "rankable": false,
+    "fixedReason": "Cơ chế siêu trùm Protomut theo điều kiện thử thách."
+  },
+  {
+    "id": "protomut.cover",
+    "name": "Hộ Giá Thần Thể",
+    "target": "self",
+    "effects": [
+      {
+        "type": "status",
+        "status": "protomut_cover",
+        "duration": 1
+      }
+    ],
+    "description": "Trong vòng này, nhận thay mọi sát thương thường nhắm vào các bộ phận khác. Sát thương hiệu ứng không bị che.",
+    "cost": {
+      "mp": 0
+    },
+    "cooldown": 1,
+    "growthProfile": "fixed",
+    "skillLineId": "protomut.cover",
+    "rankable": false,
+    "fixedReason": "Cơ chế siêu trùm Protomut theo điều kiện thử thách."
+  },
+  {
+    "id": "protomut.shell",
+    "name": "Xương Cổ Kết Giáp",
+    "target": "self",
+    "effects": [
+      {
+        "type": "shield",
+        "scalingStat": "maxHp",
+        "multiplier": 0.05
+      }
+    ],
+    "description": "Tạo khiên bằng 5% HP tối đa cho Tay Trái.",
+    "cost": {
+      "mp": 0
+    },
+    "cooldown": 2,
+    "growthProfile": "fixed",
+    "skillLineId": "protomut.shell",
+    "rankable": false,
+    "fixedReason": "Cơ chế siêu trùm Protomut theo điều kiện thử thách."
+  },
+  {
+    "id": "protomut.empower",
+    "name": "Truyền Uy Quyền — Phá Xiềng",
+    "target": "ally",
+    "effects": [
+      {
+        "type": "status",
+        "status": "protomut_might",
+        "duration": 2,
+        "baseStatModifiers": {
+          "attack": 1
+        }
+      }
+    ],
+    "description": "Tăng ATK căn bản của Tay Phải bằng 20% ATK động của Thân trong 2 lượt chính.",
+    "cost": {
+      "mp": 0
+    },
+    "cooldown": 0,
+    "growthProfile": "fixed",
+    "skillLineId": "protomut.empower",
+    "rankable": false,
+    "fixedReason": "Cơ chế siêu trùm Protomut theo điều kiện thử thách."
+  },
+  {
+    "id": "protomut.fortify",
+    "name": "Truyền Uy Quyền — Hộ Thể",
+    "target": "ally",
+    "effects": [
+      {
+        "type": "status",
+        "status": "protomut_guard",
+        "duration": 2,
+        "baseStatModifiers": {
+          "defense": 1,
+          "resistance": 1
+        }
+      }
+    ],
+    "description": "Tăng DEF và RES căn bản của Tay Trái bằng 20% MAG động của Thân trong 2 lượt chính.",
+    "cost": {
+      "mp": 0
+    },
+    "cooldown": 0,
+    "growthProfile": "fixed",
+    "skillLineId": "protomut.fortify",
+    "rankable": false,
+    "fixedReason": "Cơ chế siêu trùm Protomut theo điều kiện thử thách."
+  },
+  {
+    "id": "protomut.judgment",
+    "name": "Phán Quyết Huyết Nguyệt",
+    "target": "all_enemies",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "dark",
+        "multiplier": 8
+      },
+      {
+        "type": "dispel",
+        "all": true
+      }
+    ],
+    "description": "Khi Huyết Nguyệt đầy và qua một vòng chuẩn bị, tiêu toàn bộ tầng: gây 800% MAG sát thương phép Ám diện rộng, rồi xóa mọi buff trên địch.",
+    "cost": {
+      "mp": 0
+    },
+    "cooldown": 0,
+    "growthProfile": "fixed",
+    "skillLineId": "protomut.judgment",
+    "rankable": false,
+    "fixedReason": "Cơ chế siêu trùm Protomut theo điều kiện thử thách."
   }
 ]

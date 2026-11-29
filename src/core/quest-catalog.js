@@ -26,7 +26,7 @@ export function isQuestUnlocked(encounter, campaign) {
 }
 export function assertQuestUnlocked(encounter, campaign) {
   if (!isQuestUnlocked(encounter, campaign))
-    throw new Error(encounter?.category==='east_super' ? 'Đại Yêu Ma chưa mở khóa. Hãy đánh bại Yamata no Orochi.' : encounter?.travelerStory ? 'Hãy hoàn thành chương trước để mở khóa chương này.' : 'Nhiệm vụ chưa mở khóa. Điều kiện mở khóa sẽ được bổ sung sau.');
+    throw new Error(encounter?.id==='imprisoned_protomut'?'Hãy hoàn thành Đêm Không Yên Dưới Mái Trọ trước.':encounter?.category==='east_super' ? 'Đại Yêu Ma chưa mở khóa. Hãy đánh bại Yamata no Orochi.' : encounter?.travelerStory ? 'Hãy hoàn thành chương trước để mở khóa chương này.' : 'Nhiệm vụ chưa mở khóa. Điều kiện mở khóa sẽ được bổ sung sau.');
 }
 export function assertEncounterParty(encounter, campaign, content) {
   if (encounter.requiredPartyIds?.some(id => !campaign.party.includes(id)))
@@ -34,7 +34,7 @@ export function assertEncounterParty(encounter, campaign, content) {
 }
 export function encounterReturnPath(content, id,difficultyId,enemyLevel,selection) {
   if(content.encounters[id]?.category==='training')return '/chronicles/training';
-  if(content.encounters[id]?.trialId){const query=new URLSearchParams();if(selection){query.set('level',String(selection.level));for(const[k,n]of Object.entries(selection.conditions))query.set(k,String(n));}return '/chronicles/unrecorded/'+content.encounters[id].trialId+(query.size?'?'+query:'');}
+  if(content.encounters[id]?.trialId){const query=new URLSearchParams();if(selection){query.set('level',String(selection.level));for(const[k,n]of Object.entries(selection.conditions))query.set(k,String(n));}return '/chronicles/'+(content.trials[content.encounters[id].trialId]?.family==='imprisoned_god'?'imprisoned':'unrecorded')+'/'+content.encounters[id].trialId+(query.size?'?'+query:'');}
   if(content.encounters[id]?.category==='chronicle'){const e=content.chronicleEvents[content.encounters[id].chronicleEventId];return e.bookId==='book2'?'/chronicles/book2':'/chronicles/book1?location='+e.locationId+'&scene=1';}
   if(content.encounters[id]?.superLevels)return '/quests?tab='+(content.encounters[id].category==='east_super'?'east':'sinister')+'&selected='+id+'&superLevel='+(content.encounters[id].superLevels.includes(enemyLevel)?enemyLevel:60);
   if(content.encounters[id]?.category==='north_key')return '/quests?tab=north&selected='+id;
@@ -60,7 +60,7 @@ export function questCatalog(content, campaign, filters = {}) {
       return isQuestUnlocked(encounter, campaign)
         && encounter.category!=='academy_special'
         && !encounter.travelerStory
-        && (category==='trial'?Boolean(encounter.trialId):!encounter.trialId&&(category==='north'?encounter.category==='north_key':encounter.category!=='north_key'&&(category==='east'?east:category === 'bounty' ? encounter.category==='bounty' : !east && encounter.category!=='bounty' && (category === 'sinister' ? tier === 'super' : tier !== 'super'))))
+        && (category==='trial'?Boolean(encounter.trialId)&&content.trials[encounter.trialId]?.family!=='imprisoned_god':!encounter.trialId&&(category==='north'?encounter.category==='north_key':encounter.category!=='north_key'&&(category==='east'?east:category === 'bounty' ? encounter.category==='bounty' : !east && encounter.category!=='bounty' && (category === 'sinister' ? tier === 'super' : tier !== 'super'))))
         && (!query || encounter.name.toLocaleLowerCase('vi').includes(query))
         && (category !== 'extermination' || !['normal', 'boss'].includes(filters.type) || tier === filters.type);
     })

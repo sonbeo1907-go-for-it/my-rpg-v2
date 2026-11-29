@@ -1,3 +1,11 @@
+## Protomut: ba bộ phận, một kết quả
+
+Trận family imprisoned_god dùng actor thường riêng từng bộ phận, điều kiện và dữ liệu được chốt đầu trận. Hạ Thân kết thúc ngay, tay bị hạ không hồi sinh. godModifiers chỉ cộng ATK/MAG cho Thân theo trung bình HP còn lại của hai tay, luôn chia2. anyMoonlight phía người chơi giảm75% riêng phần cộng thêm. Hộ Giá nhận từng packet normalDamage (kể cả AoE/phản ứng), sau khi chốt nguyên tố; effectDamage giữ mục tiêu gốc.
+
+godRoundEnd nằm sau xung/hiệu lệnh/phản ứng cuối vòng và trước expireMoonlight: hồi HP một lần, tăng tầng max(0,2−cóChúcPhúc−đònNguyệtHợpLệ). Đòn hợp lệ phải thực sự mất HP/khiên từ nhân vật cấp quyền, không phải nguồn moonlight hay chỉ người sở hữu Hé Lộ. Đầy tầng cuốiR đặt readyRound=R+2; availability và xử lý chi phí cùng chặn đại chiêu trước đầy/trước hết chuẩn bị, tiêu cả thanh khi cast hợp lệ. Không tự cộng sát thương theo tầng. Crit penalty trừ điểm phần trăm sau cap tỷ lệ/200% damage; healing/shield encounter penalty qua receivedSupport, không trừ MP.
+
+Thưởng imprisonedLedger dùng biên nhận đơn điệu không reset qua tuần; quyền thưởng bằng mốc đạt được trừ earned tuần, tối đa12. Best và selectedFrame không reset tuần. Claim nằm trong transaction, persist lỗi không đổi chiến dịch hoặc cờ đã nhận. Xem [kế hoạch và contract](PROTOMUT_IMPLEMENTATION_PLAN.md).
+
 # Quy tắc engine cần bảo toàn
 
 ## Hỗ trợ theo hệ đồng đội được chọn

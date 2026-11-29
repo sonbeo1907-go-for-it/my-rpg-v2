@@ -703,5 +703,435 @@
         ]
       }
     ]
+  },
+  {
+    "id": "protomut",
+    "family": "imprisoned_god",
+    "encounterId": "imprisoned_protomut",
+    "name": "Protomut, Hiện Thân Huyết Nguyệt",
+    "description": "Một vị thần cổ đại bị giam dưới dãy núi phương Bắc. Bẻ gãy hai tay để làm suy yếu thần thể, hoặc tìm cách vượt qua hàng che chắn. Hạ Thân để kết thúc trận.",
+    "mechanic": "imprisoned_god",
+    "art": "/art/protomut.svg",
+    "parts": {
+      "right": "protomut_right",
+      "body": "protomut_body",
+      "left": "protomut_left"
+    },
+    "ultimateAbility": "protomut.judgment",
+    "rightStrike": "protomut.crush",
+    "rightSweep": "protomut.sweep",
+    "coverAbility": "protomut.cover",
+    "coverStatus": "protomut_cover",
+    "leftShield": "protomut.shell",
+    "rightSupport": "protomut.empower",
+    "leftSupport": "protomut.fortify",
+    "conditions": [
+      {
+        "id": "vital",
+        "name": "Sinh lực dị thường",
+        "team": "enemy",
+        "group": "common",
+        "tiers": [
+          {
+            "text": "Địch HP tối đa +15%.",
+            "stats": {
+              "maxHp": 1.15
+            }
+          },
+          {
+            "text": "Địch HP tối đa +30%.",
+            "stats": {
+              "maxHp": 1.3
+            }
+          },
+          {
+            "text": "Địch HP tối đa +50%.",
+            "stats": {
+              "maxHp": 1.5
+            }
+          }
+        ]
+      },
+      {
+        "id": "fury",
+        "name": "Sức mạnh trỗi dậy",
+        "team": "enemy",
+        "group": "common",
+        "tiers": [
+          {
+            "text": "Địch ATK / MAG +10%.",
+            "stats": {
+              "attack": 1.1,
+              "magic": 1.1
+            }
+          },
+          {
+            "text": "Địch ATK / MAG +20%.",
+            "stats": {
+              "attack": 1.2,
+              "magic": 1.2
+            }
+          },
+          {
+            "text": "Địch ATK / MAG +30%.",
+            "stats": {
+              "attack": 1.3,
+              "magic": 1.3
+            }
+          }
+        ]
+      },
+      {
+        "id": "armor",
+        "name": "Thân thể kiên cố",
+        "team": "enemy",
+        "group": "common",
+        "tiers": [
+          {
+            "text": "Địch DEF / RES +15%.",
+            "stats": {
+              "defense": 1.15,
+              "resistance": 1.15
+            }
+          },
+          {
+            "text": "Địch DEF / RES +30%.",
+            "stats": {
+              "defense": 1.3,
+              "resistance": 1.3
+            }
+          },
+          {
+            "text": "Địch DEF / RES +50%.",
+            "stats": {
+              "defense": 1.5,
+              "resistance": 1.5
+            }
+          }
+        ]
+      },
+      {
+        "id": "frail",
+        "name": "Hành trang hao hụt",
+        "team": "party",
+        "group": "common",
+        "tiers": [
+          {
+            "text": "Đội mình HP tối đa / MP tối đa −10%.",
+            "stats": {
+              "maxHp": 0.9,
+              "maxMp": 0.9
+            }
+          },
+          {
+            "text": "Đội mình HP tối đa / MP tối đa −20%.",
+            "stats": {
+              "maxHp": 0.8,
+              "maxMp": 0.8
+            }
+          },
+          {
+            "text": "Đội mình HP tối đa / MP tối đa −30%.",
+            "stats": {
+              "maxHp": 0.7,
+              "maxMp": 0.7
+            }
+          }
+        ]
+      },
+      {
+        "id": "weary",
+        "name": "Sức lực suy tàn",
+        "team": "party",
+        "group": "common",
+        "tiers": [
+          {
+            "text": "Đội mình ATK / MAG −10%.",
+            "stats": {
+              "attack": 0.9,
+              "magic": 0.9
+            }
+          },
+          {
+            "text": "Đội mình ATK / MAG −20%.",
+            "stats": {
+              "attack": 0.8,
+              "magic": 0.8
+            }
+          },
+          {
+            "text": "Đội mình ATK / MAG −30%.",
+            "stats": {
+              "attack": 0.7,
+              "magic": 0.7
+            }
+          }
+        ]
+      },
+      {
+        "id": "crit_chance",
+        "name": "Ánh Nhìn Lu Mờ",
+        "team": "party",
+        "group": "common",
+        "tiers": [
+          {
+            "critChancePenalty": 0.1,
+            "text": "Tỷ lệ Bạo Kích sau cộng dồn giảm 10 điểm phần trăm."
+          },
+          {
+            "critChancePenalty": 0.2,
+            "text": "Tỷ lệ Bạo Kích sau cộng dồn giảm 20 điểm phần trăm."
+          },
+          {
+            "critChancePenalty": 0.3,
+            "text": "Tỷ lệ Bạo Kích sau cộng dồn giảm 30 điểm phần trăm."
+          }
+        ]
+      },
+      {
+        "id": "crit_damage",
+        "name": "Mũi Kiếm Cùn",
+        "team": "party",
+        "group": "common",
+        "tiers": [
+          {
+            "critDamagePenalty": 0.1,
+            "text": "Sát thương Bạo Kích sau giới hạn giảm 10 điểm phần trăm."
+          },
+          {
+            "critDamagePenalty": 0.2,
+            "text": "Sát thương Bạo Kích sau giới hạn giảm 20 điểm phần trăm."
+          },
+          {
+            "critDamagePenalty": 0.3,
+            "text": "Sát thương Bạo Kích sau giới hạn giảm 30 điểm phần trăm."
+          }
+        ]
+      },
+      {
+        "id": "healing",
+        "name": "Khô Cạn Sinh Lực",
+        "team": "party",
+        "group": "common",
+        "tiers": [
+          {
+            "healingPenalty": 0.1,
+            "text": "Lượng HP hồi nhận được giảm 10%."
+          },
+          {
+            "healingPenalty": 0.2,
+            "text": "Lượng HP hồi nhận được giảm 20%."
+          },
+          {
+            "healingPenalty": 0.3,
+            "text": "Lượng HP hồi nhận được giảm 30%."
+          }
+        ]
+      },
+      {
+        "id": "shielding",
+        "name": "Khiên Giòn",
+        "team": "party",
+        "group": "common",
+        "tiers": [
+          {
+            "shieldPenalty": 0.1,
+            "text": "Lượng khiên mới nhận được giảm 10%."
+          },
+          {
+            "shieldPenalty": 0.2,
+            "text": "Lượng khiên mới nhận được giảm 20%."
+          },
+          {
+            "shieldPenalty": 0.3,
+            "text": "Lượng khiên mới nhận được giảm 30%."
+          }
+        ]
+      },
+      {
+        "id": "regeneration",
+        "name": "Máu Thần Không Cạn",
+        "team": "enemy",
+        "group": "specific",
+        "tiers": [
+          {
+            "bodyRegen": 0.03,
+            "handRegen": 0.12,
+            "text": "Cuối vòng, Thân hồi 3% HP; mỗi tay còn sống hồi 12%."
+          },
+          {
+            "bodyRegen": 0.04,
+            "handRegen": 0.15,
+            "text": "Cuối vòng, Thân hồi 4% HP; mỗi tay còn sống hồi 15%."
+          },
+          {
+            "bodyRegen": 0.05,
+            "handRegen": 0.2,
+            "text": "Cuối vòng, Thân hồi 5% HP; mỗi tay còn sống hồi 20%."
+          }
+        ]
+      },
+      {
+        "id": "hand_power",
+        "name": "Uy Áp Nguyên Sơ",
+        "team": "enemy",
+        "group": "specific",
+        "tiers": [
+          {
+            "handOffense": 1.25,
+            "text": "Hai tay đầy HP tăng tối đa 125% ATK/MAG cho Thân. Chúc Phúc vẫn giảm 75% phần cộng này."
+          },
+          {
+            "handOffense": 1.5,
+            "text": "Hai tay đầy HP tăng tối đa 150% ATK/MAG cho Thân. Chúc Phúc vẫn giảm 75% phần cộng này."
+          },
+          {
+            "handOffense": 1.75,
+            "text": "Hai tay đầy HP tăng tối đa 175% ATK/MAG cho Thân. Chúc Phúc vẫn giảm 75% phần cộng này."
+          }
+        ]
+      },
+      {
+        "id": "blood_moon",
+        "name": "Huyết Nguyệt Cuộn Trào",
+        "team": "enemy",
+        "group": "specific",
+        "tiers": [
+          {
+            "gaugeCap": 50,
+            "text": "Giới hạn Huyết Nguyệt còn 50 tầng. Vẫn phải đầy mới dùng Phán Quyết."
+          },
+          {
+            "gaugeCap": 40,
+            "text": "Giới hạn Huyết Nguyệt còn 40 tầng. Vẫn phải đầy mới dùng Phán Quyết."
+          },
+          {
+            "gaugeCap": 30,
+            "text": "Giới hạn Huyết Nguyệt còn 30 tầng. Vẫn phải đầy mới dùng Phán Quyết."
+          }
+        ]
+      },
+      {
+        "id": "left_guard",
+        "name": "Cánh Tay Bất Hoại",
+        "team": "enemy",
+        "group": "specific",
+        "tiers": [
+          {
+            "leftGuard": 0.15,
+            "text": "Khi Hộ Giá Thần Thể hoạt động, Tay Trái giảm thêm 15% sát thương thường nhận vào."
+          },
+          {
+            "leftGuard": 0.3,
+            "text": "Khi Hộ Giá Thần Thể hoạt động, Tay Trái giảm thêm 30% sát thương thường nhận vào."
+          },
+          {
+            "leftGuard": 0.45,
+            "text": "Khi Hộ Giá Thần Thể hoạt động, Tay Trái giảm thêm 45% sát thương thường nhận vào."
+          }
+        ]
+      },
+      {
+        "id": "left_shield",
+        "name": "Xương Thần Chồng Chất",
+        "team": "enemy",
+        "group": "specific",
+        "tiers": [
+          {
+            "leftShieldRatio": 0.1,
+            "text": "Xương Cổ Kết Giáp tạo khiên bằng 10% HP tối đa Tay Trái."
+          },
+          {
+            "leftShieldRatio": 0.15,
+            "text": "Xương Cổ Kết Giáp tạo khiên bằng 15% HP tối đa Tay Trái."
+          },
+          {
+            "leftShieldRatio": 0.2,
+            "text": "Xương Cổ Kết Giáp tạo khiên bằng 20% HP tối đa Tay Trái."
+          }
+        ]
+      },
+      {
+        "id": "right_echo",
+        "name": "Xiềng Xích Truy Sát",
+        "team": "enemy",
+        "group": "specific",
+        "tiers": [
+          {
+            "rightEcho": 0.6,
+            "text": "Trọng Quyền đánh thêm một đòn 60% ATK vào cùng mục tiêu."
+          },
+          {
+            "rightEcho": 0.9,
+            "text": "Trọng Quyền đánh thêm một đòn 90% ATK vào cùng mục tiêu."
+          },
+          {
+            "rightEcho": 0.9,
+            "rightEchoArea": 1,
+            "text": "Sau Trọng Quyền, đánh thêm 90% ATK lên toàn đội."
+          }
+        ]
+      },
+      {
+        "id": "right_pierce",
+        "name": "Trọng Quyền Xuyên Giáp",
+        "team": "enemy",
+        "group": "specific",
+        "tiers": [
+          {
+            "rightPenetration": 0.15,
+            "text": "Trọng Quyền xuyên 15% DEF."
+          },
+          {
+            "rightPenetration": 0.3,
+            "text": "Trọng Quyền xuyên 30% DEF."
+          },
+          {
+            "rightPenetration": 0.45,
+            "text": "Trọng Quyền xuyên 45% DEF."
+          }
+        ]
+      },
+      {
+        "id": "body_support",
+        "name": "Thần Lệnh Cổ Xưa",
+        "team": "enemy",
+        "group": "specific",
+        "tiers": [
+          {
+            "supportRatio": 0.3,
+            "text": "Truyền Uy Quyền dùng 30% chỉ số động của Thân để cường hóa một tay."
+          },
+          {
+            "supportRatio": 0.4,
+            "text": "Truyền Uy Quyền dùng 40% chỉ số động của Thân để cường hóa một tay."
+          },
+          {
+            "supportRatio": 0.5,
+            "text": "Truyền Uy Quyền dùng 50% chỉ số động của Thân để cường hóa một tay."
+          }
+        ]
+      },
+      {
+        "id": "judgment_pierce",
+        "name": "Phán Quyết Không Dung Thứ",
+        "team": "enemy",
+        "group": "specific",
+        "tiers": [
+          {
+            "ultimatePenetration": 0.15,
+            "text": "Phán Quyết Huyết Nguyệt xuyên 15% RES. Vẫn cần đầy giới hạn và trọn vòng báo trước."
+          },
+          {
+            "ultimatePenetration": 0.3,
+            "text": "Phán Quyết Huyết Nguyệt xuyên 30% RES. Vẫn cần đầy giới hạn và trọn vòng báo trước."
+          },
+          {
+            "ultimatePenetration": 0.45,
+            "text": "Phán Quyết Huyết Nguyệt xuyên 45% RES. Vẫn cần đầy giới hạn và trọn vòng báo trước."
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -275,5 +275,13 @@
       "/bgm/bgm_shrine.mp3"
     ],
     "loop": true
+  },
+  {
+    "id": "imprisoned_menu",
+    "name": "Thần Bị Giam Cầm · Dưới bóng Huyết Nguyệt",
+    "tracks": [
+      "/bgm/bt2_drageshelmfjall.mp3"
+    ],
+    "loop": true
   }
 ]

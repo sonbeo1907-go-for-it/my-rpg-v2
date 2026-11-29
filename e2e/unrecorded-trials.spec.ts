@@ -40,7 +40,7 @@ test('legacy trial records unlock Remulia and show character recovery copy',asyn
  const save=createGameSave(content);save.unrecordedLedger.best={song_chimera:22,song_ego:12,song_calamity:12};
  await page.addInitScript(raw=>{localStorage.setItem('northern-prisma.campaign.v7',raw);},encodeGameSave(save,content));
  await page.goto('/chronicles/unrecorded/ego');
- await expect(page.locator('.trial-milestones')).toContainText('3/3');await expect(page.locator('.trial-milestones')).toContainText('Đã mở');
+ await expect(page.getByRole('region',{name:'Phần thưởng Remulia'})).toContainText('3/3');await expect(page.getByRole('region',{name:'Công thức trang bị'})).toContainText('Đã mở');
  await page.goto('/characters?ownership=owned');await page.locator('a[href^="/characters/remulia?"]').click();await expect(page.locator('h1')).toHaveText('Remulia');
  await page.getByRole('link',{name:'Kỹ Năng',exact:true}).click();await expect(page.locator('.character-tab-panel')).toContainText('10');await expect(page.locator('.character-tab-panel')).toContainText('Chung Khúc');
  for(const width of [1440,768,390]){await page.setViewportSize({width,height:960});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await page.screenshot({path:`test-results/remulia-skills-${width}.png`,fullPage:true});}

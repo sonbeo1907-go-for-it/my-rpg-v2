@@ -1,3 +1,9 @@
+## Protomut — 29/11/2026
+
+Đã triển khai Biên Niên Ký **Đối Đầu Thần Bị Giam Cầm**, mở sau north_ke_02, route /chronicles/imprisoned/protomut. Ba actor Tay Phải/Thân/Tay Trái, hạ Thân là thắng. Base HP Lv1: 4560/8000/4560; Lv90+50%: 39993/70163/39993. 18 điều kiện, tối đa60 điểm. Huyết Nguyệt cap60, modifier giảm về50/40/30; phải đầy, báo trước trọn một vòng rồi tiêu hết để đánh800%, không dùng ngưỡng thấp cũ. Sát thương thường bị Hộ Giá nhận thay, Nguyệt/hiệu ứng bỏ qua. Hồi máu/gauge chốt cuối vòng chung sau phản ứng Nguyệt, trước expiry Chúc Phúc.
+
+Sổ imprisonedLedger lưu trong progression split-save, tách Khúc Ca. Thưởng Original tuần theo phần chênh mốc, cap12 chung series, đạt30 điểm nhận đủ12; thứ Hai00:00 Việt Nam. Huy chương/khung tên30/40/50/60 vĩnh viễn, chọn trong Hồ sơ. SVG riêng, BGM Drageshelmfjall có sẵn. Chi tiết, cấu hình playtest và nghiệm thu: [PROTOMUT_IMPLEMENTATION_PLAN](PROTOMUT_IMPLEMENTATION_PLAN.md). Không sửa cơ chế/giới hạn Pure/Remulia của Khúc Ca.
+
 ## Clara: Theo Dấu Sinh Vật — 29/11/2026
 
 Chiêu 1 tăng lên150% ATK chính/120% ATK hai bên,15MP/CD0. Áp dụng cả thi triển chủ động và Liên kích qua nội tại; riêng Liên kích vẫn gắn3/2 Sơ Hở Quang hoặc Ám theo hệ kích hoạt. Rank dùng luật chung. Xem [CLARA](CLARA.md).

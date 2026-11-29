@@ -17,6 +17,7 @@ export function trialRoundStart(battle,io){
 }
 export function trialUpcomingWarning(battle){
  const state=battle?.trial;if(!state||battle.outcome)return '';
+ if(state.god?.readyRound!==null&&state.god?.readyRound!==undefined)return 'Phán Quyết Huyết Nguyệt · 800% diện rộng ở lượt Thân vòng '+state.god.readyRound+'. Đòn đánh sẽ xóa mọi buff sau sát thương.';
  const prepared=battle.actors.filter(a=>a.team==='enemy'&&isAlive(a)&&a.preparedMove);
  if(prepared.length)return prepared.map(a=>a.name+' chuẩn bị '+battle.content.abilities[a.preparedMove.abilityId]?.name).join(' · ');
  if(state.definition.mechanic==='linked_heads'&&state.deadline!==null)return 'Hạn hạ đủ ba đầu: cuối vòng '+state.deadline+'. Còn '+Math.max(1,state.deadline-battle.round+1)+' vòng tính cả vòng này.';

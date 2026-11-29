@@ -1,4 +1,5 @@
 "use client";
+import {NameFrameDialog} from './imprisoned-ui';
 import Link from "next/link";
 import {selectedHomeScene} from "../core/home-scenes.js";
 import {HomeSceneDialog} from "./home-scenes";
@@ -90,7 +91,7 @@ export function HomePage() {
     renameProfile,
     busy,
   } = useGame();
-  const [profileMenu,setProfileMenu]=useState(false);
+  const [profileMenu,setProfileMenu]=useState(false),[framePicker,setFramePicker]=useState(false);
   const [scenePicker,setScenePicker]=useState(false);
   const scene=selectedHomeScene(campaign);
   const [renaming, setRenaming] = useState(false);
@@ -112,7 +113,7 @@ export function HomePage() {
         </div>
         <div>
           <span className="eyebrow">LỮ KHÁCH PHƯƠNG BẮC</span>
-          <h1>{activeProfile?.username ?? "Người lữ hành"}</h1>
+          <h1 className={'name-frame '+(campaign.imprisonedLedger?.selectedFrame?'name-frame-'+campaign.imprisonedLedger.selectedFrame:'')}>{activeProfile?.username ?? "Người lữ hành"}</h1>
           <p>
             {preset.name} <span>·</span> {campaign.victories} chiến thắng
           </p>
@@ -156,7 +157,8 @@ export function HomePage() {
         </Link>
       )}
       <TavernRecruitment />
-      {profileMenu&&<Modal title="Hồ sơ người chơi" onClose={()=>setProfileMenu(false)}><div className="stack-actions"><button onClick={()=>{setProfileMenu(false);setScenePicker(true);}}>Đổi cảnh nền và nhạc</button><button onClick={()=>{setProfileMenu(false);setRenaming(true);}}>Đổi tên người chơi</button><SwitchProfileButton className="button" onLeave={()=>setProfileMenu(false)}/></div></Modal>}
+      {profileMenu&&<Modal title="Hồ sơ người chơi" onClose={()=>setProfileMenu(false)}><div className="stack-actions"><button onClick={()=>{setProfileMenu(false);setFramePicker(true);}}>Đổi khung tên</button><button onClick={()=>{setProfileMenu(false);setScenePicker(true);}}>Đổi cảnh nền và nhạc</button><button onClick={()=>{setProfileMenu(false);setRenaming(true);}}>Đổi tên người chơi</button><SwitchProfileButton className="button" onLeave={()=>setProfileMenu(false)}/></div></Modal>}
+      {framePicker&&<NameFrameDialog onClose={()=>setFramePicker(false)}/>}
       {scenePicker&&<HomeSceneDialog onClose={()=>setScenePicker(false)}/>}
       {renaming && (
         <ProfileNameDialog

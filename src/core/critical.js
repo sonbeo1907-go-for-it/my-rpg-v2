@@ -17,7 +17,7 @@ export function criticalDamageMultiplier(actor,content){
   if(definition?.kind!=='buff'||status.remaining!=null&&status.remaining<=0||(status.stacks??1)<=0)continue;
   bonuses.push((status.appliedModifiers?.criticalDamageBonus??definition.modifiers?.criticalDamageBonus??0)*(definition.modifiersPerStack?status.stacks??1:1));
  }
- return stackCriticalDamageBonuses(bonuses);
+ return Math.max(1,stackCriticalDamageBonuses(bonuses)-(actor.trialSupport?.critDamage??0));
 }
 export function criticalChance(actor,weakness=false,content) {
  let gearChance=0;
@@ -32,7 +32,7 @@ export function criticalChance(actor,weakness=false,content) {
   if(definition.damageUses&&(status.charges??0)<=0)continue;
   statusChance+=(status.appliedModifiers?.criticalChanceBonus??definition.modifiers?.criticalChanceBonus??0)*(definition.modifiersPerStack?status.stacks??1:1);
  }
- return Math.min(1,gearChance+exclusiveChance+statusChance+(weakness?WEAKNESS_CRITICAL_CHANCE:0));
+ return Math.max(0,Math.min(1,gearChance+exclusiveChance+statusChance+(weakness?WEAKNESS_CRITICAL_CHANCE:0))-(actor.trialSupport?.critChance??0));
 }
 
 // Share the roll, not the result: weakness can differ across targets/hits.

@@ -2315,5 +2315,30 @@
     "enemyLevel": 90,
     "referenceLevel": 1,
     "fixedEnemyLevel": 90
+  },
+  {
+    "id": "imprisoned_protomut",
+    "name": "Protomut, Hiện Thân Huyết Nguyệt",
+    "description": "Một vị thần cổ đại bị giam dưới dãy núi phương Bắc. Bẻ gãy hai tay để làm suy yếu thần thể, hoặc tìm cách vượt qua hàng che chắn. Hạ Thân để kết thúc trận.",
+    "category": "trial",
+    "trialId": "protomut",
+    "rewardTier": "super",
+    "enemyLevel": 60,
+    "referenceLevel": 1,
+    "superLevels": [
+      60,
+      70,
+      80,
+      90
+    ],
+    "bgm": "drageshelmfjall_boss",
+    "enemies": [
+      "protomut_right",
+      "protomut_body",
+      "protomut_left"
+    ],
+    "requires": {
+      "firstClear": "north_ke_02"
+    }
   }
 ]

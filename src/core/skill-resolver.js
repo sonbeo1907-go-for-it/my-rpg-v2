@@ -1,3 +1,4 @@
+import {godAbility} from './imprisoned-god.js';
 import {cycleAbility} from './witch-cycle.js';
 import {resourceVariantKey,resourceVariantAbility} from './resource-variants.js';
 import {actorSkillRankLimit} from './story-skill-mastery.js';
@@ -45,4 +46,4 @@ export function modeModifiersForPreview(content,actor,mode){
  return cast?resolveRankedAbility(content,actor,cast).effects.find(effect=>effect.type==='enter_mode')?.modeAppliedModifiers??mode.statModifiers??{}:mode.statModifiers??{};
 }
 
-export function resolveBattleAbility(battle,actor,ability){return resolveRankedAbility(battle.content,actor,cycleAbility(battle,actor,ability));}
+export function resolveBattleAbility(battle,actor,ability){return godAbility(battle,actor,resolveRankedAbility(battle.content,actor,cycleAbility(battle,actor,ability)));}

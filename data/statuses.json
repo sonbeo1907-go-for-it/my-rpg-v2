@@ -2351,5 +2351,26 @@
       "element": "sword_soul",
       "ratio": 0.4
     }
+  },
+  {
+    "id": "protomut_cover",
+    "name": "Hộ Giá Thần Thể",
+    "kind": "buff",
+    "durationClock": "round",
+    "description": "Tay Trái nhận thay sát thương thường cho các bộ phận khác. Sát thương hiệu ứng bỏ qua che chắn này."
+  },
+  {
+    "id": "protomut_might",
+    "name": "Uy Quyền Phá Xiềng",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "description": "ATK căn bản tăng theo ATK của Thân tại lúc ban sức mạnh."
+  },
+  {
+    "id": "protomut_guard",
+    "name": "Uy Quyền Hộ Thể",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "description": "DEF và RES căn bản tăng theo MAG của Thân tại lúc ban sức mạnh."
   }
 ]

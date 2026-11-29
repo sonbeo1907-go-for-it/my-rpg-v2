@@ -67,6 +67,7 @@ export function skillPresentation(skill,actor,content,choices={}) {
   for(const[k,n]of Object.entries(teamSpendStatBonuses(actor,skill,teamSpent)))bonuses[k]=(bonuses[k]??0)+n;
   const value=key=>choices.live?battleStat(content,actor,key,false,bonuses[key]??0,choices.baseStatBonuses?.[key]??0):effectiveStat(assumed,key,bonuses[key]??0);
   function statusFacts(effect,linked=false) {
+    const beforeFacts=facts.length;
     const status=content.statuses[effect.status];
     const self=effect.to==='self'||skill.target==='self';
     const prefix=status.id==='obsession'?'':effect.to==='self'&&skill.target!=='self'?'Bản thân: ':skill.target==='ally'&&!self?'Đồng đội được chọn: ':'';
@@ -142,6 +143,7 @@ export function skillPresentation(skill,actor,content,choices={}) {
     }
     if(status.exposedElement&&effect.duration===undefined)rules.push('Duy trì đến khi hết tầng, bị giải hoặc kết thúc trận; giữ qua phòng theo luật của hầm ngục.');
     if(status.modifiers?.damageVsShielded)rules.push('Xét khiên ở đầu từng hit; tăng cả sát thương tràn vào HP.');
+    if(facts.length===beforeFacts)facts.push(prefix+status.name+turns);
     for(const id of effect.linkedStatuses??[])statusFacts({type:'status',status:id,appliedModifiers:effect.linkedAppliedModifiers?.[id]},true);
   }
   for(const effect of skill.effects){if(effect.type==='performance_stage'){facts.push('Toàn đội +'+pct(effect.speed)+' SPD · '+effect.durationRounds+' vòng');rules.push('Sân Khấu là hiệu ứng riêng theo phe, không bị xóa hoặc chặn như buff. Tính cả vòng dựng; dùng lại làm mới thời hạn. Không ghi đè trường khác.');}if(effect.flatSkillScaling){const amount=battleStat(content,actor,effect.flatSkillScaling.stat)*effect.flatSkillScaling.multiplier;facts.push('Kỹ năng phép kế tiếp: +'+number(amount)+' sát thương/mục tiêu ('+pct(effect.flatSkillScaling.multiplier)+' MAG của người cấp)');rules.push('Chốt MAG lúc cấp, cộng trước khuếch đại và phòng thủ. Chia đều theo số hit phép của chiêu, không nhân hệ số kỹ năng.','Không tiêu khi đánh thường, đòn vật lí, phản công hoặc né toàn bộ. Liên kích phép hợp lệ dùng một lần riêng. Không chia theo số địch. Hit không đánh tới mục tiêu hoặc bị né không được phân bổ lại phần cộng.');}}

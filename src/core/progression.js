@@ -1,3 +1,4 @@
+import {normalizeGodLedger} from './imprisoned-rewards.js';
 import {normalizeBestiary,legacyBestiary} from './bestiary.js';
 import {preparedMpDiscount} from './merchant-support.js';
 import {normalizeHomeScene} from './home-scenes.js';
@@ -35,7 +36,7 @@ export function createCampaign(content) {
   return {
     version: SAVE_VERSION,
     bestiary:[],
-    unrecordedLedger:normalizeTrialLedger(),
+    unrecordedLedger:normalizeTrialLedger(),imprisonedLedger:normalizeGodLedger(),
     honor:0,arenaProgress:emptyArenaProgress(),
     recruitmentTickets:0,xpBooksGreen:0,xpBooksBlue:0,xpBooksPurple:0,levelProgressionVersion:1,limitBreakStones:0,sweepTickets:0,trainingCharges:{charges:9,lastSlot:null},dungeonClearedDifficulties:{},
     party: ["arthur", "iris", "elaine", "garrek"],
@@ -163,7 +164,7 @@ export function serializeCampaign(campaign) {
     bestiary:campaign.bestiary??[],
     homeScene:normalizeHomeScene(campaign.homeScene),moonlightRevelations:campaign.moonlightRevelations??{},
     recruitmentTickets:campaign.recruitmentTickets??0,xpBooksGreen:campaign.xpBooksGreen??0,xpBooksBlue:campaign.xpBooksBlue??0,xpBooksPurple:campaign.xpBooksPurple??0,levelProgressionVersion:1,limitBreakStones:campaign.limitBreakStones??0,sweepTickets:campaign.sweepTickets??0,trainingCharges:campaign.trainingCharges??{charges:9,lastSlot:null},dungeonClearedDifficulties:campaign.dungeonClearedDifficulties??{},
-    unrecordedLedger:normalizeTrialLedger(campaign.unrecordedLedger),
+    unrecordedLedger:normalizeTrialLedger(campaign.unrecordedLedger),imprisonedLedger:normalizeGodLedger(campaign.imprisonedLedger),
     honor:campaign.honor??0,arenaProgress:campaign.arenaProgress??emptyArenaProgress(),
     version,
     party,
@@ -219,7 +220,7 @@ export function deserializeCampaign(raw, content) {
   )
     throw new Error("Tiến trình nhân vật trong save không hợp lệ.");
   const result = createCampaign(content);
-  result.unrecordedLedger=normalizeTrialLedger(input.unrecordedLedger);
+  result.unrecordedLedger=normalizeTrialLedger(input.unrecordedLedger);result.imprisonedLedger=normalizeGodLedger(input.imprisonedLedger);
   const honor=input.honor??0;if(!Number.isSafeInteger(honor)||honor<0)throw Error('Danh Dự không hợp lệ.');result.honor=honor;result.arenaProgress=normalizeArenaProgress(input.arenaProgress,content);
   if(input.levelProgressionVersion!==undefined&&input.levelProgressionVersion!==1)throw Error("Phiên bản tiến trình không hợp lệ.");
   for(const key of ["recruitmentTickets","limitBreakStones","sweepTickets","xpBooksGreen","xpBooksBlue","xpBooksPurple"]){const value=input[key]===undefined?0:input[key];if(!Number.isSafeInteger(value)||value<0)throw Error("Vật phẩm tiến trình không hợp lệ.");result[key]=value;}

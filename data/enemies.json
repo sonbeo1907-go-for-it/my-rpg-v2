@@ -2569,5 +2569,106 @@
     },
     "role": "Siêu trùm",
     "bossClass": "super"
+  },
+  {
+    "id": "protomut_right",
+    "name": "Protomut — Tay Phải",
+    "element": "dark",
+    "referenceLevel": 1,
+    "stats": {
+      "maxHp": 4560,
+      "maxMp": 500,
+      "attack": 36,
+      "magic": 10,
+      "defense": 24,
+      "resistance": 24,
+      "speed": 12
+    },
+    "weaknesses": [],
+    "controlImmunities": [
+      "stun"
+    ],
+    "abilities": [
+      "protomut.crush",
+      "protomut.sweep"
+    ],
+    "ai": {
+      "rotation": [
+        "protomut.crush",
+        "protomut.sweep"
+      ],
+      "priorities": []
+    },
+    "role": "Siêu trùm",
+    "bossClass": "super",
+    "portrait": "/art/protomut.svg"
+  },
+  {
+    "id": "protomut_body",
+    "name": "Protomut — Thần Thể",
+    "element": "dark",
+    "referenceLevel": 1,
+    "stats": {
+      "maxHp": 8000,
+      "maxMp": 500,
+      "attack": 30,
+      "magic": 30,
+      "defense": 28,
+      "resistance": 28,
+      "speed": 16
+    },
+    "weaknesses": [],
+    "controlImmunities": [
+      "stun"
+    ],
+    "abilities": [
+      "protomut.empower",
+      "protomut.fortify",
+      "protomut.judgment"
+    ],
+    "ai": {
+      "rotation": [
+        "protomut.empower",
+        "protomut.fortify",
+        "protomut.judgment"
+      ],
+      "priorities": []
+    },
+    "role": "Siêu trùm",
+    "bossClass": "super",
+    "portrait": "/art/protomut.svg"
+  },
+  {
+    "id": "protomut_left",
+    "name": "Protomut — Tay Trái",
+    "element": "dark",
+    "referenceLevel": 1,
+    "stats": {
+      "maxHp": 4560,
+      "maxMp": 500,
+      "attack": 16,
+      "magic": 20,
+      "defense": 32,
+      "resistance": 30,
+      "speed": 20
+    },
+    "weaknesses": [],
+    "controlImmunities": [
+      "stun"
+    ],
+    "abilities": [
+      "protomut.cover",
+      "protomut.shell"
+    ],
+    "ai": {
+      "rotation": [
+        "protomut.cover",
+        "protomut.shell"
+      ],
+      "priorities": []
+    },
+    "role": "Siêu trùm",
+    "bossClass": "super",
+    "portrait": "/art/protomut.svg"
   }
 ]

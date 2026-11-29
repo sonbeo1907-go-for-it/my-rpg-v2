@@ -1,3 +1,5 @@
+- [Protomut — kế hoạch triển khai, cơ chế, thưởng tuần và nghiệm thu](PROTOMUT_IMPLEMENTATION_PLAN.md): Biên Niên Ký ba bộ phận, giới hạn60 điểm, Original Prisma tuần và khung tên.
+
 # Mục lục tài liệu
 
 - [Trấn Shion: Song Kiếm Giao Ước](SHION_SIGNATURE.md)

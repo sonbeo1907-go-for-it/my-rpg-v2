@@ -15,6 +15,7 @@ import {syncTeamStatAuras,selfBuffOffense} from './knight-passives.js';
 import {trialRoundStart,announceTrialMechanic} from './trial-warnings.js';
 import {prepareExposureAttunement,attunedDamageEffect,recordCreatedExposure,finishExposureSkill,restoreTeamAtResource} from './remulia-combat.js';
 import {boundAlly,cleanupTurnDelegations,delegatedTurnActor,turnOrderEntries,bindTurns,applyBoundExposure,grantDelegationExtraTurns} from './turn-delegation.js';
+import {syncGodStats,godVictory,godObserveHit,godRoundEnd,godAvailability,godActionStarted,godCover,godCoverReduction,godEnemyCommand} from './imprisoned-god.js';
 import {initializeTrial,observeTrialDefeat,observeTrialHit,trialRoundEnd,trialOffenseBonus,trialAfterAction} from './unrecorded-trials.js';
 import {baseStatValue} from './combat-math.js';
 import {recordContribution} from './combat-contributions.js';
@@ -364,6 +365,7 @@ function shieldedTeamGuard(battle,team){
  return ratio;
 }
 function stat(battle, actor, key, ignoreConsumables = false) {
+  syncGodStats(battle);
   syncTeamStatAuras(battle);
   const aura=key==='magic'?shieldAuraBonus(battle,actor):0;
   return battleStat(battle.content, actor, key, ignoreConsumables, aura, livingTeamFlatGuard(battle,actor,key));
@@ -969,11 +971,12 @@ function reviveTeam(battle, actor, effect, actionContext) {
 }
 
 function checkOutcome(battle) {
+  syncGodStats(battle);
   cleanupTurnDelegations(battle);
   syncTeamStatAuras(battle);
   observeTrialDefeat(battle,{write,emit:emitEvent});
   observeEncounterBosses(battle,{write,emit:emitEvent});
-  if (!battle.actors.some((actor) => actor.team === "enemy" && living(actor)))
+  if (godVictory(battle) || !battle.actors.some((actor) => actor.team === "enemy" && living(actor)))
     battle.outcome = "victory";
   else if (
     !battle.actors.some((actor) => actor.team === "party" && living(actor))
@@ -1095,6 +1098,8 @@ function finishMainRound(battle) {
   lunarRoundEnd(battle,modeIO);if(checkOutcome(battle))return;
   for(const actor of battle.actors)if(actor.combatModes?.[actor.activeMode]?.moonlightField||actor.combatModes?.[actor.activeMode]?.roundEndAbility)checkCombatMode(battle,actor,'round_end',modeIO);
   expireWaningBuffs(battle,{emit:emitEvent,write});
+  godRoundEnd(battle,{heal:healHp,write,emit:emitEvent,warn:announceTrialMechanic});
+  if(checkOutcome(battle))return;
   expireMoonlight(battle,moonlightIO);
   settleMoonlight(battle,moonlightIO);
   emitEvent(battle, { type: "round_end", round: battle.round });
@@ -1137,6 +1142,7 @@ export function selectedTargets(battle,actor,skill,targetId) {
 
 export function abilityAvailability(battle, actor, skill) {
   if(actor&&skill)skill=resolveBattleAbility(battle,actor,skill);
+  const godCheck=godAvailability(battle,actor,skill);if(godCheck)return godCheck;
   if(actor&&(skill.targetElements||skill.targetElement||skill.targetTag||skill.excludeSelf)&&!targetsFor(battle,actor,skill).length)return {ok:false,reason:"Không có đồng đội phù hợp để nhận kỹ năng."};
   if (!actor || !living(actor))
     return { ok: false, reason: "Không thể hành động." };
@@ -1590,7 +1596,7 @@ function resolvedHitPower(battle,attacker,target,effect,actionContext){
       if (passive?.type === "marked_ally_magic" && target.statuses.some(status => status.id === passive.statusId)) hitMagicBonus += specialPassives(ally,'marked_ally_ratio').find(p=>p.statusId===passive.statusId&&(target.statuses.find(s=>s.id===p.statusId)?.stacks??0)>=p.stacks)?.ratio??passive.ratio;
     }
   }
-  syncTeamStatAuras(battle);
+  syncTeamStatAuras(battle);syncGodStats(battle);
   return  effect.gearPower??scalingValue(effect,key=>battleStat(battle.content,attacker,key,actionContext.automatic,(key==="magic"?hitMagicBonus+shieldAuraBonus(battle,attacker):0)+(actionContext.statRatioBonuses?.[key]??0)+specialHitStatBonus(attacker,target,actionContext,key),actionContext.baseStatBonuses?.[key]??0));
 }
 
@@ -1602,17 +1608,18 @@ function resolveHit(
   spent,
   { reaction = false, area = false, actionContext },
 ) {
-  const target = coverTarget(battle, originalTarget, area, reaction);
+  let target = coverTarget(battle, originalTarget, area, reaction);
   if (!living(attacker) || !living(target)) return;
   if(reaction) actionContext.reaction=true;
   if(!allowPvpHit(battle,attacker,actionContext,modeIO))return;
-  if (target.id !== originalTarget.id)
-    write(battle, `${target.name} chắn đòn cho ${originalTarget.name}.`);
+
   effect=exclusiveDamageEffect(attacker,actionContext.skillId,effect);
   effect=attunedDamageEffect(target,effect,actionContext);
   effect=revelationDamageEffect(battle,attacker,effect,actionContext);
   effect=moonlightDamageEffect(battle,attacker,effect,actionContext);
   effect={...effect,...damageFlags(effect),damageFlags:damageFlags(effect)};
+  target=godCover(battle,target,effect);
+  if(target.id!==originalTarget.id)write(battle,`${target.name} chắn đòn cho ${originalTarget.name}.`);
   if(!actionContext.reaction&&!actionContext.automatic&&actionContext.skillId&&!actionContext.skillId.startsWith('$')&&originalTarget.id===actionContext.primaryTargetId&&[...guardianRecipes(attacker,'single_skill_echo')].length){
     const multiplier=damageMultiplier(effect,{spent,stacks:effect.consumeStatus?(target.statuses.find(s=>s.id===effect.consumeStatus)?.stacks??0):0,hpRatio:attacker.hp/attacker.stats.maxHp,buffs:buffTypeCount(battle.content,target)});
     (actionContext.gearEchoPackets??=[]).push({type:'damage',...copyDamageFlags(effect),damageType:effect.damageType,element:effect.element,...(effect.additionalElements?{additionalElements:[...effect.additionalElements]}:{}),gearPower:resolvedHitPower(battle,attacker,target,effect,actionContext),multiplier,penetration:effect.penetration??0});
@@ -1717,7 +1724,7 @@ function resolveHit(
     hpRatio: attacker.hp / attacker.stats.maxHp,
     buffs: buffTypeCount(battle.content,target),
   });
-  let reduction = modifier(battle,target,"directDamageReduction")+agonyReduction(target)+modifier(battle, target, "damageReduction")-bypassedBarrierReduction(battle.content,target,attacker)+gearGuardReduction(target)+(effect.damageType==='physical'?teamPhysicalGuard(battle,target.team):0)+(effect.damageType==="magical"?(target.teamMagicDamageReduction??0)+(target.shieldGuardMagicReduction??0):0)+shieldedTeamGuard(battle,target.team);
+  let reduction = godCoverReduction(battle,target,effect)+modifier(battle,target,"directDamageReduction")+agonyReduction(target)+modifier(battle, target, "damageReduction")-bypassedBarrierReduction(battle.content,target,attacker)+gearGuardReduction(target)+(effect.damageType==='physical'?teamPhysicalGuard(battle,target.team):0)+(effect.damageType==="magical"?(target.teamMagicDamageReduction??0)+(target.shieldGuardMagicReduction??0):0)+shieldedTeamGuard(battle,target.team);
   if (target.passive?.type === "damage_reduction" &&
     (!target.passive.requiresStatus || activeStatuses(target).some(status => status.id === target.passive.requiresStatus)))
     reduction += target.passive.amount;
@@ -1810,6 +1817,7 @@ function resolveHit(
   observeTrialHit(battle,attacker,effect,amount+baseAbsorbed);
   const life=applyLifeDamage(battle,target,amount,{element:effect.element,elements:damageElements(effect),healthFloor:bossHealthFloor(target)},{write,emit:emitEvent});
   const lostHp=life.hpLost,vitalityDamage=life.hpLost+life.maxHpLost;
+  godObserveHit(battle,attacker,target,effect,vitalityDamage+baseAbsorbed);
   const hpAfter=target.hp;
   recordMoonlightDamage(battle,attacker,target,effect,vitalityDamage+absorbed,moonlightIO);
   if(attacker.team!==target.team&&vitalityDamage+absorbed>0){
@@ -2144,7 +2152,7 @@ function applyEffectBody(
   }
   if(battle.pvpRules&&effect.type==='damage'&&!actionContext.pvpDamage)actionContext.pvpTargetSnapshot=targets.filter(t=>t.team!==actor.team).map(t=>t.id);
   const selectedAlly=effect.selectAlly?priorityTaggedAlly(battle,actor,effect.selectAlly):null;
-  const recipients = (effect.to==='selected_ally'?[chosenAlly(battle,actor,actionContext.allyTargetId)].filter(Boolean):effect.selectAlly ? (selectedAlly?[selectedAlly]:[]) : effect.to === "self" ? [actor] : effect.to==='primary'?targets.filter(t=>t.id===actionContext.primaryTargetId):effect.to==='all_allies'?battle.actors.filter(t=>t.team===actor.team&&living(t)):targets).filter(t=>!effect.recipientElements||effect.recipientElements.includes(t.element));
+  const recipients = (effect.to==='all_enemies'?battle.actors.filter(t=>t.team!==actor.team&&living(t)):effect.to==='selected_ally'?[chosenAlly(battle,actor,actionContext.allyTargetId)].filter(Boolean):effect.selectAlly ? (selectedAlly?[selectedAlly]:[]) : effect.to === "self" ? [actor] : effect.to==='primary'?targets.filter(t=>t.id===actionContext.primaryTargetId):effect.to==='all_allies'?battle.actors.filter(t=>t.team===actor.team&&living(t)):targets).filter(t=>!effect.recipientElements||effect.recipientElements.includes(t.element));
   const supportSnapshot=effect.snapshotScaling?scalingValue(effect,key=>stat(battle,actor,key)):undefined;
   for (const target of recipients) {
     if (!living(target)) continue;
@@ -2173,7 +2181,7 @@ function applyEffectBody(
         i += 1
       ) {
         actionContext.hitIndex=i;
-        hit(battle, actor, target, primaryDamageEffect(effect,target.id===actionContext.primaryTargetId), spent, { area, reaction:actionContext.reaction===true, actionContext });
+        hit(battle, actor, target, primaryDamageEffect(effect,target.id===actionContext.primaryTargetId), spent, { area:area||effect.to==='all_enemies', reaction:actionContext.reaction===true, actionContext });
       }
     }
     if (effect.type === "damage" && effect.randomSecondaryMultiplier && !actionContext.randomSecondaryDone && living(actor)) {
@@ -2403,6 +2411,7 @@ function resolveActionBody(
   // Validate everything before mutating MP, resources or turn order.
   captureShieldAuras(battle);
   if (resetEvents) battle.events = [];
+  godActionStarted(battle,actor,skill,{write,emit:emitEvent,warn:announceTrialMechanic});
   const actionEventStart=battle.events.length;
   const supportScopeBefore=battle.supportChargeScope;battle.supportChargeScope={supportCharged:new Set()};
   const oldStatuses = [...actor.statuses];
@@ -2692,6 +2701,7 @@ export function executeEnemyTurn(battle,plannedCommand) {
     emitEvent(battle,{type:'arena_ai_decision',sourceId:actor.id,abilityId:command.abilityId,targetId:command.targetId,reason:command.aiReason,score:command.aiScore});
     if(battle.pvpRules?.debugDamage)write(battle,'[AI] '+actor.name+': '+command.aiReason+'.');return;
   }
+  const godCommand=godEnemyCommand(battle,actor);if(godCommand){executeAction(battle,godCommand);return;}
   if (actor.boss) return executeBossTurn(battle, actor);
   const prepared=actor.preparedMove;
   if(prepared){

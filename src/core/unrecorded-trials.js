@@ -1,3 +1,5 @@
+import {isImprisoned,initializeGod,godMechanicText,IMPRISONED_BOOK_NAME,validateGodTrial} from './imprisoned-god.js';
+import {normalizeGodLedger,settleGodReward,godRewardPreview} from './imprisoned-rewards.js';
 import {announceTrialMechanic} from './trial-warnings.js';
 import {dungeonDay} from './dungeon-rules.js';
 import {isAlive} from './actor-life.js';
@@ -18,7 +20,7 @@ export function trialSelection(content,encounterId,input={}){
  const ids=new Set(definition.conditions.map(c=>c.id)),selected={};
  for(const [id,tier]of Object.entries(conditions)){if(!ids.has(id)||!Number.isInteger(tier)||tier<0||tier>3)fail();if(tier)selected[id]=tier;}
  const score=TRIAL_LEVELS.indexOf(level)*2+Object.values(selected).reduce((a,b)=>a+b,0);
- return {level,conditions:selected,score,maxScore:6+definition.conditions.length*3};
+ return {level,conditions:selected,score,maxScore:6+definition.conditions.length*3,...(definition.family?{family:definition.family}:{})};
 }
 export function trialPureReward(score){return score>=22?30:score>=19?25:score>=16?20:score>=12?12:score>=8?6:0;}
 export function normalizeTrialLedger(input){
@@ -36,12 +38,15 @@ export function trialDailyState(campaign,now=new Date()){
  return {...state,remaining:TRIAL_DAILY_LIMIT-state.earned};
 }
 export function trialRewardPreview(campaign,selection,now=new Date()){
+ if(selection.family==='imprisoned_god')return godRewardPreview(campaign,selection,now);
  const raw=trialPureReward(selection.score),state=trialDailyState(campaign,now);
  return {coins:1000,recruitmentShards:Math.min(raw,state.remaining),rawPure:raw,remaining:state.remaining};
 }
 // This settlement is part of the caller's persistence transaction. No live flags change here.
 export function settleTrialReward(campaign,battle,now=new Date()){
- const selection=trialSelection(battle.content,battle.encounterId,{level:battle.trial.selection.level,conditions:battle.trial.selection.conditions}),ledger=trialDailyState(campaign,now);
+ const selection=trialSelection(battle.content,battle.encounterId,{level:battle.trial.selection.level,conditions:battle.trial.selection.conditions});
+ if(isImprisoned(battle))return settleGodReward(campaign,{...battle,trial:{...battle.trial,selection}},now);
+ const ledger=trialDailyState(campaign,now);
  if(!Number.isSafeInteger(battle.trial.serial)||battle.trial.serial<1||battle.trial.serial>ledger.lastSerial+1)fail();
  if(battle.trial.serial<=ledger.lastSerial)return {campaign,reward:{},duplicate:true};
  const reward=trialRewardPreview(campaign,selection,now),next=structuredClone(campaign);
@@ -52,7 +57,7 @@ export function initializeTrial(battle,campaign,input,io){
  const definition=trialDefinition(battle.content,battle.encounterId);if(!definition)return;
  const selection=trialSelection(battle.content,battle.encounterId,input);
  if(battle.enemyLevel!==selection.level)fail();
- const state={definition:structuredClone(definition),selection:Object.freeze({...selection,conditions:Object.freeze({...selection.conditions})}),serial:normalizeTrialLedger(campaign.unrecordedLedger).lastSerial+1,deadline:null,damageByElement:{},adaptedAt:0,reverseRound:0};
+ const state={definition:structuredClone(definition),selection:Object.freeze({...selection,conditions:Object.freeze({...selection.conditions})}),serial:(definition.family==='imprisoned_god'?normalizeGodLedger(campaign.imprisonedLedger):normalizeTrialLedger(campaign.unrecordedLedger)).lastSerial+1,deadline:null,damageByElement:{},adaptedAt:0,reverseRound:0};
  battle.trial=state;
  for(const actor of battle.actors){
   for(const condition of definition.conditions){const tier=selection.conditions[condition.id];if(!tier)continue;const rule=condition.tiers[tier-1];
@@ -63,7 +68,8 @@ export function initializeTrial(battle,campaign,input,io){
  for(const condition of definition.conditions){const tier=selection.conditions[condition.id];if(!tier)continue;const rule=condition.tiers[tier-1];
   if(rule.status)for(const actor of battle.actors.filter(a=>a.team===condition.team))io.status(battle,actor,rule.status,rule.duration,actor.id,{stacks:rule.stacks??1});
  }
- io.write(battle,TRIAL_BOOK_NAME+' · '+selection.score+'/'+selection.maxScore+' điểm · Cấp '+selection.level+'.');
+ initializeGod(battle);
+ io.write(battle,(isImprisoned(battle)?IMPRISONED_BOOK_NAME:TRIAL_BOOK_NAME)+' · '+selection.score+'/'+selection.maxScore+' điểm · Cấp '+selection.level+'.');
 }
 export function trialRule(battle,key,fallback){
  const definition=battle.trial?.definition;if(!definition||!battle.trial)return fallback;
@@ -129,6 +135,7 @@ export function trialRoundEnd(battle,io){
 }
 export function trialMechanicText(battle){
  if(!battle?.trial)return '';
+ if(isImprisoned(battle))return godMechanicText(battle);
  const s=battle.trial,d=s.definition;
  if(d.mechanic==='linked_heads')return s.deadline===null?'Hạ cả ba đầu trong 3 vòng kể từ đầu đầu tiên gục.':'Hồi sinh các đầu đã gục khi hết vòng '+s.deadline+'.';
  if(d.mechanic==='adaptive_ego')return 'Thích nghi tiếp theo: cuối vòng '+(s.adaptedAt+trialRule(battle,'adaptCooldown',5))+'. Điểm yếu và kháng hiện trên thẻ đối thủ.';
@@ -138,14 +145,15 @@ export function validateTrialContent(content){
  const errors=[];
  for(const d of Object.values(content.trials??{})){
   const e=content.encounters[d.encounterId];
-  if(!e||e.trialId!==d.id||e.category!=='trial'||e.rewardTier!=='super'||!['linked_heads','adaptive_ego','time_calamity'].includes(d.mechanic)||!/^\/art\/song-[a-z]+\.svg$/.test(d.art)||typeof d.name!=='string'||typeof d.description!=='string'||d.conditions?.length!==9){errors.push(d.id+': invalid trial');continue;}
+  if(d.family==='imprisoned_god'||d.mechanic==='imprisoned_god')errors.push(...validateGodTrial(content,d));
+  if(!e||e.trialId!==d.id||e.category!=='trial'||e.rewardTier!=='super'||!['linked_heads','adaptive_ego','time_calamity','imprisoned_god'].includes(d.mechanic)||!/^\/art\/(song-[a-z]+|protomut)\.svg$/.test(d.art)||typeof d.name!=='string'||typeof d.description!=='string'||d.conditions?.length!==(d.family==='imprisoned_god'?18:9)){errors.push(d.id+': invalid trial');continue;}
   const ids=new Set();for(const c of d.conditions){if(ids.has(c.id)||typeof c.id!=='string'||!/^([a-z][a-z0-9_]*)$/.test(c.id)||typeof c.name!=='string'||!['party','enemy'].includes(c.team)||c.tiers?.length!==3)errors.push(d.id+': invalid condition');ids.add(c.id);
    for(const t of c.tiers??[]){if(typeof t.text!=='string'||!t.text)errors.push(c.id+': missing condition copy');for(const[k,v]of Object.entries(t.stats??{}))if(!STAT_KEYS.includes(k)||!Number.isFinite(v)||v<.1||v>5)errors.push(c.id+': invalid stat');if(t.status&&(!content.statuses[t.status]||!Number.isInteger(t.duration)||t.duration<1||t.duration>60))errors.push(c.id+': invalid affliction');
-    const limits={reviveRatio:[.5,1],fallenOffense:[0,.5],headRegen:[0,.1],adaptCooldown:[1,5],adaptResistance:[.1,1],adaptShield:[0,.3],timeInterval:[1,4],timeEcho:[0,1],timeDrain:[0,.1]};
+    const limits={critChancePenalty:[0,.3],critDamagePenalty:[0,.3],healingPenalty:[0,.3],shieldPenalty:[0,.3],bodyRegen:[.02,.05],handRegen:[.1,.2],handOffense:[1,1.75],gaugeCap:[30,60],leftGuard:[0,.45],leftShieldRatio:[.05,.2],rightEcho:[0,.9],rightEchoArea:[0,1],rightPenetration:[0,.45],supportRatio:[.2,.5],ultimatePenetration:[0,.45],reviveRatio:[.5,1],fallenOffense:[0,.5],headRegen:[0,.1],adaptCooldown:[1,5],adaptResistance:[.1,1],adaptShield:[0,.3],timeInterval:[1,4],timeEcho:[0,1],timeDrain:[0,.1]};
     for(const[k,v]of Object.entries(t))if(!['text','stats','status','duration','stacks'].includes(k)&&(!limits[k]||!Number.isFinite(v)||v<limits[k][0]||v>limits[k][1]))errors.push(c.id+': invalid behavior modifier');
    }
   }
-  if(e.enemies.length!==(d.mechanic==='linked_heads'?3:1)||e.enemies.some(id=>!content.enemies[id]?.controlImmunities?.includes('stun')))errors.push(d.id+': invalid superboss actors');
+  if(e.enemies.length!==(['linked_heads','imprisoned_god'].includes(d.mechanic)?3:1)||e.enemies.some(id=>!content.enemies[id]?.controlImmunities?.includes('stun')))errors.push(d.id+': invalid superboss actors');
  }
  for(const e of Object.values(content.encounters??{}))if(e.trialId&&!content.trials?.[e.trialId])errors.push(e.id+': unknown trial');
  return errors;

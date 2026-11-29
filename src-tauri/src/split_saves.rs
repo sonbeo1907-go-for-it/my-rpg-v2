@@ -109,7 +109,7 @@ fn section_for(key: &str) -> &'static str {
         | "victories"
         | "claimedFirstClearRewards"
         | "dungeonClearedDifficulties"
-        | "unrecordedLedger" | "bestiary" => "progression",
+        | "unrecordedLedger" | "imprisonedLedger" | "bestiary" => "progression",
         "chronicles" | "tournaments" | "illusion" => "sessions",
         "version"
         | "levelProgressionVersion"
@@ -496,6 +496,24 @@ mod tests {
         serde_json::from_str(s.trim_start_matches('\u{feff}')).unwrap()
     }
     #[test]
+    fn imprisoned_ledger_round_trip_only_changes_progression() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("savedata1");
+        let mut raw = value(&sample(100));
+        raw["imprisonedLedger"] = json!({"week":"2026-11-23","earned":4,"lastSerial":2,"best":{"imprisoned_protomut":40},"selectedFrame":"silver"});
+        create(&dir, 1, &raw.to_string()).unwrap();
+        let before = load(&dir, 1, false).unwrap();
+        assert_eq!(value(&before.text), raw);
+        raw["imprisonedLedger"]["earned"] = json!(12);
+        write(&dir, 1, &raw.to_string(), None).unwrap();
+        let after = load(&dir, 1, false).unwrap();
+        assert_eq!(value(&after.text), raw);
+        assert_ne!(before.manifest.sections["progression"], after.manifest.sections["progression"]);
+        for section in SECTIONS.iter().filter(|s| **s != "progression") {
+            assert_eq!(before.manifest.sections[*section], after.manifest.sections[*section]);
+        }
+    }
+    #[test]
     fn all_sections_round_trip_and_unknown_fields_survive() {
         let tmp = tempfile::tempdir().unwrap();
         let dir = tmp.path().join("savedata1");
@@ -782,4 +800,10 @@ mod tests {
 #[test]
 fn bestiary_belongs_to_progression_section() {
     assert_eq!(section_for("bestiary"), "progression");
+}
+
+#[cfg(test)]
+#[test]
+fn imprisoned_god_ledger_belongs_to_progression_section() {
+    assert_eq!(section_for("imprisonedLedger"), "progression");
 }

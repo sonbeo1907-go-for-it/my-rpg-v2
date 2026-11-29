@@ -18,6 +18,7 @@ function setup(encounter, party = ['arthur'], random = () => .99) {
   }
   if(content.encounters[encounter].category==='bounty')campaign.claimedFirstClearRewards.push(...content.encounters[encounter].requires.firstClears);
   const east=['east_key','east_hunt','north_key'].includes(content.encounters[encounter].category);if(east){campaign.claimedFirstClearRewards=[...Object.keys(content.encounters)];campaign.storyFlags.push('eastern_hunts_unlocked');}
+  if(content.encounters[encounter].requires?.firstClear)campaign.claimedFirstClearRewards.push(content.encounters[encounter].requires.firstClear);
   campaign.unlockedCharacterIds = Object.keys(content.characters);
   return createBattle(content, campaign, encounter, random,east?{}:{enemyLevel:content.encounters[encounter].fixedEnemyLevel??content.encounters[encounter].superLevels?.[0]??content.encounters[encounter].referenceLevel??content.encounters[encounter].enemyLevel});
 }
