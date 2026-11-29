@@ -1,3 +1,7 @@
+## Ba gear Protomut — 29/11/2026
+
+Bình Nguyệt Lộ (HP12→18% và MP8%/đầu vòng/đội), Ấn Nguyệt Hộ Mệnh (ATK/MAG15%, guard15% toàn đội khi Chúc Phúc active), Chuông Nguyện Trăng (ATK/MAG20%, damage nguồn Chúc Phúc×1,2). Cùng loại không stack theo đội; từng người vẫn giữ stats. Mở từ kỷ lục Protomut12 điểm trong imprisonedLedger; gearRecipeUnlocked đã đọc đúng ledger, link về /chronicles/imprisoned/protomut. Xem [PROTOMUT_LUNAR_GEAR](PROTOMUT_LUNAR_GEAR.md).
+
 ## Protomut — 29/11/2026
 
 Đã triển khai Biên Niên Ký **Đối Đầu Thần Bị Giam Cầm**, mở sau north_ke_02, route /chronicles/imprisoned/protomut. Ba actor Tay Phải/Thân/Tay Trái, hạ Thân là thắng. Base HP Lv1: 4560/8000/4560; Lv90+50%: 39993/70163/39993. 18 điều kiện, tối đa60 điểm. Huyết Nguyệt cap60, modifier giảm về50/40/30; phải đầy, báo trước trọn một vòng rồi tiêu hết để đánh800%, không dùng ngưỡng thấp cũ. Sát thương thường bị Hộ Giá nhận thay, Nguyệt/hiệu ứng bỏ qua. Hồi máu/gauge chốt cuối vòng chung sau phản ứng Nguyệt, trước expiry Chúc Phúc.

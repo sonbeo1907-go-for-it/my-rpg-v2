@@ -1,3 +1,7 @@
+## Hào quang gear Nguyệt theo đội
+
+HồiMP của Bình Nguyệt Lộ reserve gearTeamProcRounds theo phe/group/round trước khi cấp, chỉ startRound, không Extra hoặc activation giữa vòng. Tính8% maxMP động, clamp theo hàm hồi chung. HP được thêm6% mốc gốc khi Chúc Phúc active vào sức chứaHP đã chuẩn bị; không tự heal hoặc lặp tăng baseline. Guard15% theo nguồn sống, tác động direct vàDoT; direct vẫn chịu cap75% chung. Damage Chúc Phúc gear chỉ xét actorKind moonlight, không đánh đồng với mọi sát thương Nguyệt hoặc attribution commander. Mọi source cùng loại lấy một hiệu quả; stats người mặc giữ riêng. Xem [PROTOMUT_LUNAR_GEAR](PROTOMUT_LUNAR_GEAR.md).
+
 ## Protomut: ba bộ phận, một kết quả
 
 Trận family imprisoned_god dùng actor thường riêng từng bộ phận, điều kiện và dữ liệu được chốt đầu trận. Hạ Thân kết thúc ngay, tay bị hạ không hồi sinh. godModifiers chỉ cộng ATK/MAG cho Thân theo trung bình HP còn lại của hai tay, luôn chia2. anyMoonlight phía người chơi giảm75% riêng phần cộng thêm. Hộ Giá nhận từng packet normalDamage (kể cả AoE/phản ứng), sau khi chốt nguyên tố; effectDamage giữ mục tiêu gốc.

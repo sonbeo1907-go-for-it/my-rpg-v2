@@ -847,5 +847,74 @@
         "minimum": 12
       }
     }
+  },
+  {
+    "id": "moonlit_dew",
+    "name": "Bình Nguyệt Lộ",
+    "description": "HP +12%, tăng thành +18% khi có Chúc Phúc cùng phe. Đầu vòng khi Chúc Phúc còn hoạt động, hồi 8% MP toàn đội. Hồi MP không cộng dồn giữa nhiều người mang.",
+    "effect": {
+      "type": "moonlit_recovery",
+      "modifiers": {
+        "maxHp": 0.12
+      },
+      "activeStatMultiplier": 1.5,
+      "mpRatio": 0.08
+    },
+    "costClass": "common",
+    "effectGroup": "gear_moonlit_dew",
+    "cooldownRounds": 0,
+    "dismantleYield": 240,
+    "requires": {
+      "trialScore": {
+        "encounterId": "imprisoned_protomut",
+        "minimum": 12
+      }
+    }
+  },
+  {
+    "id": "moonlit_shelter",
+    "name": "Ấn Nguyệt Hộ Mệnh",
+    "description": "ATK/MAG +15%. Khi có Chúc Phúc cùng phe, toàn đội giảm 15% sát thương nhận vào. Hào quang không cộng dồn giữa nhiều người mang.",
+    "effect": {
+      "type": "moonlit_protection",
+      "modifiers": {
+        "attack": 0.15,
+        "magic": 0.15
+      },
+      "reduction": 0.15
+    },
+    "costClass": "common",
+    "effectGroup": "gear_moonlit_shelter",
+    "cooldownRounds": 0,
+    "dismantleYield": 240,
+    "requires": {
+      "trialScore": {
+        "encounterId": "imprisoned_protomut",
+        "minimum": 12
+      }
+    }
+  },
+  {
+    "id": "moonlit_chime",
+    "name": "Chuông Nguyện Trăng",
+    "description": "ATK/MAG +20%. Chúc Phúc cùng phe gây thêm 20% sát thương, gồm cả Liên kích theo hiệu lệnh. Hào quang không cộng dồn giữa nhiều người mang.",
+    "effect": {
+      "type": "moonlit_blessing_damage",
+      "modifiers": {
+        "attack": 0.2,
+        "magic": 0.2
+      },
+      "ratio": 0.2
+    },
+    "costClass": "common",
+    "effectGroup": "gear_moonlit_chime",
+    "cooldownRounds": 0,
+    "dismantleYield": 240,
+    "requires": {
+      "trialScore": {
+        "encounterId": "imprisoned_protomut",
+        "minimum": 12
+      }
+    }
   }
 ]

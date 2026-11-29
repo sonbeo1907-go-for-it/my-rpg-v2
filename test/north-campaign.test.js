@@ -31,8 +31,8 @@ test('both Northern waves carry HP/MP; only final successful persisted clear unl
  }
  for(const id of ['moonlit_duet','moonlit_covenant'])assert.ok(gearRecipeUnlocked(s,c.gearEffects[id]));assert.equal(changeHomeScene(s,'snow_town').homeScene,'snow_town');
 });
-test('all 24 newly assigned recipes are gated by earned progression, not merely first-clear at low trial score',()=>{
- const s=save(),assigned=Object.values(c.gearEffects).filter(r=>r.requires?.anyBounty||r.requires?.trialScore||['east_ke_03','north_ke_02'].includes(r.requires?.firstClear));assert.equal(assigned.length,24);
+test('all 27 assigned recipes are gated by earned progression, not merely first-clear at low trial score',()=>{
+ const s=save(),assigned=Object.values(c.gearEffects).filter(r=>r.requires?.anyBounty||r.requires?.trialScore||['east_ke_03','north_ke_02'].includes(r.requires?.firstClear));assert.equal(assigned.length,27);
  for(const r of assigned)assert.equal(gearRecipeUnlocked(s,r),false,r.id);
  for(const id of BOUNTY_ENCOUNTERS){const n={...s,claimedFirstClearRewards:[id]};assert.equal(assigned.filter(r=>gearRecipeUnlocked(n,r)).length,8);}
  for(const trial of ['song_chimera','song_ego','song_calamity']){for(const points of [0,11,12,22]){const n={...s,claimedFirstClearRewards:[trial],unrecordedLedger:{...s.unrecordedLedger,best:{[trial]:points}}};assert.equal(assigned.filter(r=>gearRecipeUnlocked(n,r)).length,points>=12?4:0);}}

@@ -32,10 +32,10 @@ export function battleMaxMp(content,actor){
 // Cache effective HP capacity for legacy consumers of actor.stats.maxHp. The prepared
 // baseline is captured only for units receiving a capacity buff; ordinary Agony is untouched.
 export function syncBattleHpCapacity(content,actor){
- const modifier=statusModifier(content,actor,'maxHp');
- if(actor.hpCapacityBase===undefined&&modifier===0)return;
+ const modifier=statusModifier(content,actor,'maxHp'),gearBonus=actor.moonlightHpBonus??0;
+ if(actor.hpCapacityBase===undefined&&modifier===0&&gearBonus===0)return;
  actor.hpCapacityBase??=actor.stats.maxHp;
- actor.stats.maxHp=Math.max(1,Math.floor(actor.hpCapacityBase*(1+modifier)));
+ actor.stats.maxHp=Math.max(1,Math.floor((actor.hpCapacityBase+gearBonus)*(1+modifier)));
  if(actor.hp!==undefined)actor.hp=Math.min(actor.hp,actor.stats.maxHp);
 }
 export function clampBattleMp(content,actor){syncBattleHpCapacity(content,actor);if(actor.mp!==undefined)actor.mp=Math.max(0,Math.min(actor.mp,battleMaxMp(content,actor)));}

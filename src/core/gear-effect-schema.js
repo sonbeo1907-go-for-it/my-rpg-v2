@@ -3,6 +3,14 @@ const HOOKS={direct_reduction:'before_direct_hit',impact_shield:'after_direct_hi
 export function validGearEffect(recipe,content){
  const e=recipe.effect,ratio=n=>Number.isFinite(n)&&n>0&&n<=1,whole=n=>Number.isSafeInteger(n)&&n>0;
  if(!e)return false;
+ if(['moonlit_recovery','moonlit_protection','moonlit_blessing_damage'].includes(e.type)){
+  if(recipe.cooldownRounds!==0||recipe.hook!==undefined||recipe.condition!==undefined||recipe.oncePerRound!==undefined||recipe.oncePerEncounter!==undefined||recipe.oncePerTeamRound!==undefined)return false;
+  const keys={moonlit_recovery:['type','modifiers','activeStatMultiplier','mpRatio'],moonlit_protection:['type','modifiers','reduction'],moonlit_blessing_damage:['type','modifiers','ratio']}[e.type];
+  if(Object.keys(e).some(k=>!keys.includes(k)))return false;
+  if(e.type==='moonlit_recovery')return JSON.stringify(e.modifiers)===JSON.stringify({maxHp:.12})&&e.activeStatMultiplier===1.5&&e.mpRatio===.08;
+  if(e.type==='moonlit_protection')return JSON.stringify(e.modifiers)===JSON.stringify({attack:.15,magic:.15})&&e.reduction===.15;
+  return JSON.stringify(e.modifiers)===JSON.stringify({attack:.2,magic:.2})&&e.ratio===.2;
+ }
  if(e.type==='critical_chance')return recipe.cooldownRounds===0&&recipe.hook===undefined&&recipe.condition===undefined&&recipe.oncePerRound===undefined&&recipe.oncePerEncounter===undefined&&recipe.oncePerTeamRound===undefined&&['attack','magic'].includes(e.stat)&&e.atStat===150&&e.ratio===.5&&e.modifiers&&Object.keys(e.modifiers).length===1&&e.modifiers[e.stat]===.2&&e.excludedCharacterIds===undefined;
  if(['moonlit_offense','moonlit_vitality'].includes(e.type)){
   if(recipe.cooldownRounds!==0||recipe.hook!==undefined||recipe.condition!==undefined||recipe.oncePerRound!==undefined||recipe.oncePerEncounter!==undefined||recipe.oncePerTeamRound!==undefined)return false;
@@ -44,7 +52,7 @@ export function validGearEffect(recipe,content){
  if(['ally_buff_mp','emergency_heal','healed_mp','ally_weakness_shield'].includes(e.type)&&recipe.oncePerRound!==true)return false;
  return true;
 }
-export function gearEffectTiming(recipe){if(recipe.oncePerTeamRound)return '1 lần / vòng / đội';if(['critical_chance','moonlit_offense','moonlit_vitality','paid_mp_damage','skill_shield_boost','skill_heal_boost','full_hp_offense','low_hp_offense'].includes(recipe.effect?.type))return 'Luôn hoạt động';return ['soul_creation_mp','soul_spend_damage'].includes(recipe.effect?.type)||recipe.hook==='base_stats'?'Luôn hoạt động':recipe.oncePerEncounter?'1 lần / trận':recipe.oncePerRound?'1 lần / vòng':recipe.cooldownRounds?`${recipe.cooldownRounds} vòng`:'Không hồi chiêu';}
+export function gearEffectTiming(recipe){if(recipe.oncePerTeamRound)return '1 lần / vòng / đội';if(['critical_chance','moonlit_offense','moonlit_vitality','moonlit_recovery','moonlit_protection','moonlit_blessing_damage','paid_mp_damage','skill_shield_boost','skill_heal_boost','full_hp_offense','low_hp_offense'].includes(recipe.effect?.type))return 'Luôn hoạt động';return ['soul_creation_mp','soul_spend_damage'].includes(recipe.effect?.type)||recipe.hook==='base_stats'?'Luôn hoạt động':recipe.oncePerEncounter?'1 lần / trận':recipe.oncePerRound?'1 lần / vòng':recipe.cooldownRounds?`${recipe.cooldownRounds} vòng`:'Không hồi chiêu';}
 export function gearRecipeRequirement(content,recipe){
  if(recipe.requires?.anyBounty)return 'Chiến thắng một Truy Nã bất kỳ để mở.';
  if(recipe.requires?.trialScore)return 'Đạt 12 điểm tại '+content.encounters[recipe.requires.trialScore.encounterId].name+' để mở.';
@@ -52,7 +60,7 @@ export function gearRecipeRequirement(content,recipe){
 }
 export function gearRecipeSource(recipe){
  if(recipe.requires?.anyBounty)return '/quests?tab=bounty';
- if(recipe.requires?.trialScore)return '/chronicles/unrecorded/'+recipe.requires.trialScore.encounterId.replace('song_','');
+ if(recipe.requires?.trialScore){const id=recipe.requires.trialScore.encounterId;return id.startsWith('imprisoned_')?'/chronicles/imprisoned/'+id.slice('imprisoned_'.length):'/chronicles/unrecorded/'+id.replace('song_','');}
  const id=recipe.requires?.firstClear;
  return id?'/quests?tab='+(id.startsWith('north_')?'north':id.startsWith('east_')?'east':'bounty')+'&selected='+id:'/stories/epilogue';
 }

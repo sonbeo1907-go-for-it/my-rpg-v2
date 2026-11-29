@@ -13,7 +13,7 @@ export function validT4Gear(gear,content){
   const expected=t4Stats(content,gear.primaryStat,gear.secondaryStat);
   return Object.keys(gear.stats).length===Object.keys(expected).length&&Object.entries(expected).every(([key,n])=>gear.stats[key]===n);
 }
-export function gearRecipeUnlocked(campaign,recipe){return (!recipe.requires?.anyBounty||(campaign.claimedFirstClearRewards??[]).some(id=>BOUNTY_ENCOUNTERS.includes(id)))&&(!recipe.requires?.trialScore||(campaign.unrecordedLedger?.best?.[recipe.requires.trialScore.encounterId]??-1)>=recipe.requires.trialScore.minimum)&& (!recipe.requires?.storyFlag||campaign.storyFlags.includes(recipe.requires.storyFlag))&&(!recipe.requires?.firstClear||campaign.claimedFirstClearRewards.includes(recipe.requires.firstClear));}
+export function gearRecipeUnlocked(campaign,recipe){return (!recipe.requires?.anyBounty||(campaign.claimedFirstClearRewards??[]).some(id=>BOUNTY_ENCOUNTERS.includes(id)))&&(!recipe.requires?.trialScore||(campaign.imprisonedLedger?.best?.[recipe.requires.trialScore.encounterId]??campaign.unrecordedLedger?.best?.[recipe.requires.trialScore.encounterId]??-1)>=recipe.requires.trialScore.minimum)&& (!recipe.requires?.storyFlag||campaign.storyFlags.includes(recipe.requires.storyFlag))&&(!recipe.requires?.firstClear||campaign.claimedFirstClearRewards.includes(recipe.requires.firstClear));}
 export function gearDismantleYield(content,gear){return gear?.effectId?content.gearEffects[gear.effectId].dismantleYield:content.blacksmith.default.dismantleYield[gear?.typeId]??0;}
 export function validateT4Content(content){
  const errors=[],r=content.blacksmith?.default,whole=n=>Number.isSafeInteger(n)&&n>0;

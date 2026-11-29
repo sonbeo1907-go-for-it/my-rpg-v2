@@ -6,9 +6,10 @@ import {GOD_REWARD_TIERS,NAME_FRAMES,godWeeklyState,selectNameFrame} from '../co
 import {godHandBonus} from '../core/imprisoned-god.js';
 
 export function GodTrialRewards({selection,encounterId,now}:{selection:any,encounterId:string,now:Date}){
- const {campaign}=useGame(),state=godWeeklyState(campaign,now),best=state.best[encounterId]??0,total=GOD_REWARD_TIERS.findLast(([points]:number[])=>selection.score>=points)?.[1]??0,amount=Math.max(0,total-state.earned);
+ const {campaign,content}=useGame(),state=godWeeklyState(campaign,now),best=state.best[encounterId]??0,total=GOD_REWARD_TIERS.findLast(([points]:number[])=>selection.score>=points)?.[1]??0,amount=Math.max(0,total-state.earned);
  return <>
   <section className="trial-reward"><h3>Original Prisma tuần này</h3><CurrencyAmount kind="original" amount={amount}/><p>Đã nhận {state.earned}/12 · Chia sẻ giữa các Thần Bị Giam Cầm.</p><p>Chiến thắng từ 30 điểm nhận đủ 12 viên trong tuần. Lần sau chỉ nhận phần thưởng cao hơn chưa lấy.</p><small>Làm mới thứ Hai 00:00 giờ Việt Nam. Không cấp Coin hoặc EXP.</small></section>
+  <section className="trial-milestones"><h3>Công thức trang bị · 12 điểm</h3><p>{Object.values(content.gearEffects).filter((r:any)=>r.requires?.trialScore?.encounterId===encounterId).map((r:any)=>r.name).join(' · ')}</p><small>{best>=12?'Đã mở công thức tại Thợ Rèn.':'Chiến thắng từ 12 điểm để mở cả ba công thức.'}</small></section>
   <section className="trial-milestones"><h3>Huy chương & khung tên</h3><ul className="god-medals">{NAME_FRAMES.map(f=><li key={f.id} data-earned={best>=f.score}><span className={'name-frame name-frame-'+f.id}>{f.name}</span><span>{f.score} điểm{best>=f.score?' · Đã đạt':''}</span></li>)}</ul><small>Mở vĩnh viễn. Chọn khung tên trong Hồ sơ người chơi.</small></section>
   <details><summary>Các mốc thưởng tuần</summary><dl className="trial-reward-tiers">{GOD_REWARD_TIERS.map(([score,n]:number[])=><div key={score}><dt>{score?`Từ ${score} điểm`:'Chiến thắng'}</dt><dd>{n} Original Prisma</dd></div>)}</dl><p>Mỗi mốc là tổng thưởng cả tuần, không phải thưởng cộng thêm.</p></details>
  </>;

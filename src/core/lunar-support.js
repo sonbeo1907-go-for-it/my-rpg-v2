@@ -1,3 +1,4 @@
+import {battleMaxMp,syncBattleHpCapacity} from './stat-values.js';
 import {moonlightCyclePhase} from './moonlight-cycle.js';
 import {isAlive} from './actor-life.js';
 import {damageElements} from './elements.js';
@@ -20,6 +21,8 @@ export function syncLunarAuras(battle){
  }
  for(const actor of battle.actors){
   actor.lunarBaseBonuses={...(flats[actor.team]??{})};actor.lunarModifiers={};
+  const recovery=[...gear(actor,'moonlit_recovery')];
+  if(recovery.length||actor.moonlightHpBonus!==undefined){actor.moonlightHpBonus=actor.moonlightGearActive?recovery.reduce((sum,r)=>sum+(actor.gearConditionalBonuses?.[r.effectGroup]?.maxHp??0),0):0;syncBattleHpCapacity(battle.content,actor);}
   actor.lunarCyclePhase=moonlightCyclePhase(battle,actor.team)?.id??null;
   if(isAlive(actor)&&actor.passive?.type==='moonlight_full_sinner'&&actor.lunarCyclePhase==='full')actor.lunarBaseBonuses.magic=(actor.lunarBaseBonuses.magic??0)+actor.passive.fullMoonBaseMagic;
   for(const owner of battle.actors){const f=field(owner);if(!f||owner.team===actor.team)continue;
@@ -37,7 +40,7 @@ export function lunarOutgoingAmp(battle,source,effect,context){
  // A commanded pulse keeps its independent blessing source; only this cast borrows the commander's gear amp.
  const owner=source.actorKind==='moonlight'&&context?.moonlightCommanderId?battle.actors.find(a=>a.id===context.moonlightCommanderId&&a.team===source.team):source;
  let ratio=0;for(const r of gear(owner,'moonlit_offense'))ratio=Math.max(ratio,r.effect.moonDamageBonus);
- return 1+ratio;
+ return (1+ratio)*(source.actorKind==='moonlight'?lunarBlessingGearMultiplier(battle,source.team):1);
 }
 export function lunarIncomingMultiplier(battle,target,effect){
  if(!damageElements(effect).includes('moon'))return 1;
@@ -89,4 +92,27 @@ export function validateLunarSupport(content){
   if(effect.moonlightAspect!==undefined&&(effect.moonlightAspect!==true||effect.type!=='damage'||effect.scalingStat!=='maxHp'||!Object.values(content.characters).some(a=>Object.values(a.combatModes??{}).some(m=>m.moonlightField?.roundEndAbility===skill.id))))bad(skill.id,'aspect');
  }
  return errors;
+}
+
+// Team auras use the strongest living source; every holder keeps its own prepared stats.
+export function lunarTeamGearGuard(battle,target){
+ if(!target||!anyMoonlight(battle,target.team))return 0;
+ let ratio=0;for(const owner of battle.actors)if(owner.team===target.team&&isAlive(owner))for(const r of gear(owner,'moonlit_protection'))ratio=Math.max(ratio,r.effect.reduction);
+ return ratio;
+}
+export function lunarBlessingGearMultiplier(battle,team){
+ if(!anyMoonlight(battle,team))return 1;
+ let ratio=0;for(const owner of battle.actors)if(owner.team===team&&isAlive(owner))for(const r of gear(owner,'moonlit_blessing_damage'))ratio=Math.max(ratio,r.effect.ratio);
+ return 1+ratio;
+}
+export function lunarGearRoundStart(battle,io){
+ for(const owner of battle.actors){if(!isAlive(owner)||!anyMoonlight(battle,owner.team))continue;
+  for(const r of gear(owner,'moonlit_recovery')){
+   const state=(battle.gearTeamProcRounds??={})[owner.team]??={};if(state[r.effectGroup]===battle.round)continue;
+   state[r.effectGroup]=battle.round;
+   io.emit(battle,{type:'passive',sourceId:owner.id,targetId:owner.id,label:r.name,gearEffectId:r.id});
+   io.write(battle,owner.name+' kích hoạt '+r.name+': hồi 8% MP toàn đội.');
+   for(const ally of battle.actors.filter(a=>a.team===owner.team&&isAlive(a)))io.restore(battle,ally,'mp',Math.ceil(battleMaxMp(battle.content,ally)*r.effect.mpRatio),owner.id);
+  }
+ }
 }
