@@ -144,7 +144,7 @@ test('Expedition yields when its captain falls, with surviving soldiers and a no
   assert.ok(claimBattleReward(s,b,content).claimedFirstClearRewards.includes(hunts[2]));
 });
 
-test('Geogre resists Moon before and during Agony, suppresses Crit, then grows from the remaining capacity and returns to full HP', () => {
+test('Geogre resists Moon before and during Agony, suppresses Crit, then adds growth based on capacity at Agony entry and returns to full HP', () => {
   const b = fight(hunts[4], .01);
   const boss = firstEnemy(b), actor = arthur(b);
   assert.equal(boss.hp,9000);
@@ -159,6 +159,8 @@ test('Geogre resists Moon before and during Agony, suppresses Crit, then grows f
   armAgony(b,boss);
   const started = b.round;
   assert.equal(boss.agonyState.initialMaxHp,9000);
+  const entryMaxHp = boss.agonyState.entryMaxHp;
+  assert.equal(entryMaxHp,8960);
   assert.equal(boss.agonyState.expiresAfterRound,started+2);
   const [normal] = move(b,actor,testHit(b,actor,'earth'),boss);
   assert.equal(normal.maxHpDamage,50);
@@ -169,7 +171,8 @@ test('Geogre resists Moon before and during Agony, suppresses Crit, then grows f
   assert.equal(isInAgony(boss),true);
   nextRound(b);
   assert.equal(isInAgony(boss),false);
-  const grownCapacity = capacity + Math.floor(capacity*.2);
+  assert.equal(capacity,8882);
+  const grownCapacity = capacity + Math.floor(entryMaxHp * .2);
   assert.equal(boss.stats.maxHp,grownCapacity);
   assert.equal(boss.hp,grownCapacity);
 });
@@ -177,7 +180,9 @@ test('Geogre resists Moon before and during Agony, suppresses Crit, then grows f
 test('Geogre gains Max HP on every return up to 150% of original and still dies at zero Max HP', () => {
   const b = fight(hunts[4]), boss = firstEnemy(b), actor = arthur(b);
   for (const maxHp of [10800,12960,13500,13500]) {
+    const entryMaxHp = boss.stats.maxHp;
     armAgony(b,boss);
+    assert.equal(boss.agonyState.entryMaxHp,entryMaxHp);
     nextRound(b); nextRound(b); nextRound(b);
     assert.equal(boss.stats.maxHp,maxHp);
     assert.equal(boss.hp,maxHp);

@@ -90,7 +90,7 @@ export function northernHuntData(skill, unit, quest) {
     unit('north_geogre', 'Geogre — Người Giữ Đèn Huyền Thoại', 'dark', 1743, 29, 18, 30, 29, 18, [],
       ['north.geogre_lunge', ...GEOGRE_ARTS], {
         ...ordinaryRevenant, northMechanic: 'geogre', controlImmunities: stunImmune, ...rotation('geogre_lunge'),
-        passive: { type: 'agony_revenant', name: 'Ca Gác Sau Cùng', description: 'Oán Hận kéo dài ba vòng. Chống Nguyệt, chặn Bạo Kích và giảm thêm sát thương thường khi Oán Hận. Khi trở lại, tăng 20% HP tối đa còn lại, tối đa 150% HP đầu trận, rồi hồi đầy. Chúc Phúc đang hoạt động ngăn các chiêu Oán Hận.' },
+        passive: { type: 'agony_revenant', name: 'Ca Gác Sau Cùng', description: 'Oán Hận kéo dài ba vòng. Chống Nguyệt, chặn Bạo Kích và giảm thêm sát thương thường khi Oán Hận. Khi trở lại, cộng thêm 20% HP tối đa lúc vào Oán Hận, giới hạn ở 150% HP đầu trận, rồi hồi đầy. Chúc Phúc đang hoạt động ngăn các chiêu Oán Hận.' },
         agony: { ...ordinaryRevenant.agony, roundsAfterTrigger: 2, returnMaxHpGrowth: .2, maxHpCapRatio: 1.5 },
       }),
   ];
@@ -120,7 +120,7 @@ export function northernHuntData(skill, unit, quest) {
       [['north_rite_keeper', 'north_rite_guard', 'north_rite_guard']],
       { victoryLog: 'Shashthi dừng cuộc ẩu đả và giải thích vì sao lối lên đền phải được giữ yên đêm nay.' }),
     hunt(5, 'Một Bó Hoa Cho Geogre',
-      'Flynn mang hoa đến mộ Geogre. Ngọn đèn của người lính già sáng lại sau hàng bia. Geogre chống sát thương Nguyệt. Khi thoát Oán Hận, ông tăng 20% HP tối đa còn lại rồi hồi đầy, tối đa 150% HP đầu trận. Chúc Phúc đang hoạt động kìm những chiêu nguy hiểm của ông.',
+      'Flynn mang hoa đến mộ Geogre. Ngọn đèn của người lính già sáng lại sau hàng bia. Geogre chống sát thương Nguyệt. Khi thoát Oán Hận, ông cộng thêm 20% HP tối đa lúc vào trạng thái, giới hạn ở 150% HP đầu trận, rồi hồi đầy. Chúc Phúc đang hoạt động kìm những chiêu nguy hiểm của ông.',
       [['north_geogre']], { victoryLog: 'Flynn đặt lại bó hoa bên bia đá. Lần này, ngọn đèn bên mộ tắt hẳn.' }),
   ];
   return { abilities, enemies, encounters };

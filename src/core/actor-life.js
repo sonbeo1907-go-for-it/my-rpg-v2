@@ -34,7 +34,14 @@ export function applyLifeDamage(battle,target,amount,{element,elements=[],health
  if(activeStatuses(target).some(s=>battle.content.statuses[s.id]?.preventDeath))healthFloor=Math.max(healthFloor,1);
  result.hpLost=Math.min(Math.max(0,target.hp-healthFloor),amount);target.hp-=result.hpLost;
  if(target.hp===0&&target.stats.maxHp>0&&target.group==='agony'&&target.agony){
-  const previous=target.agonyState;target.agonyState={active:true,expiresAfterRound:battle.round+target.agony.roundsAfterTrigger,initialMaxHp:previous?.initialMaxHp??target.stats.maxHp,cycles:(previous?.cycles??0)+1};
+  const previous = target.agonyState;
+  target.agonyState = {
+    active: true,
+    expiresAfterRound: battle.round + target.agony.roundsAfterTrigger,
+    initialMaxHp: previous?.initialMaxHp ?? target.stats.maxHp,
+    entryMaxHp: target.stats.maxHp,
+    cycles: (previous?.cycles ?? 0) + 1,
+  };
   // Losing an old shield is a state change, never a shield-break proc.
   target.shield=0;target.shieldSourceId=null;delete target.shieldExpiresAfterRound;
   result.entered=true;io?.write(battle,target.name+' hóa Oán Hận đến hết vòng '+target.agonyState.expiresAfterRound+'.');
@@ -48,7 +55,8 @@ export function expireAgony(battle,io){
   const growth = actor.agony.returnMaxHpGrowth;
   if (growth !== undefined) {
     const cap = Math.floor(actor.agonyState.initialMaxHp * actor.agony.maxHpCapRatio);
-    actor.stats.maxHp = Math.min(cap, actor.stats.maxHp + Math.floor(actor.stats.maxHp * growth));
+    const maxHpGain = Math.floor(actor.agonyState.entryMaxHp * growth);
+    actor.stats.maxHp = Math.min(cap, actor.stats.maxHp + maxHpGain);
     if (actor.baseStats?.maxHp !== undefined) actor.baseStats.maxHp = actor.stats.maxHp;
   }
   actor.hp = actor.stats.maxHp;
