@@ -5,6 +5,7 @@ import { loadContent } from '../scripts/load-content.mjs';
 import { createCampaign, completeStoryEvent } from '../src/core/progression.js';
 import { createBattle, getActor, activeActor, executeAction, executeEnemyTurn, abilityAvailability, targetsFor } from '../src/core/battle.js';
 import { seededRandom } from '../src/core/random.js';
+import { eligibleSecondaryAlly } from '../src/core/witch-cycle.js';
 
 const content = await loadContent();
 function setup(party, random = () => 0.99) {
@@ -166,7 +167,8 @@ test('every character can complete a deterministic headless battle without inval
       const skill = skills[turnNumber % skills.length];
       const abilityId = skill?.id ?? '$attack';
       const target = skill ? targetsFor(battle, actor, skill)[0] : battle.actors.find(target => target.team === 'enemy' && target.hp > 0);
-      executeAction(battle, { actorId: actor.id, abilityId, targetId: target?.id, ...(skill?.effects.some(effect=>effect.type==='edit_formula') ? {formulaEdit:defaultFormulaEdit(actor.formulaField)} : {}) });
+      const allyTarget = skill?.secondaryAllyTarget ? battle.actors.find(ally => eligibleSecondaryAlly(actor, ally, skill)) : undefined;
+      executeAction(battle, { actorId: actor.id, abilityId, targetId: target?.id, allyTargetId: allyTarget?.id, ...(skill?.effects.some(effect=>effect.type==='edit_formula') ? {formulaEdit:defaultFormulaEdit(actor.formulaField)} : {}) });
       for (const member of battle.actors) {
         assert.ok(Number.isFinite(member.hp) && member.hp >= 0 && member.hp <= member.stats.maxHp, `${id}: HP`);
         assert.ok(Number.isFinite(member.mp) && member.mp >= 0 && member.mp <= member.stats.maxMp, `${id}: MP`);

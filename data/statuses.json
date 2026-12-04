@@ -2372,5 +2372,34 @@
     "kind": "buff",
     "durationClock": "main_turn",
     "description": "DEF và RES căn bản tăng theo MAG của Thân tại lúc ban sức mạnh."
+  },
+  {
+    "id": "robina_encore",
+    "name": "Khúc Hát Dành Riêng",
+    "kind": "buff",
+    "persistent": true,
+    "damageUses": 3,
+    "modifiers": {
+      "damageBonus": 0.4
+    }
+  },
+  {
+    "id": "robina_stage_guard",
+    "name": "Màn Nhung Che Chở",
+    "kind": "buff",
+    "durationClock": "round",
+    "modifiers": {
+      "damageReduction": 0.1
+    }
+  },
+  {
+    "id": "hildegard_gale",
+    "name": "Gió Ép Chiến Tuyến",
+    "kind": "debuff",
+    "durationClock": "main_turn",
+    "modifiers": {
+      "attack": -0.4,
+      "magic": -0.4
+    }
   }
 ]

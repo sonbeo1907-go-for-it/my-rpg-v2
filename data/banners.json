@@ -123,7 +123,9 @@
       "enciodes",
       "nicole",
       "maria",
-      "clara"
+      "clara",
+      "robina",
+      "hildegard"
     ],
     "gearRates": [
       {
@@ -412,6 +414,14 @@
         {
           "id": "clara",
           "from": "2026-11-28"
+        },
+        {
+          "id": "robina",
+          "from": "2026-12-04"
+        },
+        {
+          "id": "hildegard",
+          "from": "2026-12-04"
         }
       ]
     }

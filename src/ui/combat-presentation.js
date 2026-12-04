@@ -1,3 +1,4 @@
+import {eligibleSecondaryAlly} from '../core/witch-cycle.js';
 import {rankedSupportFollowup} from '../core/support-charge.js';
 import {flatMagicSkillTotal,magicalSkillHitCount} from '../core/performance-stage.js';
 import {primaryDamageEffect} from '../core/combat-math.js';
@@ -33,9 +34,12 @@ export function resolveCombatTargets(battle, actor, skill, selection = {}) {
   const legal = actor && skill && !battle.outcome ? targetsFor(battle, actor, skill) : [];
   // Taunt restricts single-target enemy selection. AoE keeps the chosen anchor.
   if (skill?.target === 'enemy' && legal.length && !legal.some(item => item.id === enemyId)) enemyId = legal[0].id;
-  const allyId = skill?.target === 'self' && actor?.team === 'party' ? actor.id : skill?.target==='adjacent_allies' && !legal.some(item=>item.id===rememberedAlly) ? legal[0]?.id??rememberedAlly : rememberedAlly;
+  const secondaryAllies=skill?.secondaryAllyTarget?allies.filter(item=>eligibleSecondaryAlly(actor,item,skill)):[];
+  const allyId = skill?.secondaryAllyTarget
+    ? secondaryAllies.find(item=>item.id===rememberedAlly)?.id??secondaryAllies[0]?.id??''
+    : skill?.target === 'self' && actor?.team === 'party' ? actor.id : skill?.target==='adjacent_allies' && !legal.some(item=>item.id===rememberedAlly) ? legal[0]?.id??rememberedAlly : rememberedAlly;
   const targetId = skill?.target === 'self' ? actor?.id ?? '' : ['ally', 'all_allies', 'adjacent_allies'].includes(skill?.target) ? allyId : enemyId;
-  return { allyId, rememberedAlly, enemyId, targetId, legalIds: legal.map(item => item.id), affectedIds: actor && skill ? selectedTargets(battle,actor,skill,targetId).map(item=>item.id) : [] };
+  return { allyId, rememberedAlly, enemyId, targetId, secondaryAllyIds: secondaryAllies.map(item=>item.id), legalIds: legal.map(item => item.id), affectedIds: actor && skill ? selectedTargets(battle,actor,skill,targetId).map(item=>item.id) : [] };
 }
 export function liveSkillChoices(skill, actor, target, battle) {
   const cost = resourceCost(skill,actor);

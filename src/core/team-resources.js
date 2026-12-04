@@ -58,6 +58,7 @@ export function changeTeamResource(battle,actor,id,amount,io){
   const baseStatModifiers=p.baseStatPerStack?Object.fromEntries(Object.entries(p.baseStatPerStack).map(([key,n])=>[key,n*nextStacks])):undefined;
   io.announce(battle,owner,owner.id);io.status(battle,owner,p.statusId,p.duration,owner.id,{stacks:created||spent,baseStatModifiers});
  }
+ if(created)io.onCreated?.(battle,actor,id);
  io.checkModes?.(battle,actor.team);
  return event;
 }

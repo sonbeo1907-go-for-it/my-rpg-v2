@@ -13,7 +13,7 @@ function exclusive(party,characterId,templateId){const c=structuredClone(content
 
 test('the two soul gear recipes and two new trấn validate',()=>{
  assert.deepEqual(validateContent(content),[]);
- assert.equal(Object.keys(content.gearEffects).length,46);
+ assert.equal(content.gearEffects.soul_wellspring.effect.ratio,.06);
  assert.equal(content.gearEffects.soul_wellspring.effect.type,'soul_creation_mp');
  assert.match(content.gearEffects.soul_wellspring.description,/trực tiếp tạo Hồn Kiếm bằng hiệu ứng kỹ năng/);
  assert.equal(content.gearEffects.soul_forge_sigil.effect.type,'soul_spend_damage');
@@ -33,7 +33,7 @@ test('soul gear applies max MP and ATK/MAG plus the creation and spend triggers'
  const {b}=fixture(['amiya','tsukiha','kaguya','shion']);const ow=getActor(b,'amiya');attach(b,'amiya','soul_wellspring');
  for(const ally of b.actors.filter(x=>x.team==='party'))ally.mp=0;ow.mp=100;
  act(b,'amiya','amiya.offering');
- for(const ally of b.actors.filter(x=>x.team==='party'))assert.ok(ally.mp>=Math.ceil(ally.stats.maxMp*.03),ally.name+' nhận 3% MP');
+ for(const ally of b.actors.filter(x=>x.team==='party'))assert.ok(ally.mp>=Math.ceil(ally.stats.maxMp*.06),ally.name+' nhận 6% MP');
 });
 
 test('soul spend damage scales with the number of Hồn Kiếm spent',()=>{

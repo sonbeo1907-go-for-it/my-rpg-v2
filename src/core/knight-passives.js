@@ -1,3 +1,4 @@
+import {syncCriticalSupportAuras} from './critical-support.js';
 import {syncMpDiscountAuras} from './merchant-support.js';
 import {syncLampkeeperAuras} from './lampkeeper.js';
 import {syncLunarAuras} from './lunar-support.js';
@@ -23,6 +24,7 @@ export function syncTeamStatAuras(battle){
  }
  for(const actor of battle.actors)actor.teamAuraModifiers={...(teams[actor.team]??{})};
  syncShieldGuardAuras(battle);
+ syncCriticalSupportAuras(battle);
 }
 export function selfBuffOffense(content,actor){
  const p=actor.passive;if(p?.type!=='self_buff_offense')return {damage:0,penetration:0};

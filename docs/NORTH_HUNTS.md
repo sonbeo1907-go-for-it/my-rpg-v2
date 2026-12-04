@@ -23,6 +23,17 @@ Thắng **Lời Thề Dưới Gió Bắc** sau KE2 với Arthur trong đội đ�
 - Khi ở Oán Hận và phe người chơi chưa có Chúc Phúc, Geogre cộng 50% ATK và có bốn kỹ năng riêng. Đầu Vòng Chính, sau hiệu ứng đầu vòng và giảm hồi chiêu, chọn và báo trước một chiêu Oán Hận. Geogre dùng đúng chiêu đó trong lượt của ông ở cùng vòng. Vào Oán Hận giữa vòng thì bắt đầu lên lịch từ vòng kế tiếp. Nếu đối phương gọi Chúc Phúc trước lượt Geogre, chiêu được thay bằng đòn thường. Hồi Chuông tối đa một lần mỗi đợt và chỉ Choáng một lượt chính. Đổi Ca giảm 1 CD phe Geogre, bỏ qua Hồi Chuông và chính nó. Kích Gác Mộ đạt 98% ATK. Hai đòn phụ gây sát thương diện rộng dùng 45% và 50% ATK.
 - Các trạng thái riêng nằm trên actor và được clone cho forecast. Không đổi save. Chúc Phúc cùng phe người chơi được kiểm tra trực tiếp lúc tính sức đánh hoặc kiểm tra quyền dùng. Phần thưởng ghi sau lần thắng kết thúc, dùng cùng biên nhận hiện có.
 
+### Công thức Gear IV từ KE-3
+
+Hoàn thành Lời Thề Dưới Gió Bắc mở 28 công thức tại Thợ Rèn. Hồ sơ đã thắng KE-3 có thể rèn ngay. Mỗi món dùng chi phí công thức đặc biệt, 3.200 Vụn Prisma, 18.000 Coin và một Gear III.
+
+- Trâm Lửa Bếp cộng 25% HP. Đầu Vòng Chính, cả phe nhận lượng hồi từ người mang cho số HP hồi cao nhất. Hồi chiêu 1 vòng.
+- Lưỡi Gươm Bọc Sương cộng 15% ATK/MAG, nâng thành 30% khi có khiên. Nanh Sói Lì Đòn và Mảnh Sương Tĩnh Lặng đổi 50 điểm phần trăm tỷ lệ Bạo Kích lấy 16 ATK hoặc MAG căn bản.
+- Bốn Ấn Khiên cấp buff 30% DEF, RES, ATK hoặc MAG trước khi kỹ năng tạo khiên tính chỉ số. Buff có thời hạn 3 lượt chính và dùng lại làm mới. Có thể đeo các Ấn Khiên khác nhau để lấy buff khác nhau, còn hệ số khiên của dòng ấn chỉ tính +30% một lần.
+- Giáp Gác Cổng Linh Kiếm cộng 25% DEF/RES. Mỗi khi người mang tạo Hồn Kiếm, kể cả khi tràn trần tài nguyên, nhận Khiêu Khích và tăng mức cộng thành 50% trong 3 lượt chính. Giếng Hồn Kiếm giữ điều kiện tạo trực tiếp bằng kỹ năng, nay hồi 6% MP.
+- Nanh và Ngọc Bạo Kích có biến thể ATK hoặc MAG căn bản +5 cho Thường, Hỏa, Thủy, Thổ, Phong, Lôi, Quang, Ám và Hồn Kiếm. Mỗi món khớp một nguyên tố của hit cộng 20 điểm phần trăm sát thương Bạo Kích. Tổng sát thương Bạo Kích vẫn chặn ở 200%.
+- Đồng Xu Gió Bắc cấp +5 ATK/MAG căn bản. Đánh thường hoặc kỹ năng chủ động gây sát thương lên HP hoặc khiên của địch sẽ tung một lần cho phe mỗi vòng. Ưu tiên địch chính còn sống, rồi tới địch đầu tiên còn sống đã trúng. Kết quả 45% xóa 1 buff, 45% giảm ATK/MAG 20% trong 2 lượt chính, 10% cả hai. Vòng Phụ dùng chung lượt kích với Vòng Chính.
+
 ### Kiểm thử sát thương Lv50
 
 Đội thử gồm Arthur, Iris, Elaine và Garrek Lv50, chưa có trang bị hoặc điểm phân bổ. HP thấp nhất là 135. Các số dưới đây là HP mất cao nhất trên một thành viên sau từng chiêu, ở ba mức Khiên.

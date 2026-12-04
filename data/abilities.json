@@ -15210,5 +15210,186 @@
     "skillLineId": "protomut.judgment",
     "rankable": false,
     "fixedReason": "Cơ chế siêu trùm Protomut theo điều kiện thử thách."
+  },
+  {
+    "id": "robina.encore",
+    "name": "Khúc Hát Dành Riêng",
+    "description": "Một đồng đội được khuếch đại 40% sát thương trong 3 hành động gây sát thương.",
+    "target": "ally",
+    "cost": {
+      "mp": 8
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "status",
+        "status": "robina_encore"
+      }
+    ],
+    "skillLineId": "robina.encore",
+    "growthProfile": "output_buff_mp",
+    "growthGroups": [
+      "output_buff_mp"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "robina.key",
+    "name": "Đổi Tông Theo Bạn",
+    "description": "Chọn một đồng đội và một địch. Gắn 2 Sơ Hở lên địch theo hệ cơ bản của người đã chọn.",
+    "target": "enemy",
+    "cost": {
+      "mp": 10
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "selected_ally_exposure",
+        "stacks": 2
+      }
+    ],
+    "skillLineId": "robina.key",
+    "growthProfile": "fixed",
+    "growthGroups": [],
+    "rankable": false,
+    "fixedReason": "Hiệu ứng và thời hạn cố định.",
+    "secondaryAllyTarget": true,
+    "secondaryAllyElements": [
+      "plain",
+      "fire",
+      "water",
+      "earth",
+      "wind",
+      "thunder",
+      "light",
+      "dark"
+    ]
+  },
+  {
+    "id": "robina.stage",
+    "name": "Sân Khấu Rực Đèn",
+    "description": "Dựng sân khấu trong 5 vòng. Toàn đội nhận +12 ATK/MAG căn bản và Bạo Kích theo ATK/MAG. Đầu vòng hồi HP theo 20% HP tối đa của Robina và giảm 10% sát thương nhận đến hết vòng.",
+    "target": "self",
+    "cost": {
+      "mp": 18
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "enter_mode",
+        "mode": "capital_stage"
+      }
+    ],
+    "skillLineId": "robina.stage",
+    "growthProfile": "fixed",
+    "growthGroups": [],
+    "rankable": false,
+    "fixedReason": "Hiệu ứng và thời hạn cố định."
+  },
+  {
+    "id": "robina.refrain",
+    "name": "Khúc Nhắc Đầu Vòng",
+    "description": "Hồi HP toàn đội theo HP tối đa của Robina và giảm sát thương nhận trong vòng này.",
+    "target": "all_allies",
+    "activation": "passive",
+    "effects": [
+      {
+        "type": "heal",
+        "scalingStat": "maxHp",
+        "multiplier": 0.2
+      },
+      {
+        "type": "status",
+        "status": "robina_stage_guard",
+        "duration": 1
+      }
+    ],
+    "skillLineId": "robina.refrain",
+    "growthProfile": "fixed",
+    "growthGroups": [],
+    "rankable": false,
+    "fixedReason": "Hiệu ứng đầu vòng của Sân Khấu Rực Đèn."
+  },
+  {
+    "id": "hildegard.vanguard",
+    "name": "Khiên Mở Đường",
+    "description": "Tạo khiên cho bản thân bằng 150% ATK và nhận Lượt Thêm.",
+    "target": "self",
+    "cost": {
+      "mp": 15
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "shield",
+        "scalingStat": "attack",
+        "multiplier": 1.5
+      },
+      {
+        "type": "grant_extra_turn"
+      }
+    ],
+    "skillLineId": "hildegard.vanguard",
+    "growthProfile": "shield",
+    "growthGroups": [
+      "shield"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "hildegard.gale",
+    "name": "Gió Ép Chiến Tuyến",
+    "description": "Giảm ATK và MAG của toàn bộ địch 40% trong 2 lượt chính.",
+    "target": "all_enemies",
+    "cost": {
+      "mp": 10
+    },
+    "cooldown": 4,
+    "effects": [
+      {
+        "type": "status",
+        "status": "hildegard_gale",
+        "duration": 2
+      }
+    ],
+    "skillLineId": "hildegard.gale",
+    "growthProfile": "fixed",
+    "growthGroups": [],
+    "rankable": false,
+    "fixedReason": "Hiệu ứng và thời hạn cố định."
+  },
+  {
+    "id": "hildegard.breakthrough",
+    "name": "Phong Kích Phá Trận",
+    "description": "Gây sát thương vật lí Phong diện rộng. Có thể gây Choáng một lượt, tỷ lệ tăng theo ATK động và đạt 80% ở 160 ATK.",
+    "target": "all_enemies",
+    "cost": {
+      "mp": 15
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "wind",
+        "multiplier": 4.2,
+        "onHitStatus": {
+          "status": "stunned",
+          "duration": 1,
+          "chanceScaling": {
+            "stat": "attack",
+            "basis": "dynamic",
+            "at": 160,
+            "cap": 0.8
+          }
+        }
+      }
+    ],
+    "skillLineId": "hildegard.breakthrough",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
   }
 ]

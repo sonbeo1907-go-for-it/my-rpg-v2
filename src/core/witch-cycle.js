@@ -16,6 +16,9 @@ export function cycleAbility(battle,actor,ability){
  return selected;
 }
 export function chosenAlly(battle,actor,id){return battle.actors.find(a=>a.id===id&&a.team===actor.team&&isAlive(a));}
+export function eligibleSecondaryAlly(actor,ally,skill) {
+ return Boolean(actor&&ally&&ally.team===actor.team&&isAlive(ally)&&(!skill.secondaryAllyElements||skill.secondaryAllyElements.includes(ally.element)));
+}
 export function extendBeneficial(battle,source,target,turns,io){
  const extended=[];
  for(const s of target.statuses){const d=battle.content.statuses[s.id];
@@ -35,8 +38,11 @@ export function validateWitchCycle(content){
   if(a.requiresMoonlightPhase!==undefined&&(a.requiresMoonlightPhase!=='full'||!a.effects.some(e=>e.type==='command_moonlight'&&e.blessingId==='chaotic_eclipse')))errors.push(a.id+': invalid required moon phase');
   if(a.moonlightFullAbility){const f=content.abilities[a.moonlightFullAbility];if(!f||f.id===a.id||f.moonlightFullAbility||f.target!==a.target||f.skillLineId!==a.skillLineId||f.cost?.mp!==a.cost?.mp||f.cooldown!==a.cooldown||!a.rankable||!f.rankable)errors.push(a.id+': invalid moonlight full variant');}
   if(a.moonlightWaningDouble!==undefined&&(a.moonlightWaningDouble!==true||a.target!=='all_allies'||!a.effects.some(e=>e.targetMaxHpRatio)))errors.push(a.id+': invalid waning restoration');
-  if(a.secondaryAllyTarget!==undefined&&(a.secondaryAllyTarget!==true||a.target!=='enemy'||!a.effects.some(e=>e.to==='selected_ally')))errors.push(a.id+': invalid second target');
-  for(const e of a.effects){if(e.to==='selected_ally'&&(!a.secondaryAllyTarget||e.type!=='status'||content.statuses[e.status]?.kind!=='buff'))errors.push(a.id+': invalid chosen ally effect');
+  if(a.secondaryAllyTarget!==undefined&&(a.secondaryAllyTarget!==true||a.target!=='enemy'||!a.effects.some(e=>e.to==='selected_ally'||e.type==='selected_ally_exposure')))errors.push(a.id+': invalid second target');
+  if(a.secondaryAllyElements!==undefined&&(!a.secondaryAllyTarget||!Array.isArray(a.secondaryAllyElements)||!a.secondaryAllyElements.length||new Set(a.secondaryAllyElements).size!==a.secondaryAllyElements.length||a.secondaryAllyElements.some(e=>!['plain','fire','water','earth','wind','thunder','light','dark'].includes(e))))errors.push(a.id+': invalid second-target elements');
+  for(const e of a.effects){
+   if(e.type==='selected_ally_exposure'&&(!a.secondaryAllyTarget||!a.secondaryAllyElements?.every(element=>content.statuses['exposure_'+element]?.exposedElement===element)||!Number.isInteger(e.stacks)||e.stacks<1||e.stacks>3))errors.push(a.id+': invalid second-target exposure');
+   if(e.to==='selected_ally'&&(!a.secondaryAllyTarget||e.type!=='status'||content.statuses[e.status]?.kind!=='buff'))errors.push(a.id+': invalid chosen ally effect');
    if(e.recipientElements!==undefined&&(!Array.isArray(e.recipientElements)||!e.recipientElements.length||e.recipientElements.some(x=>!['water','fire'].includes(x))||e.to!=='all_allies'||e.type!=='status'))errors.push(a.id+': invalid recipient elements');
    if(e.targetMaxHpRatio!==undefined&&(e.type!=='heal'||!Number.isFinite(e.targetMaxHpRatio)||e.targetMaxHpRatio<=0||e.targetMaxHpRatio>1||e.multiplier!==undefined||e.flat!==undefined))errors.push(a.id+': invalid target HP heal');
    if(e.type==='extend_buffs'&&(!Number.isInteger(e.turns)||e.turns<1||e.turns>3||a.target!=='all_allies'))errors.push(a.id+': invalid buff extension');

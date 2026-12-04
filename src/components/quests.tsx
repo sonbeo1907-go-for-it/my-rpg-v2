@@ -6,7 +6,7 @@ import {levelScaledEnemyStats} from "../core/enemy-scaling.js";
 import Link from "next/link";
 import {WideTabs} from "./wide-tabs";
 import {XpCapWarning} from "./dungeon-rewards";
-import {firstClearRewardLabel} from "../core/first-clear-labels.js";
+import {firstClearRewardLabel,summarizeGearRecipeRewards} from "../core/first-clear-labels.js";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useGame } from "../runtime/game-context";
@@ -20,9 +20,9 @@ import { encounterTier, victoryCoinReward } from "../core/economy.js";
 import { QuestLayout, QuestIllustration } from "./quest-layout";
 import { questCatalog, questCategory, SINISTER_UNLOCK_FLAG, bountyUnlocked, eastSuperUnlocked } from "../core/quest-catalog.js";
 export function rewardNames(content: any, encounter: any) {
-  return (encounter.firstClearRewards ?? [])
+  return summarizeGearRecipeRewards(encounter.firstClearRewards)
     .map((reward: any) =>
-      ["currency","exclusive_recipe"].includes(reward.type)?firstClearRewardLabel(content,reward):reward.type === "gear_recipe" ? `Công thức ${content.gearEffects[reward.recipeId].name}` : reward.type === "upgrade"
+      ["currency","exclusive_recipe","gear_recipe_batch"].includes(reward.type)?firstClearRewardLabel(content,reward):reward.type === "gear_recipe" ? `Công thức ${content.gearEffects[reward.recipeId].name}` : reward.type === "upgrade"
         ? content.upgrades[reward.upgradeId].name
         : reward.type === "exclusive" ? `${content.exclusiveGear[reward.templateId].name} (${(STAT_LABELS as any)[content.exclusiveGear[reward.templateId].source.statKey]} +${content.exclusiveGear[reward.templateId].source.statValue})`
         : `${reward.type === "duplicate" ? "Bản trùng " : ""}${content.characters[reward.characterId].name}`,

@@ -13,6 +13,7 @@ import {emptyChronicleState,normalizeChronicleState} from './chronicle-state.js'
 import {applySpecialLoadout} from './exclusive-loadout.js';
 import {validateCharacterSkillRanks,skillRules} from './skill-rules.js';
 import {normalizeLevelState,allocationBonuses,levelCap} from './leveling.js';
+import {gearItemStatBonuses} from './gear-rules.js';
 import {normalizeTrainingCharges} from './training-charges.js';
 import {exclusiveStatModifiers} from './exclusive-hooks.js';
 import {emptyShopDaily,normalizeShopDaily} from './shop-daily.js';
@@ -111,7 +112,7 @@ export function resolveCharacter(content, campaign, characterId) {
     character.equippedGearIds = gear.map((item) => item.id);
     character.gearBonuses = {};
     for (const item of gear)
-      for (const [key, amount] of Object.entries(item.stats))
+      for (const [key, amount] of Object.entries(gearItemStatBonuses(content,item)))
         character.gearBonuses[key] = (character.gearBonuses[key] ?? 0) + amount;
     for (const [key, amount] of Object.entries(character.gearBonuses))
       character.stats[key] += amount;

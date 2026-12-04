@@ -20,7 +20,28 @@ const regain=(b,a,amount,io)=>{const before=a.mp;io.restore(b,a,'mp',amount,a.id
 
 export function initializeGearEncounter(b,preserve=false){for(const a of b.actors){if(!preserve||a.gearEncounterId!==b.encounterId){a.gearEncounterId=b.encounterId;a.gearEffectEncounterUses={};}}}
 
+function activateTeamGear(b,actor,recipe,io,targetId){
+ ((b.gearTeamProcRounds??={})[actor.team]??={})[recipe.effectGroup]=b.round;
+ activated(b,actor,recipe,io,targetId);
+}
+
+function restoreTeamHpAtRoundStart(b,io){
+ const winners=new Map();
+ for (const actor of b.actors) for(const recipe of recipes(actor,'round_team_heal')){
+   if(!ready(b,actor,recipe)||b.gearTeamProcRounds?.[actor.team]?.[recipe.effectGroup]===b.round)continue;
+   const amount=Math.ceil(actor.stats.maxHp*recipe.effect.ratio);
+   if(amount>(winners.get(actor.team)?.amount??0))winners.set(actor.team,{actor,recipe,amount});
+ }
+ for(const {actor,recipe,amount} of winners.values()){
+   const allies=b.actors.filter(ally=>ally.team===actor.team&&alive(ally)&&(ally.hp<ally.stats.maxHp||lifeDebt(ally)>0));
+   if(!allies.length)continue;
+   activateTeamGear(b,actor,recipe,io);
+   for(const ally of allies)io.heal(b,ally,amount,actor.id,recipe.name);
+ }
+}
+
 export function activateRoundGear(b,io){
+ restoreTeamHpAtRoundStart(b,io);
  for(const a of b.actors){if(!alive(a))continue;const seen=new Set();for(const r of a.gearEffects??[]){
   if(r.hook&&r.hook!=='round_start'||seen.has(r.effectGroup)||!ready(b,a,r))continue;seen.add(r.effectGroup);
   const statuses=activeStatuses(a).filter(s=>(s.remaining==null||s.remaining>0)&&(s.stacks??1)>0);
@@ -81,9 +102,32 @@ export function gearSkillHealed(b,source,target,amount,ctx,io){
  if(source.id===target.id||source.team!==target.team)return;
  for(const r of recipes(target,'healed_mp'))if(ready(b,target,r)&&target.mp<battleMaxMp(b.content,target)){activated(b,target,r,io);regain(b,target,r.effect.amount,io);}
 }
+export function prepareGearShielding(b,actor,ctx,io){
+ if(!activeSkill(ctx)||!ctx.skill.effects.some(effect=>effect.type==='shield'))return;
+ for(const recipe of recipes(actor,'shield_precast')){
+   if(!ready(b,actor,recipe))continue;
+   const {status,duration}=recipe.effect;
+   io.status(b,actor,status,duration,actor.id);
+   activated(b,actor,recipe,io);
+ }
+}
+
+export function previewGearShieldCaster(actor,skill,content){
+ if(!skill?.id||skill.id.startsWith('$')||skill.activation==='passive')return actor;
+ const sealed=(actor.statuses??[]).reduce((count,status)=>count+(content?.statuses?.[status.id]?.buffRejection&&(status.remaining==null||status.remaining>0)?status.charges??1:0),0);
+ const prepared=[...recipes(actor,'shield_precast')].slice(sealed);
+ if(!prepared.length)return actor;
+ const statuses=(actor.statuses??[]).filter(status=>!prepared.some(recipe=>recipe.effect.status===status.id));
+ for(const {effect} of prepared){
+  statuses.push({id:effect.status,sourceId:actor.id,remaining:effect.duration,stacks:1});
+ }
+ return {...actor,statuses};
+}
+
 export function gearSupportMultiplier(actor,type,skill){
  if(!skill?.id||skill.id.startsWith('$')||skill.activation==='passive')return 1;
- return 1+Math.max(0,...[...recipes(actor,type==='shield'?'skill_shield_boost':'skill_heal_boost')].map(r=>r.effect.ratio));
+ const ratio=key=>Math.max(0,...[...recipes(actor,key)].map(r=>r.effect.ratio));
+ return type==='shield' ? 1+ratio('skill_shield_boost')+ratio('shield_precast') : 1+ratio('skill_heal_boost');
 }
 export function gearAfterAction(b,actor,skill,io,mpBefore=actor.mp){
  if(skill.id!=='$defend')return;
@@ -108,8 +152,33 @@ export function gearSwordSoulCreated(b,actor,amount,io){
  }
 }
 
+export function gearSoulVigil(b,actor,resource,io){
+ if(resource!=='sword_soul'||!alive(actor))return;
+ for(const recipe of recipes(actor,'soul_creation_guard')){
+  if(ready(b,actor,recipe)&&io.status(b,actor,recipe.effect.status,recipe.effect.duration,actor.id))activated(b,actor,recipe,io);
+ }
+}
+
+function rollTeamAttackGear(b,actor,ctx,io){
+ if(ctx.reaction||ctx.automatic||(!activeSkill(ctx)&&ctx.skillId!=='$attack'))return;
+ const hits=ctx.gearImpacts??[];
+ const target=hits.find(hit=>hit.target.id===ctx.primaryTargetId&&alive(hit.target))?.target
+   ??hits.find(hit=>alive(hit.target))?.target;
+ if(!target)return;
+ for(const recipe of recipes(actor,'attack_team_ruse')){
+  if(!ready(b,actor,recipe)||b.gearTeamProcRounds?.[actor.team]?.[recipe.effectGroup]===b.round)continue;
+  const effect=recipe.effect,roll=b.random(),both=roll>=effect.dispelChance+effect.dampenChance;
+  if(!Number.isFinite(roll)||roll<0||roll>=1)throw Error('Nguồn ngẫu nhiên hiệu ứng gear không hợp lệ.');
+  activateTeamGear(b,actor,recipe,io,target.id);
+  if(roll<effect.dispelChance||both)io.dispel(b,actor,target,1);
+  if(roll>=effect.dispelChance)io.status(b,target,effect.status,effect.duration,actor.id);
+ }
+}
+
 export function gearAfterAttack(b,actor,ctx,io){
- if(!activeSkill(ctx)||!alive(actor))return;
+ if(!alive(actor))return;
+ rollTeamAttackGear(b,actor,ctx,io);
+ if(!activeSkill(ctx))return;
  const hits=ctx.gearImpacts??[];
  for(const r of actor.gearEffects??[]){if(!ready(b,actor,r))continue;const e=r.effect;
   if(e.type==='weakness_mp'&&hits.some(h=>h.weakness)&&actor.mp<battleMaxMp(b.content,actor)){activated(b,actor,r,io);regain(b,actor,e.amount,io);}

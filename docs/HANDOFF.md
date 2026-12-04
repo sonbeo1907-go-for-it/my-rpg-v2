@@ -1,5 +1,14 @@
 ## Hội Thợ Săn Drageshelmfjall — 04/12/2026
 
+
+## Robina và Hildegard · 04/12/2026
+
+Robina (#129, Nhà Hát Thủ Đô) và Hildegard (#130, Sư đoàn Viễn Chinh) đã vào Chiêu Mộ. Robina còn sống cộng 12 điểm phần trăm sát thương Bạo Kích cho phe. Một hành động gây Bạo Kích của đồng đội khác tiếp 10% MP tối đa cho họ và Robina, giới hạn 2 lần mỗi vòng chung. Có tính các đợt Liên kích gây Bạo Kích, sát thương vào khiên và đợt sát thương định kỳ có Bạo Kích. Thưởng MP dùng chung Vòng Chính và Vòng Phụ. Bạo Kích theo ATK/MAG từ Sân Khấu dùng chung quy tắc lấy tỷ lệ lớn nhất với hai Ấn Bạo Kích.
+
+Đổi Tông Theo Bạn dùng hai đích. Người được chọn cho nguyên tố gốc từ Thường, Hỏa, Thủy, Lôi, Phong, Thổ, Quang hoặc Ám, còn kẻ địch nhận 2 Sơ Hở hệ đó. Sân Khấu Rực Đèn tính 5 vòng kể cả vòng kích hoạt. Hào quang +12 ATK/MAG căn bản và hai nguồn tỷ lệ Bạo Kích áp dụng ngay. Từ đầu vòng kế tiếp khi còn trong dạng, hồi đồng đội theo 20% HP tối đa của Robina và cấp giảm sát thương 10% đến cuối vòng. Hào quang kết thúc khi rời dạng hoặc Robina gục.
+
+Hildegard giảm 20% sát thương nhận vào, kể cả sát thương định kỳ. Trong Đấu Trường, hành động của cô chặn Phản Công khi né, khi đỡ đòn, khi đồng minh bị đánh và phản đòn kỹ năng hỗ trợ. Các Liên kích độc lập tiếp tục theo luật riêng. Phong Kích Phá Trận gây Choáng một lượt chính theo ATK động, tối đa 80% ở 160 ATK; dùng luật miễn Choáng chung.
+
 Đột Phá IV tại Lv50 tốn 6 Tinh Thạch Phá Giới, mở Lv60. Từ Lv51 đến Lv60 tiếp tục nhận điểm, còn trần từng chỉ số giữ ở Lv50. Nội dung mới chọn đường HP bằng `hpScalingVersion: 2`; nội dung hiện hành dùng đường cũ. Xem [LEVEL_PROGRESSION](LEVEL_PROGRESSION.md) và [ENEMY_SCALING_TUNING](ENEMY_SCALING_TUNING.md).
 
 KEY 3 yêu cầu KE2 và Arthur trong đội. Thắng Sói Bắc Phong mở năm hợp đồng Lv50 trong tab Thảo Phạt Phương Bắc. KE3 và năm hợp đồng dùng hệ số công kích ban đầu. Quái PvE dùng chung bộ chọn mục tiêu, ưu tiên giảm dồn đòn lên cùng một người. Geogre mang Oán Hận đến hết vòng kế tiếp. Khi trạng thái kết thúc, ông cộng thêm 20% HP tối đa lúc vào trạng thái vào trần đang có, giới hạn 150% HP đầu trận, rồi hồi đầy. Xem [NORTH_HUNTS](NORTH_HUNTS.md) cho sát thương, vòng đời Oán Hận, Chập Mạch và các điều kiện kết thúc trận.

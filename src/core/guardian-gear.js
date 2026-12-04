@@ -2,8 +2,20 @@ import {isAlive} from './actor-life.js';
 export const GUARDIAN_GEAR_TYPES=['shield_team_guard','ally_shield_relay','support_cooldown','full_hp_offense','low_hp_offense','single_skill_echo','debuff_skill_echo','healing_team_resonance'];
 export function* guardianRecipes(actor,type){const groups=new Set();for(const r of actor?.gearEffects??[]){if(r.effect.type!==type||groups.has(r.effectGroup))continue;groups.add(r.effectGroup);yield r;}}
 export function conditionalGearBaseBonus(actor,key){
- let extra=0;for(const r of actor.gearEffects??[]){const e=r.effect;if(!['full_hp_offense','low_hp_offense','moonlit_offense'].includes(e.type))continue;
- const qualifies=e.type==='moonlit_offense'?actor.moonlightGearActive===true:e.type==='full_hp_offense'?actor.hp===undefined||actor.hp>=actor.stats.maxHp:actor.hp!==undefined&&actor.hp/actor.stats.maxHp<e.threshold;
+ let extra=0;
+ const conditions = {
+  moonlit_offense: actor.moonlightGearActive===true,
+  full_hp_offense: actor.hp===undefined||actor.hp>=actor.stats.maxHp,
+  shielded_offense: actor.shield>0,
+ };
+ const seen=new Set();
+ for(const r of actor.gearEffects??[]){
+ const {effect:e,effectGroup}=r;
+ if(seen.has(effectGroup))continue;
+ seen.add(effectGroup);
+ const qualifies=e.type==='low_hp_offense' ? actor.hp!==undefined&&actor.hp/actor.stats.maxHp<e.threshold
+  : e.type==='soul_creation_guard' ? (actor.statuses??[]).some(status=>status.id===e.status&&(status.remaining??1)>0)
+  : conditions[e.type];
  if(qualifies)extra+=actor.gearConditionalBonuses?.[r.effectGroup]?.[key]??0;
  }return extra;
 }

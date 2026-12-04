@@ -1,5 +1,13 @@
+import {CRITICAL_GEAR_ELEMENTS} from './elements.js';
+
 // Northern hunts after the visit to the hunters' guild. Stats are authored at Lv1.
 export const northHuntStatuses = [
+  {"id":"ke3_ward_defense","name":"Phù Hộ DEF","kind":"buff","durationClock":"main_turn","modifiers":{"defense":0.3}},
+  {"id":"ke3_ward_resistance","name":"Phù Hộ RES","kind":"buff","durationClock":"main_turn","modifiers":{"resistance":0.3}},
+  {"id":"ke3_ward_attack","name":"Phù Hộ ATK","kind":"buff","durationClock":"main_turn","modifiers":{"attack":0.3}},
+  {"id":"ke3_ward_magic","name":"Phù Hộ MAG","kind":"buff","durationClock":"main_turn","modifiers":{"magic":0.3}},
+  {"id":"ke3_soul_vigil","name":"Thủ Hộ Hồn Kiếm","kind":"buff","durationClock":"main_turn","taunt":true,"modifiers":{}},
+  {"id":"ke3_enfeeble","name":"Tước Sức","kind":"debuff","durationClock":"main_turn","modifiers":{"attack":-0.2,"magic":-0.2}},
   { id: 'north_frost_slow', name: 'Lạnh Tê Buốt', kind: 'debuff', durationClock: 'main_turn', modifiers: { speed: -.15 } },
   { id: 'north_crane_short', name: 'Chập Mạch', kind: 'debuff', durationClock: 'main_turn', modifiers: { attack: -.25 } },
   { id: 'north_geogre_stun', name: 'Choáng', kind: 'debuff', durationClock: 'main_turn', skipTurn: true, skipMainOnly: true },
@@ -13,6 +21,14 @@ const ordinaryRevenant = {
   passive: { type: 'agony_revenant', name: 'Oán Hận', description: 'Ở 0 HP, trụ đến hết vòng sau. Sát thương tiếp theo trừ HP tối đa. Nguyệt đánh thẳng vào HP tối đa.' },
   agony: { roundsAfterTrigger: 1, damageReduction: .3 },
 };
+const ke3GearRewards = [
+  'north_hearth_brooch', 'north_warded_blade', 'north_steadfast_attack', 'north_steadfast_magic',
+  'north_ward_defense', 'north_ward_resistance', 'north_ward_attack', 'north_ward_magic',
+  'north_soul_vigil', 'north_ruse',
+  ...CRITICAL_GEAR_ELEMENTS.flatMap(element =>
+    ['attack','magic'].map(stat => 'north_crit_' + element + '_' + stat)),
+].map(recipeId => ({ type: 'gear_recipe', recipeId }));
+
 export const GEOGRE_ARTS = ['north.geogre_dispel', 'north.geogre_bell', 'north.geogre_dread', 'north.geogre_shift'];
 const ward = { type: 'status', status: 'effect_ward' };
 const physical = (ratio, element = 'earth') => ({ type: 'damage', multiplier: ratio, element, damageType: 'physical' });
@@ -102,7 +118,7 @@ export function northernHuntData(skill, unit, quest) {
     quest('north_ke_03', 'Lời Thề Dưới Gió Bắc',
       'Sau đêm tại quán trọ, Arthur và các bạn gặp Clara đang lần dấu ma vật. Cô dẫn họ đến Hội Thợ Săn Drageshelmfjall. Trong chuyến tuần tra đầu tiên, cả nhóm phải chặn Sói Bắc Phong trước khi nó xuống đường vào thị trấn. Sói miễn Bạo Kích đối với các đòn đánh vào nó.',
       3, [['north_wind_wolf']], { firstClear: 'north_ke_02' }, {
-        requiredPartyIds: ['arthur'], victoryLog: 'Clara đưa cả nhóm về hội. Những người thợ săn miền tuyết ghi tên đội Arthur và giao cho họ năm nhiệm vụ đầu tiên.',
+        requiredPartyIds: ['arthur'], firstClearRewards: ke3GearRewards, victoryLog: 'Clara đưa cả nhóm về hội. Những người thợ săn miền tuyết ghi tên đội Arthur và giao cho họ năm nhiệm vụ đầu tiên.',
       }),
     hunt(1, 'Những Ngọn Đèn Chưa Tắt',
       'Phyllis và Elsavetta nhờ nhóm Arthur giúp giữ lối qua nghĩa trang. Trong tuyết dày, đèn của những người từng trực ở đây lần lượt sáng lên. Bốn dạng Vong Hồn Người Giữ Đèn yếu Nguyệt và có thể trở lại nếu chưa bị hạ hết HP tối đa.',

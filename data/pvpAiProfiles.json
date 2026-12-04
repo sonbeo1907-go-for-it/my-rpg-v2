@@ -1928,5 +1928,38 @@
       "clara.focus": 12,
       "clara.expedition": 20
     }
+  },
+  {
+    "id": "robina",
+    "role": "offensive_support",
+    "healBelow": 0.5,
+    "reserveMpRatio": 0.14,
+    "setupAbilities": [
+      "robina.stage",
+      "robina.encore"
+    ],
+    "burstAbilities": [],
+    "skillBias": {
+      "robina.stage": 22,
+      "robina.encore": 18,
+      "robina.key": 12
+    }
+  },
+  {
+    "id": "hildegard",
+    "role": "fighter",
+    "healBelow": 0.45,
+    "reserveMpRatio": 0.15,
+    "setupAbilities": [
+      "hildegard.vanguard"
+    ],
+    "burstAbilities": [
+      "hildegard.breakthrough"
+    ],
+    "skillBias": {
+      "hildegard.vanguard": 14,
+      "hildegard.gale": 14,
+      "hildegard.breakthrough": 20
+    }
   }
 ]

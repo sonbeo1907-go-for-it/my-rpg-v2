@@ -1,7 +1,8 @@
 import {activateRoundExclusiveEffects} from './exclusive-round-effects.js';
 import {damageFlags,copyDamageFlags,incomingDamageKindMultiplier} from './damage-kind.js';
 import {resolveCritical} from './critical.js';
-import {chosenAlly,extendBeneficial,markWaningBuff,expireWaningBuffs} from './witch-cycle.js';
+import {rewardAlliedCritical} from './critical-support.js';
+import {chosenAlly,eligibleSecondaryAlly,extendBeneficial,markWaningBuff,expireWaningBuffs} from './witch-cycle.js';
 import {supportTurnStart,drainHitMp} from './merchant-support.js';
 import {debuffBatch,setDebuffBatch,withDebuffBatch,witnessedDebuff,extendHostileDebuffs,lampkeeperRoundEnd} from './lampkeeper.js';
 import {moonlightCyclePhase,moonlightMagicAmplification,advanceMoonlightCycles} from './moonlight-cycle.js';
@@ -51,7 +52,7 @@ import {shieldedDamageBonus} from './exclusive-field.js';
 import {evasionChance,hasTrueStrike} from './evasion.js';
 import {guardianRecipes,gearGuardAfterShield,gearShieldBroken,gearHealingOccurred} from './guardian-gear.js';
 import {exposureStatus} from './weakness.js';
-import {initializeGearEncounter,activateRoundGear,gearMainTurn,gearGuardReduction,gearIncomingMultiplier,gearOutgoingMultiplier,gearShieldExtra,gearHpLoss,gearAfterDirectHit,gearObserveWeakness,gearBuffApplied,prepareGearHealing,gearSkillHealed,gearAfterAction,gearAfterAttack,gearSwordSoulCreated,gearSupportMultiplier} from './gear-effects.js';
+import {initializeGearEncounter,activateRoundGear,gearMainTurn,gearGuardReduction,gearIncomingMultiplier,gearOutgoingMultiplier,gearShieldExtra,gearHpLoss,gearAfterDirectHit,gearObserveWeakness,gearBuffApplied,prepareGearHealing,gearSkillHealed,gearAfterAction,gearAfterAttack,gearSwordSoulCreated,gearSupportMultiplier,prepareGearShielding,gearSoulVigil} from './gear-effects.js';
 import { captureExposures, availableExposureStacks, resolveWeakness, reserveExposure, finishExposures } from './weakness.js';
 import {prepareCombatMode,prepareCompanion,roundSummons,expireRoundSummons} from './combat-summons.js';
 import {periodicPotency} from './periodic-damage.js';
@@ -109,9 +110,10 @@ const modeIO = { announce:announcePassive, write, emit:(b,e)=>{emitEvent(b,e);if
   apply:(battle,actor,effects)=>{for(const effect of effects) applyEffect(battle,actor,[actor],effect,0,false);}
 };
 const specialIO={restore:gainResource,heal:healHp,status:applyStatus,stat,emit:emitEvent,write,shield:(b,t,flat,sourceId)=>applyEffect(b,getActor(b,sourceId)??t,[t],{type:'shield',flat},0,false)};
-const teamIO={emit:emitEvent,write,status:applyStatus,announce:announcePassive,restore:gainResource,checkModes:(b,team)=>{for(const a of b.actors.filter(a=>a.team===team))checkCombatMode(b,a,'team_resource_changed',modeIO);}};
+const teamIO={emit:emitEvent,write,onCreated:(b,a,id)=>gearSoulVigil(b,a,id,gearIO),status:applyStatus,announce:announcePassive,restore:gainResource,checkModes:(b,team)=>{for(const a of b.actors.filter(a=>a.team===team))checkCombatMode(b,a,'team_resource_changed',modeIO);}};
 const moonlightIO={sync:syncTeamStatAuras,onActivate:(b,team,d)=>moonlightActivated(b,team,d,modeIO),stat,emit:emitEvent,write,outcome:checkOutcome,pulse:moonlightPulse,followUp:moonlightFollowUp};
-const gearIO={status:applyStatus,heal:healHp,restore:gainResource,emit:emitEvent,write,shield:(battle,actor,flat)=>applyEffect(battle,actor,[actor],{type:'shield',flat},0,false)};
+const criticalSupportIO={announce:announcePassive,restore:gainResource,procAvailable,markProc};
+const gearIO={status:applyStatus,dispel:dispelBuffs,heal:healHp,restore:gainResource,emit:emitEvent,write,shield:(battle,actor,flat)=>applyEffect(battle,actor,[actor],{type:'shield',flat},0,false)};
 const living = isAlive;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -401,6 +403,7 @@ function attackContext(battle, actor) {
 function finishAttackContext(battle,actor,context){return withDebuffBatch(battle,context,()=>finishAttackContextBody(battle,actor,context));}
 function finishAttackContextBody(battle, actor, context) {
   syncTeamStatAuras(battle);
+  rewardAlliedCritical(battle,actor,context,criticalSupportIO);
   if(context.lifeStealHp>0&&living(actor))healHp(battle,actor,context.lifeStealHp,actor.id,'Hút máu');
   settleDamageBuffs(battle,actor,context,{emit:emitEvent,write});
   finishExposures(battle, context, (target, statusId, remaining) => {
@@ -752,7 +755,8 @@ function beginActorTurn(battle,actor,delegating=false) {
     const periodicSource=getActor(battle,status.sourceId),periodicEffect=moonlightDamageEffect(battle,periodicSource,{...definition.damageOverTime});
     const lunarPeriodic=(1-lunarTeamGearGuard(battle,actor))*lunarBaseDamageMultiplier(battle,periodicSource,periodicEffect)*lunarOutgoingAmp(battle,periodicSource,periodicEffect)*lunarIncomingMultiplier(battle,actor,periodicEffect);
     const critical=resolveCritical(battle,periodicSource,periodicEffect,{},false,suppressNorthernCrit(battle,periodicSource,actor));
-    const requested=Math.floor(Math.floor(incomingDamageKindMultiplier(actor,periodicEffect)*lunarPeriodic*status.potency*(status.stacks??1)*bossIncomingMultiplier(actor)*incomingDamageMultiplier(modifier(battle,actor,"damageTakenBonus"))*northernMoonResistance(actor,periodicEffect)*(1-clamp(agonyReduction(actor)+northernAgonyGuard(actor,periodicEffect),0,.75)))*critical.multiplier);
+    const periodicNativeReduction=actor.passive?.appliesToPeriodic?actor.passive.amount:0;
+    const requested=Math.floor(Math.floor(incomingDamageKindMultiplier(actor,periodicEffect)*lunarPeriodic*status.potency*(status.stacks??1)*bossIncomingMultiplier(actor)*incomingDamageMultiplier(modifier(battle,actor,"damageTakenBonus"))*northernMoonResistance(actor,periodicEffect)*(1-clamp(agonyReduction(actor)+northernAgonyGuard(actor,periodicEffect)+periodicNativeReduction,0,.75)))*critical.multiplier);
     const periodicCap=applyPvpDamageCap(battle,getActor(battle,status.sourceId),actor,requested,battle.pvpRules?pvpPeriodicContext(battle,getActor(battle,status.sourceId),actor):{},false,modeIO);
     const life=applyLifeDamage(battle,actor,periodicCap.amount>0?periodicCap.amount:status.potency>0&&isInAgony(actor)?1:0,{element:periodicEffect.element,elements:damageElements(periodicEffect),healthFloor:bossHealthFloor(actor)},{write,emit:emitEvent});
     const amount=life.hpLost+life.maxHpLost;
@@ -774,6 +778,7 @@ function beginActorTurn(battle,actor,delegating=false) {
     });
     write(battle, `${actor.name} mất ${amount} ${life.maxHpLost?"HP tối đa":"HP"} vì ${definition.name}${critical.critical?" (Bạo Kích)":""}.`);
     if(amount>0) gearHpLoss(battle,actor,actor.hp,gearIO);
+    if(amount>0&&critical.critical&&periodicSource?.team!==actor.team)rewardAlliedCritical(battle,periodicSource,{dealtCriticalDamage:true},criticalSupportIO);
     transitionBossPhases(battle, { write, restoreMp: gainResource });
     if (status.remaining <= 0)
       actor.statuses = actor.statuses.filter((item) => item !== status);
@@ -1491,8 +1496,12 @@ function chargeElementAllies(battle,source,context,damageElement){
   if(owner.resourceValues[p.resource]>before){exclusiveResourceBonus(battle,owner,p.resource,specialIO);announcePassive(battle,owner,source.id);write(battle,owner.name+': '+p.name+' → '+owner.resourceValues[p.resource]+'/'+owner.resources[p.resource].max+' '+owner.resources[p.resource].name+'.');}
  }
 }
+function permitsCounter(battle,initiator){
+ return !battle.arena||initiator?.passive?.suppressArenaCounters!==true;
+}
+
 function triggerReceivedDamageCounters(battle,attacker,context){
- if(context.reaction||!context.receivedCounterDamage?.size||!living(attacker))return;
+ if(!permitsCounter(battle,attacker)||context.reaction||!context.receivedCounterDamage?.size||!living(attacker))return;
  for(const[id,raw]of context.receivedCounterDamage){const owner=getActor(battle,id),p=owner?.passive;if(p?.type!=='received_damage_counter'||!living(owner)||owner.team===attacker.team||!procAvailable(battle,owner,'received_damage_counter')||!living(attacker))continue;
   if(!reservePvpAutomatic(battle,owner,modeIO))continue;
   markProc(battle,owner,'received_damage_counter');const multiplier=p.minimum+(p.maximum-p.minimum)*clamp(raw/owner.stats.maxHp,0,1),skill=battle.content.abilities[p.counterAbility];
@@ -1558,7 +1567,7 @@ function triggerSpentResourceFollowups(battle,source,cost){
 }
 
 function triggerAllySkillCounters(battle,attacker,context) {
-  if(!living(attacker)||!context.damagedAllyHits?.size||!context.skillId||context.skillId.startsWith("$")||context.reaction||context.automatic||context.skill?.activation==="passive") return;
+  if(!permitsCounter(battle,attacker)||!living(attacker)||!context.damagedAllyHits?.size||!context.skillId||context.skillId.startsWith("$")||context.reaction||context.automatic||context.skill?.activation==="passive") return;
   for(const owner of battle.actors) {
     const p=owner.passive;
     if(p?.type!=="ally_skill_counter" || !living(owner)||owner.team===attacker.team||!procAvailable(battle,owner,"ally_skill_counter"))continue;
@@ -1577,7 +1586,7 @@ function triggerAllySkillCounters(battle,attacker,context) {
 
 // An enemy skill that deals no direct damage (defend excluded) can be answered on a shared cooldown.
 function triggerSupportSkillCounters(battle,caster,skill,context) {
-  if(!living(caster)||!skill||context.reaction||context.automatic||skill.activation==='passive'||skill.id.startsWith('$'))return;
+  if(!permitsCounter(battle,caster)||!living(caster)||!skill||context.reaction||context.automatic||skill.activation==='passive'||skill.id.startsWith('$'))return;
   if(skill.effects.some(effect=>effect.type==='damage'))return;
   for(const owner of battle.actors) {
     const p=owner.passive;
@@ -1689,7 +1698,7 @@ function resolveHit(
     }
     if (
       !reaction &&
-      target.passive?.type === "dodge_counter" &&
+      permitsCounter(battle,attacker) && target.passive?.type === "dodge_counter" &&
       target.reactionRound !== battle.round && reservePvpAutomatic(battle,target,modeIO)
     ) {
       target.reactionRound = battle.round;
@@ -1879,7 +1888,10 @@ function resolveHit(
   if(attacker.team!==target.team&&vitalityDamage+absorbed>0){
     if(counterRaw>0){actionContext.receivedCounterDamage??=new Map();actionContext.receivedCounterDamage.set(target.id,(actionContext.receivedCounterDamage.get(target.id)??0)+counterRaw);}
   }
-  if(attacker.team!==target.team&&vitalityDamage+absorbed>0)actionContext.dealtDirectDamage=true;
+  if(attacker.team!==target.team&&vitalityDamage+absorbed>0){
+    actionContext.dealtDirectDamage=true;
+    if(critical.critical)actionContext.dealtCriticalDamage=true;
+  }
   if(attacker.team!==target.team && vitalityDamage+absorbed>0) actionContext.gearImpacts.push({target,lostHp,absorbed,...copyDamageFlags(effect),damageType:effect.damageType,element:effect.element,elements:damageElements(effect),elementWeakness,weakness});
   if (vitalityDamage + absorbed > 0) {for(const element of damageElements(effect))reserveExposure(target, element, actionContext);}
   if(!reaction && attacker.team!==target.team && vitalityDamage+absorbed>0) actionContext.damagedAllyHits.add(target.id);
@@ -2177,6 +2189,13 @@ function applyEffectBody(
     }
     commandMoonlight(battle,actor,effect.blessingId,moonlightIO,request);return;
   }
+  if(effect.type==='selected_ally_exposure'){
+    const ally=chosenAlly(battle,actor,actionContext.allyTargetId);
+    if(eligibleSecondaryAlly(actor,ally,actionContext.skill))for(const target of targets){
+      if(living(target))applyStatus(battle,target,'exposure_'+ally.element,undefined,actor.id,{stacks:effect.stacks});
+    }
+    return;
+  }
   if(effect.type==='bound_exposure'){applyBoundExposure(battle,actor,targets,effect,actionContext,{status:applyStatus});return;}
   if(effect.hitsWhenTeamSpent)effect=spentTeamHits(effect,actionContext.teamResourceSpent?.[effect.hitsWhenTeamSpent.id]??0);
   if(effect.divideAmongTargets)effect={...effect,multiplier:effect.multiplier/Math.max(1,targets.filter(t=>living(t)).length)};
@@ -2448,7 +2467,7 @@ function resolveActionBody(
     (!abilityId.startsWith("$") && !actor.abilities.includes(abilityId))
   )
     throw new Error("Nhân vật chưa có kỹ năng này.");
-  if(skill.secondaryAllyTarget&&!chosenAlly(battle,actor,allyTargetId))throw new Error("Hãy chọn một đồng đội còn sống nhận Khai Phá Điểm Yếu.");
+  if(skill.secondaryAllyTarget&&!eligibleSecondaryAlly(actor,chosenAlly(battle,actor,allyTargetId),skill))throw new Error("Hãy chọn một đồng đội hợp lệ.");
   const availability = abilityAvailability(battle, actor, skill);
   if (!availability.ok) throw new Error(availability.reason);
   const legal = targetsFor(battle, actor, skill);
@@ -2554,6 +2573,7 @@ function resolveActionBody(
     ).size > 1;
   const effectiveEffects=revelationEffects(battle,actor,skill,spent);
   actionContext.skill={...skill,effects:effectiveEffects};
+  prepareGearShielding(battle,actor,actionContext,gearIO);
   for (const effect of effectiveEffects)
     applyEffect(battle, actor, targets, effect, spent, area, actionContext);
   gearGuardAfterShield(battle,actor,skill,actionContext,gearIO);

@@ -13,6 +13,7 @@ export const AFFILIATION_LABELS = {
   youkai_hunters_guntai: 'Hội Thợ Săn Yêu Quái / Quân đội Keijo',
   keijo_shrine: 'Đền Keijo',
   capital_knights: 'Kị sĩ đoàn Thủ đô',
+  capital_theater: 'Nhà Hát Thủ Đô',
   hunters_guild: 'Hội Thợ Săn',
   drageshelmfjall_merchants: 'Hội Thương Nhân Drageshelmfjall',
   hunters_guild_magic_academy: 'Hội Thợ Săn / Học viện Ma pháp',

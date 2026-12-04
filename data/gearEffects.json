@@ -451,7 +451,7 @@
   {
     "id": "soul_wellspring",
     "name": "Giếng Hồn Kiếm",
-    "description": "MP +20%. Khi trực tiếp tạo Hồn Kiếm bằng hiệu ứng kỹ năng, hồi 3% MP tối đa cho toàn đội.",
+    "description": "MP +20%. Khi trực tiếp tạo Hồn Kiếm bằng hiệu ứng kỹ năng, hồi 6% MP tối đa cho toàn đội.",
     "costClass": "common",
     "effectGroup": "gear_soul_wellspring",
     "cooldownRounds": 0,
@@ -461,7 +461,7 @@
       "modifiers": {
         "maxMp": 0.2
       },
-      "ratio": 0.03
+      "ratio": 0.06
     },
     "requires": {
       "firstClear": "east_ke_03"
@@ -915,6 +915,564 @@
         "encounterId": "imprisoned_protomut",
         "minimum": 12
       }
+    }
+  },
+  {
+    "id": "north_hearth_brooch",
+    "name": "Trâm Lửa Bếp",
+    "description": "HP +25%. Đầu vòng, hồi HP toàn đội bằng 5% HP tối đa của người mang. Hồi chiêu 1 vòng. Mỗi phe chỉ nhận mức hồi cao nhất.",
+    "costClass": "special",
+    "effectGroup": "gear_north_hearth_brooch",
+    "cooldownRounds": 1,
+    "dismantleYield": 420,
+    "hook": "round_start",
+    "effect": {
+      "type": "round_team_heal",
+      "modifiers": {
+        "maxHp": 0.25
+      },
+      "ratio": 0.05
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_warded_blade",
+    "name": "Lưỡi Gươm Bọc Sương",
+    "description": "ATK/MAG +15%, tăng thành +30% khi có khiên. Không cộng dồn cùng tên.",
+    "costClass": "special",
+    "effectGroup": "gear_north_warded_blade",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "shielded_offense",
+      "modifiers": {
+        "attack": 0.15,
+        "magic": 0.15
+      }
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_steadfast_attack",
+    "name": "Nanh Sói Lì Đòn",
+    "description": "ATK căn bản +16. Giảm 50 điểm phần trăm tỷ lệ Bạo Kích.",
+    "costClass": "special",
+    "effectGroup": "gear_north_steadfast_attack",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "crit_tradeoff",
+      "baseBonuses": {
+        "attack": 16
+      },
+      "critPenalty": 0.5
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_steadfast_magic",
+    "name": "Mảnh Sương Tĩnh Lặng",
+    "description": "MAG căn bản +16. Giảm 50 điểm phần trăm tỷ lệ Bạo Kích.",
+    "costClass": "special",
+    "effectGroup": "gear_north_steadfast_magic",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "crit_tradeoff",
+      "baseBonuses": {
+        "magic": 16
+      },
+      "critPenalty": 0.5
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_ward_defense",
+    "name": "Ấn Khiên Đá",
+    "description": "Trước khi dùng kỹ năng tạo khiên, nhận +30% DEF trong 3 lượt chính. Khiên của chiêu tăng 30%. Phần tăng khiên không cộng dồn với các Ấn Khiên.",
+    "costClass": "special",
+    "effectGroup": "gear_north_ward_defense",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "shield_precast",
+      "stat": "defense",
+      "status": "ke3_ward_defense",
+      "duration": 3,
+      "ratio": 0.3
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_ward_resistance",
+    "name": "Ấn Khiên Sương",
+    "description": "Trước khi dùng kỹ năng tạo khiên, nhận +30% RES trong 3 lượt chính. Khiên của chiêu tăng 30%. Phần tăng khiên không cộng dồn với các Ấn Khiên.",
+    "costClass": "special",
+    "effectGroup": "gear_north_ward_resistance",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "shield_precast",
+      "stat": "resistance",
+      "status": "ke3_ward_resistance",
+      "duration": 3,
+      "ratio": 0.3
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_ward_attack",
+    "name": "Ấn Khiên Thép",
+    "description": "Trước khi dùng kỹ năng tạo khiên, nhận +30% ATK trong 3 lượt chính. Khiên của chiêu tăng 30%. Phần tăng khiên không cộng dồn với các Ấn Khiên.",
+    "costClass": "special",
+    "effectGroup": "gear_north_ward_attack",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "shield_precast",
+      "stat": "attack",
+      "status": "ke3_ward_attack",
+      "duration": 3,
+      "ratio": 0.3
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_ward_magic",
+    "name": "Ấn Khiên Pha Lê",
+    "description": "Trước khi dùng kỹ năng tạo khiên, nhận +30% MAG trong 3 lượt chính. Khiên của chiêu tăng 30%. Phần tăng khiên không cộng dồn với các Ấn Khiên.",
+    "costClass": "special",
+    "effectGroup": "gear_north_ward_magic",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "shield_precast",
+      "stat": "magic",
+      "status": "ke3_ward_magic",
+      "duration": 3,
+      "ratio": 0.3
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_soul_vigil",
+    "name": "Giáp Gác Cổng Linh Kiếm",
+    "description": "DEF/RES +25%. Khi tự tạo Hồn Kiếm, tăng mức cộng lên +50% và nhận Khiêu Khích trong 3 lượt chính.",
+    "costClass": "special",
+    "effectGroup": "gear_north_soul_vigil",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "soul_creation_guard",
+      "modifiers": {
+        "defense": 0.25,
+        "resistance": 0.25
+      },
+      "status": "ke3_soul_vigil",
+      "duration": 3
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_plain_attack",
+    "name": "Nanh Bạo Kích Thường",
+    "description": "ATK căn bản +5. Sát thương Bạo Kích của đòn mang hệ Thường tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_plain_attack",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "plain",
+      "baseBonuses": {
+        "attack": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_plain_magic",
+    "name": "Ngọc Bạo Kích Thường",
+    "description": "MAG căn bản +5. Sát thương Bạo Kích của đòn mang hệ Thường tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_plain_magic",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "plain",
+      "baseBonuses": {
+        "magic": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_fire_attack",
+    "name": "Nanh Bạo Kích Hỏa",
+    "description": "ATK căn bản +5. Sát thương Bạo Kích của đòn mang hệ Hỏa tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_fire_attack",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "fire",
+      "baseBonuses": {
+        "attack": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_fire_magic",
+    "name": "Ngọc Bạo Kích Hỏa",
+    "description": "MAG căn bản +5. Sát thương Bạo Kích của đòn mang hệ Hỏa tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_fire_magic",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "fire",
+      "baseBonuses": {
+        "magic": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_water_attack",
+    "name": "Nanh Bạo Kích Thủy",
+    "description": "ATK căn bản +5. Sát thương Bạo Kích của đòn mang hệ Thủy tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_water_attack",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "water",
+      "baseBonuses": {
+        "attack": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_water_magic",
+    "name": "Ngọc Bạo Kích Thủy",
+    "description": "MAG căn bản +5. Sát thương Bạo Kích của đòn mang hệ Thủy tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_water_magic",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "water",
+      "baseBonuses": {
+        "magic": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_earth_attack",
+    "name": "Nanh Bạo Kích Thổ",
+    "description": "ATK căn bản +5. Sát thương Bạo Kích của đòn mang hệ Thổ tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_earth_attack",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "earth",
+      "baseBonuses": {
+        "attack": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_earth_magic",
+    "name": "Ngọc Bạo Kích Thổ",
+    "description": "MAG căn bản +5. Sát thương Bạo Kích của đòn mang hệ Thổ tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_earth_magic",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "earth",
+      "baseBonuses": {
+        "magic": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_wind_attack",
+    "name": "Nanh Bạo Kích Phong",
+    "description": "ATK căn bản +5. Sát thương Bạo Kích của đòn mang hệ Phong tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_wind_attack",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "wind",
+      "baseBonuses": {
+        "attack": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_wind_magic",
+    "name": "Ngọc Bạo Kích Phong",
+    "description": "MAG căn bản +5. Sát thương Bạo Kích của đòn mang hệ Phong tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_wind_magic",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "wind",
+      "baseBonuses": {
+        "magic": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_thunder_attack",
+    "name": "Nanh Bạo Kích Lôi",
+    "description": "ATK căn bản +5. Sát thương Bạo Kích của đòn mang hệ Lôi tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_thunder_attack",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "thunder",
+      "baseBonuses": {
+        "attack": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_thunder_magic",
+    "name": "Ngọc Bạo Kích Lôi",
+    "description": "MAG căn bản +5. Sát thương Bạo Kích của đòn mang hệ Lôi tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_thunder_magic",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "thunder",
+      "baseBonuses": {
+        "magic": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_light_attack",
+    "name": "Nanh Bạo Kích Quang",
+    "description": "ATK căn bản +5. Sát thương Bạo Kích của đòn mang hệ Quang tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_light_attack",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "light",
+      "baseBonuses": {
+        "attack": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_light_magic",
+    "name": "Ngọc Bạo Kích Quang",
+    "description": "MAG căn bản +5. Sát thương Bạo Kích của đòn mang hệ Quang tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_light_magic",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "light",
+      "baseBonuses": {
+        "magic": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_dark_attack",
+    "name": "Nanh Bạo Kích Ám",
+    "description": "ATK căn bản +5. Sát thương Bạo Kích của đòn mang hệ Ám tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_dark_attack",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "dark",
+      "baseBonuses": {
+        "attack": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_dark_magic",
+    "name": "Ngọc Bạo Kích Ám",
+    "description": "MAG căn bản +5. Sát thương Bạo Kích của đòn mang hệ Ám tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_dark_magic",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "dark",
+      "baseBonuses": {
+        "magic": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_sword_soul_attack",
+    "name": "Nanh Bạo Kích Hồn Kiếm",
+    "description": "ATK căn bản +5. Sát thương Bạo Kích của đòn mang hệ Hồn Kiếm tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_sword_soul_attack",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "sword_soul",
+      "baseBonuses": {
+        "attack": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_crit_sword_soul_magic",
+    "name": "Ngọc Bạo Kích Hồn Kiếm",
+    "description": "MAG căn bản +5. Sát thương Bạo Kích của đòn mang hệ Hồn Kiếm tăng 20 điểm phần trăm.",
+    "costClass": "special",
+    "effectGroup": "gear_north_crit_sword_soul_magic",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "element_critical_damage",
+      "element": "sword_soul",
+      "baseBonuses": {
+        "magic": 5
+      },
+      "ratio": 0.2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "north_ruse",
+    "name": "Đồng Xu Gió Bắc",
+    "description": "ATK/MAG căn bản +5. Một lần mỗi vòng cho cả phe, đòn tấn công trúng một địch có 45% xóa 1 buff, 45% giảm 20% ATK/MAG trong 2 lượt chính, hoặc 10% gây cả hai.",
+    "costClass": "special",
+    "effectGroup": "gear_north_ruse",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "oncePerTeamRound": true,
+    "effect": {
+      "type": "attack_team_ruse",
+      "baseBonuses": {
+        "attack": 5,
+        "magic": 5
+      },
+      "dispelChance": 0.45,
+      "dampenChance": 0.45,
+      "status": "ke3_enfeeble",
+      "duration": 2
+    },
+    "requires": {
+      "firstClear": "north_ke_03"
     }
   }
 ]

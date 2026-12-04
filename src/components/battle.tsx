@@ -740,7 +740,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
         }
         hovered={hovered === item.id}
         selectable={!busy && !battle.outcome}
-        legal={(targets?.legalIds.includes(item.id) ?? false)||Boolean(skill?.secondaryAllyTarget&&item.team==='party'&&isAlive(item))}
+        legal={(targets?.legalIds.includes(item.id) ?? false)||(targets?.secondaryAllyIds.includes(item.id) ?? false)}
         onSelect={() => selectTarget(item)}
       />
     );
@@ -757,9 +757,10 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
   const targetLabel = skill?.target === "adjacent_allies" ? targetsFor({...battle,content},commandActor,skill).map((item:any)=>item.name).join(" · ") || "Không có đồng đội ở ô kề" : skill?.target === "random_enemies" ? randomTargetLabel(skill) : skill?.target.startsWith("all_")
     ? (TARGET_NAMES as any)[skill.target] + (skill.effects.some((effect:any)=>effect.primaryMultiplier!==undefined||effect.to==='primary') ? ` · Chính: ${target?.name ?? ""}` : "")
     : (target?.name ?? "");
-  const secondaryAlly = skill?.secondaryAllyTarget ? battle.actors.find((item:any)=>item.id===targets.allyId&&item.team===actor?.team&&isAlive(item)) : null;
-  const secondaryEffectLabel = [...new Set((skill?.effects??[]).filter((effect:any)=>effect.to==='selected_ally').map((effect:any)=>content.statuses[effect.status]?.name).filter(Boolean))].join(' / ') || 'Hỗ trợ';
-  const executionTargetLabel = skill?.secondaryAllyTarget ? `Đánh: ${targetLabel} · ${secondaryEffectLabel}: ${secondaryAlly?.name??'Chưa chọn đồng đội'}` : targetLabel;
+  const secondaryAlly = skill?.secondaryAllyTarget ? battle.actors.find((item:any)=>item.id===targets.allyId&&targets.secondaryAllyIds.includes(item.id)) : null;
+  const usesAllyElement = skill?.effects.some((effect:any)=>effect.type==='selected_ally_exposure');
+  const secondaryEffectLabel = usesAllyElement ? 'Lấy hệ từ' : [...new Set((skill?.effects??[]).filter((effect:any)=>effect.to==='selected_ally').map((effect:any)=>content.statuses[effect.status]?.name).filter(Boolean))].join(' / ') || 'Hỗ trợ';
+  const executionTargetLabel = skill?.secondaryAllyTarget ? `${usesAllyElement?'Địch':'Đánh'}: ${targetLabel} · ${secondaryEffectLabel}: ${secondaryAlly?.name??'Chưa chọn đồng đội'}` : targetLabel;
   if(battle.training&&battle.outcome&&!busy)return <TrainingFinished/>;
   if(battle.tournament&&isBattleFinished(battle)&&!busy)return <main className="page battle-page"><PageHeader title={battle.outcome==='victory'?'Tỷ thí kết thúc · Chiến thắng':'Tỷ thí kết thúc · Thất bại'} back="/chronicles/academy"/><section className="panel">{tournamentResult}</section><div className="ally-grid">{battle.actors.filter((a:any)=>a.team==='party').map(renderActor)}</div>{preferences.battleLogs&&<BattleLog/>}</main>;
   if(battle.arena&&isBattleFinished(battle)&&!busy)return <main className="page battle-page battle-results-page"><PageHeader title="Kết quả Đấu Trường" subtitle={battle.arena.opponentName} back="/arena"/><section className="panel arena-result"><h2>{battle.outcome==='victory'?'Chiến thắng':battle.outcome==='defeat'?'Thất bại':'Hòa'}</h2><p>{battle.round} vòng · {battle.arena.matchType==="ranked"?"Đấu Hạng với AI":battle.arena.mode==="match"?"Đấu Thường với AI":"Luyện Tập"}</p><BattleResultControls/></section><details className="result-team-review"><summary>Xem lại hai đội sau trận</summary>{['party','enemy'].map(team=><div className="ally-grid" key={team}>{battle.actors.filter((a:any)=>a.team===team).map(renderActor)}</div>)}</details>{preferences.battleLogs&&<BattleLog/>}</main>;

@@ -18,7 +18,16 @@ export function validateSummonDefinition(actor,content,fail) {
   if (life==='turns'&&(!Number.isInteger(mode.durationTurns)||mode.durationTurns<1||mode.durationTurns>20)) fail(id+': invalid turn-counted mode');
   if (!['resource','team_resource'].includes(life) && (mode.resource!==undefined||mode.emptyExit!==undefined)) fail(id+': conflicting mode lifetime');
   if(mode.teamAuraElements!==undefined&&(!Array.isArray(mode.teamAuraElements)||!mode.teamAuraElements.length||new Set(mode.teamAuraElements).size!==mode.teamAuraElements.length||mode.teamAuraElements.some(e=>!content.moonlightBlessings?.[mode.enhancedByMoonlight]?.elements.includes(e))||!mode.statModifiers))fail(id+': invalid moonlight mode aura');
-  if(mode.roundStartAbility!==undefined&&(!['rounds','turns'].includes(mode.lifetime)||content.abilities[mode.roundStartAbility]?.activation!=='passive'||content.abilities[mode.roundStartAbility]?.target!=='all_enemies'||!content.abilities[mode.roundStartAbility]?.effects.every(e=>e.type==='damage'||e.type==='command_moonlight')))fail(id+': invalid mode pulse');
+  if(mode.teamCriticalSupport!==undefined){
+   const aura=mode.teamCriticalSupport;
+   if(!aura||life!=='rounds'||aura.atStat!==150||aura.baseBonuses?.attack!==12||aura.baseBonuses?.magic!==12||Object.keys(aura.baseBonuses).length!==2)fail(id+': invalid mode critical aura');
+  }
+  if(mode.roundStartAbility!==undefined){
+   const pulse=content.abilities[mode.roundStartAbility];
+   const attack=pulse?.target==='all_enemies'&&pulse.effects.every(e=>['damage','command_moonlight'].includes(e.type));
+   const support=pulse?.target==='all_allies'&&pulse.effects.every(e=>e.type==='heal'||e.type==='status'&&content.statuses[e.status]?.kind==='buff');
+   if(!['rounds','turns'].includes(life)||pulse?.activation!=='passive'||(!attack&&!support))fail(id+': invalid mode pulse');
+  }
   if(mode.statModifiers!==undefined&&(!mode.statModifiers||typeof mode.statModifiers!=='object'||Array.isArray(mode.statModifiers)||Object.entries(mode.statModifiers).some(([key,n])=>!['attack','magic','defense','resistance','speed'].includes(key)||!Number.isFinite(n)||Math.abs(n)>1)))fail(id+': invalid mode stat modifiers');
   if(mode.mpCostReduction!==undefined&&(!Number.isFinite(mode.mpCostReduction)||mode.mpCostReduction<=0||mode.mpCostReduction>=1||!Array.isArray(mode.discountAbilityIds)||!mode.discountAbilityIds.length||mode.discountAbilityIds.some(key=>!mode.allowedAbilities.includes(key)||!content.abilities[key]?.effects.some(e=>e.type==='damage'))))fail(id+': invalid mode MP discount');
   if(mode.reentryCooldownRounds!==undefined&&(!Number.isInteger(mode.reentryCooldownRounds)||mode.reentryCooldownRounds<1||mode.reentryCooldownRounds>20))fail(id+': invalid mode reentry cooldown');

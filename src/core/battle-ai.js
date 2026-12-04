@@ -1,3 +1,4 @@
+import {eligibleSecondaryAlly} from './witch-cycle.js';
 import {livePerformanceStage} from './performance-stage.js';
 import {boundAlly} from './turn-delegation.js';
 import {lifeDebt} from './life-debt.js';
@@ -88,7 +89,7 @@ export function chooseBattleAction(b,actor,io){
   const skill=resolveBattleAbility(b,actor,raw);if(!io.abilityAvailability(b,actor,skill).ok)continue;
   const edit=skill.effects.some(e=>e.type==='edit_formula')?bestEdit(b,actor,skill):undefined;if(edit===null)continue;
   let targets=io.targetsFor(b,actor,skill);if(['self','all_allies','all_enemies','adjacent_allies','random_enemies'].includes(skill.target)&&!skill.effects.some(e=>e.primaryMultiplier!==undefined||e.to==='primary'))targets=targets.slice(0,1);
-  const allies=skill.secondaryAllyTarget?b.actors.filter(a=>a.team===actor.team&&isAlive(a)):[null];
+  const allies=skill.secondaryAllyTarget?b.actors.filter(a=>eligibleSecondaryAlly(actor,a,skill)):[null];
   for(const target of targets)for(const ally of allies)candidates.push({skill,score:cheapScore(b,actor,skill,target,p),command:{actorId:actor.id,abilityId:id,targetId:target.id,...(ally?{allyTargetId:ally.id}:{}),...(edit?{formulaEdit:edit}:{})}});
  }
  candidates.sort((a,b)=>b.score-a.score);

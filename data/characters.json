@@ -5966,5 +5966,106 @@
       "primaryExposureStacks": 3,
       "exposureStacks": 2
     }
+  },
+  {
+    "id": "robina",
+    "releaseId": 129,
+    "name": "Robina",
+    "title": "Giọng Ca Của Thủ Đô",
+    "element": "plain",
+    "role": "Hỗ trợ tấn công",
+    "roleGroup": "offensive_support",
+    "affiliation": "capital_theater",
+    "tags": [
+      "capital_theater"
+    ],
+    "basicDamageType": "physical",
+    "description": "Nâng Bạo Kích, tiếp MP theo nhịp tấn công và đưa cả đội lên sân khấu.",
+    "biography": "Giọng ca chính của Nhà Hát Thủ Đô. Từ ô ghế đầu đến hàng đứng ngoài quảng trường, Robina luôn hát như thể mọi người đều có một chỗ trong nhà hát.",
+    "stats": {
+      "maxHp": 300,
+      "maxMp": 110,
+      "attack": 10,
+      "magic": 9,
+      "defense": 22,
+      "resistance": 23,
+      "speed": 22
+    },
+    "abilities": [
+      "robina.encore",
+      "robina.key",
+      "robina.stage"
+    ],
+    "passive": {
+      "type": "team_critical_support",
+      "name": "Tiếng Vỗ Tay Vang Mãi",
+      "description": "Cả đội +12 điểm phần trăm sát thương Bạo Kích. Khi đồng đội khác gây sát thương Bạo Kích, họ và Robina hồi 10% MP tối đa. Tối đa 2 lần mỗi vòng, một lần mỗi hành động.",
+      "damageBonus": 0.12,
+      "mpRatio": 0.1,
+      "perRound": 2
+    },
+    "combatModes": {
+      "capital_stage": {
+        "name": "Sân Khấu Rực Đèn",
+        "summary": "Toàn đội +12 ATK/MAG căn bản và nhận Bạo Kích theo ATK/MAG. Đầu vòng hồi HP và giảm sát thương nhận.",
+        "lifetime": "rounds",
+        "durationRounds": 5,
+        "baseStatBonuses": {},
+        "exitMpRatio": 0,
+        "presentationScope": "none",
+        "allowedAbilities": [
+          "$attack",
+          "$defend",
+          "robina.encore",
+          "robina.key"
+        ],
+        "teamCriticalSupport": {
+          "atStat": 150,
+          "baseBonuses": {
+            "attack": 12,
+            "magic": 12
+          }
+        },
+        "roundStartAbility": "robina.refrain"
+      }
+    }
+  },
+  {
+    "id": "hildegard",
+    "releaseId": 130,
+    "name": "Hildegard",
+    "title": "Ngọn Gió Tiền Tuyến",
+    "element": "wind",
+    "role": "Đấu sĩ",
+    "roleGroup": "fighter",
+    "affiliation": "expedition_corps",
+    "tags": [
+      "expedition_corps"
+    ],
+    "basicDamageType": "physical",
+    "description": "Tự tạo khiên, kiềm chế sức công kích và mở đường bằng đòn diện rộng có thể gây Choáng.",
+    "biography": "Kị sĩ tiền tuyến của Sư đoàn Viễn Chinh. Hildegard thường là người bước qua chiến tuyến trước để những đồng đội phía sau có đường tiến.",
+    "stats": {
+      "maxHp": 220,
+      "maxMp": 90,
+      "attack": 32,
+      "magic": 9,
+      "defense": 28,
+      "resistance": 24,
+      "speed": 16
+    },
+    "abilities": [
+      "hildegard.vanguard",
+      "hildegard.gale",
+      "hildegard.breakthrough"
+    ],
+    "passive": {
+      "type": "damage_reduction",
+      "name": "Vững Bước Tiền Tuyến",
+      "description": "Giảm 20% sát thương nhận vào. Trong Đấu Trường, kẻ địch không thể phản công vào hành động của Hildegard.",
+      "amount": 0.2,
+      "appliesToPeriodic": true,
+      "suppressArenaCounters": true
+    }
   }
 ]

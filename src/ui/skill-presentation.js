@@ -15,7 +15,7 @@ import {exclusiveShieldAmount,previewExclusiveStat} from '../core/exclusive-shie
 import {periodicPotency} from '../core/periodic-damage.js';
 import { formulaDamage, formulaPower, FORMULA_NAMES } from '../core/formula-field.js';
 import { scalingValue, scalingLabel } from '../core/scaling.js';
-import {gearSupportMultiplier} from '../core/gear-effects.js';
+import {gearSupportMultiplier,previewGearShieldCaster} from '../core/gear-effects.js';
 import { damageMultiplier, supportAmount, effectiveStat, speedDamageBonus, speedDamageRatio, mpRestoreAmount, EMERGENCY_HEAL_MULTIPLIER, EMERGENCY_HP_THRESHOLD } from '../core/combat-math.js';
 import { mpCost, hpCost, resourceCost } from '../core/conditional-combat.js';
 import {scaledTeamEffect,teamResourceDefinition,scaledSpentTeamEffect,teamSpendStatBonuses} from '../core/team-resources.js';
@@ -101,6 +101,7 @@ export function passiveDescription(actor, content) {
     const names = { attack: 'ATK', magic: 'MAG', defense: 'DEF', resistance: 'RES', speed: 'SPD' };
     return `${passive.name}: ${Object.entries(passive.modifiers).map(([key, amount]) => `${amount >= 0 ? '+' : '−'}${percent(Math.abs(amount))} ${names[key]} vĩnh viễn (${number(actor.baseStats?.[key] ?? actor.stats[key])} ${actor.gearBonuses?.[key] ? 'nền gồm gear' : 'cơ bản'} → ${number(effectiveStat(actor, key))})`).join('; ')}. Buff trong trận cộng tỷ lệ trên chỉ số nền${actor.gearBonuses ? ' gồm gear' : ''}.`;
   }
+  if(passive.type==='team_critical_support'||passive.suppressArenaCounters)return passive.description;
   if (passive.type === 'damage_reduction') return `${passive.requiresStatus?`Khi có ${content.statuses[passive.requiresStatus].name}, giảm`:'Luôn giảm'} ${Math.round(passive.amount * 100)}% sát thương nhận.`;
   if (passive.type === 'shield_break_attack_buff') {
     const status = content?.statuses[passive.statusId];
@@ -208,7 +209,9 @@ export function skillScaling(skill, actor, content, choices = {}) {
     if(effect.targetMaxHpRatio!==undefined){lines.push('Hồi '+percent(effect.targetMaxHpRatio)+' HP tối đa của người nhận.');continue;}
     if (effect.type === 'heal' || effect.type === 'shield') {
       const label = scalingLabel(effect,{attack:'ATK',magic:'MAG',defense:'DEF',resistance:'RES'});
-      const value = scalingValue(effect,valueOf);
+      const prepared=effect.type==='shield'?previewGearShieldCaster(actor,skill,content):actor;
+      const readStat=prepared===actor?valueOf:key=>battleStat(content,prepared,key,false,bonuses[key]??0,choices.baseStatBonuses?.[key]??0);
+      const value = scalingValue(effect,readStat);
       const formula = [effect.multiplier ? `${percent(effect.multiplier)} ${label}` : '', effect.flat ? number(effect.flat) : ''].filter(Boolean).join(' + ') || '0';
       const amount = Math.round(supportAmount(effect, value)*gearSupportMultiplier(actor,effect.type,skill));
       lines.push(`${effect.type === 'shield' ? 'Khiên' : 'Hồi phục'}: ${formula} → ${number(amount)} ${effect.type === 'shield' ? 'khiên' : 'HP'}${perPerson}.`);

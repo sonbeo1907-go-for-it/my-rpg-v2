@@ -3,7 +3,7 @@ import {GodVictorySummary} from './imprisoned-ui';
 import Link from 'next/link';
 import {useEffect,useRef} from 'react';
 import {useGame} from '../runtime/game-context';
-import {firstClearRewardLabel} from '../core/first-clear-labels.js';
+import {firstClearRewardLabel,summarizeGearRecipeRewards} from '../core/first-clear-labels.js';
 import {xpResultProgress} from '../ui/battle-result-model.js';
 import {victoryRewardText} from '../core/quest-rewards.js';
 import {dungeonRewardText} from '../ui/dungeon-presentation.js';
@@ -24,7 +24,7 @@ export function BattleResult({children,result}:{children:React.ReactNode,result?
   <div className="battle-outcome" role="status">{win?battle.rewardClaimed?(battle.chronicle?'Trận chiến đã lưu · Tiếp tục câu chuyện để hoàn thành sự kiện.':content.encounters[battle.encounterId]?.rewardPolicy==='none'?'Chiến thắng đã lưu · Không cấp tiền tệ hoặc EXP.':`Chiến thắng · +${battle.dungeon?dungeonRewardText(battle.dungeon.reward):victoryRewardText(battle.victoryReward)} đã lưu`):'Đang chờ lưu phần thưởng. Nếu lưu lỗi, hãy bấm Nhận thưởng để thử lại.':'Không nhận phần thưởng hoặc EXP từ trận này.'}</div>
   {win&&!battle.continuesOnVictory&&content.encounters[battle.encounterId]?.victoryLog&&<p>{content.encounters[battle.encounterId].victoryLog}</p>}
   <section className="result-rewards" aria-label="Phần thưởng trận đấu"><h3>Phần thưởng{win&&!battle.rewardClaimed?' · Chưa nhận':''}</h3><div className="result-currencies">{reward.characterXp>0&&<span className="currency-amount currency-xp"><strong>{fmt(reward.characterXp)}</strong><small>XP / nhân vật</small></span>}{Object.entries(reward).filter(([key])=>currencies[key]).map(([key,amount])=><CurrencyAmount key={key} kind={currencies[key]} amount={amount as number}/>)}{!win&&<span className="muted">Không có</span>}{win&&battle.rewardClaimed&&!Object.keys(reward).length&&<span className="muted">{battle.chronicle?'Hoàn thành đoạn kết để ghi lại sự kiện và nhận thưởng nếu còn lượt.':battle.trial?.definition?.family==='imprisoned_god'?'Đã nhận phần thưởng của mốc này trong tuần.':'Thử thách này không cấp tiền tệ.'}</span>}{win&&busy&&!Object.keys(reward).length&&<span>Đang tổng kết…</span>}</div>
-   {battle.firstClearRewards?.length>0&&<div className="recipe-unlocks"><strong>{battle.firstClearRewards.some((r:any)=>r.conditional)?"Thưởng đặc biệt":"Thưởng lần đầu"}</strong>{battle.firstClearRewards.map((r:any,i:number)=><span key={i}>{firstClearLabel(content,r)}</span>)}{battle.firstClearRewards.some((r:any)=>r.type==='gear_recipe'||r.type==='exclusive_recipe'||r.type==='exclusive')&&<Link href="/blacksmith">Đến Thợ Rèn →</Link>}</div>}
+   {battle.firstClearRewards?.length>0&&<div className="recipe-unlocks"><strong>{battle.firstClearRewards.some((r:any)=>r.conditional)?"Thưởng đặc biệt":"Thưởng lần đầu"}</strong>{summarizeGearRecipeRewards(battle.firstClearRewards).map((r:any,i:number)=><span key={i}>{firstClearLabel(content,r)}</span>)}{battle.firstClearRewards.some((r:any)=>r.type==='gear_recipe'||r.type==='exclusive_recipe'||r.type==='exclusive')&&<Link href="/blacksmith">Đến Thợ Rèn →</Link>}</div>}
   </section>
   <GodVictorySummary/>
   <section className="result-experience" aria-label="EXP nhận được"><div className="result-section-title"><h3>Kinh nghiệm đội hình</h3>{battle.xpAwards?.some((r:any)=>r.points>0)&&<Link href="/characters?ownership=owned">Phân bổ điểm →</Link>}</div>
