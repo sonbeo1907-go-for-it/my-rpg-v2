@@ -62,7 +62,7 @@ export function validateDungeonContent(content) {
       if(difficulty.enemyLevel!==undefined&&(!Number.isInteger(difficulty.enemyLevel)||difficulty.enemyLevel<1||difficulty.enemyLevel>60))errors.push("Invalid dungeon enemy level "+dungeon.id);
       if(difficulty.enemyLevel!==undefined)try {
         for(const encounter of Object.values(content.encounters??{}).filter(e=>!e.travelerStory&&e.category!=='bounty'&&e.rewardTier===(dungeon.encounterTier??'normal')))
-          enemyHpFactor(difficulty.enemyLevel,enemyHpProfile(encounter),content);
+          enemyHpFactor(difficulty.enemyLevel,enemyHpProfile(encounter),content,encounter.hpScalingVersion);
       } catch { errors.push('Unsupported dungeon HP level '+dungeon.id); }
       errors.push(...validateBookDrops(content,difficulty,dungeon.id));
       const rewards = Object.entries(difficulty.reward ?? {});

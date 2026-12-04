@@ -194,57 +194,43 @@ test('Geogre gains Max HP on every return up to 150% of original and still dies 
   assert.equal(b.outcome,'victory');
 });
 
-test('Geogre prepares once per Agony and switches to a basic hit when a Blessing becomes active', () => {
+test('Geogre announces an art before anyone acts and casts it on his turn in the same round', () => {
   const b = fight(hunts[4]), boss = firstEnemy(b);
-  const bell = b.content.abilities['north.geogre_bell'];
-  assert.equal(abilityAvailability(b,boss,bell).ok,false);
-  armAgony(b,boss);
-  assert.equal(abilityAvailability(b,boss,bell).ok,true);
+  armAgony(b, boss);
+  const openingRound = b.round;
   boss.agonyState.nextArt = 1;
   b.queue = [boss.id, ...team]; b.cursor = 0;
   executeEnemyTurn(b);
-  assert.equal(boss.preparedMove.abilityId,bell.id);
+  assert.ok(!b.events.some(event => event.type === 'ability_cast' && event.abilityId === 'north.geogre_bell'));
+  assert.equal(boss.preparedMove, undefined);
   nextRound(b);
-  b.moonlight.party = { allowed:['chaotic_eclipse'], slots:[], active:{ id:'chaotic_eclipse', startedRound:b.round, expiresAfterRound:b.round+3, targets:[], followUps:{}, pulses:{} } };
-  assert.equal(abilityAvailability(b,boss,bell).ok,false);
+  assert.deepEqual(boss.agonyState.announcedArt, { round: openingRound + 1, abilityId: 'north.geogre_bell' });
+  assert.ok(b.log.some(line => line.includes('sẽ dùng Hồi Chuông Tắt Lối trong vòng này')));
   b.queue = [boss.id, ...team]; b.cursor = 0;
+  b.extraPhaseRequired = true;
+  b.extraTurnGrants.add(arthur(b).id);
   executeEnemyTurn(b);
-  assert.equal(boss.preparedMove,undefined);
-  assert.ok(b.events.some(event => event.type === 'damage' && event.sourceId === boss.id));
-  assert.ok(b.actors.every(actor=>!actor.statuses.some(status=>status.id==='north_geogre_stun')));
+  assert.equal(b.round, openingRound + 1);
+  assert.ok(b.events.some(event => event.type === 'ability_cast' && event.abilityId === 'north.geogre_bell'));
+  assert.equal(boss.preparedMove, undefined);
+  assert.equal(boss.agonyState.announcedArt, undefined);
+  assert.ok(isInAgony(boss));
+  nextRound(b);
+  assert.equal(isInAgony(boss), false);
 });
 
-test('Geogre can finish Bell within the two-round Agony window and skips windup on the last round', () => {
-  for (const startOnFinalRound of [false, true]) {
-    const b = fight(hunts[4]), boss = firstEnemy(b);
-    armAgony(b, boss);
-    if (startOnFinalRound) nextRound(b);
-    boss.agonyState.nextArt = 1;
-    const act = () => {
-      b.queue = [boss.id, ...team];
-      b.cursor = 0;
-      executeEnemyTurn(b);
-    };
-    if (!startOnFinalRound) {
-      act();
-      assert.equal(boss.preparedMove?.abilityId, 'north.geogre_bell');
-      nextRound(b);
-    }
-    assert.ok(isInAgony(boss));
-    b.extraPhaseRequired = true;
-    b.extraTurnGrants.add(arthur(b).id);
-    act();
-    const expectedAbility = startOnFinalRound ? 'north.geogre_dread' : 'north.geogre_bell';
-    assert.ok(b.events.some(event => event.type === 'ability_cast' && event.abilityId === expectedAbility));
-    assert.equal(boss.preparedMove, undefined);
-    while (b.phase === 'main') {
-      const actor = activeActor(b);
-      executeAction(b, { actorId: actor.id, abilityId: '$defend', targetId: actor.id });
-    }
-    assert.ok(isInAgony(boss));
-    nextRound(b);
-    assert.equal(isInAgony(boss), false);
-  }
+test('a Blessing activated after the warning cancels the announced Geogre art', () => {
+  const b = fight(hunts[4]), boss = firstEnemy(b);
+  armAgony(b, boss);
+  boss.agonyState.nextArt = 1;
+  nextRound(b);
+  assert.equal(boss.agonyState.announcedArt.abilityId, 'north.geogre_bell');
+  b.moonlight.party = { allowed:['chaotic_eclipse'], slots:[], active:{ id:'chaotic_eclipse', startedRound:b.round, expiresAfterRound:b.round+3, targets:[], followUps:{}, pulses:{} } };
+  b.queue = [boss.id, ...team]; b.cursor = 0;
+  executeEnemyTurn(b);
+  assert.equal(boss.agonyState.announcedArt, undefined);
+  assert.ok(b.events.some(event => event.type === 'damage' && event.sourceId === boss.id));
+  assert.ok(b.actors.every(actor => !actor.statuses.some(status => status.id === 'north_geogre_stun')));
 });
 
 test('Northern attacks use their original power against Lv50 starters with 0, 50 or 60 shield', t => {

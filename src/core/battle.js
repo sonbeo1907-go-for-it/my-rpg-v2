@@ -40,7 +40,7 @@ import {teamResourceState,priorityTaggedAlly,teamSpentPenetration,selectedTeamCo
 import {captureDamageBuffs,settleDamageBuffs} from './charged-buffs.js';
 import {restoreFortressVitals} from './fortress-session.js';
 import {fortressSupport} from './fortress-rules.js';
-import {northernAttackBonus,suppressNorthernCrit,northernAgonyGuard,northernMoonResistance,northernShieldSplit,observeNorthernHit,northernArtAvailable,recordNorthernArt,selectNorthernArt} from './north-combat.js';
+import {northernAttackBonus,suppressNorthernCrit,northernAgonyGuard,northernMoonResistance,northernShieldSplit,observeNorthernHit,northernArtAvailable,recordNorthernArt,announceNorthernArts,consumeNorthernArt} from './north-combat.js';
 import {isAlive,isInAgony,routesToMaxHp,agonyReduction,applyLifeDamage,maybeGrantLowHpImmortality,expireAgony} from './actor-life.js';
 import {supportFollowupReady,supportFollowupBonus} from './support-followup.js';
 import {initializeExclusiveResources,exclusiveBasicResourceChance,exclusiveResourceChanged,exclusiveAttackResourceChance,exclusiveHealBonus,exclusiveAfterSkill,exclusiveShieldBreak,exclusiveAutomaticHit,exclusiveWardBlocked,exclusiveEnemyStatusApplied,exclusiveResourceBonus} from './exclusive-runtime.js';
@@ -651,6 +651,7 @@ function startRound(battle) {
       actor.cooldowns[id] = Math.max(0, actor.cooldowns[id] - 1);
   }
   write(battle, `— Vòng Chính ${battle.round} —`);
+  announceNorthernArts(battle, (actor, skill) => abilityAvailability(battle, actor, skill).ok, { write, emit: emitEvent });
   beginTurn(battle);
 }
 
@@ -2795,7 +2796,7 @@ export function executeEnemyTurn(battle,plannedCommand) {
     );
   const rotation=actor.ai?.rotation;let rotated;
   if(rotation?.length){const id=rotation[(actor.aiRotationStep??0)%rotation.length];actor.aiRotationStep=(actor.aiRotationStep??0)+1;const candidate=battle.content.abilities[id];rotated=abilityAvailability(battle,actor,candidate).ok?candidate:basicAbility(actor);}
-  const special = selectNorthernArt(battle,actor,skill=>abilityAvailability(battle,actor,skill).ok);
+  const special = consumeNorthernArt(battle,actor,skill=>abilityAvailability(battle,actor,skill).ok);
   const skill = special??rotated??(priority
     ? priority.ability
     : skills.length && battle.random() < 0.7

@@ -2,8 +2,8 @@
 
 ## Phạm vi đã triển khai
 
-- Level 1–50, EXP và điểm phân bổ riêng cho từng nhân vật. Lên cấp không tự cộng chỉ số.
-- Đột Phá ở 20/30/40, dùng 1/2/3 Tinh Thạch Phá Giới, mở cap 30/40/50.
+- Level 1–60, EXP và điểm phân bổ riêng cho từng nhân vật. Lên cấp không tự cộng chỉ số.
+- Đột Phá ở 20/30/40/50, dùng lần lượt 1/2/3/6 Tinh Thạch Phá Giới, mở giới hạn 30/40/50/60.
 - Năm độ khó cho Thảo phạt và Truy Nã; nội dung Lữ Hành và Siêu Trùm giữ cấp cố định.
 - Rèn Luyện, Phá Giới, Thẻ Quét và nhiệm vụ ngày thứ sáu. Không khôi phục Hầm Ngục Ảo Ảnh.
 - Save v7 tự chuyển từ v1–v6; không đổi thư mục lưu, tên hồ sơ, trang bị, cờ truyện hoặc thưởng lần đầu.
@@ -12,7 +12,7 @@
 
 EXP cần từ L lên L+1 = `80 + 20×(L−1) + 2×(L−1)²`. Nhân vật trong đội xuất phát nhận đủ EXP, kể cả gục; dự bị không nhận. EXP thưởng một lần sau chiến thắng cuối cùng, không thưởng theo từng wave.
 
-Ở cap tạm thời, chỉ tích tối đa EXP của đúng một cấp kế tiếp. Phần dư bị bỏ, được cảnh báo trước Quest/Rèn Luyện/Quét và ghi trong kết quả. Đột Phá xử lý EXP đã tích ngay, không cấp thêm điểm ngoài việc lên cấp. Level 50 luôn có `xp = 0`.
+Ở cap tạm thời, chỉ tích tối đa EXP của đúng một cấp kế tiếp. Phần dư bị bỏ, được cảnh báo trước Quest/Rèn Luyện/Quét và ghi trong kết quả. Đột Phá xử lý EXP đã tích ngay, không cấp thêm điểm ngoài việc lên cấp. Cấp 50 chưa Đột Phá IV tích tối đa 5.862 XP. Cấp 60 luôn có `xp = 0`. Tổng XP từ 50 lên 60 là 68.910. Hồ sơ cũ giữ mốc cấp và hạng Đột Phá đã có.
 
 | Chỉ số | Mỗi lần nâng | Giá điểm |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ EXP cần từ L lên L+1 = `80 + 20×(L−1) + 2×(L−1)²`. Nhân vật trong
 | ATK / MAG / DEF / RES | +1 | 1 |
 | SPD | +1 | 2 |
 
-Điểm khả dụng = `Level − 1 − tổng chi phí đã phân bổ`. Giới hạn số lần nâng từng chỉ số thường: `min(25, ceil((L−1)/3))`; SPD: `min(10, ceil((L−1)/6))`. Level 50 tương ứng 17 và 9. Phần cộng phẳng từ Level được tính trước trang bị, Trấn, cộng đội hình và buff phần trăm.
+Điểm khả dụng = `Level − 1 − tổng chi phí đã phân bổ`. Giới hạn số lần nâng từng chỉ số thường: `min(25, ceil((L−1)/3))`; SPD: `min(10, ceil((L−1)/6))`. Từ Lv50 đến Lv60, trần giữ ở 17 lần nâng cho mỗi chỉ số thường và 9 lần cho SPD. Lv60 có 59 điểm, nhiều hơn Lv50 đúng 10 điểm để phân bổ vào các chỉ số còn chỗ. Phần cộng phẳng từ Level được tính trước trang bị, Trấn, cộng đội hình và buff phần trăm.
 
 Phân bổ, đặt lại và Đột Phá bị khóa trong trận/chuyến hoặc khi chưa lưu thưởng chiến thắng. Đặt lại miễn phí trong bản playtest, giữ Level, EXP và nâng cấp truyện. Cần bấm Áp dụng để lưu; thay đổi nháp chưa ảnh hưởng chiến đấu.
 
@@ -65,7 +65,7 @@ Giáo Sĩ Lv45: HP4.753 thay cho9.637 ở bản Boss4%/7%. Alice/Miraebolis Lv60
 
 Mỏ Vàng/Hiểm Nguy giữ Lv15/30/45, HP/ATK/MAG override=1 và hệ số MP cũ, không chồng hệ số cũ. Rèn Luyện/Phá Giới, số wave, quota, phần thưởng, EXP và carry-over không đổi. Truy Nã trở về giữ boss và độ khó. Preview/trinh sát/combat dùng cùng hàm và context.
 
-Chi tiết công thức: [ENEMY_SCALING_TUNING.md](ENEMY_SCALING_TUNING.md). Báo cáo [ENCOUNTER_SCALING_PLAYTEST.md](ENCOUNTER_SCALING_PLAYTEST.md) chỉ là smoke test tự động; không khẳng định cân bằng cuối.
+Các màn phát hành trước sử dụng đường HP cũ. Màn mới có thể khai báo `hpScalingVersion: 2` để chọn đường dốc hơn từ Lv51. Chi tiết công thức: [ENEMY_SCALING_TUNING.md](ENEMY_SCALING_TUNING.md). Báo cáo [ENCOUNTER_SCALING_PLAYTEST.md](ENCOUNTER_SCALING_PLAYTEST.md) chỉ là smoke test tự động; không khẳng định cân bằng cuối.
 
 ## Bốn loại hầm ngục
 

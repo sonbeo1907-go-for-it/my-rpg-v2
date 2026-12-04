@@ -37,3 +37,18 @@ test('a real three-wave Training clear awards party XP once and opens its sweep'
  }
  await expect(page.locator('.battle-outcome')).toContainText('1200 XP / nhân vật');expect(seen.size).toBe(3);await expect(page.locator('.battle-xp-awards')).toContainText('Level 1 → 8');const c=await saved(page);for(const id of c.party){expect(c.characters[id].level).toBe(8);expect(c.characters[id].xp).toBe(38);}expect(c.characters.arthur.level).toBe(1);expect(c.trainingCharges.charges).toBe(8);expect(c.dailyCommissions.trainingClears).toBe(1);expect(c.dailyCommissions.questClears).toBe(0);await page.screenshot({path:'test-results/level-training-victory.png',fullPage:true});await page.getByRole('link',{name:/Trở về chọn mức độ/}).click();await page.locator('.embark').click();await expect(page.getByRole('dialog').getByRole('button',{name:'Dùng Thẻ Quét',exact:true})).toBeEnabled();
 });
+
+
+test('Lv50 breakthrough spends six stones and preserves the Lv50 allocation ceilings', async ({page}) => {
+ await seed(page,c=>{c.characters.arthur=progress(50,3,5862,{attack:17});c.limitBreakStones=6;});
+ await page.goto('/characters/arthur?tab=level');
+ const panel=page.getByRole('region',{name:'Cấp độ và Đột Phá'});
+ await panel.getByRole('button',{name:'Đột Phá · 6 Tinh Thạch'}).click();
+ await expect(page.getByRole('dialog')).toContainText('mở Level tối đa 60');
+ await page.getByRole('dialog').getByRole('button',{name:'Xác nhận'}).click();
+ await expect(panel).toContainText("Level 51 / 60");
+ await expect(panel.getByLabel('Số lần nâng ATK',{exact:true})).toHaveAttribute('max','17');
+ await expect(panel.getByLabel('Số lần nâng SPD',{exact:true})).toHaveAttribute('max','9');
+ await expect.poll(async()=>(await saved(page)).limitBreakStones).toBe(0);
+ expect((await saved(page)).characters.arthur.limitBreakRank).toBe(4);
+});

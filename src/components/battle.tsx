@@ -855,6 +855,14 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
           <BossPhasePanel key={boss.id} boss={boss} />
         ))}</div>
       <GreatYokaiNotices battle={{...battle,content}}/>
+      {battle.northernArtNotice && <article className="yokai-notice" role="status">
+        <Icon name="hourglass"/>
+        <div className="yokai-notice-body">
+          <small>Geogre · Oán Hận</small>
+          <strong>{battle.northernArtNotice.ability} · Vòng này</strong>
+          <p>{battle.northernArtNotice.advice} Chúc Phúc đang hoạt động sẽ chặn chiêu.</p>
+        </div>
+      </article>}
       <SummonScenes presentation={battle.presentation} actors={battle.actors} round={battle.round}/>
       <CombatEffects events={events} content={content} sessionId={battle.sessionId} speed={animationSpeed} onCue={setVisualAction}/>
       <AcademicEffects events={events} sessionId={battle.sessionId} speed={animationSpeed}/>

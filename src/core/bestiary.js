@@ -1,4 +1,4 @@
-import {enemyHpProfile,levelScaledEnemyStats} from './enemy-scaling.js';
+import {enemyHpLevelLimit,enemyHpProfile,levelScaledEnemyStats} from './enemy-scaling.js';
 
 // Discovery is definition-based, but stat curves belong to the encounter.
 export function normalizeBestiary(value,content){
@@ -23,7 +23,7 @@ export function recordBattleDiscovery(campaign,battle,content){
  const bestiary=mergeBestiary(campaign.bestiary,battleDiscoveries(battle,content),content);
  return JSON.stringify(bestiary)===JSON.stringify(campaign.bestiary??[])?campaign:{...campaign,bestiary};
 }
-export function bestiaryLevelLimit(content,encounter){return content.progressionRules.default.enemyHpCurves[enemyHpProfile(encounter)].at(-1).untilLevel;}
+export function bestiaryLevelLimit(content,encounter){return enemyHpLevelLimit(content,encounter);}
 export function inspectBestiary(campaign,content,enemyId,encounterId,level){
  const record=normalizeBestiary(campaign.bestiary,content).find(r=>r.enemyId===enemyId);
  if(!record?.encounterIds.includes(encounterId))throw Error('Chưa ghi nhận kẻ thù trong trận này.');

@@ -1,5 +1,7 @@
 ## Hội Thợ Săn Drageshelmfjall — 04/12/2026
 
+Đột Phá IV tại Lv50 tốn 6 Tinh Thạch Phá Giới, mở Lv60. Từ Lv51 đến Lv60 tiếp tục nhận điểm, còn trần từng chỉ số giữ ở Lv50. Nội dung mới chọn đường HP bằng `hpScalingVersion: 2`; nội dung hiện hành dùng đường cũ. Xem [LEVEL_PROGRESSION](LEVEL_PROGRESSION.md) và [ENEMY_SCALING_TUNING](ENEMY_SCALING_TUNING.md).
+
 KEY 3 yêu cầu KE2 và Arthur trong đội. Thắng Sói Bắc Phong mở năm hợp đồng Lv50 trong tab Thảo Phạt Phương Bắc. KE3 và năm hợp đồng dùng hệ số công kích ban đầu. Quái PvE dùng chung bộ chọn mục tiêu, ưu tiên giảm dồn đòn lên cùng một người. Geogre mang Oán Hận đến hết vòng kế tiếp. Khi trạng thái kết thúc, ông cộng thêm 20% HP tối đa lúc vào trạng thái vào trần đang có, giới hạn 150% HP đầu trận, rồi hồi đầy. Xem [NORTH_HUNTS](NORTH_HUNTS.md) cho sát thương, vòng đời Oán Hận, Chập Mạch và các điều kiện kết thúc trận.
 
 ## Điều hướng Khúc Ca và nhạc Protomut — 01/12/2026

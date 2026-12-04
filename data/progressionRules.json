@@ -1,17 +1,20 @@
 [
   {
     "id": "default",
-    "maxLevel": 50,
+    "maxLevel": 60,
+    "allocationCapLevel": 50,
     "caps": [
       20,
       30,
       40,
-      50
+      50,
+      60
     ],
     "limitBreakCosts": [
       1,
       2,
-      3
+      3,
+      6
     ],
     "xp": {
       "base": 80,
@@ -201,6 +204,24 @@
           "untilLevel": 90,
           "growth": 0.03
         }
+      ]
+    },
+    "enemyHpCurvesV2": {
+      "normal": [
+        { "untilLevel": 30, "growth": 0.018 },
+        { "untilLevel": 50, "growth": 0.025 },
+        { "untilLevel": 60, "growth": 0.035 }
+      ],
+      "boss": [
+        { "untilLevel": 30, "growth": 0.03 },
+        { "untilLevel": 50, "growth": 0.04 },
+        { "untilLevel": 60, "growth": 0.045 }
+      ],
+      "superboss": [
+        { "untilLevel": 50, "growth": 0.015 },
+        { "untilLevel": 60, "growth": 0.04 },
+        { "untilLevel": 80, "growth": 0.045 },
+        { "untilLevel": 90, "growth": 0.05 }
       ]
     },
     "enemyStatGrowthTargets": {

@@ -66,17 +66,48 @@ export function recordNorthernArt(actor, skill) {
   if (actor.northMechanic === 'geogre' && skill.id === 'north.geogre_bell') actor.agonyState.bellUsed = true;
 }
 
-export function selectNorthernArt(battle, actor, available) {
-  if (!unblessedAgony(battle, actor)) return undefined;
-  // Rotate the opening art across successive Agony windows.
-  const state = actor.agonyState;
-  const start = (state.nextArt ?? ((state.cycles - 1) * 3)) % GEOGRE_ARTS.length;
-  for (let step = 0; step < GEOGRE_ARTS.length; step++) {
-    const index = (start + step) % GEOGRE_ARTS.length;
-    const skill = battle.content.abilities[GEOGRE_ARTS[index]];
-    if (skill.windup && battle.round + skill.windup.rounds > state.expiresAfterRound) continue;
-    if (!available(skill)) continue;
-    state.nextArt = (index + 1) % GEOGRE_ARTS.length;
-    return skill;
+const NORTHERN_ART_ADVICE = {
+  'north.geogre_dispel': 'Xóa tối đa 2 hiệu ứng có lợi của mỗi đồng đội và gây sát thương diện rộng.',
+  'north.geogre_bell': 'Choáng toàn đội một lượt chính. Dùng Hộ Ấn để chặn.',
+  'north.geogre_dread': 'Gây sát thương diện rộng và giảm ATK, MAG.',
+  'north.geogre_shift': 'Giảm hồi chiêu các kỹ năng của Geogre.',
+};
+
+export function announceNorthernArts(battle, available, io) {
+  for (const actor of battle.actors) {
+    if (!unblessedAgony(battle, actor)) continue;
+    const state = actor.agonyState;
+    const start = (state.nextArt ?? ((state.cycles - 1) * 3)) % GEOGRE_ARTS.length;
+    for (let step = 0; step < GEOGRE_ARTS.length; step++) {
+      const index = (start + step) % GEOGRE_ARTS.length;
+      const skill = battle.content.abilities[GEOGRE_ARTS[index]];
+      if (!available(actor, skill)) continue;
+      state.announcedArt = { round: battle.round, abilityId: skill.id };
+      state.nextArt = (index + 1) % GEOGRE_ARTS.length;
+      io.write(battle, actor.name + ' sẽ dùng ' + skill.name + ' trong vòng này. ' + NORTHERN_ART_ADVICE[skill.id]);
+      io.emit(battle, { type: 'boss_mechanic', kind: 'warning', sourceId: actor.id, abilityId: skill.id, round: battle.round });
+      break;
+    }
   }
+}
+
+export function northernArtNotice(battle) {
+  if (battle.outcome) return null;
+  for (const actor of battle.actors) {
+    const plan = actor.agonyState?.announcedArt;
+    if (plan?.round !== battle.round || !unblessedAgony(battle, actor)) continue;
+    return {
+      ability: battle.content.abilities[plan.abilityId].name,
+      advice: NORTHERN_ART_ADVICE[plan.abilityId],
+    };
+  }
+  return null;
+}
+
+export function consumeNorthernArt(battle, actor, available) {
+  const plan = actor.agonyState?.announcedArt;
+  if (plan?.round !== battle.round) return undefined;
+  delete actor.agonyState.announcedArt;
+  const skill = battle.content.abilities[plan.abilityId];
+  return available(skill) ? skill : undefined;
 }

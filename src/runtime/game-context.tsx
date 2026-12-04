@@ -1,4 +1,5 @@
 "use client";
+import {northernArtNotice} from "../core/north-combat.js";
 import {battleDiscoveries,mergeBestiary} from "../core/bestiary.js";
 import {createTrainingBattle} from '../core/training-ground.js';
 import {selectedHomeScene} from '../core/home-scenes.js';
@@ -253,6 +254,7 @@ export function GameProvider({
             moonlight:moonlightSnapshot(current),
             linkedBossState:structuredClone(current.linkedBossState??null),
             encounterId: current.encounterId,
+            northernArtNotice: northernArtNotice(current),
             training:structuredClone(current.training??null),
             contributions:structuredClone(current.contributions??null),
             actionCount:current.actionCount,

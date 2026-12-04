@@ -32,9 +32,20 @@ function checkLevel(level) {
   if (!Number.isInteger(level) || level < 1 || level > 99) throw Error('Level đối thủ không hợp lệ.');
 }
 
-export function enemyHpFactor(level, profile, content) {
+function enemyHpCurve(content, profile, version = 1) {
+  const rules = content.progressionRules.default;
+  if (version === 1) return rules.enemyHpCurves?.[profile];
+  if (version === 2) return rules.enemyHpCurvesV2?.[profile];
+  throw Error('Phiên bản đường tăng HP của trận không hợp lệ.');
+}
+
+export function enemyHpLevelLimit(content, encounter) {
+  return enemyHpCurve(content, enemyHpProfile(encounter), encounter.hpScalingVersion).at(-1).untilLevel;
+}
+
+export function enemyHpFactor(level, profile, content, version = 1) {
   checkLevel(level);
-  const segments = content.progressionRules.default.enemyHpCurves?.[profile];
+  const segments = enemyHpCurve(content, profile, version);
   if (!Array.isArray(segments) || !segments.length || level > segments.at(-1).untilLevel)
     throw Error('Level vượt phạm vi đường tăng HP đã thiết kế.');
   let factor = 1, lower = 1;
@@ -67,7 +78,7 @@ export function levelScaledEnemyStats(enemy,level,content,override=1,encounter={
   const ref = encounter.referenceLevel ?? enemy.referenceLevel ?? content.progressionRules.default.enemyBaselineLevel;
   const hpRef = encounter.hpReferenceLevel ?? enemy.hpReferenceLevel ?? ref;
   const profile = enemyHpProfile(encounter);
-  const hpRatio = enemyHpFactor(level,profile,content) / enemyHpFactor(hpRef,profile,content);
+  const hpRatio = enemyHpFactor(level,profile,content,encounter.hpScalingVersion) / enemyHpFactor(hpRef,profile,content,encounter.hpScalingVersion);
   const normalized = Object.fromEntries(ENEMY_SCALE_STATS.map(key => [key, enemy.stats[key] * (key === 'maxHp'
     ? hpRatio : enemyStatFactor(key,level,content) / enemyStatFactor(key,ref,content))]));
   return scaleEnemyStats(normalized,override);
@@ -76,13 +87,15 @@ export function levelScaledEnemyStats(enemy,level,content,override=1,encounter={
 export function validateEnemyScalingRules(content) {
   const r=content.progressionRules?.default, errors=[];
   if(r?.enemyBaselineLevel!==1)errors.push('Invalid enemy baseline level');
-  for (const [profile,max] of [['normal',55],['boss',55],['superboss',90]]) {
-    const segments=r?.enemyHpCurves?.[profile];
-    if (!Array.isArray(segments) || !segments.length || segments.at(-1)?.untilLevel!==max
-      || segments.some((s,i)=>!s || !Number.isInteger(s.untilLevel) || s.untilLevel<= (i?segments[i-1]?.untilLevel:1)
-        || !Number.isFinite(s.growth) || s.growth<0)) errors.push('Invalid enemy HP curve '+profile);
+  for (const [curves, regularLimit] of [[r?.enemyHpCurves,55],[r?.enemyHpCurvesV2,60]]) {
+    for (const [profile,max] of [['normal',regularLimit],['boss',regularLimit],['superboss',90]]) {
+      const segments=curves?.[profile];
+      if (!Array.isArray(segments) || !segments.length || segments.at(-1)?.untilLevel!==max
+        || segments.some((s,i)=>!s || !Number.isInteger(s.untilLevel) || s.untilLevel<= (i?segments[i-1]?.untilLevel:1)
+          || !Number.isFinite(s.growth) || s.growth<0)) errors.push('Invalid enemy HP curve '+profile+' up to '+max);
+    }
+    if (!curves || Object.keys(curves).some(k=>!['normal','boss','superboss'].includes(k))) errors.push('Invalid enemy HP profiles');
   }
-  if (!r?.enemyHpCurves || Object.keys(r.enemyHpCurves).some(k=>!['normal','boss','superboss'].includes(k))) errors.push('Invalid enemy HP profiles');
   for (const key of ['offense','defense']) {
     const t=r?.enemyStatGrowthTargets?.[key];
     if (!t || t.atLevel!==50 || !Number.isFinite(t.multiplier) || t.multiplier<=1 || !Number.isInteger(t.accelerateAfterLevel) || t.accelerateAfterLevel<2 || t.accelerateAfterLevel>=t.atLevel || !Number.isFinite(t.lateGrowthWeight) || t.lateGrowthWeight<=1) errors.push('Invalid enemy stat target '+key);

@@ -1,3 +1,24 @@
+# Đường HP cho nội dung mới
+
+Màn đã phát hành dùng đường HP cũ. Màn mới khai báo `hpScalingVersion: 2` trên Encounter để dùng đường thử nghiệm dưới đây. Mốc nền vẫn là Lv1. `hpScalingProfile` hoặc nhóm phần thưởng chọn đường Thường, Boss hay Siêu Trùm cho cả trận. Trận đánh, trinh sát và Bách Quái đọc cùng cấu hình.
+
+## Mốc thử nghiệm
+
+Đến Lv50, hai phiên bản cho cùng HP. Ở Lv51–60, đường mới tăng HP quái thường 3,5% mỗi cấp, Boss 4,5% và Siêu Trùm 4%. Siêu Trùm tăng 4,5% ở Lv61–80 và 5% ở Lv81–90. Trên Lv60, cấu hình hiện chỉ có đường Siêu Trùm. ATK, MAG, DEF, RES, MP và SPD tiếp tục dùng công thức chung hiện hành.
+
+| Lv | Thường cũ → mới | Boss cũ → mới | Siêu Trùm cũ → mới |
+| --- | ---: | ---: | ---: |
+| 50 | ×2,75 → ×2,75 | ×5,16 → ×5,16 | ×2,07 → ×2,07 |
+| 55 | ×3,11 → ×3,26 | ×5,84 → ×6,44 | ×2,35 → ×2,52 |
+| 60 | — → ×3,88 | — → ×8,02 | ×2,65 → ×3,07 |
+| 70 | — | — | ×3,40 → ×4,77 |
+| 80 | — | — | ×4,35 → ×7,40 |
+| 90 | — | — | ×5,85 → ×12,06 |
+
+Lv60 cấp thêm 10 điểm để phân bổ vào các chỉ số còn chỗ nhưng giữ trần ATK/MAG ở mức Lv50. Vì vậy bước tăng HP đầu tiên của Siêu Trùm ở Lv60 được chọn ở khoảng +16% so với đường cũ. Các mốc 70–90 dành cho chênh lệch build và đội hình lớn hơn. Với mẫu có 1.000 HP gốc và chưa cộng điều kiện, Siêu Trùm Lv90 lên 12.061 HP theo đường mới. Số liệu là phép đo đường cong trên cùng mẫu; mỗi màn mới vẫn cần đo số vòng thực tế với đội ở mức đầu tư dự kiến.
+
+Nhiệm vụ mới cấp cố định có thể dùng `enemyLevel: 60` cùng `fixedEnemyLevel: 60`. Tách mẫu HP gốc, cơ chế hồi sinh hoặc hồi máu, và hệ số tùy chọn để đánh giá lượng HP thực tế qua cả trận. Chưa có màn đã phát hành chuyển sang luật mới.
+
 # Tune mới — 01/11/2026
 
 Đây là cấu hình hiện hành theo bảng designer và xác nhận **Lv1 áp dụng toàn bộ**. Nó thay curve Boss4%/7%, mục tiêu2,25/1,5 và các ngoại lệ mốc Lv25/Lv60 cũ. Bản chụp Google Doc cũ vẫn được giữ để truy vết, không còn là thông số hiện hành.
@@ -31,4 +52,4 @@ Chi tiết công thức: [ENEMY_SCALING_TUNING.md](ENEMY_SCALING_TUNING.md). Bá
 
 Nguồn cấu hình: data/progressionRules.json. Điểm chuyển/trọng số cho ATK/MAG và DEF/RES là accelerateAfterLevel=30, lateGrowthWeight=2; designer có thể tune riêng từng nhóm. Curve HP vẫn cấu hình theo Encounter, không thêm phân loại Enemy.
 
-Đợt tune curve không tự sửa raw stats; các bản balance riêng có thể đổi dữ liệu nhân vật/quái. Save v7, player cap50, skill coefficient, cơ chế né/khiên, gear, điểm phân bổ và thưởng không đổi.
+Đợt tune curve không tự sửa raw stats; các bản balance riêng có thể đổi dữ liệu nhân vật/quái. Đợt hiệu chỉnh tháng 11 giữ nguyên save v7, hệ số kỹ năng, né, khiên, trang bị, phân bổ và phần thưởng.

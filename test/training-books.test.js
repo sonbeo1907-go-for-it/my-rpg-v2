@@ -23,7 +23,7 @@ test('book use respects combat/session locks, ownership and level caps; partial 
  const s=fresh();s.xpBooksPurple=2;assert.throws(()=>useExperienceBook(s,c,'xp_book_purple','arthur',1,{battleActive:true}));const session=structuredClone(s);session.chronicles.activeSession={};assert.throws(()=>useExperienceBook(session,c,'xp_book_purple','arthur'));
  assert.throws(()=>useExperienceBook(s,c,'xp_book_purple','lisbeth'));assert.throws(()=>useExperienceBook(s,c,'xp_book_purple','arthur',3));
  s.characters.arthur={...s.characters.arthur,level:20,xp:0};const preview=previewExperienceBook(s,c,'xp_book_purple','arthur');assert.ok(preview.lost>0);assert.ok(preview.accepted>0);const n=useExperienceBook(s,c,'xp_book_purple','arthur');assert.equal(n.characters.arthur.level,20);assert.equal(n.xpBooksPurple,1);assert.throws(()=>useExperienceBook(n,c,'xp_book_purple','arthur'));
- s.characters.arthur={...s.characters.arthur,level:50,limitBreakRank:3,xp:0};assert.throws(()=>useExperienceBook(s,c,'xp_book_purple','arthur'));assert.equal(s.xpBooksPurple,2);
+ s.characters.arthur={...s.characters.arthur,level:60,limitBreakRank:4,xp:0};assert.throws(()=>useExperienceBook(s,c,'xp_book_purple','arthur'));assert.equal(s.xpBooksPurple,2);
 });
 test('training XP and inclusive journal drop ranges match all three difficulties',()=>{
  for(const [id,xp,lo,hi]of [['easy',1200,{xpBooksGreen:10,xpBooksBlue:3},{xpBooksGreen:12,xpBooksBlue:5}],['medium',4400,{xpBooksBlue:8,xpBooksGreen:6,xpBooksPurple:1},{xpBooksBlue:12,xpBooksGreen:9,xpBooksPurple:1}],['hard',8800,{xpBooksPurple:4,xpBooksBlue:10},{xpBooksPurple:6,xpBooksBlue:12}]]){

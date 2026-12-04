@@ -496,16 +496,16 @@ export function validateContent(content) {
   }
   for (const [id, encounter] of Object.entries(content.encounters)) {
     if(!Number.isInteger(encounter.enemyLevel)||encounter.enemyLevel<1||encounter.enemyLevel>99)fail(id+": invalid encounter level");
-    if(encounter.enemyLevel>50&&!['east_key','east_hunt'].includes(encounter.category)&&!encounter.superLevels&&encounter.rewardTier!=='super'&&!encounter.travelerStory)fail(id+': invalid encounter level');
+    if(encounter.enemyLevel>50&&encounter.hpScalingVersion!==2&&!['east_key','east_hunt'].includes(encounter.category)&&!encounter.superLevels&&encounter.rewardTier!=='super'&&!encounter.travelerStory)fail(id+': invalid encounter level');
     if(encounter.fixedEnemyLevel!==undefined&&(!Number.isInteger(encounter.fixedEnemyLevel)||encounter.fixedEnemyLevel!==encounter.enemyLevel))fail(id+': invalid fixed enemy level');
     if(encounter.allowedDifficulties!==undefined&&(!Array.isArray(encounter.allowedDifficulties)||!encounter.allowedDifficulties.length||new Set(encounter.allowedDifficulties).size!==encounter.allowedDifficulties.length||encounter.allowedDifficulties.some(key=>!content.progressionRules?.default?.questDifficulties[key])))fail(id+': invalid allowed difficulties');
     if(encounter.referenceLevel!==undefined&&(!Number.isInteger(encounter.referenceLevel)||encounter.referenceLevel<1||encounter.referenceLevel>99))fail(id+': invalid encounter reference level');
     if(encounter.hpReferenceLevel!==undefined&&(!Number.isInteger(encounter.hpReferenceLevel)||encounter.hpReferenceLevel<1||encounter.hpReferenceLevel>99))fail(id+': invalid HP reference level');
     try {
       const profile=enemyHpProfile(encounter);
-      enemyHpFactor(encounter.enemyLevel,profile,content);
+      enemyHpFactor(encounter.enemyLevel,profile,content,encounter.hpScalingVersion);
       for(const enemyId of new Set([...(encounter.enemies??[]),...(encounter.waves??[]).flat()])) {
-        const enemy=content.enemies[enemyId];if(enemy)enemyHpFactor(encounter.hpReferenceLevel??enemy.hpReferenceLevel??encounter.referenceLevel??enemy.referenceLevel,profile,content);
+        const enemy=content.enemies[enemyId];if(enemy)enemyHpFactor(encounter.hpReferenceLevel??enemy.hpReferenceLevel??encounter.referenceLevel??enemy.referenceLevel,profile,content,encounter.hpScalingVersion);
       }
     } catch { fail(id+': invalid encounter HP scaling'); }
     if(encounter.defaultDifficulty!==undefined&&!content.progressionRules?.default?.questDifficulties[encounter.defaultDifficulty])fail(id+": invalid default difficulty");

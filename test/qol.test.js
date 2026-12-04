@@ -9,7 +9,7 @@ test('journal bundle grants combined XP once, previews identical levels and pers
 });
 test('bundle rejects empty, overstock, unknown items, fractional amounts, locked gameplay and full XP cap',()=>{
  const s=createGameSave(c);s.xpBooksGreen=3;for(const q of [{},{xp_book_green:0},{xp_book_green:4},{xp_book_green:-1},{xp_book_green:1.5},{coin:1}])assert.throws(()=>previewBookBundle(s,c,'arthur',q));
- assert.throws(()=>useBookBundle(s,c,'arthur',{xp_book_green:1},{battleActive:true}));s.chronicles.activeSession={};assert.throws(()=>useBookBundle(s,c,'arthur',{xp_book_green:1}));s.chronicles.activeSession=null;s.characters.arthur={...s.characters.arthur,level:50,limitBreakRank:3,xp:0};assert.throws(()=>useBookBundle(s,c,'arthur',{xp_book_green:1}));assert.equal(s.xpBooksGreen,3);
+ assert.throws(()=>useBookBundle(s,c,'arthur',{xp_book_green:1},{battleActive:true}));s.chronicles.activeSession={};assert.throws(()=>useBookBundle(s,c,'arthur',{xp_book_green:1}));s.chronicles.activeSession=null;s.characters.arthur={...s.characters.arthur,level:60,limitBreakRank:4,xp:0};assert.throws(()=>useBookBundle(s,c,'arthur',{xp_book_green:1}));assert.equal(s.xpBooksGreen,3);
 });
 test('all active banners use 1.5% characters and 18.5% T3, while conditional featured odds and pity stay unchanged',()=>{
  for(const b of activeRecruitmentBanners(c,new Date('2026-11-08T05:00:00Z'))){const rates=bannerRates(b);for(const [key,n]of Object.entries({low:.3,mid:.5,high:.185,character:.015}))assert.ok(Math.abs(rates[key]-n)<1e-12);assert.equal(b.pity.characterAt,50);if(b.featured)assert.deepEqual(b.featured.map(id=>characterDrawChance(b,id)),[.25,.125,.125]);}

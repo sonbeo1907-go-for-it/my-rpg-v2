@@ -4,7 +4,7 @@ import {loadContent} from '../scripts/load-content.mjs';
 import {createGameSave,encodeGameSave,decodeGameSave,GAME_SAVE_VERSION} from '../src/core/game-save.js';
 import {nativeEvasion} from '../src/core/evasion.js';
 import {resolveCharacter} from '../src/core/progression.js';
-import {allocationLimit,allocatePoints,resetAllocations,unspentPoints,xpRequired,grantCharacterXp,limitBreak,normalizeLevelState} from '../src/core/leveling.js';
+import {ALLOCATION_STATS,allocationLimit,allocatePoints,resetAllocations,unspentPoints,xpRequired,grantCharacterXp,limitBreak,normalizeLevelState} from '../src/core/leveling.js';
 import {levelScaledEnemyStats,scaleEnemyStats} from '../src/core/enemy-scaling.js';
 import {trainingChargeState,consumeTrainingCharge,trainingSlot} from '../src/core/training-charges.js';
 import {dungeonDailyState} from '../src/core/dungeon-rules.js';
@@ -26,12 +26,31 @@ test('temporary cap banks exactly one level, discards overflow and processes ban
  const c=fresh();c.characters.arthur=state(20);const r=grantCharacterXp(c,content,'arthur',2000);assert.equal(r.lost,818);assert.equal(c.characters.arthur.xp,1182);c.limitBreakStones=1;
  const next=limitBreak(c,content,'arthur');assert.equal(next.characters.arthur.level,21);assert.equal(next.characters.arthur.xp,0);assert.equal(next.characters.arthur.limitBreakRank,1);assert.equal(next.limitBreakStones,0);assert.equal(next.characters.arthur.upgradeIds.length,0);assert.equal(c.characters.arthur.level,20);
 });
-test('all three Limit Break ranks have distinct costs; no early break or stat/story reward',()=>{
- for(const [level,rank,cost]of [[20,0,1],[30,1,2],[40,2,3]]){const c=fresh();c.characters.arthur=state(level,rank);c.limitBreakStones=cost;const before=resolveCharacter(content,c,'arthur').stats;const next=limitBreak(c,content,'arthur');assert.equal(next.limitBreakStones,0);assert.deepEqual(resolveCharacter(content,next,'arthur').stats,before);assert.equal(next.characters.arthur.level,level);assert.equal(next.characters.arthur.limitBreakRank,rank+1);c.limitBreakStones=cost-1;assert.throws(()=>limitBreak(c,content,'arthur'));}
+test('all four Limit Break ranks have distinct costs; no early break or stat/story reward',()=>{
+ for(const [level,rank,cost]of [[20,0,1],[30,1,2],[40,2,3],[50,3,6]]){const c=fresh();c.characters.arthur=state(level,rank);c.limitBreakStones=cost;const before=resolveCharacter(content,c,'arthur').stats;const next=limitBreak(c,content,'arthur');assert.equal(next.limitBreakStones,0);assert.deepEqual(resolveCharacter(content,next,'arthur').stats,before);assert.equal(next.characters.arthur.level,level);assert.equal(next.characters.arthur.limitBreakRank,rank+1);c.limitBreakStones=cost-1;assert.throws(()=>limitBreak(c,content,'arthur'));}
  assert.throws(()=>limitBreak(fresh(),content,'arthur'));
 });
-test('absolute cap always stores zero XP, even when a reward crosses level 49',()=>{
- const c=fresh();c.characters.arthur=state(49,3,5600);const r=grantCharacterXp(c,content,'arthur',1000);assert.equal(c.characters.arthur.level,50);assert.equal(c.characters.arthur.xp,0);assert.equal(r.lost,952);assert.equal(unspentPoints(content,c.characters.arthur),49);assert.equal(grantCharacterXp(c,content,'arthur',965).lost,965);assert.equal(c.characters.arthur.xp,0);
+test('Lv50 banks XP for the fourth breakthrough and Lv60 discards overflow', () => {
+ const c=fresh();
+ c.characters.arthur={...state(50,3,0,{attack:17}),skillRanks:{}};
+ const need=xpRequired(content,50);
+ assert.equal(grantCharacterXp(c,content,'arthur',need+99).lost,99);
+ c.limitBreakStones=6;
+ const next=limitBreak(c,content,'arthur');
+ assert.equal(next.characters.arthur.level,51);
+ assert.equal(next.characters.arthur.limitBreakRank,4);
+ assert.equal(next.limitBreakStones,0);
+ assert.equal(next.characters.arthur.xp,0);
+ const remainingXp=Array.from({length:9},(_,i)=>xpRequired(content,51+i)).reduce((sum,xp)=>sum+xp,0);
+ const result=grantCharacterXp(next,content,'arthur',remainingXp+952);
+ assert.equal(result.toLevel,60);
+ assert.equal(result.toXp,0);
+ assert.equal(result.lost,952);
+ assert.equal(unspentPoints(content,next.characters.arthur),42);
+ assert.throws(()=>limitBreak(next,content,'arthur'));
+ for(const key of ALLOCATION_STATS) assert.equal(allocationLimit(content,60,key),allocationLimit(content,50,key));
+ assert.throws(()=>allocatePoints(next,content,'arthur',{attack:18}));
+ assert.deepEqual(decodeGameSave(encodeGameSave(next,content),content).characters.arthur,next.characters.arthur);
 });
 test('allocation enforces level-specific caps, weighted SPD cost and per-character point ownership',()=>{
  const c=fresh();c.characters.arthur=state(50,3);assert.equal(allocationLimit(content,50,'attack'),17);assert.equal(allocationLimit(content,50,'speed'),9);
@@ -53,7 +72,7 @@ test('v4-v6 saves migrate isolated levels and preserve old gear/quests; max lega
  for(const version of [4,5,6]){const c=JSON.parse(encodeGameSave(fresh(),content));c.version=version;delete c.levelProgressionVersion;for(const s of Object.values(c.characters)){delete s.xp;delete s.allocations;delete s.limitBreakRank;}c.characters.arthur.level=99;const n=decodeGameSave(JSON.stringify(c),content);assert.equal(n.characters.arthur.level,50);assert.equal(n.characters.arthur.xp,0);assert.equal(n.characters.arthur.limitBreakRank,3);assert.deepEqual(n.party,c.party);assert.equal(JSON.parse(encodeGameSave(n,content)).version,7);assert.equal(fresh().characters.arthur.level,1);}
 });
 test('modern corrupt progression, quotas and unknown future versions reject before replacing a save',()=>{
- const base=JSON.parse(encodeGameSave(fresh(),content));for(const change of [s=>s.version=GAME_SAVE_VERSION+1,s=>delete s.levelProgressionVersion,s=>s.characters.arthur.xp=80,s=>s.characters.arthur.allocations={attack:1},s=>s.characters.arthur.limitBreakRank=3,s=>s.trainingCharges={charges:10,lastSlot:1},s=>s.sweepTickets=-1,s=>s.sweepTickets=null,s=>s.limitBreakStones=null,s=>s.dungeonClearedDifficulties=null,s=>s.dungeonClearedDifficulties={gold_mine:['invalid']},s=>s.characters.arthur=state(50,3,1)]){const s=structuredClone(base);change(s);assert.throws(()=>decodeGameSave(JSON.stringify(s),content));}
+ const base=JSON.parse(encodeGameSave(fresh(),content));for(const change of [s=>s.version=GAME_SAVE_VERSION+1,s=>delete s.levelProgressionVersion,s=>s.characters.arthur.xp=80,s=>s.characters.arthur.allocations={attack:1},s=>s.characters.arthur.limitBreakRank=3,s=>s.trainingCharges={charges:10,lastSlot:1},s=>s.sweepTickets=-1,s=>s.sweepTickets=null,s=>s.limitBreakStones=null,s=>s.dungeonClearedDifficulties=null,s=>s.dungeonClearedDifficulties={gold_mine:['invalid']},s=>s.characters.arthur=state(60,4,1)]){const s=structuredClone(base);change(s);assert.throws(()=>decodeGameSave(JSON.stringify(s),content));}
 });
 test('five Quest levels normalize once using encounter curves, reference level is exact identity',()=>{
  const e=content.enemies.goblin;assert.deepEqual(levelScaledEnemyStats(e,e.referenceLevel,content),e.stats);

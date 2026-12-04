@@ -47,7 +47,7 @@ export function northernHuntData(skill, unit, quest) {
     skill('north.geogre_lunge', 'Kích Gác Mộ', 'enemy', [physical(.98, 'dark')], { mp: 0 }),
     skill('north.geogre_dispel', 'Dập Đèn', 'all_enemies', [{ type: 'dispel', count: 2 }, physical(.45, 'dark')], { mp: 8, cooldown: 2 }),
     skill('north.geogre_bell', 'Hồi Chuông Tắt Lối', 'all_enemies', [status('north_geogre_stun', 1)], {
-      mp: 12, cooldown: 3, windup: warning('Hồi chuông sẽ làm Choáng toàn đội một lượt. Kích hoạt Chúc Phúc hoặc dùng Hộ Ấn.'),
+      mp: 12, cooldown: 3,
     }),
     skill('north.geogre_dread', 'Đêm Đè Vai', 'all_enemies', [physical(.5, 'dark'), status('north_geogre_dread', 2)], { mp: 8, cooldown: 2 }),
     skill('north.geogre_shift', 'Đổi Ca', 'all_allies', [{
