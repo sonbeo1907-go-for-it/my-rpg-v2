@@ -68,12 +68,13 @@ export function recordNorthernArt(actor, skill) {
 
 export function selectNorthernArt(battle, actor, available) {
   if (!unblessedAgony(battle, actor)) return undefined;
-  // Offset the second cycle so that the four arts can all appear in a three-round window.
+  // Rotate the opening art across successive Agony windows.
   const state = actor.agonyState;
   const start = (state.nextArt ?? ((state.cycles - 1) * 3)) % GEOGRE_ARTS.length;
   for (let step = 0; step < GEOGRE_ARTS.length; step++) {
     const index = (start + step) % GEOGRE_ARTS.length;
     const skill = battle.content.abilities[GEOGRE_ARTS[index]];
+    if (skill.windup && battle.round + skill.windup.rounds > state.expiresAfterRound) continue;
     if (!available(skill)) continue;
     state.nextArt = (index + 1) % GEOGRE_ARTS.length;
     return skill;

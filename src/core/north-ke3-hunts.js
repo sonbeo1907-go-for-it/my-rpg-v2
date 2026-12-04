@@ -90,8 +90,8 @@ export function northernHuntData(skill, unit, quest) {
     unit('north_geogre', 'Geogre — Người Giữ Đèn Huyền Thoại', 'dark', 1743, 29, 18, 30, 29, 18, [],
       ['north.geogre_lunge', ...GEOGRE_ARTS], {
         ...ordinaryRevenant, northMechanic: 'geogre', controlImmunities: stunImmune, ...rotation('geogre_lunge'),
-        passive: { type: 'agony_revenant', name: 'Ca Gác Sau Cùng', description: 'Oán Hận kéo dài ba vòng. Chống Nguyệt, chặn Bạo Kích và giảm thêm sát thương thường khi Oán Hận. Khi trở lại, cộng thêm 20% HP tối đa lúc vào Oán Hận, giới hạn ở 150% HP đầu trận, rồi hồi đầy. Chúc Phúc đang hoạt động ngăn các chiêu Oán Hận.' },
-        agony: { ...ordinaryRevenant.agony, roundsAfterTrigger: 2, returnMaxHpGrowth: .2, maxHpCapRatio: 1.5 },
+        passive: { type: 'agony_revenant', name: 'Ca Gác Sau Cùng', description: 'Oán Hận kéo dài đến hết vòng sau. Chống Nguyệt, chặn Bạo Kích và giảm thêm sát thương thường khi Oán Hận. Khi trở lại, cộng thêm 20% HP tối đa lúc vào Oán Hận, giới hạn ở 150% HP đầu trận, rồi hồi đầy. Chúc Phúc đang hoạt động ngăn các chiêu Oán Hận.' },
+        agony: { ...ordinaryRevenant.agony, returnMaxHpGrowth: .2, maxHpCapRatio: 1.5 },
       }),
   ];
   const hunt = (index, name, description, waves, extra = {}) => quest(

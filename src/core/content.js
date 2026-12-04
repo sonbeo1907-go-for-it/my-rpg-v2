@@ -134,7 +134,7 @@ export function validateContent(content) {
     if(native?.type==='defend_adjacent_mp'&&(!native.name||!native.description||!Number.isFinite(native.ratio)||native.ratio<=0||native.ratio>1))fail(id+': invalid adjacent MP passive');
     if(actor.group==='agony'||actor.agony||native?.type==='agony_revenant'){
       const r=actor.agony;
-      if(content.enemies[id]!==actor||actor.group!=='agony'||native?.type!=='agony_revenant'||!native.name||!native.description||!r||r.roundsAfterTrigger!==(actor.northMechanic==='geogre'?2:1)||r.damageReduction!==.3||r.directMaxHpElement!==undefined||actor.boss)fail(id+': invalid agony enemy');
+      if(content.enemies[id]!==actor||actor.group!=='agony'||native?.type!=='agony_revenant'||!native.name||!native.description||!r||r.roundsAfterTrigger!==1||r.damageReduction!==.3||r.directMaxHpElement!==undefined||actor.boss)fail(id+': invalid agony enemy');
     }
     if(actor.northMechanic!==undefined&&(content.enemies[id]!==actor||!['wind_wolf','runaway_crane','geogre'].includes(actor.northMechanic)))fail(id+': invalid northern mechanic');
     if(actor.northMechanic==='geogre'&&(actor.agony?.returnMaxHpGrowth!==.2||actor.agony?.maxHpCapRatio!==1.5))fail(id+': invalid legendary agony return');
