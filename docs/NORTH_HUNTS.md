@@ -10,3 +10,28 @@ Hai boss có hai phase, một hành động mỗi lượt chính. Đòn diện r
 KE2 mở Song Nguyệt Đồng Tâm, Nguyệt Ước Chung Lòng và cảnh nền Thị Trấn Dưới Tuyết trong Hồ Sơ → Nơi dừng chân. Nhạc nền dùng /bgm/bgm_snow_town.mp3 có sẵn; màn leo núi dùng nhóm drageshelmfjall (bt1/bt2), màn quán trọ dùng drageshelmfjall_boss (boss_drageshelmfjall.mp3). SVG nguyên gốc có mái nhà phủ tuyết, ánh đèn ấm, cực quang; không có người. Giữ nguyên namespace và định dạng save.
 
 Cấu hình playtest: Lv50, boss Hagen HP nguồn 2550/ATK58, quái quán trọ HP3150/ATK60/MAG54; phase hai ×1,20 sát thương. Đây là vùng sau Orochi: không tái dùng chỉ số cướp sơ cấp. Cần tiếp tục ghi nhận độ dài trận và tỷ lệ thắng thực tế; không đồng nhất Lv thấp hơn với dễ hơn khi encounter có kit và HP nguồn riêng.
+
+## Hội Thợ Săn Drageshelmfjall
+
+Thắng **Lời Thề Dưới Gió Bắc** sau KE2 với Arthur trong đội để mở năm nhiệm vụ Lv50. Năm lần thắng đầu ghi nhận riêng và có thể lấy theo bất kỳ thứ tự nào. Clara gặp nhóm trong phần dẫn truyện. Kết nạp được ghi bằng lần thắng đầu và đoạn kết, không cấp nhân vật. Nhiệm vụ nhiều đợt dùng luồng giữ trạng thái của Phương Đông. Nhiệm vụ đơn có thể kết thúc bằng điều kiện đầu hàng của Đội Phó Viễn Chinh.
+
+- KE3 và năm hợp đồng dùng lại hệ số công kích ban đầu. Đánh thường dùng hệ số 100%. Độ khó đến từ đòn báo trước và cơ chế từng màn.
+- Sói Bắc Phong có 19.998 HP. Tỷ lệ Bạo Kích về 0 riêng hit nhắm Sói. Từ 50% HP, đòn quét báo trước một vòng, dùng 95% ATK. ATK Lv50 là 88, không nhân sát thương ở phase hai.
+- Cần Cẩu có 12.501 HP và 64 ATK. Ba hit trực tiếp Lôi gây mất HP/khiên liên tiếp đặt Chập Mạch −25% ATK cho hai lượt chính của máy; mỗi hit thật được tính, hit hụt bị bỏ qua, hit gây sát thương thuộc hệ khác xóa chuỗi. Làm mới thời hạn, không cộng tầng ATK; choáng lượt chính vẫn tick và Vòng Phụ không tick. Trạng thái bắt đầu lại khi tạo boss mới. Móc Sắt Vung Ngang dùng 95% ATK, đòn quét dùng 85% ATK và báo trước một vòng. Áp 60% cho phần khiên thực nhận, 150% cho phần sức đánh còn lại vào HP. Ví dụ, sát thương sau phòng thủ 120 gặp khiên 30 sẽ làm vỡ khiên và gây 105 HP.
+- Bốn Vong Hồn có lần lượt khoảng 1.700/2.100/2.500/3.000 HP. Hệ số đòn đơn cao nhất 105% ATK; Lão Binh quét 90% ATK sau báo trước. Chúng giữ đúng đồng hồ Oán Hận của Vong Hồn thường.
+- Geogre có 9.000 HP, 58 ATK ở Lv50. Oán Hận tính vòng kích hoạt và hai vòng tiếp, hết cuối vòng chung sau các hiệu ứng cuối vòng. Mỗi lần trở lại tăng trần thêm 20% tính trên HP tối đa còn lại, làm tròn xuống và chặn ở 150% HP ban đầu (13.500 ở Lv50), rồi hồi đầy theo trần mới. Nếu HP tối đa về 0 trước khi hết Oán Hận, trận kết thúc ngay. Đòn Nguyệt nhân 0,8 và phần vào HP tối đa nhân tiếp 0,5. Trong Oán Hận, sát thương thường chịu thêm 20 điểm phần trăm giảm bên cạnh 30% của trạng thái. Cả phe đối phương mất khả năng Bạo Kích trong trạng thái này.
+- Khi ở Oán Hận và phe người chơi chưa có Chúc Phúc, Geogre cộng 50% ATK và có bốn kỹ năng riêng. Rà lại quyền dùng khi giải lệnh; Chúc Phúc xuất hiện trong lúc vận sức thì dùng đòn thường ở lượt giải. Hồi Chuông tối đa một lần mỗi đợt Oán Hận, có một vòng báo trước và chỉ Choáng một lượt chính. Đổi Ca giảm 1 CD phe Geogre, bỏ qua Hồi Chuông và chính nó. Kích Gác Mộ đạt 98% ATK. Hai đòn phụ gây sát thương diện rộng dùng 45% và 50% ATK.
+- Các trạng thái riêng nằm trên actor và được clone cho forecast. Không đổi save. Chúc Phúc cùng phe người chơi được kiểm tra trực tiếp lúc tính sức đánh hoặc kiểm tra quyền dùng. Phần thưởng ghi sau lần thắng kết thúc, dùng cùng biên nhận hiện có.
+
+### Kiểm thử sát thương Lv50
+
+Đội thử gồm Arthur, Iris, Elaine và Garrek Lv50, chưa có trang bị hoặc điểm phân bổ. HP thấp nhất là 135. Các số dưới đây là HP mất cao nhất trên một thành viên sau từng chiêu, ở ba mức Khiên.
+
+| Kỹ năng | 0 Khiên | 50 Khiên | 60 Khiên |
+| --- | ---: | ---: | ---: |
+| Bão Trắng Tràn Đèo | 77 | 27 | 17 |
+| Quét Dầm Thép trước Chập Mạch | 70 | 0 | 0 |
+| Kích Gác Mộ với +50% ATK | 74 | 24 | 14 |
+| Đêm Đè Vai với +50% ATK | 36 | 0 | 0 |
+
+Các lượt trở lại của Geogre cho trần 10.800, 12.960 và 13.500 khi không bào HP tối đa trong Oán Hận. Mỗi lần đều hồi đầy theo trần mới.

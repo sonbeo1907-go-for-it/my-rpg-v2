@@ -36,6 +36,7 @@ export function QuestPage() {
   const router = useRouter();
   const [filters, setFilters] = useRouteFilters();
   const tab = questCategory(filters);
+  useEffect(()=>{if(filters.tab==='trial')router.replace('/chronicles/unrecorded/chimera');},[filters.tab,router]);
   const sinisterLocked = tab === "sinister" && !campaign.storyFlags.includes(SINISTER_UNLOCK_FLAG)&&!campaign.chronicles?.aliceFirstEncounterCleared&&!campaign.chronicles?.books?.book2?.finaleCleared;
   const northLocked=tab==='north'&&!campaign.claimedFirstClearRewards.includes('east_ke_08');
   const bountyLocked=tab==="bounty"&&!bountyUnlocked(campaign);
@@ -85,11 +86,11 @@ export function QuestPage() {
           →
         </Link>
       )}
-      <WideTabs className="quest-category-tabs" label="Danh mục nhiệm vụ" active={tab} tabs={[{id:'extermination',label:'Thảo Phạt'},{id:'bounty',label:'Truy Nã'},{id:'east',label:'Thảo Phạt Phương Đông'},{id:'north',label:'Thảo Phạt Phương Bắc'},{id:'sinister',label:'Hiểm Ác'},{id:'trial',label:'Khúc Ca Ngoài Sử Sách'}]} onChange={changeTab}/>
+      <WideTabs className="quest-category-tabs" label="Danh mục nhiệm vụ" active={tab} tabs={[{id:'extermination',label:'Thảo Phạt'},{id:'bounty',label:'Truy Nã'},{id:'east',label:'Thảo Phạt Phương Đông'},{id:'north',label:'Thảo Phạt Phương Bắc'},{id:'sinister',label:'Hiểm Ác'}]} onChange={changeTab}/>
       <QuestLayout>
         <QuestIllustration
-          art={tab==='north'?(selected?.id==='north_ke_02'?'/art/home-snow-town.svg':'/art/quest-north.svg'):selected?.category==='east_super'?`/art/yokai-${content.enemies[selected.enemies[0]].bossArt==='thunder'?'twins':content.enemies[selected.enemies[0]].bossArt}.svg`:tab === "trial" ? (selected ? "/art/song-"+selected.trialId+".svg" : "/art/song-chimera.svg") : tab === "east" ? "/art/quest-east.svg" : tab === "bounty" ? "/art/quest-bounty.svg" : tab === "sinister" ? "/art/quest-sinister.svg" : "/art/quest-extermination.svg"}
-          header={selected?.trialId?<span className="quest-fixed-difficulty">Biên Niên Ký · Ba siêu trùm · Điều kiện tùy chọn</span>:selected?.superLevels?<section className="quest-difficulty-selector" aria-label="Cấp thử thách"><strong>Cấp thử thách</strong><div className="quest-difficulty-buttons">{selected.superLevels.map((level:number)=><button key={level} aria-pressed={selectedLevel===level} className={selectedLevel===level?'active':''} onClick={()=>setFilters({...filters,superLevel:String(level)})}>Level {level}</button>)}</div><p>{selected.rewardPolicy==='none'?'Thử thách tùy chọn · Không cấp tiền tệ hoặc EXP.':'Các cấp thử thách dùng chung phần thưởng.'}</p></section>:fixedDifficulty?<section className="quest-difficulty-selector" aria-label="Cấp cố định"><strong>Cấp cố định · Level {selectedLevel}</strong><p>Nhiệm vụ chính dùng cấp cố định.</p><XpCapWarning amount={questExperience(content,selected,difficulty?.id)}/></section>:difficulty?<section className="quest-difficulty-selector" aria-label="Độ khó nhiệm vụ"><div><strong>Độ khó · Level {difficulty.level}</strong><span>+{questExperience(content,selected,difficulty.id)} XP / người tham chiến</span></div><div className="quest-difficulty-buttons">{difficultyOptions.map(([key,d]:any)=><button key={key} aria-pressed={difficulty.id===key} className={difficulty.id===key?"active":""} onClick={()=>setFilters({...filters,difficulty:key})}>{d.name}<small>Level {d.level}</small></button>)}</div><p>Thưởng lần đầu dùng chung giữa mọi độ khó.</p><XpCapWarning amount={questExperience(content,selected,difficulty.id)}/></section>:<span className="quest-fixed-difficulty">Thử thách đặc biệt</span>}
+          art={tab==='north'?(selected?.id==='north_ke_02'?'/art/home-snow-town.svg':'/art/quest-north.svg'):selected?.category==='east_super'?`/art/yokai-${content.enemies[selected.enemies[0]].bossArt==='thunder'?'twins':content.enemies[selected.enemies[0]].bossArt}.svg`:tab === "east" ? "/art/quest-east.svg" : tab === "bounty" ? "/art/quest-bounty.svg" : tab === "sinister" ? "/art/quest-sinister.svg" : "/art/quest-extermination.svg"}
+          header={selected?.trialId?<span className="quest-fixed-difficulty">Biên Niên Ký · Ba siêu trùm · Điều kiện tùy chọn</span>:selected?.superLevels?<section className="quest-difficulty-selector" aria-label="Cấp thử thách"><strong>Cấp thử thách</strong><div className="quest-difficulty-buttons">{selected.superLevels.map((level:number)=><button key={level} aria-pressed={selectedLevel===level} className={selectedLevel===level?'active':''} onClick={()=>setFilters({...filters,superLevel:String(level)})}>Level {level}</button>)}</div><p>{selected.rewardPolicy==='none'?'Thử thách tùy chọn · Không cấp tiền tệ hoặc EXP.':'Các cấp thử thách dùng chung phần thưởng.'}</p></section>:fixedDifficulty?<section className="quest-difficulty-selector" aria-label="Cấp cố định"><strong>Cấp cố định · Level {selectedLevel}</strong><p>{selected?.northHunt?'Nhiệm vụ Phương Bắc dùng cấp cố định.':'Nhiệm vụ chính dùng cấp cố định.'}</p><XpCapWarning amount={questExperience(content,selected,difficulty?.id)}/></section>:difficulty?<section className="quest-difficulty-selector" aria-label="Độ khó nhiệm vụ"><div><strong>Độ khó · Level {difficulty.level}</strong><span>+{questExperience(content,selected,difficulty.id)} XP / người tham chiến</span></div><div className="quest-difficulty-buttons">{difficultyOptions.map(([key,d]:any)=><button key={key} aria-pressed={difficulty.id===key} className={difficulty.id===key?"active":""} onClick={()=>setFilters({...filters,difficulty:key})}>{d.name}<small>Level {d.level}</small></button>)}</div><p>Thưởng lần đầu dùng chung giữa mọi độ khó.</p><XpCapWarning amount={questExperience(content,selected,difficulty.id)}/></section>:<span className="quest-fixed-difficulty">Thử thách đặc biệt</span>}
         >
           <span className="eyebrow">{tab === "bounty" ? "NHỮNG KHẾ ƯỚC TRÊN BẢNG TRUY NÃ" : tab === "sinister" ? "SAU CÁNH CỬA KHÔNG ÁNH SÁNG" : tab === "east" ? "NHỮNG BẾN BỜ PHƯƠNG ĐÔNG" : "NHỮNG NẺO ĐƯỜNG PHƯƠNG BẮC"}</span>
           <h2>{selected?.name ?? (bountyLocked ? "Lời mời của Hội Thợ Săn" : sinisterLocked ? "Cánh cửa chưa thức giấc" : "Những miền đất chưa biết")}</h2>
@@ -162,6 +163,7 @@ export function QuestPage() {
               return (
               <div key={encounter.id} className="quest-list-entry">
               {encounter.category==='east_super'&&encounters[index-1]?.category!=='east_super'&&<h3 className="east-super-heading"><Icon name="skull"/>Đại Yêu Ma<small>Hậu Bát Kỳ Xà · Lv60–90</small></h3>}
+              {encounter.northHunt&&!encounters[index-1]?.northHunt&&<h3 className="east-super-heading"><Icon name="scroll"/>Hợp Đồng Hội Thợ Săn<small>Drageshelmfjall · Lv50</small></h3>}
               <button
                 className={`quest-card ${selected?.id === encounter.id ? "selected" : ""}`}
                 data-encounter-id={encounter.id}
@@ -174,7 +176,7 @@ export function QuestPage() {
                 <span className="quest-card-icon">
                   <Icon
                     name={
-                      ["east_key","north_key"].includes(encounter.category)
+                      ["east_key","north_key"].includes(encounter.category)&&!encounter.northHunt
                         ? "key"
                         : encounterTier(encounter) === "super"
                           ? "skull"
@@ -207,7 +209,7 @@ export function QuestPage() {
           </div>
           {selected && (
             <div className="quest-details">
-              <h3>Đối thủ</h3>{selected.category==='north_key'&&<p className="muted">{selected.waves.length} đợt · Giữ HP và MP giữa các đợt.{selected.id==='north_ke_02'&&' Thưởng lần đầu: thêm cảnh nền Thị Trấn Dưới Tuyết.'}</p>}
+              <h3>Đối thủ</h3>{selected.category==='north_key'&&selected.waves&&<p className="muted">{selected.waves.length} đợt · Giữ HP và MP giữa các đợt.{selected.id==='north_ke_02'&&' Thưởng lần đầu: thêm cảnh nền Thị Trấn Dưới Tuyết.'}</p>}
               <div className="quest-enemies">
                 {selected.enemies.map((id: string, index: number) => {
                   const template=content.enemies[id],enemy={...template,stats:levelScaledEnemyStats(template,selectedLevel,content,1,selected)};
@@ -224,7 +226,7 @@ export function QuestPage() {
                   );
                 })}
               </div>
-              <div className="deployment-actions">{selected.trialId?<Link className="button gold embark" href={"/chronicles/unrecorded/"+selected.trialId}><Icon name="book"/>Đi vào<span>→</span></Link>:<><button
+              <div className="deployment-actions"><button
                 className="gold embark"
                 disabled={busy}
                 onClick={() => {
@@ -235,7 +237,7 @@ export function QuestPage() {
               >
                 <Icon name="sword" />
                 Xuất chiến<span>→</span>
-              </button><FarmLaunch disabled={busy} target={{kind:'quest',id:selected.id,difficultyId:difficulty?.id,superLevel:selected?.superLevels?selectedLevel:undefined}} label={selected.name+' · '+(difficulty?.name??'Cấp cố định')+' · Level '+selectedLevel}/></>}</div>
+              </button><FarmLaunch disabled={busy} target={{kind:'quest',id:selected.id,difficultyId:difficulty?.id,superLevel:selected?.superLevels?selectedLevel:undefined}} label={selected.name+' · '+(difficulty?.name??'Cấp cố định')+' · Level '+selectedLevel}/></div>
             </div>
           )}
           </>}

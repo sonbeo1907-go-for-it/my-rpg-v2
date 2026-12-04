@@ -1,3 +1,7 @@
+## BGM riêng — 01/12/2026
+
+Trận Protomut dùng nhóm `protomut`, phát lặp `/bgm/bgm_protomut.mp3` do người dùng bổ sung. Menu điều kiện vẫn dùng `imprisoned_menu`; không thay nhạc boss của nhiệm vụ Phương Bắc.
+
 # Đối Đầu Thần Bị Giam Cầm — Protomut
 
 Ngày chốt: 29/11/2026. Nguồn: yêu cầu trực tiếp của người dùng, bao gồm các sửa đổi cuối cùng về đầy tầng và mốc 30 điểm. Ảnh chỉ là tham chiếu hình thái thần cổ đại, xiềng xích và Huyết Nguyệt.

@@ -2331,7 +2331,7 @@
       80,
       90
     ],
-    "bgm": "drageshelmfjall_boss",
+    "bgm": "protomut",
     "enemies": [
       "protomut_right",
       "protomut_body",

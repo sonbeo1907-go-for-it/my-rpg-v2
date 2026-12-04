@@ -13979,7 +13979,7 @@
     "cost": {
       "mp": 5
     },
-    "cooldown": 0,
+    "cooldown": 2,
     "effects": [
       {
         "type": "status",

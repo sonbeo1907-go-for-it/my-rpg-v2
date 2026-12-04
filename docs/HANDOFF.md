@@ -1,3 +1,11 @@
+## Hội Thợ Săn Drageshelmfjall — 04/12/2026
+
+KEY 3 yêu cầu KE2 và Arthur trong đội. Thắng Sói Bắc Phong mở năm hợp đồng Lv50 trong tab Thảo Phạt Phương Bắc. KE3 và năm hợp đồng dùng hệ số công kích ban đầu. Quái PvE dùng chung bộ chọn mục tiêu, ưu tiên giảm dồn đòn lên cùng một người. Sau Oán Hận, Geogre tăng 20% trần HP còn lại, giới hạn 150% HP đầu trận, rồi hồi đầy. Xem [NORTH_HUNTS](NORTH_HUNTS.md) cho sát thương, vòng đời Oán Hận, Chập Mạch và các điều kiện kết thúc trận.
+
+## Điều hướng Khúc Ca và nhạc Protomut — 01/12/2026
+
+Gỡ Khúc Ca khỏi bảng nhiệm vụ; vào từ bìa Biên Niên Ký rồi chuyển giữa ba màn. Link Thợ Rèn và nút trở về đã đồng bộ; URL quest cũ tự chuyển. Protomut dùng BGM riêng `protomut` → `bgm_protomut.mp3`; menu và boss Phương Bắc giữ nguyên.
+
 ## Ba gear Protomut — 29/11/2026
 
 Bình Nguyệt Lộ (HP12→18% và MP8%/đầu vòng/đội), Ấn Nguyệt Hộ Mệnh (ATK/MAG15%, guard15% toàn đội khi Chúc Phúc active), Chuông Nguyện Trăng (ATK/MAG20%, damage nguồn Chúc Phúc×1,2). Cùng loại không stack theo đội; từng người vẫn giữ stats. Mở từ kỷ lục Protomut12 điểm trong imprisonedLedger; gearRecipeUnlocked đã đọc đúng ledger, link về /chronicles/imprisoned/protomut. Xem [PROTOMUT_LUNAR_GEAR](PROTOMUT_LUNAR_GEAR.md).

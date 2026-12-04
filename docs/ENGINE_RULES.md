@@ -141,3 +141,9 @@ Số chính ở Tổng Quan và preview phân bổ = chỉ số gốc + điểm 
 ## Buff khuếch đại theo nguyên tố
 
 elementDamageBonus chỉ đủ điều kiện nếu hit có nguyên tố tương ứng, kể cả đồng hệ. So cùng tập buff khuếch đại và chỉ lấy mức lớn nhất; không tạo lớp cộng dồn riêng. damageUses có thể giữ cả tỷ lệ Crit và amp trong một status, tiêu chung theo hành động của người mang. Xem SHION_SIGNATURE.md.
+
+## Chọn mục tiêu của quái PvE
+
+Quái thường và boss dùng danh sách mục tiêu hợp lệ từ `targetsFor`. Khi nhiều người còn hợp lệ, đòn đánh đơn và đòn đánh lan cần mục tiêu chính giảm xác suất nhắm người đã bị chọn nhiều trong vòng hoặc vừa bị chính quái đó chọn. Vòng Chính và Vòng Phụ dùng chung số lần nhắm. Mỗi chiêu chỉ tính một lần khi thực sự thi triển. Khiêu Khích, mục tiêu hợp lệ đã khóa từ lúc vận sức và các tiêu chí riêng của kỹ năng vẫn được áp dụng. Diện rộng và đòn tung ngẫu nhiên dùng quy tắc mục tiêu của kỹ năng. Đấu Trường và trận giải Học Viện dùng AI chiến thuật riêng.
+
+Mỗi lần xác nhận xuất chiến thủ công ở trang nhiệm vụ sinh seed trận mới. Các đợt trong cùng trận dùng chung dòng ngẫu nhiên. Khi chế độ gọi trận cung cấp seed riêng, seed đó tiếp tục được dùng.

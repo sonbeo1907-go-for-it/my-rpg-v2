@@ -71,8 +71,8 @@ export function godCover(b,target,effect){
 export function godCoverReduction(b,target,effect){return target===godPart(b,'left')&&damageFlags(effect).normalDamage&&activeStatuses(target).some(s=>s.id===b.trial.definition.coverStatus)?godRule(b,'leftGuard',0):0;}
 export function godEnemyCommand(b,actor){
  if(!isImprisoned(b))return null;
- const d=b.trial.definition,ready=id=>(actor.cooldowns[id]??0)===0&&actor.mp>=(b.content.abilities[id]?.cost?.mp??0),firstEnemy=b.actors.find(a=>a.team!==actor.team&&isAlive(a));
- let abilityId,target=firstEnemy;
+ const d=b.trial.definition,ready=id=>(actor.cooldowns[id]??0)===0&&actor.mp>=(b.content.abilities[id]?.cost?.mp??0);
+ let abilityId,target;
  if(actor===godPart(b,'body')){
   if(!godAvailability(b,actor,b.content.abilities[d.ultimateAbility]))abilityId=d.ultimateAbility;
   else {const hands=['right','left'].map(p=>godPart(b,p)).filter(a=>a&&isAlive(a));target=hands[(b.round-1)%Math.max(1,hands.length)];abilityId=target===godPart(b,'right')?d.rightSupport:d.leftSupport;if(!target)return {actorId:actor.id,abilityId:'$defend',targetId:actor.id};}

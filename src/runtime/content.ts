@@ -1,3 +1,4 @@
+import {northHuntStatuses} from '../core/north-ke3-hunts.js';
 import {northAbilities,northEnemies,northEncounters,northMusic} from '../core/north-campaign.js';
 import moonlightBlessings from '../../data/moonlightBlessings.json';
 import {eastSuperAbilities,eastSuperEnemies,eastSuperEncounters,eastSuperStatuses,eastSuperMusic} from '../core/east-superbosses.js';
@@ -37,7 +38,7 @@ export function getContent(): any {
     progressionRules,
     characters,
     abilities:[...northAbilities, ...abilities,...eastBossAbilities,...eastSuperAbilities],
-    statuses:[...statuses,...eastSuperStatuses],
+    statuses:[...statuses,...northHuntStatuses,...eastSuperStatuses],
     upgrades,
     enemies:[...northEnemies, ...enemies,...eastEnemies,...eastSuperEnemies],
     encounters:[...northEncounters, ...encounters,...eastEncounters,...eastSuperEncounters],

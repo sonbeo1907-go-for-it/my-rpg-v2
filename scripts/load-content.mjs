@@ -1,3 +1,4 @@
+import {northHuntStatuses} from '../src/core/north-ke3-hunts.js';
 import {northAbilities,northEnemies,northEncounters,northMusic} from '../src/core/north-campaign.js';
 import {eastSuperAbilities,eastSuperEnemies,eastSuperEncounters,eastSuperStatuses,eastSuperMusic} from '../src/core/east-superbosses.js';
 import { readFile } from 'node:fs/promises';
@@ -10,6 +11,6 @@ export async function loadContent() {
   collections.enemies = [...northEnemies, ...collections.enemies, ...eastEnemies,...eastSuperEnemies];
   collections.encounters = [...northEncounters, ...collections.encounters, ...eastEncounters,...eastSuperEncounters];
   collections.music = [...northMusic, ...collections.music, ...eastMusic,...eastSuperMusic];
-  collections.statuses = [...collections.statuses,...eastSuperStatuses];
+  collections.statuses = [...collections.statuses,...northHuntStatuses,...eastSuperStatuses];
   return assembleContent(collections);
 }

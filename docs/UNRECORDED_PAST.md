@@ -1,3 +1,7 @@
+## Cập nhật 01/12/2026 — lối vào Biên Niên Ký
+
+Khúc Ca Ngoài Sử Sách chỉ xuất hiện trong Biên Niên Ký. Bìa sách mở `/chronicles/unrecorded/chimera`, với ba màn trên thanh chuyển màn hiện có. Nút trở về của các màn về `/chronicles`. Không hiển thị trong các tab Thảo Phạt; URL cũ `/quests?tab=trial` tự chuyển sang trang Khúc Ca. Liên kết mở công thức ở Thợ Rèn cũng đến trang này. Nhạc menu và ba boss Khúc Ca giữ đúng các file riêng hiện có.
+
 ﻿# Biên Niên Ký: Khúc Ca Ngoài Sử Sách
 
 Triển khai 11/11/2026. Tên gốc: Song of the Unrecorded Past. Đây là nội dung thử thách độc lập; không thay thế hai quyển kể chuyện, không khôi phục Hầm Ngục Ảo Ảnh.

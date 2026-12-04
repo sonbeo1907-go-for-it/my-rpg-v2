@@ -283,5 +283,13 @@
       "/bgm/bt2_drageshelmfjall.mp3"
     ],
     "loop": true
+  },
+  {
+    "id": "protomut",
+    "name": "Protomut · Hiện Thân Huyết Nguyệt",
+    "tracks": [
+      "/bgm/bgm_protomut.mp3"
+    ],
+    "loop": true
   }
 ]

@@ -12,3 +12,21 @@ test('north quest board remains legible at three viewport sizes and launches a L
 test('snow-town home unlocks after KE2, applies and persists with its matching existing BGM asset',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await fixture(page,['east_ke_08','north_ke_01','north_ke_02']);await page.goto('/home');await page.getByRole('button',{name:'Hồ sơ người chơi',exact:true}).click();await page.getByRole('button',{name:'Đổi cảnh nền và nhạc'}).click();await page.locator('[data-home-option=snow_town]').click();await page.getByRole('button',{name:'Áp dụng cảnh nền'}).click();await expect(page.locator('[data-home-scene]')).toHaveAttribute('data-home-scene','snow_town');await page.reload();await expect(page.locator('[data-home-scene]')).toHaveAttribute('data-home-scene','snow_town');await expect(page.locator('.home-scene-background')).toHaveCSS('background-image',/home-snow-town.svg/);for(const width of [1440,768,390]){await page.setViewportSize({width,height:960});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await page.screenshot({path:'.taste-skill/north-hunts/home-'+width+'.png',fullPage:true});}const response=await page.request.get('/bgm/bgm_snow_town.mp3',{headers:{Range:'bytes=0-127'}});expect(response.status()).toBe(206);expect(errors).toEqual([]);
 });
+
+test('North third key event opens five contracts and the solo Crane launches from the board', async ({page}) => {
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await fixture(page,['east_ke_08','north_ke_01','north_ke_02','north_ke_03']);
+ await page.goto('/quests?tab=north&selected=north_ke_03');
+ await expect(page.locator('.quest-card')).toHaveCount(8);
+ await expect(page.locator('.quest-details')).toContainText('19998');
+ await expect(page.getByRole('heading',{name:/Hợp Đồng Hội Thợ Săn/})).toBeVisible();
+ await page.locator('[data-encounter-id=north_hunt_01]').click();
+ await expect(page.locator('.quest-details')).toContainText('3 đợt');
+ await page.locator('[data-encounter-id=north_hunt_02]').click();
+ await expect(page.locator('.quest-details')).toContainText('Cần Cẩu Mất Kiểm Soát');
+ await page.getByRole('button',{name:'Xuất chiến',exact:false}).click();
+ await expect(page).toHaveURL(/battle/);
+ await expect(page.locator('main')).toContainText('Cần Cẩu Mất Kiểm Soát');
+ expect(errors).toEqual([]);
+});

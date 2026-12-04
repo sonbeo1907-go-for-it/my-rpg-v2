@@ -49,9 +49,20 @@ test('opening grants a real Extra Turn, but casting again in Extra cannot recurs
  const b=setup(),a=getActor(b,'bianca'),seen=[];for(let i=0;i<40&&b.round===1;i++){const unit=activeActor(b);seen.push([unit.id,b.phase]);executeAction(b,{actorId:unit.id,abilityId:unit.id==='bianca'?'bianca.opening':'$defend',targetId:unit.id==='bianca'?'enemy_0':unit.id});}
  assert.deepEqual(seen.filter(x=>x[0]==='bianca'),[['bianca','main'],['bianca','extra']]);assert.equal(b.round,2);assert.equal(a.mp,110);assert.equal(getActor(b,'enemy_0').statuses.find(s=>s.id==='exposure_earth').stacks,3);
 });
-test('self buff scales base MAG, refreshes without stacking, and cleanses even if its buff is sealed',()=>{
+test('self buff scales base MAG, can refresh after two rounds of cooldown, and cleanses even if sealed',()=>{
  for(const blocked of [false,true]){const b=setup(),a=getActor(b,'bianca');a.skillRanks={'bianca.bargain':5};a.statuses.push({id:'exposure_dark',stacks:1,remaining:null,sourceId:'enemy_0'});if(blocked){const seal=Object.values(c.statuses).find(s=>s.buffRejection);a.statuses.push({id:seal.id,charges:1,stacks:1,remaining:null,sourceId:'enemy_0'});}
- cast(b,a.id,'bianca.bargain',a.id);assert.ok(!a.statuses.some(s=>c.statuses[s.id].kind==='debuff'));const status=a.statuses.find(s=>s.id==='bianca_acumen');assert.equal(Boolean(status),!blocked);if(status){assert.ok(Math.abs(status.baseStatModifiers.magic-12*1.05**4)<1e-8);cast(b,a.id,'bianca.bargain',a.id);assert.equal(a.statuses.filter(s=>s.id==='bianca_acumen').length,1);assert.equal(a.statuses.find(s=>s.id==='bianca_acumen').remaining,3);}
+ cast(b,a.id,'bianca.bargain',a.id);assert.ok(!a.statuses.some(s=>c.statuses[s.id].kind==='debuff'));const status=a.statuses.find(s=>s.id==='bianca_acumen');assert.equal(Boolean(status),!blocked);if(status){assert.ok(Math.abs(status.baseStatModifiers.magic-12*1.05**4)<1e-8);
+   const skill=c.abilities['bianca.bargain'];
+   assert.match(abilityAvailability(b,a,skill).reason,/Hồi chiêu/);
+   for(const lockedRound of [2,3]){
+    next(b);
+    assert.equal(b.round,lockedRound);
+    assert.match(abilityAvailability(b,a,skill).reason,/Hồi chiêu/);
+   }
+   next(b);
+   assert.equal(b.round,4);
+   assert.equal(abilityAvailability(b,a,skill).ok,true);
+   cast(b,a.id,'bianca.bargain',a.id);assert.equal(a.statuses.filter(s=>s.id==='bianca_acumen').length,1);assert.equal(a.statuses.find(s=>s.id==='bianca_acumen').remaining,3);}
  }});
 test('self buff uses three main turns, ticks on stun, and ignores Extra Turns through actual engine progression',()=>{
  const b=setup(),a=getActor(b,'bianca');cast(b,a.id,'bianca.bargain',a.id);cast(b,a.id,'bianca.opening');const before=a.statuses.find(s=>s.id==='bianca_acumen').remaining;

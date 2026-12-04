@@ -7,10 +7,10 @@ test.beforeEach(async({page})=>{
  const save=createGameSave(content);
  await page.addInitScript(raw=>{if(!localStorage.getItem('northern-prisma.campaign.v7'))localStorage.setItem('northern-prisma.campaign.v7',raw);sessionStorage.setItem('northern-prisma.entered','1');localStorage.setItem('northern-prisma.settings.v1',JSON.stringify({musicEnabled:false,controlMode:'mouse'}));},encodeGameSave(save,content));
 });
-test('Quest entry opens the condition builder, score/rewards reconcile and deployment preserves immutable selection',async({page})=>{
+test('Chronicle entry opens the condition builder, score/rewards reconcile and deployment preserves immutable selection',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('/quests?tab=trial');await expect(page.locator('.quest-card')).toHaveCount(3);await expect(page.locator('.deployment-actions')).toContainText('Đi vào');await expect(page.locator('.deployment-actions')).not.toContainText('Farm');
- await page.locator('.deployment-actions a').click();await expect(page).toHaveURL(/unrecorded\/chimera/);await expect(page.locator('h1')).toHaveText('Khúc Ca Ngoài Sử Sách');
+ await page.goto('/quests');await expect(page.locator('.quest-category-tabs')).not.toContainText('Khúc Ca Ngoài Sử Sách');
+ await page.goto('/chronicles');await page.getByRole('link',{name:/Khúc Ca Ngoài Sử Sách/}).click();await expect(page).toHaveURL(/unrecorded\/chimera/);await expect(page.locator('h1')).toHaveText('Khúc Ca Ngoài Sử Sách');
  await page.getByRole('button',{name:'Cấp 90'}).click();await expect(page.getByRole('button',{name:'Cấp 90'})).toHaveAttribute('aria-pressed','true');
  for(const name of ['Sinh lực dị thường','Sức mạnh trỗi dậy','Thân thể kiên cố','Hành trang hao hụt','Sức lực suy tàn','Vết thương từ quá khứ']){const radio=page.getByRole('radio',{name:name+' · Mức 3',exact:true});await radio.click();await expect(radio).toHaveAttribute('aria-checked','true');}
  await expect(page.locator('.trial-score strong')).toHaveText('24');await expect(page.locator('.trial-reward')).toContainText('30');
@@ -51,3 +51,5 @@ test('mechanic warning remains visible with Battle Logs disabled',async({page})=
  await page.getByRole('button',{name:'Bắt đầu thử thách',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Đi vào',exact:true}).click();await expect(page).toHaveURL(/\/battle/);
  await expect(page.locator('.trial-mechanic-upcoming')).toContainText('Đổi điểm yếu và kháng ở cuối vòng 5');await page.screenshot({path:'test-results/remulia-warning-battle.png',fullPage:true});
 });
+
+test('legacy trial links redirect to chronicles and Back returns to the bookshelf',async({page})=>{await page.goto('/quests?tab=trial');await expect(page).toHaveURL(/\/chronicles\/unrecorded\/chimera/);await expect(page.locator('.trial-stage-tabs a')).toHaveCount(3);await page.getByRole('link',{name:'Trở về',exact:true}).click();await expect(page).toHaveURL(/\/chronicles$/);});

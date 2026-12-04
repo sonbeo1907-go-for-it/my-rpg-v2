@@ -79,3 +79,13 @@ test('Northern key quests use regional combat and boss BGM while snowy home keep
  music.start(content.encounters.north_ke_02.bgm);await flush();assert.equal(battle.src,'/bgm/boss_drageshelmfjall.mp3');assert.equal(battle.loop,true);
  music.setHomeMusic('home_snow_town');music.setRoute('/home');await flush();assert.equal(tavern.src,'/bgm/bgm_snow_town.mp3');assert.equal(battle.playing,false);music.stop();
 });
+
+
+test('Protomut uses its dedicated looping battle track and restores the menu after combat',async()=>{
+ const {music,battle}=fixture();
+ assert.equal(content.encounters.imprisoned_protomut.bgm,'protomut');
+ assert.deepEqual(content.music.protomut.tracks,['/bgm/bgm_protomut.mp3']);
+ music.setRoute('/chronicles/imprisoned/protomut');await flush();assert.equal(music.state().group,'imprisoned_menu');
+ music.start(content.encounters.imprisoned_protomut.bgm);music.setRoute('/battle');await flush();assert.equal(battle.src,'/bgm/bgm_protomut.mp3');assert.equal(battle.loop,true);assert.equal(battle.playing,true);
+ music.setRoute('/chronicles/imprisoned/protomut');await flush();assert.equal(battle.playing,false);assert.equal(music.state().group,'imprisoned_menu');assert.equal(music.state().playing,true);music.stop();
+});

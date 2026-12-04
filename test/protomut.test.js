@@ -25,7 +25,7 @@ const io={heal:(b,a,n)=>{a.hp=Math.min(a.stats.maxHp,a.hp+n);},write(){},emit(){
 test('Protomut content validates, old trials stay isolated, 18 tiers score 60',()=>{
  assert.deepEqual(validateContent(content),[]);const d=content.trials.protomut;
  assert.equal(d.conditions.length,18);assert.equal(trialSelection(content,id,{level:90,conditions:Object.fromEntries(d.conditions.map(c=>[c.id,3]))}).score,60);
- assert.equal(questCatalog(content,save(),{tab:'trial'}).length,3);assert.equal(d.conditions.some(c=>c.tiers.some(t=>t.status==='deep_wounds')),false);
+ assert.ok(!questCatalog(content,save(),{tab:'trial'}).some(e=>e.trialId));assert.equal(d.conditions.some(c=>c.tiers.some(t=>t.status==='deep_wounds')),false);
  assert.throws(()=>createBattle(content,createGameSave(content),id));
  assert.ok(content.encounters[id].enemies.every(k=>content.enemies[k].controlImmunities.includes('stun')&&content.enemies[k].weaknesses.length===0));
 });

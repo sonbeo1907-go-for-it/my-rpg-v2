@@ -37,8 +37,8 @@ export function criticalChance(actor,weakness=false,content) {
 
 // Share the roll, not the result: weakness can differ across targets/hits.
 // Reactions own a fresh action context. Moon damage never rolls or benefits.
-export function resolveCritical(battle,actor,effect,context,weakness=false) {
- if(!actor||!damageFlags(effect).normalDamage)return {critical:false,multiplier:1};
+export function resolveCritical(battle,actor,effect,context,weakness=false,suppressed=false) {
+ if(!actor||suppressed||!damageFlags(effect).normalDamage)return {critical:false,multiplier:1};
  const chance=criticalChance(actor,weakness,battle.content);
  if(chance===0)return {critical:false,multiplier:1};
  if(chance===1)return {critical:true,multiplier:criticalDamageMultiplier(actor,battle.content)};

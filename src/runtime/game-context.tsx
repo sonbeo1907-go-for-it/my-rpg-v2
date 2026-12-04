@@ -763,8 +763,9 @@ export function GameProvider({
       return false;
     }
     try {
-      const storyRun=content.encounters[id].waves ? createStoryRun(content,campaignRef.current,id,seededRandom(farmSeed??20261027),{questDifficulty:difficultyId}) : null;
-      runtime.current = storyRun?.battle ?? createBattle(content,campaignRef.current,id,seededRandom(farmSeed??20261027),{questDifficulty:difficultyId,trial,...(content.encounters[id].superLevels&&superLevel!==undefined?{enemyLevel:superLevel}:{})});
+      const random = seededRandom(farmSeed ?? crypto.getRandomValues(new Uint32Array(1))[0]);
+      const storyRun=content.encounters[id].waves ? createStoryRun(content,campaignRef.current,id,random,{questDifficulty:difficultyId}) : null;
+      runtime.current = storyRun?.battle ?? createBattle(content,campaignRef.current,id,random,{questDifficulty:difficultyId,trial,...(content.encounters[id].superLevels&&superLevel!==undefined?{enemyLevel:superLevel}:{})});
       if(runtime.current.trial)stopFarming("Biên Niên Ký không dùng farm lặp lại.");
       dungeonRun.current = storyRun;
       battleSerial.current += 1;

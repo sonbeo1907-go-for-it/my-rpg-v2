@@ -17,10 +17,10 @@ function step(b){const a=activeActor(b);assert.ok(a);if(a.team==='enemy')execute
 function toRound(b,n){let guard=0;while(b.round<n&&!b.outcome&&guard++<1500)step(b);assert.equal(b.round,n);assert.ok(guard<1500);}
 function kill(b,target){const a=b.actors.find(a=>a.team==='party');target.hp=1;target.shield=0;a.stats.attack=500;delete a.baseStats;b.queue=[a.id,...b.actors.filter(x=>x.id!==a.id&&x.hp>0).map(x=>x.id)];b.cursor=0;executeAction(b,{actorId:a.id,abilityId:'$attack',targetId:target.id});}
 test('three trials validate, use three provided BGM files, no old super unlock gate or ordinary quest leak',()=>{
- assert.deepEqual(validateContent(content),[]);const save=campaign(),trials=questCatalog(content,save,{tab:'trial'});
+ assert.deepEqual(validateContent(content),[]);const save=campaign(),trials=['song_chimera','song_ego','song_calamity'].map(id=>content.encounters[id]);
  assert.deepEqual(trials.map(e=>e.id),['song_chimera','song_ego','song_calamity']);
  for(const e of trials){assert.equal(e.rewardTier,'super');assert.equal(e.referenceLevel,1);assert.equal(content.music[e.bgm].tracks[0],'/bgm/bgm_sp_'+e.id+'.mp3');assert.ok(e.enemies.every(id=>content.enemies[id].controlImmunities.includes('stun')));assert.throws(()=>validateFarmTarget(content,{kind:'quest',id:e.id}));}
- for(const tab of ['sinister','extermination','bounty','east'])assert.ok(!questCatalog(content,save,{tab}).some(e=>e.trialId));
+ for(const tab of ['sinister','extermination','bounty','east','north','trial'])assert.ok(!questCatalog(content,save,{tab}).some(e=>e.trialId));
 });
 test('mutually exclusive tiers score up to 33; 22 points fill the 30 Pure daily allowance',()=>{
  const conditions=Object.fromEntries(content.trials.chimera.conditions.map(c=>[c.id,3]));const s=trialSelection(content,'song_chimera',{level:90,conditions});

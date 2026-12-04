@@ -134,8 +134,11 @@ export function validateContent(content) {
     if(native?.type==='defend_adjacent_mp'&&(!native.name||!native.description||!Number.isFinite(native.ratio)||native.ratio<=0||native.ratio>1))fail(id+': invalid adjacent MP passive');
     if(actor.group==='agony'||actor.agony||native?.type==='agony_revenant'){
       const r=actor.agony;
-      if(content.enemies[id]!==actor||actor.group!=='agony'||native?.type!=='agony_revenant'||!native.name||!native.description||!r||r.roundsAfterTrigger!==1||r.damageReduction!==.3||r.directMaxHpElement!==undefined||actor.boss)fail(id+': invalid agony enemy');
+      if(content.enemies[id]!==actor||actor.group!=='agony'||native?.type!=='agony_revenant'||!native.name||!native.description||!r||r.roundsAfterTrigger!==(actor.northMechanic==='geogre'?2:1)||r.damageReduction!==.3||r.directMaxHpElement!==undefined||actor.boss)fail(id+': invalid agony enemy');
     }
+    if(actor.northMechanic!==undefined&&(content.enemies[id]!==actor||!['wind_wolf','runaway_crane','geogre'].includes(actor.northMechanic)))fail(id+': invalid northern mechanic');
+    if(actor.northMechanic==='geogre'&&(actor.agony?.returnMaxHpGrowth!==.2||actor.agony?.maxHpCapRatio!==1.5))fail(id+': invalid legendary agony return');
+    if(actor.northMechanic!=='geogre'&&(actor.agony?.returnMaxHpGrowth!==undefined||actor.agony?.maxHpCapRatio!==undefined))fail(id+': invalid agony return');
     if(native?.type==='ally_support_followup'){
       const a=content.abilities[native.followUpAbility];
       if(native.excludeDefend!==undefined&&typeof native.excludeDefend!=='boolean')fail(id+': invalid support follow-up exclusion');
@@ -319,6 +322,7 @@ export function validateContent(content) {
       if(effect.to==='primary'&&(effect.type!=='damage'||!['all_enemies','enemy_splash'].includes(skill.target)))fail(id+': invalid primary-only damage');
       if(effect.requiresDamageHit!==undefined&&(effect.requiresDamageHit!==true||!['status','bound_exposure'].includes(effect.type)||!skill.effects.some(e=>e.type==='damage')))fail(id+': invalid hit condition');
       if(effect.type==='restore_team'&&(!Object.values(content.characters).some(a=>a.resources?.[effect.resource]?.max>=effect.minimum)||!Number.isSafeInteger(effect.minimum)||effect.minimum<1||skill.activation==='passive'||!skill.effects.some(e=>e.type==='damage')))fail(id+': invalid resource recovery');
+      if(effect.excludeAbilityIds!==undefined&&(effect.type!=='reduce_cooldowns'||!Array.isArray(effect.excludeAbilityIds)||effect.excludeAbilityIds.some(id=>!content.abilities[id])))fail(id+': invalid cooldown reduction exclusions');
       if(effect.type==='reduce_cooldowns'&&(!Number.isInteger(effect.amount)||effect.amount<1||effect.amount>3||!['ally','all_allies'].includes(skill.target)))fail(id+': invalid cooldown reduction');
     if(effect.type==='increase_cooldowns'&&(!Number.isInteger(effect.amount)||effect.amount<1||effect.amount>3||!Number.isInteger(effect.minCooldown??1)||(effect.minCooldown??1)<1||!['enemy','enemy_splash','all_enemies','random_enemies'].includes(skill.target)))fail(id+': invalid cooldown increase');
       if(effect.onHitStatus?.primaryStacks!==undefined&&(!content.statuses[effect.onHitStatus.status]?.exposedElement||effect.primaryMultiplier===undefined||!Number.isInteger(effect.onHitStatus.primaryStacks)||effect.onHitStatus.primaryStacks<1||effect.onHitStatus.primaryStacks>3))fail(id+': invalid primary exposure stacks');
@@ -450,6 +454,7 @@ export function validateContent(content) {
     if (status.coverReactions !== undefined && (status.coverReactions !== true || status.cover !== true)) fail(`${id}: invalid reaction cover`);
     if (status.persistent && (status.skipTurn || status.damageOverTime)) fail(`${id}: persistent status cannot skip turns or deal periodic damage`);
     if (status.mpCostReduction!==undefined && (!Number.isFinite(status.mpCostReduction) || status.mpCostReduction<=0 || status.mpCostReduction>=1 || status.kind!=='buff' || !status.persistent)) fail(id+': invalid MP reduction status');
+    if (status.skipMainOnly!==undefined&&(status.skipMainOnly!==true||!status.skipTurn||status.durationClock!=='main_turn'))fail(id+': invalid main-turn stun');
     if (status.skipTurn && status.kind !== 'debuff') fail(`${id}: skipTurn must be a debuff`);
     for (const key of ['damageVsShielded', 'damageTakenBonus']) {
       if (status.modifiers?.[key] !== undefined && (!Number.isFinite(status.modifiers[key]) || status.modifiers[key] < 0)) fail(`${id}: invalid ${key}`);
@@ -518,6 +523,8 @@ export function validateContent(content) {
         if (!Array.isArray(wave) || !wave.length || wave.length>4 || wave.some(enemy=>!content.enemies[enemy]) || (wave.length!==1 && wave.some(enemy=>content.enemies[enemy]?.boss))) fail(id+': invalid story wave enemies');
       }
     }
+    if(encounter.victoryEnemyId!==undefined&&(encounter.category!=='north_key'||encounter.waves||!encounter.enemies?.includes(encounter.victoryEnemyId)))fail(id+': invalid surrender condition');
+    if(encounter.victoryLog!==undefined&&(encounter.category!=='north_key'||typeof encounter.victoryLog!=='string'||!encounter.victoryLog.trim()))fail(id+': invalid northern victory text');
     if (!encounter.enemies?.length) fail(`${id}: requires enemies`);
     for (const enemy of encounter.enemies ?? []) exists('enemies', enemy, id);
     validateEncounterBosses(encounter,content,fail);

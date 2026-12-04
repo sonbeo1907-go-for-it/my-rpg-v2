@@ -1,3 +1,5 @@
+import { northernHuntData } from './north-ke3-hunts.js';
+
 // Northern opening: all authored stats are Lv1; difficulty is fixed at Lv50.
 const damage=(multiplier,element='earth',damageType='physical')=>({type:'damage',multiplier,element,damageType});
 const skill=(id,name,target,effects,extra={})=>({id,name,description:extra.description??name,target,cost:{mp:extra.mp??8},cooldown:extra.cooldown??0,effects,skillLineId:id,growthProfile:'fixed',growthGroups:[],rankable:false,fixedReason:'Kỹ năng của kẻ địch.',...extra});
@@ -21,9 +23,14 @@ export const northEnemies=[
  unit('north_tavern_shade','Bóng Đen Bám Đèn','dark',530,36,43,26,28,21,['light','fire'],['north.shade_snap','north.frost'],{damageKindMultipliers:veil}),
  unit('north_tavern_horror','Kẻ Gõ Cửa Sau Nửa Đêm','dark',3150,60,54,34,34,22,['light','earth'],['enemy.east_basic','north.shade_bite','north.frost','north.shade_wave'],{damageKindMultipliers:veil,controlImmunities:['stun'],boss:phases(['north.shade_bite','north.frost','north.shade_wave'],['north.frost','north.shade_wave','north.shade_bite'])}),
 ];
-const quest=(id,name,description,order,waves,requires,extra={})=>({id,name,description,category:'north_key',northOrder:order,enemyLevel:50,referenceLevel:1,fixedEnemyLevel:50,defaultDifficulty:'north_50',allowedDifficulties:['north_50'],fixed:true,rewardTier:'boss',hpScalingProfile:'boss',enemies:waves[0],waves,requires,bgm:order===1?'drageshelmfjall':'drageshelmfjall_boss',...extra});
+const quest=(id,name,description,order,waves,requires,extra={})=>({id,name,description,category:'north_key',northOrder:order,enemyLevel:50,referenceLevel:1,fixedEnemyLevel:50,defaultDifficulty:'north_50',allowedDifficulties:['north_50'],fixed:true,rewardTier:'boss',hpScalingProfile:'boss',enemies:waves[0],...(waves.length>1?{waves}:{}),requires,bgm:order===1?'drageshelmfjall':'drageshelmfjall_boss',...extra});
 export const northEncounters=[
  quest('north_ke_01','Qua Đèo, Về Phía Đèn Xa','Sau trận chiến với Yamata no Orochi, Arthur và những người bạn vượt đèo tuyết đến Drageshelmfjall. Bọn cướp chặn đường trên sườn núi; phía sau chúng là một thủ lĩnh quen lấy bão tuyết làm đồng minh.',1,[['north_bandit','north_archer','north_mage'],['north_chief']],{firstClear:'east_ke_08'}),
  quest('north_ke_02','Đêm Không Yên Dưới Mái Trọ','Một quán trọ sáng đèn giữa thị trấn tuyết tưởng như là chỗ nghỉ an toàn. Khi cánh cửa đóng lại, những bóng đen bò khỏi gầm bàn. Chúng nhận 70% sát thương thường và 110% sát thương hiệu ứng.',2,[['north_tavern_shade','north_tavern_shade','north_tavern_shade'],['north_tavern_horror']],{firstClears:['east_ke_08','north_ke_01']},{firstClearRewards:[{type:'gear_recipe',recipeId:'moonlit_duet'},{type:'gear_recipe',recipeId:'moonlit_covenant'}]}),
 ];
+const hunts = northernHuntData(skill, unit, quest);
+northAbilities.push(...hunts.abilities);
+northEnemies.push(...hunts.enemies);
+northEncounters.push(...hunts.encounters);
+
 export const northMusic=[{id:'home_snow_town',name:'Thị Trấn Dưới Tuyết',tracks:['/bgm/bgm_snow_town.mp3'],loop:true}];

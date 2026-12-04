@@ -40,6 +40,7 @@ import {teamResourceState,priorityTaggedAlly,teamSpentPenetration,selectedTeamCo
 import {captureDamageBuffs,settleDamageBuffs} from './charged-buffs.js';
 import {restoreFortressVitals} from './fortress-session.js';
 import {fortressSupport} from './fortress-rules.js';
+import {northernAttackBonus,suppressNorthernCrit,northernAgonyGuard,northernMoonResistance,northernShieldSplit,observeNorthernHit,northernArtAvailable,recordNorthernArt,selectNorthernArt} from './north-combat.js';
 import {isAlive,isInAgony,routesToMaxHp,agonyReduction,applyLifeDamage,maybeGrantLowHpImmortality,expireAgony} from './actor-life.js';
 import {supportFollowupReady,supportFollowupBonus} from './support-followup.js';
 import {initializeExclusiveResources,exclusiveBasicResourceChance,exclusiveResourceChanged,exclusiveAttackResourceChance,exclusiveHealBonus,exclusiveAfterSkill,exclusiveShieldBreak,exclusiveAutomaticHit,exclusiveWardBlocked,exclusiveEnemyStatusApplied,exclusiveResourceBonus} from './exclusive-runtime.js';
@@ -308,7 +309,9 @@ function modifier(battle, actor, key, ignoreConsumables = false) {
 }
 function flag(battle, actor, key) {
   if(key==='skipTurn'&&stunImmune(battle.content,actor)&&!activeStatuses(actor).some(s=>s.bypassControlImmunity&&battle.content.statuses[s.id]?.skipTurn))return false;
-  return statusDefinitions(battle, actor).some((status) => status[key]);
+  return statusDefinitions(battle, actor).some(status =>
+    status[key] && !(key==='skipTurn' && status.skipMainOnly && battle.phase!=='main'));
+
 }
 function livingTeamFlatGuard(battle,actor,key){
  if(!['defense','resistance'].includes(key))return 0;
@@ -747,8 +750,8 @@ function beginActorTurn(battle,actor,delegating=false) {
     if (!definition.damageOverTime) continue;
     const periodicSource=getActor(battle,status.sourceId),periodicEffect=moonlightDamageEffect(battle,periodicSource,{...definition.damageOverTime});
     const lunarPeriodic=(1-lunarTeamGearGuard(battle,actor))*lunarBaseDamageMultiplier(battle,periodicSource,periodicEffect)*lunarOutgoingAmp(battle,periodicSource,periodicEffect)*lunarIncomingMultiplier(battle,actor,periodicEffect);
-    const critical=resolveCritical(battle,periodicSource,periodicEffect,{});
-    const requested=Math.floor(Math.floor(incomingDamageKindMultiplier(actor,periodicEffect)*lunarPeriodic*status.potency*(status.stacks??1)*bossIncomingMultiplier(actor)*incomingDamageMultiplier(modifier(battle,actor,"damageTakenBonus"))*(1-agonyReduction(actor)))*critical.multiplier);
+    const critical=resolveCritical(battle,periodicSource,periodicEffect,{},false,suppressNorthernCrit(battle,periodicSource,actor));
+    const requested=Math.floor(Math.floor(incomingDamageKindMultiplier(actor,periodicEffect)*lunarPeriodic*status.potency*(status.stacks??1)*bossIncomingMultiplier(actor)*incomingDamageMultiplier(modifier(battle,actor,"damageTakenBonus"))*northernMoonResistance(actor,periodicEffect)*(1-clamp(agonyReduction(actor)+northernAgonyGuard(actor,periodicEffect),0,.75)))*critical.multiplier);
     const periodicCap=applyPvpDamageCap(battle,getActor(battle,status.sourceId),actor,requested,battle.pvpRules?pvpPeriodicContext(battle,getActor(battle,status.sourceId),actor):{},false,modeIO);
     const life=applyLifeDamage(battle,actor,periodicCap.amount>0?periodicCap.amount:status.potency>0&&isInAgony(actor)?1:0,{element:periodicEffect.element,elements:damageElements(periodicEffect),healthFloor:bossHealthFloor(actor)},{write,emit:emitEvent});
     const amount=life.hpLost+life.maxHpLost;
@@ -977,8 +980,13 @@ function checkOutcome(battle) {
   syncTeamStatAuras(battle);
   observeTrialDefeat(battle,{write,emit:emitEvent});
   observeEncounterBosses(battle,{write,emit:emitEvent});
-  if (godVictory(battle) || !battle.actors.some((actor) => actor.team === "enemy" && living(actor)))
-    battle.outcome = "victory";
+  const encounter = battle.content.encounters[battle.encounterId];
+  const surrendered = encounter?.victoryEnemyId && battle.actors.some(actor =>
+    actor.team === 'enemy' && actor.definitionId === encounter.victoryEnemyId && !living(actor));
+  if (godVictory(battle) || surrendered || !battle.actors.some(actor => actor.team === 'enemy' && living(actor))) {
+    if (!battle.outcome && !battle.continuesOnVictory && encounter?.victoryLog) write(battle, encounter.victoryLog);
+    battle.outcome = 'victory';
+  }
   else if (
     !battle.actors.some((actor) => actor.team === "party" && living(actor))
   )
@@ -1133,6 +1141,43 @@ export function targetsFor(battle, actor, skill) {
   return skill.excludeSelf ? targets.filter(target => target.id !== actor.id) : targets;
 }
 
+function hasHostileAnchor(actor, skill) {
+  const { target } = formationAbility(skill, actor);
+  return target === "enemy" || target === "enemy_splash";
+}
+
+function pickEnemyTarget(battle, actor, skill, preferredIds) {
+  const legal = targetsFor(battle, actor, skill);
+  const candidates = preferredIds?.length
+    ? legal.filter(target => preferredIds.includes(target.id))
+    : legal;
+  const pool = candidates.length ? candidates : legal;
+  if (!pool.length) return undefined;
+  if (preferredIds?.length === 1 && candidates.length) return candidates[0];
+  if (!hasHostileAnchor(actor, skill)) return pool[Math.floor(battle.random() * pool.length)];
+
+  const pressure = battle.enemyTargetPressure;
+  const counts = pressure?.round === battle.round ? pressure.counts : {};
+  const weights = pool.map(target => {
+    const roundFocus = counts[target.id] ?? 0;
+    const repeat = actor.lastEnemyTargetId === target.id ? 1 : 0;
+    return 1 / (1 + 2 * roundFocus + repeat);
+  });
+  let roll = battle.random() * weights.reduce((sum, weight) => sum + weight, 0);
+  return pool.find((_, index) => (roll -= weights[index]) < 0) ?? pool.at(-1);
+}
+
+function recordEnemyTarget(battle, actor, skill, targetId) {
+  if (actor.team !== "enemy" || battle.arena || (battle.tournament && !battle.tournament.specialEncounter)) return;
+  if (!targetId || !hasHostileAnchor(actor, skill)) return;
+  if (battle.enemyTargetPressure?.round !== battle.round) {
+    battle.enemyTargetPressure = { round: battle.round, counts: {} };
+  }
+  const counts = battle.enemyTargetPressure.counts;
+  counts[targetId] = (counts[targetId] ?? 0) + 1;
+  actor.lastEnemyTargetId = targetId;
+}
+
 // Legal anchors and actual area recipients are separate: splash must preserve formation gaps.
 export function selectedTargets(battle,actor,skill,targetId) {
   skill=formationAbility(skill,actor);
@@ -1147,6 +1192,7 @@ export function abilityAvailability(battle, actor, skill) {
   if(actor&&(skill.targetElements||skill.targetElement||skill.targetTag||skill.excludeSelf)&&!targetsFor(battle,actor,skill).length)return {ok:false,reason:"Không có đồng đội phù hợp để nhận kỹ năng."};
   if (!actor || !living(actor))
     return { ok: false, reason: "Không thể hành động." };
+  if (!northernArtAvailable(battle,actor,skill)) return {ok:false,reason:'Chỉ dùng khi Oán Hận và đối phương chưa có Chúc Phúc.'};
   if(skill.requiresMoonlightPhase&&moonlightCyclePhase(battle,actor.team)?.id!==skill.requiresMoonlightPhase)return {ok:false,reason:'Chỉ có thể dùng khi Nguyệt Nhật Hỗn Mang ở Trăng Tròn.'};
   if(skill.requiresLifeDebt&&lifeDebt(actor)<=0)return {ok:false,reason:'Cần có Thế Chấp để tất toán.'};
   if(skill.requiresHpBelow!==undefined && actor.hp/actor.stats.maxHp>=skill.requiresHpBelow) return {ok:false,reason:"HP chưa đủ thấp để dùng chiêu này."};
@@ -1598,7 +1644,7 @@ function resolvedHitPower(battle,attacker,target,effect,actionContext){
     }
   }
   syncTeamStatAuras(battle);syncGodStats(battle);
-  return  effect.gearPower??scalingValue(effect,key=>battleStat(battle.content,attacker,key,actionContext.automatic,(key==="magic"?hitMagicBonus+shieldAuraBonus(battle,attacker):0)+(actionContext.statRatioBonuses?.[key]??0)+specialHitStatBonus(attacker,target,actionContext,key),actionContext.baseStatBonuses?.[key]??0));
+  return  effect.gearPower??scalingValue(effect,key=>battleStat(battle.content,attacker,key,actionContext.automatic,(key==="magic"?hitMagicBonus+shieldAuraBonus(battle,attacker):0)+(actionContext.statRatioBonuses?.[key]??0)+specialHitStatBonus(attacker,target,actionContext,key)+northernAttackBonus(battle,attacker,key),actionContext.baseStatBonuses?.[key]??0));
 }
 
 function resolveHit(
@@ -1725,7 +1771,7 @@ function resolveHit(
     hpRatio: attacker.hp / attacker.stats.maxHp,
     buffs: buffTypeCount(battle.content,target),
   });
-  let reduction = lunarTeamGearGuard(battle,target)+godCoverReduction(battle,target,effect)+modifier(battle,target,"directDamageReduction")+agonyReduction(target)+modifier(battle, target, "damageReduction")-bypassedBarrierReduction(battle.content,target,attacker)+gearGuardReduction(target)+(effect.damageType==='physical'?teamPhysicalGuard(battle,target.team):0)+(effect.damageType==="magical"?(target.teamMagicDamageReduction??0)+(target.shieldGuardMagicReduction??0):0)+shieldedTeamGuard(battle,target.team);
+  let reduction = northernAgonyGuard(target,effect)+lunarTeamGearGuard(battle,target)+godCoverReduction(battle,target,effect)+modifier(battle,target,"directDamageReduction")+agonyReduction(target)+modifier(battle, target, "damageReduction")-bypassedBarrierReduction(battle.content,target,attacker)+gearGuardReduction(target)+(effect.damageType==='physical'?teamPhysicalGuard(battle,target.team):0)+(effect.damageType==="magical"?(target.teamMagicDamageReduction??0)+(target.shieldGuardMagicReduction??0):0)+shieldedTeamGuard(battle,target.team);
   if (target.passive?.type === "damage_reduction" &&
     (!target.passive.requiresStatus || activeStatuses(target).some(status => status.id === target.passive.requiresStatus)))
     reduction += target.passive.amount;
@@ -1763,7 +1809,7 @@ function resolveHit(
   const hitGrowthMultiplier = actionContext.hitGrowthMultiplier ?? 1;
   const flatSkillBonus=flatMagicSkillHitBonus(battle,attacker,effect,actionContext);
   const lunarMultiplier=lunarBaseDamageMultiplier(battle,attacker,effect);
-  const critical=resolveCritical(battle,attacker,effect,actionContext,weakness);
+  const critical=resolveCritical(battle,attacker,effect,actionContext,weakness,suppressNorthernCrit(battle,attacker,target));
   const stageMultiplier=performanceDamageMultiplier(battle,attacker,effect,actionContext)*lunarOutgoingAmp(battle,attacker,effect,actionContext)*moonlightMagicAmplification(battle,attacker,effect);
   // Offense snapshot for retaliation excludes DEF/RES, elemental resistance,
   // reduction, cover reduction, incoming gear and shield. Weakness and attacker bonuses remain.
@@ -1800,13 +1846,14 @@ function resolveHit(
         (1 - clamp(reduction, 0, 0.75)),
     ),
   );
-  amount=Math.max(1,Math.floor(amount*encounterHitMultiplier(battle,attacker,target,actionContext)*incomingDamageKindMultiplier(target,effect)));
+  amount=Math.max(1,Math.floor(amount*northernMoonResistance(target,effect)*encounterHitMultiplier(battle,attacker,target,actionContext)*incomingDamageKindMultiplier(target,effect)));
   amount=Math.floor(amount*critical.multiplier);
   const cappedHit=applyPvpDamageCap(battle,attacker,target,amount,actionContext,area,modeIO);amount=cappedHit.amount;
   if (!reaction && attacker.team!==target.team && target.shield>0) actionContext.shieldedAllyHits.add(target.id);
   const maxHpRoute=routesToMaxHp(target,damageElements(effect));
   const hitShieldSourceId=target.shieldSourceId;
-  const baseAbsorbed=maxHpRoute?0:Math.min(target.shield,amount);
+  const split = northernShieldSplit(attacker,maxHpRoute?0:target.shield,amount);
+  const baseAbsorbed = split.absorbed;
   const absorbed=Math.min(target.shield,baseAbsorbed+gearShieldExtra(attacker,baseAbsorbed));
   target.shield-=absorbed;
   if(absorbed>0&&target.shield===0&&target.shieldBreak&&attacker.team!==target.team){
@@ -1814,10 +1861,11 @@ function resolveHit(
     emitEvent(battle,{type:'boss_shield_break',sourceId:attacker.id,targetId:target.id,statusId:target.shieldBreak.status});
     write(battle,`${target.name}: Giáp Quỷ vỡ! DEF/RES giảm và nhận thêm sát thương.`);
   }
-  amount-=baseAbsorbed; // Extra shield damage never changes the original HP spill.
+  amount = split.hpDamage; // Extra shield damage never changes the original HP spill.
   observeTrialHit(battle,attacker,effect,amount+baseAbsorbed);
   const life=applyLifeDamage(battle,target,amount,{element:effect.element,elements:damageElements(effect),healthFloor:bossHealthFloor(target)},{write,emit:emitEvent});
   const lostHp=life.hpLost,vitalityDamage=life.hpLost+life.maxHpLost;
+  observeNorthernHit(battle,attacker,target,effect,vitalityDamage+absorbed,{applyStatus,write});
   godObserveHit(battle,attacker,target,effect,vitalityDamage+baseAbsorbed);
   const hpAfter=target.hp;
   recordMoonlightDamage(battle,attacker,target,effect,vitalityDamage+absorbed,moonlightIO);
@@ -2160,7 +2208,7 @@ function applyEffectBody(
     if(effect.requiresDamageHit&&!actionContext.gearImpacts.some(hit=>hit.target.id===target.id))continue;
     if(effect.type==='summon_enemy'){spawnSummonedEnemy(battle,actor,effect);continue;}
     if(effect.type==='reduce_cooldowns'){
-      let reduced=0;for(const id of Object.keys(target.cooldowns)){const before=target.cooldowns[id];target.cooldowns[id]=Math.max(0,before-effect.amount);reduced+=before-target.cooldowns[id];}
+      let reduced=0;for(const id of Object.keys(target.cooldowns)){if(effect.excludeAbilityIds?.includes(id))continue;const before=target.cooldowns[id];target.cooldowns[id]=Math.max(0,before-effect.amount);reduced+=before-target.cooldowns[id];}
       if(reduced){emitEvent(battle,{type:'cooldowns_reduced',sourceId:actor.id,targetId:target.id,amount:effect.amount});write(battle,target.name+': giảm '+effect.amount+' vòng hồi chiêu đang có.');}
     }
     if(effect.type==='increase_cooldowns'){
@@ -2412,6 +2460,7 @@ function resolveActionBody(
   // Validate everything before mutating MP, resources or turn order.
   captureShieldAuras(battle);
   if (resetEvents) battle.events = [];
+  recordEnemyTarget(battle, actor, skill, targetId);
   godActionStarted(battle,actor,skill,{write,emit:emitEvent,warn:announceTrialMechanic});
   const actionEventStart=battle.events.length;
   const supportScopeBefore=battle.supportChargeScope;battle.supportChargeScope={supportCharged:new Set()};
@@ -2444,6 +2493,7 @@ function resolveActionBody(
     if (!deferredResource){actor.resourceValues[cost.id]-=spent;exclusiveResourceChanged(battle,actor,cost.id,-spent,specialIO);}
   }
   if (skill.cooldown) actor.cooldowns[skill.id] = skill.cooldown + 1;
+  recordNorthernArt(actor,skill);
   write(battle, `${actor.name} dùng ${skill.name}.`);
   if (skill.cost?.preferResource) write(battle,actor.name+': tiêu '+(selectedResource ? spent+' '+actor.resources[selectedResource.id].name : totalPaidMp+' MP')+'.');
   const actionContext = attackContext(battle, actor);
@@ -2641,11 +2691,9 @@ function executeBossTurn(battle, actor) {
     )
       skill = battle.content.abilities[actor.boss.phases[0].rotation[0][0]];
     if (skill.bossHeavy) heavyUsed = true;
-    const legal = targetsFor(battle, actor, skill);
-    if (!legal.length) break;
-    const target =
-      legal.find((item) => item.id === job.targetId) ??
-      legal[Math.floor(battle.random() * legal.length)];
+    const preferredIds = job.targetId ? [job.targetId] : undefined;
+    const target = pickEnemyTarget(battle, actor, skill, preferredIds);
+    if (!target) break;
     write(
       battle,
       `${actor.name} — Giai đoạn ${actor.bossState.phase}, hành động ${index + 1} / ${jobs.length}.`,
@@ -2654,13 +2702,13 @@ function executeBossTurn(battle, actor) {
       const pending = {
         abilityId: skill.id,
         readyRound: battle.round + skill.windup.rounds,
-        targetId: skill.target === "enemy" ? target.id : undefined,
+        targetId: hasHostileAnchor(actor, skill) ? target.id : undefined,
       };
       prepareBossRitual(battle,actor,pending);
       actor.bossState.pendingMoves.push(pending);
       write(
         battle,
-        `${actor.name} vận sức: ${skill.name}${skill.target === "enemy" ? ` nhắm ${target.name}` : ""}. ${skill.windup.message} Thi triển từ lượt boss ở vòng ${battle.round + skill.windup.rounds}.`,
+        `${actor.name} vận sức: ${skill.name}${hasHostileAnchor(actor, skill) ? ` nhắm ${target.name}` : ""}. ${skill.windup.message} Thi triển từ lượt boss ở vòng ${battle.round + skill.windup.rounds}.`,
       );
       battle.actionCount++;
     } else {
@@ -2695,35 +2743,48 @@ export function planArenaEnemyTurn(battle){
 export function executeEnemyTurn(battle,plannedCommand) {
   const actor = activeActor(battle);
   if (!actor || actor.team !== "enemy") return;
-  if(battle.training&&actor.trainingDummy&&actor.trainingBehavior!=='skills'){executeAction(battle,{actorId:actor.id,abilityId:actor.trainingBehavior==='basic'?'$attack':'training.wait',targetId:actor.trainingBehavior==='basic'?battle.actors.find(a=>a.team!==actor.team&&living(a))?.id:actor.id});return;}
+  if (battle.training && actor.trainingDummy && actor.trainingBehavior !== "skills") {
+    const skill = actor.trainingBehavior === "basic" ? basicAbility(actor) : battle.content.abilities["training.wait"];
+    const target = pickEnemyTarget(battle, actor, skill);
+    executeAction(battle, { actorId: actor.id, abilityId: skill.id, targetId: target?.id });
+    return;
+  }
   if(battle.arena||battle.tournament&&!battle.tournament.specialEncounter){
     const command=plannedCommand??planArenaEnemyTurn(battle);
     executeAction(battle,command);
     emitEvent(battle,{type:'arena_ai_decision',sourceId:actor.id,abilityId:command.abilityId,targetId:command.targetId,reason:command.aiReason,score:command.aiScore});
     if(battle.pvpRules?.debugDamage)write(battle,'[AI] '+actor.name+': '+command.aiReason+'.');return;
   }
-  const godCommand=godEnemyCommand(battle,actor);if(godCommand){executeAction(battle,godCommand);return;}
+  const godCommand = godEnemyCommand(battle, actor);
+  if (godCommand) {
+    const skill = godCommand.abilityId === "$defend" ? DEFEND : battle.content.abilities[godCommand.abilityId];
+    const preferredIds = godCommand.targetId ? [godCommand.targetId] : undefined;
+    const target = pickEnemyTarget(battle, actor, skill, preferredIds);
+    executeAction(battle, { ...godCommand, targetId: target?.id });
+    return;
+  }
   if (actor.boss) return executeBossTurn(battle, actor);
   const prepared=actor.preparedMove;
   if(prepared){
     if(battle.phase!=='main'||prepared.readyRound>battle.round){executeAction(battle,{actorId:actor.id,abilityId:'$defend',targetId:actor.id});return;}
     delete actor.preparedMove;
     let skill=battle.content.abilities[prepared.abilityId];if(!abilityAvailability(battle,actor,skill).ok)skill=basicAbility(actor);
-    const legal=targetsFor(battle,actor,skill),target=legal.find(t=>t.id===prepared.targetId)??legal[0];
+    const preferredIds = skill.id === prepared.abilityId && prepared.targetId ? [prepared.targetId] : undefined;
+    const target = pickEnemyTarget(battle, actor, skill, preferredIds);
     executeAction(battle,{actorId:actor.id,abilityId:skill.id,targetId:target?.id});return;
   }
   const priority = actor.ai?.priorities?.map(rule => {
     const ability = battle.content.abilities[rule.abilityId];
     if (!ability || !abilityAvailability(battle, actor, ability).ok) return null;
     const targets = targetsFor(battle, actor, ability);
-    let target;
-    if(rule.when==="enemy_has_status") target=targets.find(t=>activeStatuses(t).some(s=>s.id===rule.statusId));
-    if(rule.when==="enemy_missing_status") target=targets.find(t=>!activeStatuses(t).some(s=>s.id===rule.statusId));
-    if (rule.when === "unshielded" && actor.shield === 0) target = targets[0];
-    if (rule.when === "ally_hp_below") target = targets.filter(ally => ally.hp / ally.stats.maxHp < rule.ratio).sort((a,b) => a.hp/a.stats.maxHp-b.hp/b.stats.maxHp)[0];
-    if (rule.when === "ally_unshielded") target = targets.find(ally => ally.shield === 0);
-    if (rule.when === "missing_status") target = targets.find(ally => !ally.statuses.some(status => status.id === rule.statusId));
-    return target ? { ability, target } : null;
+    let eligible = [];
+    if (rule.when === "enemy_has_status") eligible = targets.filter(target => activeStatuses(target).some(status => status.id === rule.statusId));
+    if (rule.when === "enemy_missing_status") eligible = targets.filter(target => !activeStatuses(target).some(status => status.id === rule.statusId));
+    if (rule.when === "unshielded" && actor.shield === 0) eligible = targets;
+    if (rule.when === "ally_hp_below") eligible = targets.filter(ally => ally.hp / ally.stats.maxHp < rule.ratio).sort((a,b) => a.hp/a.stats.maxHp-b.hp/b.stats.maxHp).slice(0, 1);
+    if (rule.when === "ally_unshielded") eligible = targets.filter(ally => ally.shield === 0);
+    if (rule.when === "missing_status") eligible = targets.filter(target => !target.statuses.some(status => status.id === rule.statusId));
+    return eligible.length ? { ability, targetIds: eligible.map(target => target.id) } : null;
   }).find(Boolean);
   const skills = actor.abilities
     .map((id) => battle.content.abilities[id])
@@ -2734,13 +2795,14 @@ export function executeEnemyTurn(battle,plannedCommand) {
     );
   const rotation=actor.ai?.rotation;let rotated;
   if(rotation?.length){const id=rotation[(actor.aiRotationStep??0)%rotation.length];actor.aiRotationStep=(actor.aiRotationStep??0)+1;const candidate=battle.content.abilities[id];rotated=abilityAvailability(battle,actor,candidate).ok?candidate:basicAbility(actor);}
-  const skill = rotated??(priority
+  const special = selectNorthernArt(battle,actor,skill=>abilityAvailability(battle,actor,skill).ok);
+  const skill = special??rotated??(priority
     ? priority.ability
     : skills.length && battle.random() < 0.7
       ? skills[Math.floor(battle.random() * skills.length)]
       : basicAbility(actor));
-  const targets = targetsFor(battle, actor, skill);
-  const target = (!rotated&&priority?.target) || targets[Math.floor(battle.random() * targets.length)];
+  const preferredIds = !special && !rotated ? priority?.targetIds : undefined;
+  const target = pickEnemyTarget(battle, actor, skill, preferredIds);
   if(skill.windup){
     battle.events=[];const oldStatuses=[...actor.statuses];actor.preparedMove={abilityId:skill.id,readyRound:battle.round+skill.windup.rounds,targetId:target?.id};
     if(battle.trial)announceTrialMechanic(battle,{write,emit:emitEvent},'warning',actor.name+' đang chuẩn bị',skill.name+' sẽ được thi triển ở vòng '+actor.preparedMove.readyRound+'.');

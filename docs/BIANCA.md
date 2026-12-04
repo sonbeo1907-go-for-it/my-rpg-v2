@@ -10,7 +10,7 @@ HP160 / MP120 / ATK8 / MAG36 / DEF18 / RES24 / SPD18. Đánh thường phép Th�
 
 | Kỹ năng | Hiệu ứng | MP / CD |
 | --- | --- | --- |
-| Lời Chào Có Giá | +12 MAG căn bản trong 3 lượt chính bản thân, giải toàn bộ debuff bản thân | 5 / 0 |
+| Lời Chào Có Giá | +12 MAG căn bản trong 3 lượt chính bản thân, giải toàn bộ debuff bản thân | 5 / 2 |
 | Gieo Một Lời Hứa | Một địch 60% MAG Thổ, trúng gắn 2 Sơ Hở Thổ, cấp bản thân Lượt Thêm | 5 / 0 |
 | Thu Lời Dưới Trăng | Một địch 120% MAG Thổ. Nếu mục tiêu còn sống và có hạt giống cùng phe, tiêu tối đa 3 Lộc Nguyệt; mỗi tầng gọi một hit 300% MAG Chúc Phúc vào đúng mục tiêu | 10 / 0 |
 
@@ -19,6 +19,8 @@ Nội tại cấp quyền ghép Quang–Thổ. Sau khi chuỗi hành động k�
 Chiêu cuối có hai nguồn: Bianca và thực thể Chúc Phúc. Hit Chúc Phúc dùng MAG động của Hạt Giống, loại phép Thổ–Nguyệt, hưởng tăng hiệu quả hạt giống của Shashthi. Không sao chép chỉ số hoặc buff/gear sát thương của Bianca. Hệ số chiêu và hiệu lệnh cùng tăng10% mỗi Rank; buff MAG căn bản tăng5% mỗi Rank. Không tự mở Thông Thạo cho nhân vật mới. PvP giới hạn Rank5.
 
 ## Vòng đời và trường hợp biên
+
+- **Lời Chào Có Giá** hồi chiêu 2 vòng theo quy tắc chung. Dùng ở vòng 1 thì có thể dùng lại từ vòng 4. Lượt Thêm không giảm hồi chiêu.
 
 - Buff3 `main_turn`: lượt tạo không trừ ngay, lượt chính Choáng vẫn trừ, Lượt Thêm không trừ. Dùng lại làm mới, không cộng12 nhiều lần. Buff có thể bị Phong Ấn chặn; cleanse vẫn giải debuff sau đó.
 - Lượt Thêm theo engine: tối đa một/người/vòng, vào Vòng Phụ; dùng lại ở Vòng Phụ không sinh chuỗi lượt vô hạn. Đánh hụt không gắn Sơ Hở nhưng quyền Lượt Thêm vẫn được cấp từ hiệu ứng riêng.

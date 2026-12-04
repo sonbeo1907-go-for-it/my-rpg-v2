@@ -43,7 +43,6 @@ export function encounterReturnPath(content, id,difficultyId,enemyLevel,selectio
   return story ? `/stories/${story}?selected=${id}` : east?`/quests?tab=east&selected=${id}${difficultyId?"&difficulty="+encodeURIComponent(difficultyId):""}`:content.encounters[id]?.category==='bounty'?`/quests?tab=bounty&selected=${id}${difficultyId?"&difficulty="+encodeURIComponent(difficultyId):""}`:`/quests?selected=${id}${difficultyId?"&difficulty="+encodeURIComponent(difficultyId):""}`;
 }
 export function questCategory(filters = {}) {
-  if(filters.tab==='trial')return 'trial';
   if(filters.tab==='north')return 'north';
   if(filters.tab==='east')return 'east';
   if(filters.tab==='bounty')return 'bounty';
@@ -60,7 +59,7 @@ export function questCatalog(content, campaign, filters = {}) {
       return isQuestUnlocked(encounter, campaign)
         && encounter.category!=='academy_special'
         && !encounter.travelerStory
-        && (category==='trial'?Boolean(encounter.trialId)&&content.trials[encounter.trialId]?.family!=='imprisoned_god':!encounter.trialId&&(category==='north'?encounter.category==='north_key':encounter.category!=='north_key'&&(category==='east'?east:category === 'bounty' ? encounter.category==='bounty' : !east && encounter.category!=='bounty' && (category === 'sinister' ? tier === 'super' : tier !== 'super'))))
+        && (!encounter.trialId&&(category==='north'?encounter.category==='north_key':encounter.category!=='north_key'&&(category==='east'?east:category === 'bounty' ? encounter.category==='bounty' : !east && encounter.category!=='bounty' && (category === 'sinister' ? tier === 'super' : tier !== 'super'))))
         && (!query || encounter.name.toLocaleLowerCase('vi').includes(query))
         && (category !== 'extermination' || !['normal', 'boss'].includes(filters.type) || tier === filters.type);
     })

@@ -21,7 +21,9 @@ export function applyLifeDamage(battle,target,amount,{element,elements=[],health
  const result={hpLost:0,maxHpLost:0,entered:false};if(!isAlive(target)||!Number.isFinite(amount)||amount<=0)return result;
  amount=Math.max(0,Math.floor(amount));
  if(battle.training&&target.trainingDummy&&target.trainingInfiniteHp){result.hpLost=amount;return result;}
+ if(target.agony?.returnMaxHpGrowth!==undefined)target.agonyState??={initialMaxHp:target.stats.maxHp};
  if(routesToMaxHp(target,[element,...elements])){
+  if(target.northMechanic==='geogre'&&[element,...elements].includes('moon'))amount=Math.max(1,Math.floor(amount*.5));
   result.maxHpLost=Math.min(target.stats.maxHp,amount);target.stats.maxHp-=result.maxHpLost;
   if(target.baseStats?.maxHp!==undefined)target.baseStats.maxHp=target.stats.maxHp;
   target.hp=Math.min(target.hp,target.stats.maxHp);
@@ -42,7 +44,14 @@ export function applyLifeDamage(battle,target,amount,{element,elements=[],health
 }
 export function expireAgony(battle,io){
  for(const actor of battle.actors){if(!isInAgony(actor)||battle.round<actor.agonyState.expiresAfterRound)continue;
-  actor.agonyState.active=false;actor.hp=actor.stats.maxHp;
+  actor.agonyState.active = false;
+  const growth = actor.agony.returnMaxHpGrowth;
+  if (growth !== undefined) {
+    const cap = Math.floor(actor.agonyState.initialMaxHp * actor.agony.maxHpCapRatio);
+    actor.stats.maxHp = Math.min(cap, actor.stats.maxHp + Math.floor(actor.stats.maxHp * growth));
+    if (actor.baseStats?.maxHp !== undefined) actor.baseStats.maxHp = actor.stats.maxHp;
+  }
+  actor.hp = actor.stats.maxHp;
   io.write(battle,actor.name+' trở lại từ Oán Hận: '+actor.hp+' / '+actor.stats.maxHp+' HP.');
   io.emit(battle,{type:'agony_return',sourceId:actor.id,targetId:actor.id,label:'Oán Hận kết thúc · trở lại với '+actor.hp+' HP',amount:actor.hp});
  }
