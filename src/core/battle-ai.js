@@ -9,6 +9,7 @@ import {commandAbilityIds} from './combat-modes.js';
 import {battleStat,battleMaxMp} from './stat-values.js';
 import {isAlive} from './actor-life.js';
 import {softCapValue} from './pvp-damage.js';
+import {mpCost,paidMpDamageEffect} from './conditional-combat.js';
 const GENERIC={healBelow:.45,reserveMpRatio:.15,setupAbilities:[],burstAbilities:[],skillBias:{}};
 export function arenaAiProfile(b,actor){return b.content.pvpAiProfiles?.[actor.characterId??actor.definitionId]??GENERIC;}
 export function validatePvpAi(content){const errors=[];for(const[id,p]of Object.entries(content.pvpAiProfiles??{})){
@@ -27,14 +28,17 @@ function bestEdit(b,a,skill){
 function threat(b,target,io){
  let maximum=0;
  for(const enemy of b.actors.filter(a=>a.team!==target.team&&isAlive(a)))for(const id of enemy.abilities){const rawSkill=b.content.abilities[id];if(!rawSkill||rawSkill.activation==='passive')continue;const s=resolveRankedAbility(b.content,enemy,rawSkill);if(!io.abilityAvailability(b,enemy,s).ok)continue;
- for(const e of s.effects.filter(e=>e.type==='damage')){const keys=e.scalingStats??[e.scalingStat??(e.damageType==='physical'?'attack':'magic')],power=keys.reduce((n,k)=>n+battleStat(b.content,enemy,k),0)/keys.length;
+ const paidMp=s.cost?.currentMp?mpCost(s,enemy,b):0;
+ for(const effect of s.effects.filter(e=>e.type==='damage')){const e=paidMpDamageEffect(s,enemy,effect,paidMp),keys=e.scalingStats??[e.scalingStat??(e.damageType==='physical'?'attack':'magic')],power=keys.reduce((n,k)=>n+battleStat(b.content,enemy,k),0)/keys.length;
  const raw=Math.max(1,power*(e.primaryMultiplier??e.multiplier??1)*(e.rankDamageFactor??1)*(e.hits??1)-battleStat(b.content,target,e.damageType==='physical'?'defense':'resistance')*.55);
  maximum=Math.max(maximum,b.pvpRules?softCapValue(raw,b.pvpRules.softCaps.single):raw);
  }}return maximum;
 }
 function cheapScore(b,a,skill,t,p){
  let n=skill.id==='$defend'?(a.mp/battleMaxMp(b.content,a)<p.reserveMpRatio?40:0):skill.id==='$attack'?10:0;
- for(const e of skill.effects){
+ const paidMp=skill.cost?.currentMp?mpCost(skill,a,b):(skill.cost?.mp??0);
+ for(const effect of skill.effects){
+  const e=paidMpDamageEffect(skill,a,effect,paidMp);
   if(e.type==='damage')n+=20+(e.multiplier??1)*5+(1-t.hp/t.stats.maxHp)*20;
   if(e.type==='heal')n+=((1-t.hp/t.stats.maxHp)+lifeDebt(t)/t.stats.maxHp)*150;
   if(e.type==='shield')n+=t.shield===0?32:0;
@@ -45,7 +49,7 @@ function cheapScore(b,a,skill,t,p){
   if(e.type==='turn_order_field')n+=b.turnOrderField?.priorityTeam===a.team?0:60;
   if(e.type==='performance_stage')n+=livePerformanceStage(b,a)?-40:60;
  }
- return n+(p.skillBias[skill.id]??0)-(skill.cost?.mp??0)*.1;
+ return n+(p.skillBias[skill.id]??0)-paidMp*.1;
 }
 function evaluate(b,trial,a,skill,p,threats){
  const after=trial.actors.find(x=>x.id===a.id),allies=b.actors.filter(x=>x.team===a.team),enemies=b.actors.filter(x=>x.team!==a.team);

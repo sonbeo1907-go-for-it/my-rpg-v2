@@ -15393,5 +15393,350 @@
       "damage"
     ],
     "rankable": true
+  },
+  {
+    "id": "magaret.watch",
+    "name": "Giương Khiên Vào Trận",
+    "description": "Tạo khiên theo RES cho cả đội. Khiên của Magaret dày hơn, và cô Che Chắn trong 3 lượt chính.",
+    "target": "all_allies",
+    "cost": {
+      "mp": 10
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "shield",
+        "scalingStat": "resistance",
+        "multiplier": 1.8,
+        "to": "self"
+      },
+      {
+        "type": "shield",
+        "scalingStat": "resistance",
+        "multiplier": 1
+      },
+      {
+        "type": "status",
+        "status": "magaret_cover",
+        "duration": 3,
+        "to": "self"
+      }
+    ],
+    "skillLineId": "magaret.watch",
+    "growthProfile": "shield",
+    "growthGroups": [
+      "shield"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "magaret.line",
+    "name": "Hàng Quân Kiên Định",
+    "description": "Tăng 15 DEF và RES căn bản cho toàn đội trong 4 lượt chính.",
+    "target": "all_allies",
+    "cost": {
+      "mp": 16
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "status",
+        "status": "magaret_line",
+        "duration": 4,
+        "baseStatModifiers": {
+          "defense": 15,
+          "resistance": 15
+        }
+      }
+    ],
+    "skillLineId": "magaret.line",
+    "growthProfile": "stat_buff",
+    "growthGroups": [
+      "stat_buff"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "magaret.bastion",
+    "name": "Cánh Cổng Cuối Cùng",
+    "description": "Tăng 50% RES, nhận Che Chắn và Khiêu Khích trong 2 lượt chính, rồi dựng khiên bằng RES đã tăng.",
+    "target": "self",
+    "cost": {
+      "mp": 20
+    },
+    "cooldown": 4,
+    "effects": [
+      {
+        "type": "status",
+        "status": "magaret_bastion",
+        "duration": 2
+      },
+      {
+        "type": "shield",
+        "scalingStat": "resistance",
+        "multiplier": 2.8
+      }
+    ],
+    "skillLineId": "magaret.bastion",
+    "growthProfile": "shield",
+    "growthGroups": [
+      "stat_buff",
+      "shield"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "qilin.stance",
+    "name": "Tĩnh Tâm Trừ Yêu",
+    "description": "Vào dạng trong 3 lượt chính, tính cả lượt thi triển. Nhận ATK, Thăng Tiến và Bạo Kích theo ATK.",
+    "target": "self",
+    "cost": {
+      "mp": 30
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "enter_mode",
+        "mode": "hunt_focus"
+      }
+    ],
+    "skillLineId": "qilin.stance",
+    "growthProfile": "stat_buff",
+    "growthGroups": [
+      "stat_buff"
+    ],
+    "rankable": true,
+    "growthAdapter": "mode_stat_buff"
+  },
+  {
+    "id": "qilin.three",
+    "name": "Ba Nhát Cắt Đường Lui",
+    "description": "Chém một địch ba nhát liên tiếp.",
+    "target": "enemy",
+    "cost": {
+      "mp": 6
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "earth",
+        "scalingStat": "attack",
+        "multiplier": 1,
+        "hits": 3
+      }
+    ],
+    "skillLineId": "qilin.three",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "qilin.seven",
+    "name": "Thất Trảm Đoạn Yêu",
+    "description": "Chém một địch sáu nhát, rồi kết thúc bằng nhát thứ bảy mạnh hơn.",
+    "target": "enemy",
+    "cost": {
+      "mp": 20
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "earth",
+        "scalingStat": "attack",
+        "multiplier": 1.5,
+        "hits": 6
+      },
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "earth",
+        "scalingStat": "attack",
+        "multiplier": 2.5
+      }
+    ],
+    "skillLineId": "qilin.seven",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "benedict.notch",
+    "name": "Bổ Theo Thớ",
+    "description": "Bổ một địch và giảm 30% DEF trong 2 lượt chính.",
+    "target": "enemy",
+    "cost": {
+      "mp": 5
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "plain",
+        "scalingStat": "attack",
+        "multiplier": 1.8
+      },
+      {
+        "type": "status",
+        "status": "benedict_split",
+        "duration": 2,
+        "requiresDamageHit": true
+      }
+    ],
+    "skillLineId": "benedict.notch",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "benedict.sweep",
+    "name": "Quét Cành Mở Lối",
+    "description": "Quét mục tiêu chính và hai ô kề, gắn 1 Sơ Hở Thường lên địch trúng đòn.",
+    "target": "enemy_splash",
+    "cost": {
+      "mp": 12
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "plain",
+        "scalingStat": "attack",
+        "multiplier": 1,
+        "primaryMultiplier": 1.5
+      },
+      {
+        "type": "status",
+        "status": "exposure_plain",
+        "stacks": 1,
+        "requiresDamageHit": true
+      }
+    ],
+    "skillLineId": "benedict.sweep",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "benedict.fell",
+    "name": "Đại Thụ Đổ Rạp",
+    "description": "Bổ một nhát mạnh vào mục tiêu chính, quét hai địch kề bên.",
+    "target": "enemy_splash",
+    "cost": {
+      "mp": 30
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "plain",
+        "scalingStat": "attack",
+        "multiplier": 6.5,
+        "primaryMultiplier": 9
+      }
+    ],
+    "skillLineId": "benedict.fell",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "skadi.preparation",
+    "name": "Chuẩn Bị Lễ Thủy",
+    "description": "Tăng 50% MAG và 30% MP tối đa cho bản thân trong 6 lượt chính.",
+    "target": "self",
+    "cost": {
+      "mp": 12
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "status",
+        "status": "skadi_vessel",
+        "duration": 6
+      }
+    ],
+    "skillLineId": "skadi.preparation",
+    "growthProfile": "stat_buff",
+    "growthGroups": [
+      "stat_buff"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "skadi.rite",
+    "name": "Ấn Lễ Dòng Sâu",
+    "description": "Dồn thủy thuật vào một địch.",
+    "target": "enemy",
+    "cost": {
+      "mp": 10
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "water",
+        "scalingStat": "magic",
+        "multiplier": 2.8
+      }
+    ],
+    "skillLineId": "skadi.rite",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "skadi.deluge",
+    "name": "Đại Lễ Thủy Triều",
+    "description": "Tiêu 30% MP hiện tại để tấn công một địch. Tăng Rank giúp đạt hệ số 1000% MAG với ít MP hơn.",
+    "target": "enemy",
+    "cost": {
+      "currentMp": {
+        "ratio": 0.3,
+        "caps": [
+          100,
+          90,
+          80,
+          70,
+          60
+        ]
+      }
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "water",
+        "scalingStat": "magic",
+        "multiplier": 10,
+        "paidMpScaling": true
+      }
+    ],
+    "skillLineId": "skadi.deluge",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "paid_mp_threshold"
+    ],
+    "rankable": true
   }
 ]

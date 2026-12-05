@@ -21,7 +21,7 @@ const bestStatCritical=(actor,atStat)=>Math.max(criticalAtStat(actor,'attack',at
 
 export function criticalDamageMultiplier(actor,content,effect){
  const bonuses=specialPassives(actor,'critical_damage_bonus').map(p=>p.ratio);
- bonuses.push(actor?.teamCriticalDamageBonus??0,missingHpCriticalBonus(actor,'damageRatio'));
+ bonuses.push(actor?.teamCriticalDamageBonus??0,missingHpCriticalBonus(actor,'damageRatio'),actor?.passive?.type==='critical_breaker'?actor.passive.damageBonus:0);
  if(effect){
   const elements=damageElements(effect);
   for(const recipe of guardianRecipes(actor,'element_critical_damage'))if(elements.includes(recipe.effect.element))bonuses.push(recipe.effect.ratio);
@@ -45,7 +45,7 @@ export function criticalChance(actor,weakness=false,content) {
   const definition=content?.statuses?.[status.id];
   if(definition?.kind!=='buff'||status.remaining!=null&&status.remaining<=0||(status.stacks??1)<=0)continue;
   if(definition.damageUses&&(status.charges??0)<=0)continue;
-  if(definition.criticalScaling)gearChance=Math.max(gearChance,bestStatCritical(actor,150));
+  if(definition.criticalScaling)gearChance=Math.max(gearChance,definition.criticalScaling===true?bestStatCritical(actor,150):criticalAtStat(actor,definition.criticalScaling,150));
   statusChance+=(status.appliedModifiers?.criticalChanceBonus??definition.modifiers?.criticalChanceBonus??0)*(definition.modifiersPerStack?status.stacks??1:1);
  }
  const gearPenalty=[...guardianRecipes(actor,'crit_tradeoff')].reduce((sum,recipe)=>sum+recipe.effect.critPenalty,0);
@@ -54,9 +54,9 @@ export function criticalChance(actor,weakness=false,content) {
 
 // Share the roll, not the result: weakness can differ across targets/hits.
 // Reactions own a fresh action context. Moon damage never rolls or benefits.
-export function resolveCritical(battle,actor,effect,context,weakness=false,suppressed=false) {
+export function resolveCritical(battle,actor,effect,context,weakness=false,suppressed=false,guaranteed=false) {
  if(!actor||suppressed||!damageFlags(effect).normalDamage)return {critical:false,multiplier:1};
- const chance=criticalChance(actor,weakness,battle.content);
+ const chance=guaranteed?1:criticalChance(actor,weakness,battle.content);
  if(chance===0)return {critical:false,multiplier:1};
  if(chance===1)return {critical:true,multiplier:criticalDamageMultiplier(actor,battle.content,effect)};
  const rolls=context.criticalRolls??=new Map();

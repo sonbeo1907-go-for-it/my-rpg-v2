@@ -12,7 +12,7 @@ export function skillGrowthGroups(content,skill){
  if(skill.linkedPassiveGrowth||rankedModePulse(content,skill))groups.add('damage');
  if(rankedModePulse(content,skill))for(const a of Object.values(content.characters??{}))for(const m of Object.values(a.combatModes??{}))for(const id of [m.roundStartAbility,m.roundEndAbility])if(content.abilities[id]?.rankFromAbility===skill.id)for(const e of content.abilities[id].effects)if(['heal','shield'].includes(e.type))groups.add(e.type);
  for(const effect of skill.effects??[]){
-  if(effect.type==='damage')groups.add(skill.id==='$attack'?'basic':'damage');
+  if(effect.type==='damage')groups.add(effect.paidMpScaling?'paid_mp_threshold':skill.id==='$attack'?'basic':'damage');
   if(effect.type==='command_moonlight'&&effect.rankScaling===true)groups.add('damage');
   if(effect.flatSkillScaling)groups.add('damage');
   if(effect.baseStatModifiers&&Object.values(effect.baseStatModifiers).some(n=>n>0))groups.add('stat_buff');

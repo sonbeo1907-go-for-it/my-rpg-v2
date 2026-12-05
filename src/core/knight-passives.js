@@ -26,6 +26,19 @@ export function syncTeamStatAuras(battle){
  syncShieldGuardAuras(battle);
  syncCriticalSupportAuras(battle);
 }
+export function teamDamageGuard(battle,team){
+ return Math.max(0,...battle.actors.filter(source=>source.team===team&&isAlive(source)&&source.passive?.type==='team_damage_guard').map(source=>source.passive.ratio));
+}
+
+export function growRoundAttack(actor,round){
+ const passive=actor.passive;
+ if(passive?.type!=='round_attack_growth'||!isAlive(actor))return false;
+ const bonus=Math.min(passive.cap,passive.ratio*round);
+ if(bonus===(actor.roundAttackBonus??0))return false;
+ actor.roundAttackBonus=bonus;
+ return true;
+}
+
 export function selfBuffOffense(content,actor){
  const p=actor.passive;if(p?.type!=='self_buff_offense')return {damage:0,penetration:0};
  const count=buffTypeCount(content,actor);

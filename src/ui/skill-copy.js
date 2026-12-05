@@ -19,7 +19,7 @@ import {periodicPotency} from '../core/periodic-damage.js';
 import { formulaDamage, formulaPower, FORMULA_NAMES } from '../core/formula-field.js';
 import { scalingValue, scalingLabel } from '../core/scaling.js';
 // Public copy contract: docs/SKILL_COPY_AND_UX_SPEC.md
-import { debuffDamageBonus, buffDamageBonus, lowHpDamageBonus, hpCost, resourceCost,mpCost } from '../core/conditional-combat.js';
+import { debuffDamageBonus, buffDamageBonus, lowHpDamageBonus, hpCost, resourceCost,mpCost,mpPaymentCap,paidMpDamageEffect } from '../core/conditional-combat.js';
 import { ELEMENT_NAMES, DAMAGE_TYPE_NAMES } from '../core/content.js';
 import { STAT_LABELS } from '../core/catalog.js';
 import {gearSupportMultiplier,previewGearShieldCaster} from '../core/gear-effects.js';
@@ -79,7 +79,7 @@ export function skillPresentation(skill,actor,content,choices={}) {
     const duration=effect.duration??status.defaultDuration;
     const turns=choices.statusPermanent?' · duy trì cùng dạng':duration===undefined?'':status.durationClock==='round'?` · ${duration+extension} vòng`:` · ${duration+extension} lượt${status.durationClock==='main_turn'?' chính':self?' kế tiếp':''}`;
     const mods=[];
-    if(status.criticalScaling)facts.push(prefix+'Bạo Kích theo ATK và MAG'+turns);
+    if(status.criticalScaling)facts.push(prefix+'Bạo Kích theo '+(status.criticalScaling===true?'ATK và MAG':statName(status.criticalScaling))+turns);
     if(effect.baseStatModifiers&&!status.baseStatShift)facts.push(prefix+Object.entries(effect.baseStatModifiers).map(([k,n])=>(n>=0?'+':'−')+number(Math.abs(n))+' '+statName(k)+' căn bản').join(' · ')+turns);
     if(status.baseStatShift){const k=status.baseStatShift.stat,n=effect.baseStatModifiers?.[k];facts.push(n!==undefined?(n>=0?'+':'−')+number(Math.abs(n))+' '+statName(k)+' căn bản':(status.kind==='buff'?'Nhận':'Mất')+' tối đa '+status.baseStatShift.cap+' '+statName(k)+' căn bản');rules.push('Cộng hoặc trừ vào chỉ số căn bản trước buff %.','Buff nhận và debuff mất có thể bị xóa độc lập; duy trì đến khi bị xóa hoặc kết thúc trận.');}
     for(const[key,n]of Object.entries(effect.appliedModifiers??status.modifiers??{})) {
@@ -176,6 +176,15 @@ export function skillPresentation(skill,actor,content,choices={}) {
     if(effect.type==='end_formula')rules.push('Thi triển xong sẽ kết thúc Đại Đồ Thức, kể cả khi mục tiêu gục trước hit cuối.');
     const prefix=effect.to==='self'&&skill.target!=='self'?'Bản thân: ':'';
     if(effect.type==='damage'){
+      if(effect.paidMpScaling){
+        const cap=mpPaymentCap(skill,actor);
+        facts.push('Tối đa '+pct(effect.multiplier)+' MAG khi tiêu '+cap+' MP');
+        if(actor.mp!==undefined){
+          const cost=mpCost(skill,actor);
+          facts.push('Hiện tại: '+cost+' MP · '+pct(paidMpDamageEffect(skill,actor,effect,cost).multiplier)+' MAG');
+        }
+        continue;
+      }
       const label=scalingLabel(effect,{...STAT_LABELS,maxHp:'HP tối đa'});
       let formula=effect.primaryMultiplier!==undefined?`${pct(effect.primaryMultiplier)} ${label} chính / ${pct(effect.multiplier)} ${label} còn lại`:`${pct(effect.multiplier??1)} ${label}`;
       if(authoredEffect.spentTeamResourceScaling){const r=authoredEffect.spentTeamResourceScaling,base=exclusiveDamageEffect(actor,skill.id,authoredEffect);formula=pct(base.multiplier)+' '+label+' + '+pct(r.perStack*(effect.rankDamageFactor??1))+' '+label+'/Bằng Chứng';facts.push((choices.live?'Hiện tại':'Giả định')+': tiêu '+teamSpent+' Bằng Chứng → '+pct(effect.multiplier)+' '+label);rules.push('Tiêu toàn bộ Bằng Chứng hiện có, tối thiểu '+sharedCost.min+'. Lượng tiêu được chốt một lần trước khi đánh.','Tiêu '+r.fullSpend.at+': +'+pct(r.fullSpend.damageBonus)+' sát thương và xuyên '+pct(r.fullSpend.penetration)+' DEF. Phần tăng này thuộc kỹ năng, tách biệt với buff khuếch đại.');}
@@ -449,6 +458,18 @@ export function passivePresentation(actor,content) {
     case 'element_ally_weakness_mp':summary='Hoàn phí cho đồng đội đánh đúng điểm yếu.';facts.push('Đồng đội '+ELEMENT_NAMES[p.element]+' khác dùng kỹ năng '+ELEMENT_NAMES[p.element]+' trúng điểm yếu: hồi '+p.amount+' MP cho người đó · 1 lần/vòng');rules.push('Tính cả sát thương vào khiên và đòn kết liễu. Nhiều hit/diện rộng chỉ kích một lần.','Không kích từ đánh thường, Độc, phản công, Liên kích hoặc đòn tự động; MP đầy không tiêu hạn mức. Vòng Phụ dùng chung hạn mức.');break;
     case 'exposure_attunement':summary='Đổi hệ theo Sơ Hở trên từng địch, tích Khúc Ca để tiếp sức cả đội.';facts.push('Nhận 2 Khúc Ca sau kỹ năng tấn công vào địch có Sơ Hở · tối đa 10 tầng');rules.push('Mỗi mục tiêu đổi hệ riêng theo Sơ Hở có lúc bắt đầu chiêu. Nhận 2 tầng một lần sau chiêu, không tính đánh thường hay Liên kích.');break;
     case 'team_mp_discount':summary='Tiết kiệm ma lực cho những chuyến đi dài.';facts.push('Giảm '+pct(p.ratio)+' MP tiêu hao toàn đội · gồm bản thân','Trong Thương Lộ Rộng Mở: giảm '+pct(p.ratio*2)+' MP tiêu hao');rules.push('Hào quang không thể xóa; ngừng khi Enciodes gục. Giảm chi phí trước khi làm tròn và trước Nhiễu Ma Lực.');break;
+    case 'team_damage_guard':
+      facts.push('Toàn đội giảm '+pct(p.ratio)+' sát thương nhận vào khi '+actor.name+' còn sống.','Mở trận: Liên kích '+content.abilities[p.entryAbility].name+'.');
+      break;
+    case 'critical_breaker':
+      facts.push('+'+pct(p.damageBonus)+' sát thương Bạo Kích.','Đòn vật lí Bạo Kích xuyên '+pct(p.penetration)+' DEF.');
+      break;
+    case 'round_attack_growth':
+      facts.push('Đầu vòng: +'+pct(p.ratio)+' ATK đến hết trận.','Tối đa +'+pct(p.cap)+' ATK.');
+      break;
+    case 'element_weakness_critical':
+      facts.push('Luôn Bạo Kích khi đánh trúng điểm yếu '+ELEMENT_NAMES[p.element]+'.');
+      break;
     case 'team_stat_aura':summary='Giữ vững phòng tuyến khi người bảo hộ còn trụ vững.';facts.push('Toàn đội +'+pct(p.modifiers.defense)+' DEF và +'+pct(p.modifiers.resistance)+' RES');rules.push('Gồm bản thân; mất ngay khi người phát hào quang gục. Không phải buff có thể xóa.');break;
     case 'self_buff_offense':summary='Càng được tiếp sức, đòn kiếm càng sắc bén.';facts.push('+'+p.baseStatBonuses.attack+' ATK căn bản','Mỗi loại buff: +'+pct(p.damagePerBuff)+' sát thương, xuyên '+pct(p.penetrationPerBuff)+' DEF · tối đa '+pct(p.cap));rules.push('Đếm loại buff còn hiệu lực, không đếm số tầng. Khiên và combatMode không tự tính là buff.');break;
     case 'moonlight_activation_resource':summary='Thu lộc khi Hạt Giống Bội Thu thức giấc.';facts.push('Hạt Giống Bội Thu kích hoạt: nhận đủ '+p.amount+' '+actor.resources[p.resource].name,'Chúc Phúc hoạt động: sát thương bản thân mang thêm Nguyệt');rules.push('Tầng chưa dùng giữ đến khi tiêu hoặc kết thúc trận; mỗi lần kích hoạt mới đưa về mức tối đa.');break;

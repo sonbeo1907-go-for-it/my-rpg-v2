@@ -115,6 +115,7 @@
 - [Auguste · Hiệu trưởng Học viện Ma Thuật](AUGUSTE.md)
 - [Thợ săn Lôi và Hoa Hồng Đen — cấu hình playtest](BLACK_ROSE_THUNDER.md)
 - [Cerise — Kị sĩ Chớp Mắt](CERISE.md)
+- [Magaret, Qilin, Benedict và Skadi](MAGARET_QILIN_BENEDICT_SKADI.md)
 - [Charlemagnes and Kreider](CHARLEMAGNES_KREIDER.md)
 - [Flammelapis — Người giữ kiếm cổ](FLAMMELAPIS.md)
 - [Amaryllis — Người giữ đèn nhà thờ](AMARYLLIS.md)

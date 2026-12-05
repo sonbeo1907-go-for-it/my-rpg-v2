@@ -22,7 +22,7 @@ export function effectiveStat(actor, key, temporaryModifier = 0, baseBonus = 0) 
   if(actor.passive?.type==='mp_stat_conversion'&&actor.passive.toStat===key)base+=mpConversionBonus(actor);
   const shieldGear=key==='defense'||key==='resistance'?Math.max(ownShieldGearDefense(actor),actor.sharedShieldGearDefense??0):0;
   const stance=formationStance(actor)?.modifiers?.[key]??0;
-  const permanent = actor.passive?.type === 'stat_boost' ? actor.passive.modifiers[key] ?? 0 : 0;
+  const permanent = actor.passive?.type === 'stat_boost' ? actor.passive.modifiers[key] ?? 0 : key==='attack' ? actor.roundAttackBonus??0 : 0;
   const resourceBonus = actor.passive?.type === 'resource_stat_boost' && actor.passive.stat === key
     ? (actor.resourceValues?.[actor.passive.resource] ?? 0) * actor.passive.ratio : 0;
   const field = actor.passive?.type === 'field_growth' && actor.passive.stat === key

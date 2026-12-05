@@ -2428,5 +2428,67 @@
     "modifiers": {
       "damageBonus": 0.25
     }
+  },
+  {
+    "id": "magaret_cover",
+    "name": "Khiên Tiền Tuyến",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "description": "Magaret nhận đòn thay đồng đội, kể cả đòn diện rộng và Liên kích.",
+    "cover": true,
+    "coverTeam": true,
+    "coverArea": true,
+    "coverReactions": true
+  },
+  {
+    "id": "magaret_line",
+    "name": "Hàng Quân Kiên Định",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "description": "Tăng DEF và RES căn bản."
+  },
+  {
+    "id": "magaret_bastion",
+    "name": "Cánh Cổng Cuối Cùng",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "description": "Tăng RES, Khiêu Khích và nhận đòn thay đồng đội.",
+    "cover": true,
+    "coverTeam": true,
+    "coverArea": true,
+    "coverReactions": true,
+    "taunt": true,
+    "modifiers": {
+      "resistance": 0.5
+    }
+  },
+  {
+    "id": "qilin_attack_crit",
+    "name": "Bạo Kích Theo ATK",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "description": "Tỷ lệ Bạo Kích theo ATK căn bản, đạt 100% tại 150 ATK.",
+    "criticalScaling": "attack"
+  },
+  {
+    "id": "benedict_split",
+    "name": "Vết Rìu Phá Giáp",
+    "kind": "debuff",
+    "durationClock": "main_turn",
+    "description": "Giảm 30% DEF.",
+    "modifiers": {
+      "defense": -0.3
+    }
+  },
+  {
+    "id": "skadi_vessel",
+    "name": "Chuẩn Bị Lễ Thủy",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "description": "Tăng MAG và MP tối đa.",
+    "modifiers": {
+      "magic": 0.5,
+      "maxMp": 0.3
+    }
   }
 ]

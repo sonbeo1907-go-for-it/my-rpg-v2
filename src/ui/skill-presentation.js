@@ -17,7 +17,7 @@ import { formulaDamage, formulaPower, FORMULA_NAMES } from '../core/formula-fiel
 import { scalingValue, scalingLabel } from '../core/scaling.js';
 import {gearSupportMultiplier,previewGearShieldCaster} from '../core/gear-effects.js';
 import { damageMultiplier, supportAmount, effectiveStat, speedDamageBonus, speedDamageRatio, mpRestoreAmount, EMERGENCY_HEAL_MULTIPLIER, EMERGENCY_HP_THRESHOLD } from '../core/combat-math.js';
-import { mpCost, hpCost, resourceCost } from '../core/conditional-combat.js';
+import { mpCost, hpCost, resourceCost,mpPaymentCap,paidMpDamageEffect } from '../core/conditional-combat.js';
 import {scaledTeamEffect,teamResourceDefinition,scaledSpentTeamEffect,teamSpendStatBonuses} from '../core/team-resources.js';
 import { battleMaxMp,battleStat } from '../core/stat-values.js';
 
@@ -33,6 +33,10 @@ export function skillDescription(skill) {
 
 export function skillCost(skill, actor, battle) {
   const costs = [];
+  if(skill.cost?.currentMp){
+    const cap=mpPaymentCap(skill,actor);
+    costs.push(actor?.mp!==undefined ? mpCost(skill,actor,battle)+' MP · trần '+cap+' MP' : percent(skill.cost.currentMp.ratio)+' MP hiện tại · tối đa '+cap+' MP');
+  }
   if(skill.cost?.preferLifeDebtRatio){const n=Math.ceil(actor.stats.maxHp*skill.cost.preferLifeDebtRatio);costs.push('Ưu tiên '+n+' Thế Chấp ('+Math.round(skill.cost.preferLifeDebtRatio*100)+'% HP tối đa) · Không đủ: '+mpCost({...skill,cost:{mp:skill.cost.mp}},actor)+' MP');if(actor.hp!==undefined)costs.push('Hiện tại: '+(preferredLifeDebtCost(skill,actor)?n+' Thế Chấp':mpCost(skill,actor)+' MP'));}
   if(skill.cost?.consumeAllLifeDebt)costs.push('Toàn bộ Thế Chấp'+(actor.hp!==undefined?' ('+lifeDebt(actor)+' HP)':''));
   if(skill.cost?.preferTeamResource){const r=skill.cost.preferTeamResource,name=actor.teamResources?.[r.id]?.name??'Hồn Kiếm';costs.push('Ưu tiên '+(r.all?'toàn bộ (ít nhất '+r.min+')':r.amount)+' '+name+' · Thiếu: '+mpCost({...skill,cost:{mp:skill.cost.mp}},actor)+' MP');if(battle)costs.push('Hiện tại: '+(selectedTeamCost(battle,actor,skill)?(r.all?battle.teamResources?.[actor.team]?.[r.id]?.value:r.amount)+' '+name:mpCost(skill,actor,battle)+' MP'));}
@@ -74,6 +78,7 @@ export function passiveDescription(actor, content) {
   const passive = actor.passive;
   if(['damage_penetration','element_received_charge','powder_ally_followup','spent_shared_damage','base_speed_physical_guard','altered_defense_damage','vampire_contingency','received_damage_counter','element_ally_charge','spent_team_resource_stat','mp_stat_conversion','formation_stance','mode_support_charge'].includes(passive?.type))return passive.name+': '+passive.description;
   if (!passive) return null;
+  if(['team_damage_guard','critical_breaker','round_attack_growth','element_weakness_critical'].includes(passive.type))return passive.name+': '+passive.description;
   if (['unbuffed_target_damage','agony_revenant','ally_support_followup','kill_mp_discount','target_debuff_damage','end_round_team_mp','shield_break_mp','shielded_damage_bonus','debuff_received_heal','formula_scholar','dot_potency_bonus','attack_status','shield_survival_followup','low_hp_damage','target_buff_damage','ally_skill_counter','enemy_support_counter'].includes(passive.type)) return passive.name+': '+passive.description;
   if (passive.type==='detonation_base_growth') return passive.name+': '+passive.description;
   if (passive.type==='later_target_base_stat') return passive.name+': '+passive.description+' +'+passive.amount+' '+(passive.stat==='magic'?'MAG':'ATK')+'.';
@@ -177,6 +182,11 @@ export function skillScaling(skill, actor, content, choices = {}) {
       const speedRatio = speedDamageRatio(actor, effect.damageType, effect.speedMultiplier ?? 0);
       if (speedRatio > 0) formula += ` + ${percent(speedRatio)} SPD`;
       if(effect.additionalElements)lines.push('Nguyên tố: '+elementLabel(effect,ELEMENT_NAMES)+' · điểm yếu chỉ áp dụng một lần.');
+      if(effect.paidMpScaling){
+        const paid=mpCost(skill,actor);
+        lines.push((actor.mp===undefined?'Tối đa '+percent(effect.multiplier):percent(paidMpDamageEffect(skill,actor,effect,paid).multiplier))+' MAG · đạt trần ở '+mpPaymentCap(skill,actor)+' MP');
+        continue;
+      }
       const hitPrefix = effect.hits > 1 ? `${effect.hits} hit × (` : '';
       const hybrid = new Set(skill.effects.filter(effect => effect.type === 'damage').map(effect => effect.damageType)).size > 1;
       lines.push(`${effect.to==='primary'?'Mục tiêu chính · ':''}Hệ số${hybrid ? effect.damageType === 'physical' ? ' phần vật lí (tính DEF)' : ' phần ma pháp (tính RES)' : ''}: ${hitPrefix}${formula}${hitPrefix ? ')' : ''}.`);

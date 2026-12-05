@@ -14,7 +14,7 @@ import {resolveRankedAbility} from '../core/skill-resolver.js';
 import {exclusiveDamageEffect} from '../core/exclusive-hooks.js';
 import { formulaSnapshot, formulaDamage } from '../core/formula-field.js';
 import { scalingValue, scalingLabel } from '../core/scaling.js';
-import { targetsAsGroup, resourceCost, debuffTypeCount, debuffDamageBonus, buffTypeCount, buffDamageBonus, lowHpDamageBonus } from '../core/conditional-combat.js';
+import { targetsAsGroup, resourceCost, debuffTypeCount, debuffDamageBonus, buffTypeCount, buffDamageBonus, lowHpDamageBonus, mpCost, paidMpDamageEffect } from '../core/conditional-combat.js';
 import { targetsFor, selectedTargets } from '../core/battle.js';
 import { damageMultiplier, supportAmount, speedDamageRatio } from '../core/combat-math.js';
 import { battleStat } from '../core/stat-values.js';
@@ -69,7 +69,8 @@ export function compactSkillScaling(skill, actor, target, content, battle) {
     if(effect.type==='team_resource')parts.push('+'+effect.amount+' '+teamResourceDefinition(content,effect.resource).name);
     if (effect.type === 'damage') {
       const label = scalingLabel(effect,statNames);
-      const multiplier = damageMultiplier(effect, { spent: choices.spent, stacks: choices.stacks, hpRatio: actor.hp / actor.stats.maxHp,buffs:choices.buffCount });
+      const scaled=effect.paidMpScaling?paidMpDamageEffect(skill,actor,effect,mpCost(skill,actor,battle)):effect;
+      const multiplier = damageMultiplier(scaled, { spent: choices.spent, stacks: choices.stacks, hpRatio: actor.hp / actor.stats.maxHp,buffs:choices.buffCount });
       let line = `${effect.hits > 1 ? `${effect.hits} × ` : ''}${percent(multiplier)} ${label}`;
       if(effect.to==='primary')line='Chính: '+line;
       if(effect.divideAmongTargets)line+=' chia đều';

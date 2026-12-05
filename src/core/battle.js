@@ -12,7 +12,7 @@ import {revelationDamageEffect,revelationEffects,moonlightRoundStart,moonlightRo
 import {moonlightDefinition as moonlightDefinitionForTarget,initializeMoonlight,recordMoonlightDamage,settleMoonlight,pulseMoonlight,expireMoonlight,moonlightDamageEffect,moonlightStat,moonlightTargetHits,commandMoonlight,canCommandMoonlight} from './moonlight-blessings.js';
 import {judgeTournamentLimit} from './tournament-judging.js';
 import {initializeEncounterBosses,observeEncounterBosses,encounterBossRoundStart,prepareBossRitual,observeBossWeakness,encounterHitMultiplier,encounterOffenseMultiplier,beginBossRitualTurn,finishBossRitualTurn,bossIncomingMultiplier,ritualJobAbility,beginRitualAction,finishEncounterBosses} from './encounter-rituals.js';
-import {syncTeamStatAuras,selfBuffOffense} from './knight-passives.js';
+import {teamDamageGuard,growRoundAttack,syncTeamStatAuras,selfBuffOffense} from './knight-passives.js';
 import {trialRoundStart,announceTrialMechanic} from './trial-warnings.js';
 import {prepareExposureAttunement,attunedDamageEffect,recordCreatedExposure,finishExposureSkill,restoreTeamAtResource} from './remulia-combat.js';
 import {boundAlly,cleanupTurnDelegations,delegatedTurnActor,turnOrderEntries,bindTurns,applyBoundExposure,grantDelegationExtraTurns} from './turn-delegation.js';
@@ -105,7 +105,7 @@ import { normalizeBlacksmithState } from "./blacksmith-state.js";
 import {lifeDebt,payLifeDebt,clearLifeDebt,preferredLifeDebtCost,externalHealingBlocked,mortgageDamageBonus} from './life-debt.js';
 import { checkCombatMode, enterCombatMode, leaveCombatMode, modeAvailability, spendModeTurn } from "./combat-modes.js";
 import { copyTurnOrderField, orderActorIds, expireTurnOrderField, applyTurnOrderField, skillBaseStatBonuses } from "./turn-order.js";
-import { mpCost, hpCost, resourceCost, debuffTypeCount, debuffDamageBonus, buffTypeCount, buffDamageBonus, lowHpDamageBonus, targetsAsGroup } from "./conditional-combat.js";
+import { mpCost, hpCost, resourceCost, debuffTypeCount, debuffDamageBonus, buffTypeCount, buffDamageBonus, lowHpDamageBonus, targetsAsGroup, paidMpDamageEffect } from "./conditional-combat.js";
 const modeIO = { announce:announcePassive, write, emit:(b,e)=>{emitEvent(b,e);if(['mode_enter','mode_exit'].includes(e.type))syncTeamStatAuras(b);}, restore: gainResource, outcome:checkOutcome, pulse:companionPulse,
   apply:(battle,actor,effects)=>{for(const effect of effects) applyEffect(battle,actor,[actor],effect,0,false);}
 };
@@ -635,6 +635,13 @@ function startRound(battle) {
     markProc(battle,owner,p.type);const state=teamResourceState(battle,owner,p.resource),spent=state?.spentRound===battle.round-1?state.spent:0,ratio=Math.min(p.cap,spent*p.perStack);
     if(ratio>0){announcePassive(battle,owner,owner.id);applyStatus(battle,owner,p.statusId,1,owner.id,{appliedModifiers:{[p.stat]:ratio}});}
   }
+  for(const owner of battle.actors){
+    if(growRoundAttack(owner,battle.round))announcePassive(battle,owner,owner.id);
+    if(battle.round===1&&living(owner)&&owner.passive?.type==='team_damage_guard'&&owner.passive.entryAbility){
+      announcePassive(battle,owner,owner.id);
+      companionPulse(battle,owner,owner.passive.entryAbility,owner.passive.name,'entry');
+    }
+  }
   activateRoundExclusiveEffects(battle,teamIO);
   advanceMoonlightCycles(battle,moonlightIO);
   activateRoundGear(battle,{status:applyStatus,heal:healHp,restore:gainResource,emit:emitEvent,write});
@@ -763,7 +770,7 @@ function beginActorTurn(battle,actor,delegating=false) {
     const lunarPeriodic=(1-lunarTeamGearGuard(battle,actor))*lunarBaseDamageMultiplier(battle,periodicSource,periodicEffect)*lunarOutgoingAmp(battle,periodicSource,periodicEffect)*lunarIncomingMultiplier(battle,actor,periodicEffect);
     const critical=resolveCritical(battle,periodicSource,periodicEffect,{},false,suppressNorthernCrit(battle,periodicSource,actor));
     const periodicNativeReduction=actor.passive?.appliesToPeriodic?actor.passive.amount:0;
-    const requested=Math.floor(Math.floor(incomingDamageKindMultiplier(actor,periodicEffect)*lunarPeriodic*status.potency*(status.stacks??1)*bossIncomingMultiplier(actor)*incomingDamageMultiplier(modifier(battle,actor,"damageTakenBonus"))*northernMoonResistance(actor,periodicEffect)*(1-clamp(agonyReduction(actor)+northernAgonyGuard(actor,periodicEffect)+periodicNativeReduction,0,.75)))*critical.multiplier);
+    const requested=Math.floor(Math.floor(incomingDamageKindMultiplier(actor,periodicEffect)*lunarPeriodic*status.potency*(status.stacks??1)*bossIncomingMultiplier(actor)*incomingDamageMultiplier(modifier(battle,actor,"damageTakenBonus"))*northernMoonResistance(actor,periodicEffect)*(1-clamp(agonyReduction(actor)+northernAgonyGuard(actor,periodicEffect)+periodicNativeReduction+teamDamageGuard(battle,actor.team),0,.75)))*critical.multiplier);
     const periodicCap=applyPvpDamageCap(battle,getActor(battle,status.sourceId),actor,requested,battle.pvpRules?pvpPeriodicContext(battle,getActor(battle,status.sourceId),actor):{},false,modeIO);
     const life=applyLifeDamage(battle,actor,periodicCap.amount>0?periodicCap.amount:status.potency>0&&isInAgony(actor)?1:0,{element:periodicEffect.element,elements:damageElements(periodicEffect),healthFloor:bossHealthFloor(actor)},{write,emit:emitEvent});
     const amount=life.hpLost+life.maxHpLost;
@@ -1640,9 +1647,9 @@ function triggerSupportSkillCounters(battle,caster,skill,context) {
 
 function companionPulse(battle,owner,abilityId,name,phase) {
   const source=moonlightAspectAbility(battle,owner,battle.content.abilities[abilityId]);if(!source)return;
- const skill=moonlightPulseRank(battle.content,owner,source),targets=targetsFor(battle,owner,skill);
+ const skill=phase==='entry'?resolveRankedAbility(battle.content,owner,source):moonlightPulseRank(battle.content,owner,source),targets=targetsFor(battle,owner,skill);
   if (!targets.length||!reservePvpAutomatic(battle,owner,modeIO)) return;
-  write(battle,name+" "+FOLLOW_UP_LABEL+" "+(phase==="start"?"đầu":"cuối")+" vòng: "+skill.name+".");
+  write(battle,name+" "+FOLLOW_UP_LABEL+" "+(phase==="entry"?"mở trận":phase==="start"?"đầu vòng":"cuối vòng")+": "+skill.name+".");
   emitEvent(battle,{type:"reaction",kind:"follow_up",label:name+" · "+FOLLOW_UP_LABEL,sourceId:owner.id,targetId:targets[0].id,targetIds:targets.map(target=>target.id),abilityId,area:true,automaticCast:true});
   const context={...attackContext(battle,owner),pvpRegistered:true,skillId:abilityId,skill,attackBuffs:[],multiplier:1,automatic:true,reaction:true,reactionKind:'follow_up'};
   for(const effect of skill.effects) applyEffect(battle,owner,targets,effect,0,true,context);
@@ -1660,7 +1667,14 @@ function hit(
 ) {
   const context = options.actionContext ?? attackContext(battle, attacker);
   const growth=hitGrowthRatio(battle.content,attacker);
-  if(growth>0||context.skill?.presentation?.startsWith('iaido_')){context.hitSequences??=new Map();const index=context.hitSequences.get(originalTarget.id)??0;context.hitSequences.set(originalTarget.id,index+1);context.hitIndex=index;context.hitGrowthMultiplier=(1+growth)**index;}
+  const splitSingleTarget=context.skill?.target==='enemy'&&context.skill.effects.filter(effect=>effect.type==='damage').length>1;
+  if(growth>0||splitSingleTarget||context.skill?.presentation?.startsWith('iaido_')){
+    context.hitSequences??=new Map();
+    const index=context.hitSequences.get(originalTarget.id)??0;
+    context.hitSequences.set(originalTarget.id,index+1);
+    context.hitIndex=index;
+    context.hitGrowthMultiplier=(1+growth)**index;
+  }
   try {
     return withDebuffBatch(battle,context,()=>resolveHit(battle, attacker, originalTarget, effect, spent, {
       ...options,
@@ -1780,13 +1794,7 @@ function resolveHit(
   const penetration = exclusivePassive(attacker,"skill_penetration",actionContext.skillId);
   const selfStacks=effect.consumeSelfStatus?(attacker.statuses.find(status=>status.id===effect.consumeSelfStatus)?.stacks??0):0;
   const extraPenetration = skillWeaknessPenetration+(effect.damageType==='physical'?intrinsic.penetration:0)+modePenetration(attacker,effect.damageType)+specialResourcePenetration(attacker,actionContext.skillId,effect,spent)+(penetration && spent >= (penetration.minSpent ?? 0) ? penetration.ratio : 0)+(attacker.exclusiveTeamPenetration??0)+nativePenetration(attacker,effect.damageType)+teamSpentPenetration(attacker,actionContext,effect)+(actionContext.sharedPenetration??0)+(target.id===actionContext.primaryTargetId?(actionContext.extraPrimaryPenetration??0):0)+selfStacks*(effect.penetrationPerSelfStack??0);
-  const defense =
-    stat(
-      battle,
-      target,
-      effect.damageType === "physical" ? "defense" : "resistance",
-    ) *
-    (1 - clamp((effect.penetration ?? 0) + extraPenetration, 0, 1));
+  const defenseStat=stat(battle,target,effect.damageType==="physical"?"defense":"resistance");
   let stacks = 0;
   if (effect.consumeStatus) {
     const mark = target.statuses.find(
@@ -1807,7 +1815,7 @@ function resolveHit(
     hpRatio: attacker.hp / attacker.stats.maxHp,
     buffs: buffTypeCount(battle.content,target),
   });
-  let reduction = northernAgonyGuard(target,effect)+lunarTeamGearGuard(battle,target)+godCoverReduction(battle,target,effect)+modifier(battle,target,"directDamageReduction")+agonyReduction(target)+modifier(battle, target, "damageReduction")-bypassedBarrierReduction(battle.content,target,attacker)+gearGuardReduction(target)+(effect.damageType==='physical'?teamPhysicalGuard(battle,target.team):0)+(effect.damageType==="magical"?(target.teamMagicDamageReduction??0)+(target.shieldGuardMagicReduction??0):0)+shieldedTeamGuard(battle,target.team);
+  let reduction = teamDamageGuard(battle,target.team)+northernAgonyGuard(target,effect)+lunarTeamGearGuard(battle,target)+godCoverReduction(battle,target,effect)+modifier(battle,target,"directDamageReduction")+agonyReduction(target)+modifier(battle, target, "damageReduction")-bypassedBarrierReduction(battle.content,target,attacker)+gearGuardReduction(target)+(effect.damageType==='physical'?teamPhysicalGuard(battle,target.team):0)+(effect.damageType==="magical"?(target.teamMagicDamageReduction??0)+(target.shieldGuardMagicReduction??0):0)+shieldedTeamGuard(battle,target.team);
   if (target.passive?.type === "damage_reduction" &&
     (!target.passive.requiresStatus || activeStatuses(target).some(status => status.id === target.passive.requiresStatus)))
     reduction += target.passive.amount;
@@ -1845,7 +1853,11 @@ function resolveHit(
   const hitGrowthMultiplier = actionContext.hitGrowthMultiplier ?? 1;
   const flatSkillBonus=flatMagicSkillHitBonus(battle,attacker,effect,actionContext);
   const lunarMultiplier=lunarBaseDamageMultiplier(battle,attacker,effect);
-  const critical=resolveCritical(battle,attacker,effect,actionContext,weakness,suppressNorthernCrit(battle,attacker,target));
+  const passive=attacker.passive;
+  const guaranteedCritical=passive?.type==='element_weakness_critical'&&matchedElements.includes(passive.element);
+  const critical=resolveCritical(battle,attacker,effect,actionContext,weakness,suppressNorthernCrit(battle,attacker,target),guaranteedCritical);
+  const criticalPenetration=critical.critical&&effect.damageType==='physical'&&passive?.type==='critical_breaker'?passive.penetration:0;
+  const defense=defenseStat*(1-clamp((effect.penetration??0)+extraPenetration+criticalPenetration,0,1));
   const stageMultiplier=performanceDamageMultiplier(battle,attacker,effect,actionContext)*lunarOutgoingAmp(battle,attacker,effect,actionContext)*moonlightMagicAmplification(battle,attacker,effect);
   // Offense snapshot for retaliation excludes DEF/RES, elemental resistance,
   // reduction, cover reduction, incoming gear and shield. Weakness and attacker bonuses remain.
@@ -2233,6 +2245,7 @@ function applyEffectBody(
   if(effect.teamResourceScaling)effect=scaledTeamEffect(battle.content,effect,actionContext.teamResourceValues[effect.teamResourceScaling.id]??0);
   if(effect.spentTeamResourceScaling)effect=scaledSpentTeamEffect(effect,actionContext.teamResourceSpent?.[effect.spentTeamResourceScaling.id]??0);
   if(effect.type==='restore_team'){restoreTeamAtResource(battle,actor,effect,actionContext,{...specialIO,clamp:clampBattleMp,maxMp:battleMaxMp});return;}
+  if(effect.paidMpScaling)effect=paidMpDamageEffect(actionContext.skill,actor,effect,actionContext.paidMp??0);
   if (effect.formulaScaling) effect=formulaDamage(effect,actionContext.formula);
   if (effect.type === "damage" && actionContext.skill?.target === "random_enemies" && effect.to !== "self") {
     if(battle.pvpRules&&!actionContext.pvpDamage)actionContext.pvpTargetSnapshot=targets.map(t=>t.id);

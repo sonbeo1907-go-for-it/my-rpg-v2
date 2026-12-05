@@ -4,7 +4,7 @@ import {useGame} from '../runtime/game-context';
 import {skillUpgradeQuote} from '../core/skill-progression.js';
 import {skillLineId,outputMpFactor,skillRankLabel} from '../core/skill-rules.js';
 import {resolveRankedAbility} from '../core/skill-resolver.js';
-import {mpCost} from '../core/conditional-combat.js';
+import {mpCost,mpPaymentCap} from '../core/conditional-combat.js';
 import {skillCost} from '../ui/skill-presentation.js';
 import {SkillBody} from './skill-details';
 import {Modal,fmt,CurrencyAmount} from './ui';
@@ -19,7 +19,7 @@ export function SkillUpgrade({skill,actor}:{skill:any;actor:any}){
  async function commit(){if(confirmRank===null||pending.current)return;pending.current=true;try{if(await upgradeCharacterSkill(actor.id,line,confirmRank))setConfirmRank(null);}finally{pending.current=false;}}
  return <div className="skill-upgrade" data-skill-line={line}>
   <div className="skill-rank-heading"><strong>{skillRankLabel(quote.rank)}{quote.rank<5?' / 5':''}</strong>{next&&<span>{skillRankLabel(quote.nextRank)} · Cần Lv{quote.requiredLevel}</span>}</div>
-  {next?<><p className="skill-rank-cost">MP hiện tại <b>{mpCost(current,actor)}</b> → Sau nâng cấp <b>{mpCost(next,actor)}</b></p>
+  {next?<><p className="skill-rank-cost">{current.cost?.currentMp?<>MP để đạt hệ số tối đa <b>{mpPaymentCap(current,actor)}</b> → <b>{mpPaymentCap(next,actor)}</b></>:<>MP hiện tại <b>{mpCost(current,actor)}</b> → Sau nâng cấp <b>{mpCost(next,actor)}</b></>}</p>
    {current.growthGroups?.includes('output_buff_mp')&&<p className="muted skill-mp-schedule">{quote.mastery?'Thông Thạo giảm tiếp 10% MP mỗi mức; khuếch đại giữ nguyên.':'MP Rank 1–5: '+[1,2,3,4,5].map(rank=>mpCost({...skill,rankMpMultiplier:outputMpFactor(rank,actor.skillProgression)},actor)).join(' / ')+' · Tỷ lệ khuếch đại giữ nguyên.'}</p>}
    <div className="skill-rank-actions"><CurrencyAmount kind={kind} amount={price}/><button type="button" disabled={!owned||busy} onClick={()=>setConfirmRank(quote.rank)} aria-label={'Xem nâng cấp '+skill.name}>{quote.mastery?'Xem Thông Thạo':'Xem nâng cấp'} →</button></div>{!quote.ok&&<small className="muted">{quote.reason}</small>}
   </>:<span className="muted">{quote.storyMastery?(quote.storyMasteryTier===3?'Đã nhận Thông Thạo 3.':'Thắng Hắc Ảnh Arthur Lv'+(70+quote.storyMasteryTier*10)+' để nhận Thông Thạo '+(quote.storyMasteryTier+1)+'.'):quote.rank>5?'Đã đạt Thông Thạo tối đa.':'Đã đạt Rank tối đa.'}</span>}

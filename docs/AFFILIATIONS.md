@@ -68,3 +68,5 @@ Bổ sung17/11: Charlotte #114 thuộc `magic_academy`, tag `class_7a`, chỉ d�
 Bổ sung17/11: Clark #115 thuộc `magic_academy`, tag `class_7a`, chưa mở nguồn nhận.
 
 Bổ sung17/11: Mariel #116 thuộc `magic_academy`, tag `class_7a`, dữ liệu khóa chưa có nguồn nhận/gacha.
+
+Bổ sung 06/12/2026. Magaret thuộc `capital_knights` với tag danh xưng `gate_shield_knight`. Benedict cùng làng Arthur (`northern_village`). Qilin thuộc `youkai_hunters` và Skadi thuộc `witch_garden`.

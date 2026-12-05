@@ -6067,5 +6067,178 @@
       "appliesToPeriodic": true,
       "suppressArenaCounters": true
     }
+  },
+  {
+    "id": "magaret",
+    "releaseId": 131,
+    "name": "Magaret",
+    "title": "Khiên Gác Cổng Thủ Đô",
+    "affiliation": "capital_knights",
+    "tags": [
+      "capital_knights",
+      "gate_shield_knight"
+    ],
+    "element": "light",
+    "role": "Thủ Hộ",
+    "roleGroup": "tank",
+    "basicDamageType": "physical",
+    "description": "Chắn đòn thay đồng đội, dựng khiên từ RES và gia cố phòng tuyến ngay khi vào trận.",
+    "biography": "Magaret phục vụ trong Kị sĩ đoàn Thủ đô. Cô có thói quen kiểm tra từng chiếc khóa khiên của đồng đội trước khi mở cổng xuất quân.",
+    "stats": {
+      "maxHp": 280,
+      "maxMp": 90,
+      "attack": 12,
+      "magic": 8,
+      "defense": 28,
+      "resistance": 34,
+      "speed": 15
+    },
+    "abilities": [
+      "magaret.watch",
+      "magaret.line",
+      "magaret.bastion"
+    ],
+    "passive": {
+      "type": "team_damage_guard",
+      "name": "Khiên Đã Giương",
+      "description": "Khi Magaret còn sống, toàn đội giảm 20% sát thương nhận. Mở trận, Liên kích Giương Khiên Vào Trận.",
+      "ratio": 0.2,
+      "entryAbility": "magaret.watch"
+    }
+  },
+  {
+    "id": "qilin",
+    "releaseId": 132,
+    "name": "Qilin",
+    "title": "Mũi Đao Trừ Yêu",
+    "affiliation": "youkai_hunters",
+    "tags": [
+      "youkai_hunters"
+    ],
+    "element": "earth",
+    "role": "DPS vật lí",
+    "roleGroup": "physical_dps",
+    "basicDamageType": "physical",
+    "description": "Tăng Bạo Kích và dồn nhiều nhát chém lên một mục tiêu.",
+    "biography": "Qilin là thợ săn ma vật đến từ phương Đông. Cô quen quan sát con mồi trong im lặng và dứt khoát ra tay khi đã thấy điểm hở.",
+    "stats": {
+      "maxHp": 165,
+      "maxMp": 100,
+      "attack": 36,
+      "magic": 12,
+      "defense": 20,
+      "resistance": 16,
+      "speed": 16
+    },
+    "abilities": [
+      "qilin.stance",
+      "qilin.three",
+      "qilin.seven"
+    ],
+    "passive": {
+      "type": "critical_breaker",
+      "name": "Nhìn Thấu Kẽ Giáp",
+      "description": "Tăng 24 điểm phần trăm sát thương Bạo Kích. Đòn vật lí Bạo Kích xuyên 35% DEF.",
+      "damageBonus": 0.24,
+      "penetration": 0.35
+    },
+    "combatModes": {
+      "hunt_focus": {
+        "name": "Tĩnh Tâm Trừ Yêu",
+        "summary": "+35% ATK · Thăng Tiến · Bạo Kích theo ATK",
+        "lifetime": "turns",
+        "durationTurns": 3,
+        "durationClock": "main_turn",
+        "baseStatBonuses": {},
+        "statModifiers": {
+          "attack": 0.35
+        },
+        "boundStatuses": [
+          "escalation",
+          "qilin_attack_crit"
+        ],
+        "allowedAbilities": [
+          "$attack",
+          "$defend",
+          "qilin.three",
+          "qilin.seven"
+        ],
+        "exitMpRatio": 0,
+        "presentationScope": "none"
+      }
+    }
+  },
+  {
+    "id": "benedict",
+    "releaseId": 133,
+    "name": "Benedict",
+    "title": "Tiều Phu Làng Phía Bắc",
+    "affiliation": "northern_village",
+    "tags": [
+      "northern_village"
+    ],
+    "element": "plain",
+    "role": "DPS vật lí",
+    "roleGroup": "physical_dps",
+    "basicDamageType": "physical",
+    "description": "Tích ATK theo vòng rồi bổ rìu vào mục tiêu chính và hai địch kề bên.",
+    "biography": "Benedict là tiều phu khỏe nhất làng của Arthur. Anh có thể bổ xong một khúc gỗ dày trước khi người khác kịp đặt rìu lên thớt.",
+    "stats": {
+      "maxHp": 180,
+      "maxMp": 65,
+      "attack": 44,
+      "magic": 10,
+      "defense": 22,
+      "resistance": 15,
+      "speed": 12
+    },
+    "abilities": [
+      "benedict.notch",
+      "benedict.sweep",
+      "benedict.fell"
+    ],
+    "passive": {
+      "type": "round_attack_growth",
+      "name": "Vào Nhịp Đốn Cây",
+      "description": "Mỗi đầu vòng tăng 10% ATK đến hết trận, tối đa 70%.",
+      "ratio": 0.1,
+      "cap": 0.7
+    }
+  },
+  {
+    "id": "skadi",
+    "releaseId": 134,
+    "name": "Skadi",
+    "title": "Phù Thủy Của Nghi Lễ",
+    "affiliation": "witch_garden",
+    "tags": [
+      "witch_garden"
+    ],
+    "element": "water",
+    "role": "DPS ma pháp",
+    "roleGroup": "magical_dps",
+    "basicDamageType": "magical",
+    "description": "Bạo Kích vào điểm yếu Thủy và dồn MP cho một đòn nghi lễ đơn mục tiêu.",
+    "biography": "Skadi nghiên cứu nghi lễ cổ ở Khu Vườn Phù Thủy tại Dragehelmsfjall. Mỗi lần làm lễ, cô tự tay đo nước và ma lực trước khi vạch nét đầu tiên.",
+    "stats": {
+      "maxHp": 150,
+      "maxMp": 200,
+      "attack": 5,
+      "magic": 30,
+      "defense": 18,
+      "resistance": 22,
+      "speed": 18
+    },
+    "abilities": [
+      "skadi.preparation",
+      "skadi.rite",
+      "skadi.deluge"
+    ],
+    "passive": {
+      "type": "element_weakness_critical",
+      "name": "Mạch Nước Linh Ứng",
+      "description": "Đòn Thủy của Skadi luôn Bạo Kích khi trúng điểm yếu Thủy.",
+      "element": "water"
+    }
   }
 ]
