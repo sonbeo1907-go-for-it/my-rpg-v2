@@ -1305,15 +1305,15 @@ button.selected {
   gap: 0.6rem;
   margin: 1rem 0;
 }
-.equipment-slots > button {
+.equipment-slots button {
   flex-direction: column;
   gap: 0.35rem;
   padding: 0.7rem 0.25rem;
 }
-.equipment-slots > button > small {
+.equipment-slots button > small {
   font-size: 0.55rem;
 }
-.equipment-slots > button > strong {
+.equipment-slots button > strong {
   font-size: 0.7rem;
 }
 .comparison {
@@ -2888,7 +2888,7 @@ h1[tabindex='-1']:focus { outline: none; }
 
 .gear-card small .gear-equipped-owner { font-size: .8rem; font-weight: 700; line-height: 1.5; }
 
-.equipped-badge{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:34px;height:34px;border:2px solid #c82333;border-radius:50%;background:#fff;color:#c82333;font-family:Segoe UI,Arial,sans-serif;font-size:1.1rem;font-weight:800;line-height:1;box-shadow:0 2px 7px #0005;pointer-events:none}.gear-card{position:relative}.gear-card>.equipped-badge{position:absolute;right:.7rem;top:.7rem}.equipment-slots>button{position:relative;min-height:104px}.equipment-slots .equipped-badge{position:absolute;right:.3rem;top:.3rem;width:22px;height:22px;font-size:.76rem}.equipment-slots>button>strong.equipment-slot-stats{display:flex;flex-direction:column;gap:.2rem;font-size:.85rem;line-height:1.4;color:var(--gold-light)}
+.equipped-badge{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:34px;height:34px;border:2px solid #c82333;border-radius:50%;background:#fff;color:#c82333;font-family:Segoe UI,Arial,sans-serif;font-size:1.1rem;font-weight:800;line-height:1;box-shadow:0 2px 7px #0005;pointer-events:none}.gear-card{position:relative}.gear-card>.equipped-badge{position:absolute;right:.7rem;top:.7rem}.equipment-slots button{position:relative;min-height:104px}.equipment-slots .equipped-badge{position:absolute;right:.3rem;top:.3rem;width:22px;height:22px;font-size:.76rem}.equipment-slots button>strong.equipment-slot-stats{display:flex;flex-direction:column;gap:.2rem;font-size:.85rem;line-height:1.4;color:var(--gold-light)}
 
 /* Astoria: bounded cosmic effects; the simulation never waits for paint. */
 .developer-astoria{padding:1rem;border:1px solid #9b75c7;border-radius:6px;background:linear-gradient(135deg,#241b37,#101b26)}

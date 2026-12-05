@@ -1,7 +1,7 @@
 "use client";
 import {TrainingControls,TrainingFinished} from "./training-ground";
 import {MoonlightBoard,MoonlightSeedMark} from './moonlight-board';
-import {hasExtraTurnGrant} from '../ui/combat-presentation.js';
+import {enemyTurnAction,hasExtraTurnGrant} from '../ui/combat-presentation.js';
 import {GreatYokaiNotices} from './great-yokai';
 import {bossActionCount} from '../core/encounter-rituals.js';
 import {VoodooMark} from './voodoo-mark';
@@ -492,6 +492,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
     animationSpeed,
     setAnimationSpeed,
     events,
+    enemyOpening,
     notify,
   } = useGame();
   const router=useRouter();
@@ -507,6 +508,10 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
   const [savedFormulaEdit,setSavedFormulaEdit]=useState<any>(null);
   useEffect(()=>setSavedFormulaEdit(null),[battle?.sessionId,battle?.activeId,battle?.round,battle?.phase,battleUI.skillId]);
   const actor = battle?.actors.find((item: any) => item.id === battle.activeId);
+  const openingCue = enemyOpening?.sessionId === battle?.sessionId ? enemyOpening : null;
+  const enemyCue = battle && !battle.arena && !farm?.enabled
+    ? openingCue ?? enemyTurnAction(events, content, battle.actors)
+    : null;
   const commandActor = actor?.team === "party" ? actor : null;
   const skills = commandActor
     ? commandAbilityIds(commandActor).map((id:string)=>resolveBattleAbility({...battle,content},commandActor,id==="$attack"?basicAbility(commandActor):id==="$defend"?DEFEND:content.abilities[id]))
@@ -899,6 +904,12 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
           </div>
           {battle.actors.some((a:any)=>a.team==='enemy'&&isAlive(a)&&a.preparedMove)&&<section className="enemy-telegraphs" aria-live="polite">{battle.actors.filter((a:any)=>a.team==='enemy'&&isAlive(a)&&a.preparedMove).map((a:any)=><div key={a.id} data-enemy-telegraph={a.id}><Icon name="hourglass"/><div><strong>{a.name} đang chuẩn bị: {content.abilities[a.preparedMove.abilityId].name}</strong><p>{content.abilities[a.preparedMove.abilityId].windup.message} Thi triển từ lượt chính ở vòng {a.preparedMove.readyRound}.</p></div></div>)}</section>}
           {battle.arena&&<ArenaPlayerBar team="enemy"/>}
+          {!battle.arena&&!farm?.enabled&&<div className="enemy-action-slot" role="status" aria-atomic="true">
+            {enemyCue&&<div className="enemy-action-cue" data-enemy-action={openingCue?'opening':'resolved'}>
+              <Icon name={enemyCue.windup?'hourglass':'sword'}/>
+              <span><b>{enemyCue.sourceName}</b> {enemyCue.windup?'chuẩn bị':openingCue?'ra tay trước ·':'đã dùng'} <strong>{enemyCue.label}</strong></span>
+            </div>}
+          </div>}
           <div className={`enemy-grid ${battle.actors.some((a:any)=>a.team==='enemy'&&a.formationSpan===3)?'has-colossus':''}`}>
             {battle.actors
               .filter((item: any) => item.team === "enemy")

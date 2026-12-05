@@ -19,6 +19,7 @@ import {changeRevelation} from '../core/moonlight-revelation.js';
 import {upgradeSkill} from '../core/skill-progression.js';
 import {allocatePoints,limitBreak} from '../core/leveling.js';
 import {sweepDungeon as sweepDungeonAction} from '../core/dungeon.js';
+import {enemyTurnAction} from '../ui/combat-presentation.js';
 import {combatFeedbackDuration} from "../ui/combat-timeline.js";
 import {
   createContext,
@@ -89,6 +90,7 @@ type GameContextValue = {
   campaign: any;
   battle: any;
   events: any[];
+  enemyOpening: {sessionId: number; sourceId: string; sourceName: string; label: string; windup: boolean} | null;
   ready: boolean;
   entered: boolean;
   busy: boolean;
@@ -194,6 +196,7 @@ export function GameProvider({
   const lock = useRef(false);
   const [battle, setBattle] = useState<any>(null);
   const [events, setEvents] = useState<any[]>([]);
+  const [enemyOpening,setEnemyOpening] = useState<GameContextValue["enemyOpening"]>(null);
   const [ready, setReady] = useState(false);
   const [entered, setEntered] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -668,14 +671,25 @@ export function GameProvider({
           activeActor(runtime.current)?.team === "enemy"
         ) {
           if(automated&&!farmRef.current?.enabled)return;
-          const source=activeActor(running);let planned:any=null,name='';
+          const source=activeActor(runtime.current);let planned:any=null,name='';
           if(running.arena){
             activity(source,'thinking');await sleep(ARENA_PACING.think);
             if(!canContinue())return;
             planned=planArenaEnemyTurn(running);if(!planned)return;
             name=await announce(source,planned);if(!canContinue())return;
           }
+          const opening=!running.arena&&!automated&&!document.hidden&&runtime.current.actionCount===0;
           await performCombatStep(b=>executeEnemyTurn(b,planned));
+          if(opening){
+            const current=runtime.current;
+            const cue=enemyTurnAction(current.events,content,current.actors,source.id);
+            if(cue&&!document.hidden){
+              // Keep the pre-hit board visible while announcing the actual, already-resolved choice.
+              setEnemyOpening({...cue,sessionId:battleSerial.current});
+              await sleep(speedRef.current==='fast'?550:1000);
+              setEnemyOpening(null);
+            }
+          }
           if(running.arena)resolved(source,name);
           publish();
           await sleep(delay());
@@ -713,6 +727,7 @@ export function GameProvider({
       if(farmRef.current?.enabled)stopFarming('Dừng vì lỗi chiến đấu: '+(error as Error).message);
       notify((error as Error).message);
     } finally {
+      setEnemyOpening(null);
       lock.current = false;
       setBusy(saveLock.current);
     }
@@ -1016,6 +1031,7 @@ export function GameProvider({
     campaign,
     battle,
     events,
+    enemyOpening,
     ready,
     entered,
     busy,

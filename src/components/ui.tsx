@@ -1,7 +1,7 @@
 "use client";import {EXPERIENCE_BOOK_KINDS,EXPERIENCE_BOOK_NAMES} from '../core/progression-items.js';
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactElement, type ReactNode } from "react";
 import { useGame } from "../runtime/game-context";
 import { ELEMENT_NAMES, ROLE_GROUPS } from "../core/content.js";
 import { STAT_LABELS, GEAR_NAMES } from "../core/catalog.js";
@@ -12,6 +12,7 @@ import { gearRarity, EQUIPMENT_RARITIES } from "../ui/equipment-presentation.js"
 import {PrismaSparkles} from "./prisma-sparkles";
 import { Equipped } from "./equipped";
 import { BrandLogo } from "./brand-logo";
+import { CombatPopover } from "./combat-popover";
 
 export const fmt = (value: number) =>
   new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 }).format(value);
@@ -356,29 +357,63 @@ export function EquipmentIcon({ typeId, compact = false }: { typeId: string; com
   </span>;
 }
 
+export function EquipmentTooltip({children,typeId,name,lines,description}: {
+  children: ReactElement;
+  typeId: string;
+  name: string;
+  lines: string[];
+  description?: string;
+}) {
+  return <CombatPopover variant="equipment" label={name} content={
+    <div className="equipment-tooltip-details">
+      <header><EquipmentIcon typeId={typeId} compact/><h3>{name}</h3></header>
+      {lines.length>0&&<ul>{lines.map(line=><li key={line}>{line}</li>)}</ul>}
+      {description&&<p>{description}</p>}
+    </div>
+  }>{children}</CombatPopover>;
+}
+
+export function GearTooltip({children,gear}:{children: ReactElement; gear: any}) {
+  const {content}=useGame();
+  const affixes=gearAffixLines(content,gear);
+  const lines=affixes.length?affixes:Object.entries(gear.stats).map(([key,value])=>
+    `${(STAT_LABELS as any)[key]} +${fmt(Number(value))}`);
+  return <EquipmentTooltip typeId={gear.typeId} name={gearName(content,gear)} lines={lines} description={content.gearEffects[gear.effectId]?.description}>{children}</EquipmentTooltip>;
+}
+
+function gearAffixLines(content:any, gear:any) {
+  if(gear.typeId!=='t4_stats')return [];
+  const {gearStats}=content.economy.default;
+  return [['Dòng chính',gear.primaryStat,5],['Dòng phụ',gear.secondaryStat,3]].map(([label,key,multiplier])=>
+    `${label}: ${(STAT_LABELS as any)[key]} +${multiplier*gearStats.find((entry:any)=>entry.stat===key).scale}`);
+}
+
 export function GearCard({
   gear,
   selected,
   onClick,
   disabled,
   children,
+  tooltip=false,
 }: {
   gear: any;
   selected?: boolean;
   onClick?: () => void;
   disabled?: boolean;
   children?: ReactNode;
+  tooltip?: boolean | "equipped";
 }) {
   const { content, campaign } = useGame();
   const owner = gearOwner(campaign, gear.id);
+  const showTooltip = tooltip === true || (tooltip === "equipped" && Boolean(owner));
   const body = (
     <>
       {["t4_stats","t4_effect"].includes(gear.typeId)&&<PrismaSparkles/>}
       {owner && <Equipped ownerName={content.characters[owner].name} />}
       <EquipmentIcon typeId={gear.typeId}/>
       <h3>{gearName(content,gear)}</h3>
-      {gear.typeId==='t4_stats'&&<span className="gear-affixes"><span>Dòng chính: {(STAT_LABELS as any)[gear.primaryStat]} +{5*content.economy.default.gearStats.find((s:any)=>s.stat===gear.primaryStat).scale}</span><span>Dòng phụ: {(STAT_LABELS as any)[gear.secondaryStat]} +{3*content.economy.default.gearStats.find((s:any)=>s.stat===gear.secondaryStat).scale}</span></span>}
-      {gear.effectId&&<p className="gear-effect-description">{content.gearEffects[gear.effectId].description}</p>}
+      {gear.typeId==='t4_stats'&&<span className="gear-affixes">{gearAffixLines(content,gear).map(line=><span key={line}>{line}</span>)}</span>}
+      {gear.effectId&&!showTooltip&&<p className="gear-effect-description">{content.gearEffects[gear.effectId].description}</p>}
       <p>
         {Object.entries(gear.stats)
           .map(([key, value]) => `${(STAT_LABELS as any)[key]} +${value}`)
@@ -396,7 +431,7 @@ export function GearCard({
       </small>
     </>
   );
-  return (
+  const card = (
     <button
       className={`gear-card ${gear.typeId} ${selected ? "selected" : ""}`}
       disabled={disabled}
@@ -407,6 +442,7 @@ export function GearCard({
       {children}
     </button>
   );
+  return showTooltip ? <GearTooltip gear={gear}>{card}</GearTooltip> : card;
 }
 export function EmptyState({ children }: { children: ReactNode }) {
   return (

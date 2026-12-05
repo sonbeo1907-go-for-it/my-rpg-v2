@@ -31,3 +31,7 @@ Dùng chung `EquipmentIcon` trong Túi đồ, thẻ chọn trang bị, ô đã l
 - Ghi lưu lỗi giữ nguyên món đang đeo và lựa chọn trong modal. Chỉ đóng sau khi lưu thành công.
 
 Không đổi cơ chế, chỉ số, nguyên liệu hay chi phí chế tạo/tái rèn trong đợt này.
+
+## Tooltip trang bị nhân vật
+
+Rê chuột hoặc di chuyển focus bằng tay cầm/bàn phím để xem chi tiết thẻ trong lưới, ô đã lắp và Trấn Phái hiện tại. Tooltip dùng mô tả của món trong dữ liệu, phân biệt dòng chính và dòng phụ của Gear IV chỉ số. Mô tả dài của Gear hiệu ứng được đặt trong tooltip và phần so sánh khi chọn món. Tooltip có thể đóng bằng Esc hoặc B. Mục đang đeo trong bảng so sánh và thẻ có dấu E trong Túi đồ cũng mở cùng tooltip.

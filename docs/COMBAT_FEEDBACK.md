@@ -1,3 +1,7 @@
+## Địch ra tay trước khi vào trận
+
+Khi địch mở màn một đợt PvE, thanh trên hàng địch báo tên và kỹ năng thật trước khi hiện thay đổi HP/MP. Nhịp báo kéo dài 1 giây ở tốc độ thường, 550 ms ở tốc độ nhanh. Thanh tiếp tục ghi hành động của địch cạnh đội hình kể cả khi tắt Nhật ký chiến đấu. Vận sức hiện là chuẩn bị. Tự động và Đấu Trường dùng nhịp hiện có. Quy tắc chỉ đổi thời điểm hiển thị; AI, chỉ số tốc độ và thứ tự lượt giữ nguyên.
+
 ## VFX Nguyệt của Luna và đồng đội
 
 Mặt trăng là mô-típ chung của bảy VFX. Hai kỹ năng đầu của Luna dùng chung cánh hoa và bóng song cửa. Ước Hẹn Ngoài Song Cửa có thêm một nhịp nhẹ tại hàng đồng đội khi cấp buff thành công. Lời Hát Chạm Chân Trời dùng sóng trăng với điểm nhấn theo hệ của đòn cuối vòng. Cả hai tách khỏi hoạt ảnh chuyển nền.

@@ -111,3 +111,46 @@
 .gear-card:is(.t4_stats,.t4_effect)>.prisma-sparkles>i{width:7px;height:7px;}
 @keyframes prisma-twinkle{0%,32%,76%,100%{opacity:.12;transform:scale(.5) rotate(0deg)}49%{opacity:.95;transform:scale(1.1) rotate(20deg)}60%{opacity:.35;transform:scale(.75) rotate(35deg)}}
 @media(prefers-reduced-motion:reduce){.prisma-sparkles>i{animation:none;opacity:.45;transform:none;}}
+
+/* Tooltip shares combat positioning and input. The inventory buttons stay the navigation targets. */
+.gear-grid > .equipment-tooltip-anchor,
+.equipment-slots > .equipment-tooltip-anchor,
+.exclusive-inventory-grid > .equipment-tooltip-anchor {
+  display: grid;
+  min-width: 0;
+}
+.equipment-tooltip-anchor .equipment-icon { pointer-events: none; }
+.equipment-tooltip-anchor > :is(.exclusive-slot-heading,.equipped-gear-summary):focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 4px;
+}
+.equipped-gear-summary {
+  display: grid;
+  gap: .2rem;
+  margin: .9rem 0;
+  padding: .6rem .7rem;
+  border-left: 2px solid #9f84bf;
+  background: #161f2d;
+  color: var(--muted);
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+}
+.equipped-gear-summary strong { color: #e8daf6; font-size: .87rem; }
+.combat-popover.equipment-tooltip {
+  width: min(320px, calc(100vw - 24px));
+  max-height: min(26rem, calc(100dvh - 24px));
+  border-color: #877b9d;
+}
+.equipment-tooltip-details { display: grid; gap: .6rem; overflow-wrap: anywhere; }
+.equipment-tooltip-details header { display: flex; align-items: center; gap: .65rem; }
+.equipment-tooltip-details header .equipment-icon { flex-shrink: 0; margin: 0; }
+.equipment-tooltip-details h3 { margin: 0; }
+.equipment-tooltip-details p { margin: 0; line-height: 1.55; }
+.equipment-tooltip-details ul {
+  display: grid;
+  gap: .25rem;
+  list-style: none;
+  color: var(--gold-light);
+  margin: 0;
+  padding: 0;
+}

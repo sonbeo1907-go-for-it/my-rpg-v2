@@ -7,7 +7,7 @@ import { equippedExclusive } from "../core/blacksmith-state.js";
 import { equipExclusive, unequipExclusive } from "../core/blacksmith.js";
 import { resolveCharacter } from "../core/progression.js";
 import { STAT_LABELS } from "../core/catalog.js";
-import { EquipmentIcon, Modal, fmt, EmptyState } from "./ui";
+import { EquipmentIcon, EquipmentTooltip, Modal, fmt, EmptyState } from "./ui";
 import { Equipped } from "./equipped";
 import { RulesDisclosure } from "./skill-details";
 
@@ -81,12 +81,13 @@ export function ExclusiveSlot({ characterId }: { characterId: string }) {
   const current = equippedExclusive(campaign, content, characterId);
   const items = campaign.exclusiveGear.filter((item: any) => content.exclusiveGear[item.templateId].characterId === characterId);
   const owned = campaign.unlockedCharacterIds.includes(characterId);
-  return <section className={`exclusive-slot panel ${current ? "has-exclusive" : "is-empty"}`} aria-label="Ô Trấn Phái riêng">
-    <header className="exclusive-slot-heading">
+  const heading=<header className="exclusive-slot-heading" tabIndex={current?0:undefined}>
       <EquipmentIcon typeId="exclusive" compact/>
       <div><span className="eyebrow">TRẤN PHÁI · 1 Ô RIÊNG</span><h3>{current?.template.name ?? "Chưa trang bị Trấn Phái"}</h3></div>
       {current && <Equipped ownerName={content.characters[characterId].name}/>}
-    </header>
+    </header>;
+  return <section className={`exclusive-slot panel ${current ? "has-exclusive" : "is-empty"}`} aria-label="Ô Trấn Phái riêng">
+    {current?<EquipmentTooltip typeId="exclusive" name={current.template.name} lines={[stat(current)]} description={current.template.passive.description}>{heading}</EquipmentTooltip>:heading}
     {current ? <>
       <strong className="exclusive-stat-pill">{stat(current)}</strong>
       <div className="exclusive-passive"><span>Nội tại · {current.template.passive.name}</span><p>{current.template.passive.description}</p></div>
@@ -114,9 +115,14 @@ export function ExclusiveInventory({ filters, onChange }: { filters: any; onChan
     <div className="catalog-heading"><span>{items.length}/{owned.length} Trấn Phái</span><p>Mỗi nhân vật có một ô Trấn Phái riêng.</p></div>
     <GearPagination pager={pager}/><div className="exclusive-inventory-grid">{pager.items.map((item: any) => {
       const actor = content.characters[item.template.characterId], equipped = campaign.equippedExclusiveGear[actor.id] === item.templateId;
-      return <Link className="exclusive-inventory-card panel" href={`/characters/${actor.id}/equipment`} key={item.templateId} aria-label={`Quản lý ${item.template.name} của ${actor.name}, ${equipped ? "đang trang bị" : "chưa trang bị"}`}>
+      const card = <Link className="exclusive-inventory-card panel" href={`/characters/${actor.id}/equipment`} key={item.templateId} aria-label={`Quản lý ${item.template.name} của ${actor.name}, ${equipped ? "đang trang bị" : "chưa trang bị"}`}>
         {equipped && <Equipped ownerName={actor.name}/>}<EquipmentIcon typeId="exclusive"/><span className="eyebrow">TRẤN PHÁI · {actor.name}</span><h3>{item.template.name}</h3><strong className="exclusive-stat-pill">{stat(item)}</strong><p>{item.template.passive.description}</p><span className="exclusive-inventory-state">{equipped ? "Đang trang bị" : "Chưa trang bị"}</span><span className="exclusive-manage">Quản lý trang bị →</span>
       </Link>;
+      return equipped ? (
+        <EquipmentTooltip key={item.templateId} typeId="exclusive" name={item.template.name} lines={[stat(item)]} description={item.template.passive.description}>
+          {card}
+        </EquipmentTooltip>
+      ) : card;
     })}</div>
     {!items.length && <EmptyState>{owned.length ? "Không có Trấn Phái phù hợp bộ lọc." : "Chưa sở hữu Trấn Phái. Ghé Thợ Rèn để xem các mẫu và nhiệm vụ nhận thưởng."}</EmptyState>}
   </section>;

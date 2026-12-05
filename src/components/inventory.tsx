@@ -4,7 +4,7 @@ import {ExperienceBookCard} from "./experience-book-card";
 import {isExperienceBook} from "../core/progression-items.js";
 import {gearName} from '../core/gear-rules.js';
 import {GearPagination,useGearPagination} from './gear-pagination';
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useGame } from "../runtime/game-context";
 import { Equipped } from "./equipped";
 import { gearCatalog, GEAR_NAMES, STAT_LABELS } from "../core/catalog.js";
@@ -20,6 +20,7 @@ import {
   EquipmentIcon,
   EmptyState,
   GearCard,
+  GearTooltip,
   GearFilters,
   PageHeader,
   ElementBadge,
@@ -62,6 +63,7 @@ export function InventoryPage() {
                 key={item.id}
                 gear={item}
                 selected={chosen?.id === item.id}
+                tooltip="equipped"
                 onClick={() => setSelected(item.id)}
               />
             ))}
@@ -168,6 +170,7 @@ export function EquipmentPage({ id }: { id: string }) {
                 key={item.id}
                 gear={item}
                 selected={selected === item.id}
+                tooltip
                 onClick={() => setSelected(item.id)}
               />
             ))}
@@ -188,9 +191,8 @@ export function EquipmentPage({ id }: { id: string }) {
                     ([key, value]) => `${(STAT_LABELS as any)[key]} +${value}`,
                   )
                 : [];
-              return (
+              const button = (
                 <button
-                  key={index}
                   aria-label={`Ô ${index + 1}: ${index >= capacity ? "Chưa mở" : piece ? `${(GEAR_NAMES as any)[piece.typeId]}, ${statLines.join(", ")}` : "Trống"}`}
                   disabled={!owned || index >= capacity || busy}
                   className={slot === index ? "selected" : ""}
@@ -208,12 +210,17 @@ export function EquipmentPage({ id }: { id: string }) {
                   )}
                 </button>
               );
+              return piece ? <GearTooltip key={index} gear={piece}>{button}</GearTooltip> : <Fragment key={index}>{button}</Fragment>;
             })}
           </div>
-          <p>
-            Ô {slot + 1}:{" "}
-            {current ? (GEAR_NAMES as any)[current.typeId] : "Trống"}
-          </p>
+          {current ? (
+            <GearTooltip key={current.id} gear={current}>
+              <p className="equipped-gear-summary" tabIndex={0}>
+                <span>Đang đeo ở ô {slot + 1}</span>
+                <strong>{gearName(content, current)}</strong>
+              </p>
+            </GearTooltip>
+          ) : <p>Ô {slot + 1}: Trống</p>}
           {!owned && (
             <p className="warning">Cần mở khóa nhân vật để sử dụng trang bị.</p>
           )}
@@ -230,7 +237,6 @@ export function EquipmentPage({ id }: { id: string }) {
             </p>
           )}
           {chosen?.effectId&&<p className="gear-effect-description">Trang bị: {content.gearEffects[chosen.effectId].description}</p>}
-          {current?.effectId&&chosen?.id!==current.id&&<p className="muted">Tháo: {content.gearEffects[current.effectId].name}</p>}
           {equipError&&<p className="warning">{equipError}</p>}
           <table className="comparison">
             <thead>

@@ -149,4 +149,14 @@ export function statusDetails(status, actor, battle, content) {
 }
 
 // Scoped adapters can retain native Sets; the global publisher exposes arrays.
+/** Read the visible action from resolved events, independent of logs or AI selection. */
+export function enemyTurnAction(events,content,actors,sourceId){
+ const event=events.find(item=>(item.type==='enemy_windup'||item.type==='ability_cast'&&!item.automaticCast)
+  &&(sourceId===undefined||sourceId===item.sourceId)&&actors.some(actor=>actor.id===item.sourceId&&actor.team==='enemy'));
+ if(!event)return null;
+ const source=actors.find(actor=>actor.id===event.sourceId);
+ const label=event.label??content.abilities[event.abilityId]?.name;
+ return label?{sourceId:source.id,sourceName:source.name,label,windup:event.type==='enemy_windup'}:null;
+}
+
 export function hasExtraTurnGrant(grants,id){return grants instanceof Set?grants.has(id):Array.isArray(grants)&&grants.includes(id);}

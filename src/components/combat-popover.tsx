@@ -15,13 +15,16 @@ export function CombatPopover({
   children,
   content,
   label,
+  variant,
 }: {
   children: ReactElement;
   content: ReactNode;
   label: string;
+  variant?: "equipment";
 }) {
   const id = useId();
-  const anchor = useRef<HTMLSpanElement>(null);
+  const anchor = useRef<HTMLElement>(null);
+  const Anchor = variant === "equipment" ? "div" : "span";
   const panel = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchHeld = useRef(false);
@@ -59,6 +62,10 @@ export function CombatPopover({
       if (!rect || !floating) return;
       const width = floating.width;
       const height = floating.height;
+      if (variant === "equipment" && (rect.bottom < 0 || rect.top > window.innerHeight)) {
+        setOpen(false);
+        return;
+      }
       const left =
         rect.left >= width + 20
           ? rect.left - width - 12
@@ -72,6 +79,15 @@ export function CombatPopover({
             : rect.top - height - 8,
         ),
       );
+      if (variant === "equipment") {
+        const side = rect.right + width + 24 <= window.innerWidth
+          ? rect.right + 12
+          : rect.left >= width + 24 ? rect.left - width - 12 : null;
+        if (side !== null) {
+          setPosition({ left: side, top: Math.max(12, Math.min(window.innerHeight - height - 12, rect.top)) });
+          return;
+        }
+      }
       setPosition({ left, top });
     };
     const escape = (event: KeyboardEvent) => {
@@ -98,12 +114,12 @@ export function CombatPopover({
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
     };
-  }, [open, content]);
+  }, [open, content, variant]);
   return (
     <>
-      <span
-        ref={anchor}
-        className="combat-popover-anchor"
+      <Anchor
+        ref={node => { anchor.current = node; }}
+        className={variant === "equipment" ? "combat-popover-anchor equipment-tooltip-anchor" : "combat-popover-anchor"}
         aria-describedby={open ? id : undefined}
         onPointerEnter={(event) => {
           if (event.pointerType !== "touch") show();
@@ -161,7 +177,7 @@ export function CombatPopover({
         {cloneElement(children as ReactElement<any>, {
           "aria-describedby": open ? id : undefined,
         })}
-      </span>
+      </Anchor>
       {open &&
         createPortal(
           <div
@@ -169,7 +185,7 @@ export function CombatPopover({
             id={id}
             role="tooltip"
             aria-label={label}
-            className="combat-popover"
+            className={variant === "equipment" ? "combat-popover equipment-tooltip" : "combat-popover"}
             style={position}
             onPointerEnter={clear}
             onPointerLeave={close}
