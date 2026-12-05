@@ -2401,5 +2401,32 @@
       "attack": -0.4,
       "magic": -0.4
     }
+  },
+  {
+    "id": "lunar_follow_up_momentum",
+    "name": "Dư Âm Trăng",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "modifiers": {
+      "attack": 0.2,
+      "magic": 0.2
+    }
+  },
+  {
+    "id": "chloe_critical_scaling",
+    "name": "Nhịp Chân Mèo",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "criticalScaling": true
+  },
+  {
+    "id": "roland_march_amp",
+    "name": "Quân Lệnh Cường Công",
+    "kind": "buff",
+    "persistent": true,
+    "damageUses": 2,
+    "modifiers": {
+      "damageBonus": 0.25
+    }
   }
 ]

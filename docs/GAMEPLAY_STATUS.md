@@ -10,7 +10,7 @@ Rà soát 03/11/2026. Trang này thay bảng roster nguyên mẫu; thông số �
 | Lữ Hành | Chín sách hiện có; ba chương Lv10/20/30, epilogue Arthur Dễ/Thường/Khó Lv1/30/60; yêu cầu đội theo từng màn |
 | Chronicle | Quyển I theo địa điểm; Quyển II phiên pháo đài, khóa đội/gear, HP/MP xuyên encounter; có checkpoint combat riêng |
 | Dungeon | Mỏ vàng, Hiểm trở, Rèn Luyện, Phá Giới; wave/snapshot, quota ngày hoặc hồi lượt |
-| Auto/Quét | AI chung với Arena; farm 1–999; quét ở xác nhận, cần đã thắng đúng độ khó; có BattleResult |
+| Auto/Quét | AI chung với Arena; farm 1–9999; quét ở xác nhận, cần đã thắng đúng độ khó; có BattleResult |
 | Kinh tế | Gacha 30/50/18,5/1,5%, pity50; 600 Coin/Prisma; 1 Vé/nhân vật tự chọn; thưởng ngẫu nhiên Coin/Vụn và Blueprint Truy Nã |
 | Gear | 3→6 ô thường theo dupe, ô Trấn riêng; T4 chỉ số/hiệu ứng, tái rèn có kết quả chờ, mở công thức |
 | Nhiệm vụ ngày | Sáu nhiệm vụ/sáu mốc; Original ở mốc6, tối đa4 Thẻ Quét/ngày từ nhiệm vụ và mốc |

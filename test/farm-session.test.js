@@ -8,8 +8,8 @@ import {farmLimit,createFarmSession,recordFarmResult,stopFarmSession,validateFar
 import {claimBattleReward} from '../src/core/economy.js';
 import {seededRandom} from '../src/core/random.js';
 const content=await loadContent();
-test('farm accepts only 1–999 integer runs and excludes Arena/session/story targets',()=>{
- for(const v of [1,10,999])assert.equal(farmLimit(v),v);for(const v of [0,-1,1000,1.5,NaN,Infinity,'10',null])assert.throws(()=>farmLimit(v));
+test('farm accepts only 1–9999 integer runs and excludes Arena/session/story targets',()=>{
+ for(const v of [1,10,999,1000,9999])assert.equal(farmLimit(v),v);for(const v of [0,-1,10000,1.5,NaN,Infinity,'10',null])assert.throws(()=>farmLimit(v));
  assert.throws(()=>validateFarmTarget(content,{kind:'arena'}));assert.throws(()=>validateFarmTarget(content,{kind:'dungeon',id:'unknown'}));
  const story=Object.values(content.encounters).find(e=>e.travelerStory);assert.throws(()=>validateFarmTarget(content,{kind:'quest',id:story.id}));
  validateFarmTarget(content,{kind:'quest',id:'forest_patrol'});validateFarmTarget(content,{kind:'dungeon',id:'gold_mine'});
@@ -20,6 +20,16 @@ test('farm counts rewards only after a committed victory, exactly once per owned
  const once=recordFarmResult(s,1,win,before,{coins:60});assert.equal(once.completed,1);assert.equal(once.totals.coins,50);assert.equal(once.xp.arthur,40);assert.equal(once.enabled,true);assert.equal(recordFarmResult(once,1,win,before,{coins:999}),once);
  assert.equal(recordFarmResult(once,2,win,before,{coins:999}),once);
  const second=recordFarmResult({...once,sessionId:2},2,win,{coins:60,prismaFragments:0},{coins:60,prismaFragments:5});assert.equal(second.completed,2);assert.equal(second.wins,2);assert.equal(second.enabled,false);assert.deepEqual(second.totals,{coins:50,prismaFragments:5});assert.equal(second.xp.arthur,80);
+});
+test('a max-length farm accepts its last win exactly once and stops at 9999',()=>{
+ const s={...createFarmSession({kind:'quest',id:'forest_patrol'},9999,10000),completed:9998,wins:9998};
+ const win={outcome:'victory',rewardClaimed:true};
+ const result=recordFarmResult(s,10000,win,{coins:0},{coins:50});
+ assert.equal(result.completed,9999);
+ assert.equal(result.wins,9999);
+ assert.equal(result.enabled,false);
+ assert.equal(result.totals.coins,50);
+ assert.equal(recordFarmResult(result,10000,win,{coins:0},{coins:50}),result);
 });
 test('loss/draw stops repeat and awards no currency or XP; stop does not rewrite campaign',()=>{
  const s=createFarmSession({kind:'dungeon',id:'gold_mine'},999,3);

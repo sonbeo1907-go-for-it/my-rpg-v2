@@ -25,7 +25,7 @@ Thắng **Lời Thề Dưới Gió Bắc** sau KE2 với Arthur trong đội đ�
 
 ### Công thức Gear IV từ KE-3
 
-Hoàn thành Lời Thề Dưới Gió Bắc mở 28 công thức tại Thợ Rèn. Hồ sơ đã thắng KE-3 có thể rèn ngay. Mỗi món dùng chi phí công thức đặc biệt, 3.200 Vụn Prisma, 18.000 Coin và một Gear III.
+Hoàn thành Lời Thề Dưới Gió Bắc mở 31 công thức tại Thợ Rèn. Hồ sơ đã thắng KE3 có thể rèn ngay. 28 công thức ban đầu vẫn tốn 3.200 Vụn Prisma, 18.000 Coin và một Gear III mỗi món. Bình Sinh Lực, Huy Hiệu Đồng Thuẫn và Vòng Trăng Hồi Âm tốn 2.400 Vụn Prisma, 12.000 Coin và một Gear III mỗi món.
 
 - Trâm Lửa Bếp cộng 25% HP. Đầu Vòng Chính, cả phe nhận lượng hồi từ người mang cho số HP hồi cao nhất. Hồi chiêu 1 vòng.
 - Lưỡi Gươm Bọc Sương cộng 15% ATK/MAG, nâng thành 30% khi có khiên. Nanh Sói Lì Đòn và Mảnh Sương Tĩnh Lặng đổi 50 điểm phần trăm tỷ lệ Bạo Kích lấy 16 ATK hoặc MAG căn bản.

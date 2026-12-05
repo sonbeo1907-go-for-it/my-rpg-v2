@@ -46,3 +46,13 @@ Nội tại Elaine có thể kích ngoài lượt cô: khi Khiên do cô tạo b
 Stat, limiter theo snapshot xuất phát/carry hiện hành. Wave/phase cùng trận giữ hạn mức của vòng, không tự reset do thayphase; trận độc lập có hạn mức mới. Forecast clone toàn state, không tiêu ngân sách trận thật. Không thay save cá nhân, nền hay BGM.
 
 `test/guardian-gear.test.js`: conditional stat/ngưỡng70%, hạn buff, Khiên vỡ, main/extra cooldown, copy multi-hit/đếm debuff, healer chủ động Armie/Ardelia/Cedric, nội tại Elaine, AoE/overheal/nợHP/forecast/hai phe. Full engine + validate/typecheck. E2E công thức và inventory cùng component T4 hiện hành, desktop/mobile; reduced motion dùng hệ thống sẵn có.
+
+## Bình Sinh Lực, Huy Hiệu Đồng Thuẫn và Vòng Trăng Hồi Âm · 05/12/2026
+
+Ba công thức ở Rèn Hiệu Ứng mở sau khi hoàn thành Lời Thề Dưới Gió Bắc (KE3 Thảo Phạt Phương Bắc). Hồ sơ đã thắng KE3 có thể rèn ngay. Mỗi món tốn 2.400 Vụn Prisma, 12.000 Coin và một Gear III.
+
+- **Bình Sinh Lực** tăng 20% HP tối đa. Cuối vòng chung, sau các Liên kích và đòn cuối vòng, xét tỷ lệ HP của các thành viên còn sống. Người mặc đồng hạng cao nhất vẫn đủ điều kiện. Nếu nhiều người mặc đủ điều kiện, chọn theo thứ tự đội hình. Hồi 6% MP tối đa hiện tại của mỗi đồng đội khác, làm tròn lên và giới hạn theo mức MP của người đó.
+- **Huy Hiệu Đồng Thuẫn** luôn cho người mặc +15% DEF/RES theo phần trăm. Có ít nhất một người mặc còn sống đang có Khiên thì cả phe hưởng cùng mức 15%. Hiệu ứng chia sẻ dừng khi Khiên cuối cùng của những người mặc biến mất hoặc họ gục. Người mặc vẫn giữ phần cá nhân, không cộng hai lần.
+- **Vòng Trăng Hồi Âm** nhân 1,20 sát thương mang Nguyệt của chính người mặc, hoặc 1,40 nếu là Liên kích. Sát thương vào khiên cũng tính khi xét đòn đã trúng. Sau khi toàn bộ Liên kích gây sát thương Nguyệt kết toán, người mặc nhận +20% ATK/MAG trong 3 lượt chính. Buff làm mới thời hạn, chịu Phong Ấn và có thể bị xóa. Một lần xóa thành công mỗi vòng chung cho phe, xóa tối đa một buff hợp lệ trên mỗi địch còn sống. Nếu cả phe địch không còn buff xóa được, giữ hạn mức cho lần sau. Phần buff vẫn làm mới khi lượt xóa đã dùng. Xung Chúc Phúc có nguồn riêng; hiệu lệnh của người mặc không mượn hiệu ứng món này.
+
+Hạn mức theo phe đi theo vòng chung và được giữ khi trận có nhiều đợt. Trận độc lập tạo trạng thái mới. Kiểm thử dùng hành động chiến đấu và chuyển vòng thật.

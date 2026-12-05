@@ -57,7 +57,8 @@ export function validateMoonlightSynergies(content){
   const v=skill.resourceVariants;if(!v)continue;
   if(!Number.isInteger(v.minimum)||v.minimum<1||!Object.values(content.characters).some(a=>a.abilities.includes(skill.id)&&a.resources?.[v.resource]?.max>=v.minimum)||Object.keys(v).some(k=>!['resource','minimum','ready','empty'].includes(k))){fail(skill.id);continue;}
   for(const [key,variant]of Object.entries({ready:v.ready,empty:v.empty})){
-   if(!variant||Object.keys(variant).some(k=>!['effects','cost','cooldown','description'].includes(k))||!Number.isInteger(variant.cooldown)||variant.cooldown<0||variant.cooldown>10||!Array.isArray(variant.effects)||!variant.effects.some(e=>e.type==='damage')){fail(skill.id);continue;}
+   if(!variant||Object.keys(variant).some(k=>!['effects','cost','cooldown','description','ignoreSkillCooldown'].includes(k))||!Number.isInteger(variant.cooldown)||variant.cooldown<0||variant.cooldown>10||!Array.isArray(variant.effects)||!variant.effects.some(e=>e.type==='damage')){fail(skill.id);continue;}
+   if(variant.ignoreSkillCooldown!==undefined&&(key!=='ready'||variant.ignoreSkillCooldown!==true||variant.cooldown!==0))fail(skill.id);
    if(key==='ready'?(variant.cost?.resource?.id!==v.resource||variant.cost.resource.amount!==v.minimum||variant.cost.mp!==undefined):(!Number.isInteger(variant.cost?.mp)||variant.cost.mp<=0||variant.cost.resource!==undefined))fail(skill.id);
    for(const e of variant.effects){
     if(!['damage','command_moonlight'].includes(e.type)||!Number.isFinite(e.multiplier)||e.multiplier<=0||e.multiplier>10||e.primaryMultiplier!==undefined&&(!Number.isFinite(e.primaryMultiplier)||e.primaryMultiplier<=0||e.primaryMultiplier>10))fail(skill.id);

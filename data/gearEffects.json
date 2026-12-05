@@ -1474,5 +1474,62 @@
     "requires": {
       "firstClear": "north_ke_03"
     }
+  },
+  {
+    "id": "vital_mp_share",
+    "name": "Bình Sinh Lực",
+    "description": "HP +20%. Cuối vòng, nếu có tỷ lệ HP cao nhất đội, hồi 6% MP cho các đồng đội khác.",
+    "effect": {
+      "type": "vital_mp_share",
+      "modifiers": {
+        "maxHp": 0.2
+      },
+      "ratio": 0.06
+    },
+    "hook": "round_end",
+    "oncePerTeamRound": true,
+    "costClass": "common",
+    "effectGroup": "gear_vital_mp_share",
+    "cooldownRounds": 0,
+    "dismantleYield": 300,
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "shield_team_resilience",
+    "name": "Huy Hiệu Đồng Thuẫn",
+    "description": "DEF và RES +15%. Khi có Khiên, chia sẻ mức tăng này với cả đội. Cùng tên không cộng dồn.",
+    "effect": {
+      "type": "shield_team_resilience",
+      "ratio": 0.15
+    },
+    "costClass": "common",
+    "effectGroup": "gear_shield_team_resilience",
+    "cooldownRounds": 0,
+    "dismantleYield": 300,
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
+  },
+  {
+    "id": "moonlight_follow_up",
+    "name": "Vòng Trăng Hồi Âm",
+    "description": "Sát thương Nguyệt +20%, tăng thành +40% cho Liên kích. Liên kích gây sát thương Nguyệt còn tăng 20% ATK/MAG trong 3 lượt chính và xóa 1 buff trên mỗi địch. Cả đội chỉ xóa buff thành công một lần mỗi vòng.",
+    "effect": {
+      "type": "moonlight_follow_up",
+      "ratio": 0.2,
+      "followUpMultiplier": 2,
+      "status": "lunar_follow_up_momentum",
+      "duration": 3
+    },
+    "oncePerTeamRound": true,
+    "costClass": "common",
+    "effectGroup": "gear_moonlight_follow_up",
+    "cooldownRounds": 0,
+    "dismantleYield": 300,
+    "requires": {
+      "firstClear": "north_ke_03"
+    }
   }
 ]

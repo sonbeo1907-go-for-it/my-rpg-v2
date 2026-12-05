@@ -1,4 +1,5 @@
 import {conditionalGearBaseBonus} from './guardian-gear.js';
+import {ownShieldGearDefense} from './shield-guard.js';
 import {activeStatuses} from './status-state.js';
 import {mpConversionBonus,formationStance} from './advanced-combat.js';
 import {specialPassives} from './exclusive-specials.js';
@@ -19,6 +20,7 @@ export function effectiveStat(actor, key, temporaryModifier = 0, baseBonus = 0) 
   if (actor.passive?.type === 'stat_conversion' && actor.passive.toStat === key) base += actor.passive.cap===undefined ? (actor.baseStats?.[actor.passive.fromStat] ?? actor.stats[actor.passive.fromStat]) * actor.passive.ratio : Math.min(actor.passive.cap,Math.max(0,baseStatValue(actor,actor.passive.fromStat))*actor.passive.ratio);
   if(actor.passive?.type==='defense_average_conversion'&&actor.passive.toStat===key)base+=defenseAverageBonus(actor);
   if(actor.passive?.type==='mp_stat_conversion'&&actor.passive.toStat===key)base+=mpConversionBonus(actor);
+  const shieldGear=key==='defense'||key==='resistance'?Math.max(ownShieldGearDefense(actor),actor.sharedShieldGearDefense??0):0;
   const stance=formationStance(actor)?.modifiers?.[key]??0;
   const permanent = actor.passive?.type === 'stat_boost' ? actor.passive.modifiers[key] ?? 0 : 0;
   const resourceBonus = actor.passive?.type === 'resource_stat_boost' && actor.passive.stat === key
@@ -27,7 +29,7 @@ export function effectiveStat(actor, key, temporaryModifier = 0, baseBonus = 0) 
     ? actor.statuses?.find(status => status.id === actor.passive.statusId) : null;
   const fieldBonus = field ? Math.min(actor.passive.maxStacks, field.growth ?? 0) * actor.passive.ratio : 0;
   const exclusiveModeBonus = specialPassives(actor,'mode_stat_boost').reduce((sum,p)=>sum+(p.stat===key&&p.modeId===actor.activeMode?p.ratio:0),0);
-  return base * Math.max(0.1, 1 + (actor.lunarModifiers?.[key]??0)+(actor.lampkeeperModifiers?.[key]??0) + (actor.moonlightModifiers?.[key]??0) + (actor.teamAuraModifiers?.[key]??0) + (actor.encounterModifiers?.[key]??0) + (actor.godModifiers?.[key]??0) + (actor.turnFieldModifiers?.[key]??0) + (actor.performanceModifiers?.[key]??0) + permanent + stance + (actor.exclusiveModifiers?.[key] ?? 0) + (actor.exclusiveTeamModifiers?.[key]??0) + resourceBonus + fieldBonus + exclusiveModeBonus + (actor.combatModes?.[actor.activeMode]?.teamAuraElements?0:(actor.modeAppliedModifiers?.[key]??actor.combatModes?.[actor.activeMode]?.statModifiers?.[key]??0)) + temporaryModifier);
+  return base * Math.max(0.1, 1 + (actor.lunarModifiers?.[key]??0)+(actor.lampkeeperModifiers?.[key]??0) + (actor.moonlightModifiers?.[key]??0) + (actor.teamAuraModifiers?.[key]??0) + shieldGear + (actor.encounterModifiers?.[key]??0) + (actor.godModifiers?.[key]??0) + (actor.turnFieldModifiers?.[key]??0) + (actor.performanceModifiers?.[key]??0) + permanent + stance + (actor.exclusiveModifiers?.[key] ?? 0) + (actor.exclusiveTeamModifiers?.[key]??0) + resourceBonus + fieldBonus + exclusiveModeBonus + (actor.combatModes?.[actor.activeMode]?.teamAuraElements?0:(actor.modeAppliedModifiers?.[key]??actor.combatModes?.[actor.activeMode]?.statModifiers?.[key]??0)) + temporaryModifier);
 }
 
 export function primaryDamageEffect(effect, primary) {

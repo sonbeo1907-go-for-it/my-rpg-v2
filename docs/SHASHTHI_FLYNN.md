@@ -50,7 +50,7 @@ DPS vật lí hệ Lôi. HP175 / MP90 / ATK38 / MAG10 / DEF20 / RES18 / SPD18. C
 
 Đòn Chúc Phúc chỉ xảy ra khi đúng Chúc Phúc đang hoạt động; không có vẫn thi triển được đòn Flynn. Đây là hai nguồn/context sát thương, hiệu lệnh lấy hệ số tăng trưởng theo Rank kỹ năng Flynn nhưng không mượn chỉ số, buff sát thương hoặc gear của Flynn. Rank tăng cả phần Flynn lẫn hiệu lệnh; ATK hiệu lệnh vẫn lấy từ Chúc Phúc. “Còn lại” là mọi địch khác, không chỉ hai ô kề. Nếu mục tiêu chính gục bởi đòn Flynn, đợt Chúc Phúc chọn địch còn sống đầu tiên làm chính. Trận đã kết thúc thì dừng chuỗi.
 
-CD bắt đầu từ nhánh đã thi triển và khóa cả ô lệnh: lấy lại Dư Quang không bỏ qua CD3 đang chạy. Cache resolver chứa nhánh tài nguyên để preview/availability/AI/cost không dùng lại bản35MP khi đã có tầng. `resource-variants.js` là helper thuần, không sửa data gốc hoặc tự tiêu tài nguyên.
+CD3 bắt đầu khi dùng bản 35 MP và chỉ khóa bản đó. Khi có Dư Quang, cùng ô lệnh vẫn dùng được bản tiêu một tầng ở Vòng Chính hoặc Vòng Phụ. Bản Dư Quang không đặt lại, rút ngắn hay xóa CD của bản MP. Khi hết tầng, CD còn lại có hiệu lực ngay. Cache resolver chứa nhánh tài nguyên để preview/availability/AI/cost không dùng lại bản35MP khi đã có tầng. `resource-variants.js` là helper thuần, không sửa data gốc hoặc tự tiêu tài nguyên.
 
 ### Đồng hồ và vòng đời
 

@@ -36,11 +36,14 @@ export function lunarBaseDamageMultiplier(battle,source,effect){
  return 1+ratio;
 }
 export function lunarOutgoingAmp(battle,source,effect,context){
- if(!source||!anyMoonlight(battle,source.team)||!damageElements(effect).includes('moon'))return 1;
+ if(!source||!damageElements(effect).includes('moon'))return 1;
+ let directGearAmp=0;
+ for(const r of gear(source,'moonlight_follow_up'))directGearAmp=Math.max(directGearAmp,r.effect.ratio*(context?.reactionKind==='follow_up'?r.effect.followUpMultiplier:1));
+ if(!anyMoonlight(battle,source.team))return 1+directGearAmp;
  // A commanded pulse keeps its independent blessing source; only this cast borrows the commander's gear amp.
  const owner=source.actorKind==='moonlight'&&context?.moonlightCommanderId?battle.actors.find(a=>a.id===context.moonlightCommanderId&&a.team===source.team):source;
  let ratio=0;for(const r of gear(owner,'moonlit_offense'))ratio=Math.max(ratio,r.effect.moonDamageBonus);
- return (1+ratio)*(source.actorKind==='moonlight'?lunarBlessingGearMultiplier(battle,source.team):1);
+ return (1+directGearAmp)*(1+ratio)*(source.actorKind==='moonlight'?lunarBlessingGearMultiplier(battle,source.team):1);
 }
 export function lunarIncomingMultiplier(battle,target,effect){
  if(!damageElements(effect).includes('moon'))return 1;

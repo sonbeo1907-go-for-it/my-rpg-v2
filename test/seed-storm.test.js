@@ -1,3 +1,4 @@
+import {combatTimeline} from '../src/ui/combat-timeline.js';
 import {skillPresentation} from '../src/ui/skill-copy.js';
 import {skillScaling} from '../src/ui/skill-presentation.js';
 import test from 'node:test';import assert from 'node:assert/strict';
@@ -72,7 +73,55 @@ test('Flynn real queue rotation: charge at R1, spend in Extra/R2, charge ready a
 test('Flynn variants switch cost/coefficient/CD and invalidate cached resolved previews without mutating data',()=>{
  const b=setup(['flynn','noelle','tywin','iris']),a=getActor(b,'flynn'),raw=c.abilities['flynn.burst'];let empty=resolveRankedAbility(c,a,raw);assert.equal(empty.cost.mp,35);assert.equal(empty.cooldown,3);
  a.resourceValues.storm_charge=1;const ready=resolveRankedAbility(c,a,empty);assert.equal(ready.cost.mp,undefined);assert.equal(ready.cost.resource.amount,1);assert.equal(ready.effects[0].primaryMultiplier,2.4);assert.equal(ready.cooldown,0);a.mp=0;assert.equal(abilityAvailability(b,a,raw).ok,true);cast(b,a.id,raw.id);assert.equal(a.resourceValues.storm_charge,0);assert.equal(a.mp,0);assert.equal(a.cooldowns[raw.id]??0,0);assert.equal(raw.cost.mp,35);
- a.mp=35;cast(b,a.id,raw.id);assert.equal(a.mp,0);assert.equal(a.cooldowns[raw.id],4);a.resourceValues.storm_charge=1;assert.equal(abilityAvailability(b,a,raw).ok,false);
+ a.mp=35;cast(b,a.id,raw.id);assert.equal(a.mp,0);assert.equal(a.cooldowns[raw.id],4);a.resourceValues.storm_charge=1;assert.equal(abilityAvailability(b,a,raw).ok,true);
+ cast(b,a.id,raw.id);assert.equal(a.resourceValues.storm_charge,0);assert.equal(a.mp,0);assert.equal(a.cooldowns[raw.id],4);assert.equal(abilityAvailability(b,a,raw).ok,false);
+});
+test('Flynn regains Dư Quang from a real cast and uses the resource variant during its MP cooldown',()=>{
+ const b=setup(['flynn','noelle','tywin','iris']),a=getActor(b,'flynn');
+ const burst=b.content.abilities['flynn.burst'];
+ const spend=(unit,id)=>executeAction(b,{actorId:unit.id,abilityId:id,targetId:id==='$defend'||id==='flynn.charge'?unit.id:'enemy_0'});
+ const seen=[];
+ while(b.round<=3&&seen.length<4){
+  const unit=activeActor(b);
+  if(unit!==a){spend(unit,'$defend');continue;}
+  const phase=b.phase,round=b.round;
+  const skill=round===2&&phase==='main'?'flynn.charge':burst.id;
+  const mp=a.mp,prior=a.cooldowns[burst.id]??0;
+  assert.equal(abilityAvailability(b,a,b.content.abilities[skill]).ok,true);
+  if(phase==='extra'){
+   const forecast=forecastBattleAction(b,{actorId:a.id,abilityId:burst.id,targetId:'enemy_0'});
+   assert.equal(a.resourceValues.storm_charge,2);
+   assert.equal(getActor(forecast,a.id).resourceValues.storm_charge,1);
+   assert.equal(getActor(forecast,a.id).cooldowns[burst.id],prior);
+  }
+  spend(unit,skill);
+  seen.push([round,phase,skill,mp-a.mp,a.resourceValues.storm_charge]);
+ }
+ assert.deepEqual(seen,[[1,'main',burst.id,35,0],[2,'main','flynn.charge',5,2],[2,'extra',burst.id,0,1],[3,'main',burst.id,0,0]]);
+ assert.match(abilityAvailability(b,a,burst).reason,/Hồi chiêu/);
+ while(b.round<5)next(b);
+ assert.equal(abilityAvailability(b,a,burst).ok,true);
+});
+test('Flynn personal and commanded glaives follow their actual lunar hits with precise visual spacing',()=>{
+ const b=setup(['flynn','noelle','tywin','iris']);storm(b);
+ const a=getActor(b,'flynn');a.resourceValues.storm_charge=1;
+ const events=cast(b,a.id,'flynn.burst','enemy_1');
+ const sig=frames=>frames.filter(f=>f.kind==='signature'&&f.presentation.startsWith('moonlight_flynn_'));
+ for(const [speed,first,second] of [['normal',200,500],['fast',90,225]]){
+  const {frames}=combatTimeline(events,b.content,{speed});
+  const [right,left,command]=sig(frames);
+  assert.deepEqual(sig(frames).map(f=>f.presentation),['moonlight_flynn_right','moonlight_flynn_left','moonlight_flynn_command']);
+  assert.equal(left.at-right.at,first);assert.equal(command.at-left.at,second);
+  assert.equal(left.targetId,'enemy_1');assert.equal(command.commanderId,a.id);
+  assert.ok(frames.filter(f=>f.kind==='hurt'&&f.sourceId===a.id).every(f=>f.at===left.at));
+  assert.ok(frames.filter(f=>f.kind==='hurt'&&f.sourceId==='moonlight_party').every(f=>f.at===command.at));
+  const gears=frames.filter(f=>f.kind==='signature'&&f.presentation==='moonlight_noelle');
+  assert.equal(gears.length,3);assert.ok(gears.every(f=>f.at>command.at&&f.sourceId==='noelle'&&!f.area));
+ }
+ const summary=sig(combatTimeline(events,b.content,{reduced:true}).frames);
+ assert.deepEqual(summary.map(f=>[f.presentation,f.at]),[['moonlight_flynn_pair',0],['moonlight_flynn_command',0]]);
+ const ordinary=setup(['flynn','noelle','tywin','iris']);
+ assert.equal(sig(combatTimeline(cast(ordinary,'flynn','flynn.burst'),ordinary.content).frames).length,0);
 });
 test('Flynn has independent primary/all-other damage, optional command and Noelle response',()=>{
  for(const charges of [0,1]){const b=setup(['flynn','noelle','tywin','iris']);storm(b);const a=getActor(b,'flynn');a.resourceValues.storm_charge=charges;const mp=a.mp,noelleMp=getActor(b,'noelle').mp;cast(b,a.id,'flynn.burst','enemy_1');const own=hits(b,a.id,'enemy_1')[0],other=hits(b,a.id,'enemy_0')[0],command=hits(b,'moonlight_party','enemy_1')[0],side=hits(b,'moonlight_party','enemy_0')[0];assert.ok(own.amount>other.amount);assert.ok(command.amount>side.amount);assert.ok(Math.abs(command.amount/side.amount-(charges?3.6/2:4.8/3.2))<.05);assert.equal(a.resourceValues.storm_charge,0);assert.equal(a.mp,mp-(charges?0:35));assert.equal(getActor(b,'noelle').mp,noelleMp);assert.equal(b.moonlight.party.active.followUps.noelle.count,1);assert.ok(hits(b,'noelle').length);assert.ok(own.elements.includes('moon'));assert.equal(a.modeTurnsRemaining,4);}

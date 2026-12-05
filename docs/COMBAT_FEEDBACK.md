@@ -1,3 +1,7 @@
+## VFX Nguyệt của Noelle và Flynn · 05/12/2026
+
+Mạch Sét Dẫn Lối tạo bánh răng và trăng lưỡi liềm tại từng địch nhận sát thương Nguyệt vào HP hoặc khiên. Đòn Lôi thông thường dùng hiệu ứng sét cũ. Kỹ năng 3 của Flynn dùng hai vệt kích xanh tím chéo thẳng, có tia sét xanh trắng gãy khúc chạy dọc thân kích, từ bên phải sang bên trái, cách nhau 200 ms ở tốc độ thường. Vệt trái rộng hơn và đi kèm số sát thương cá nhân. Nếu Lôi Sấm Thịnh Nộ thực sự đáp hiệu lệnh, hai vệt xuất hiện đồng thời 500 ms sau nhịp trái và dùng số sát thương của nguồn Chúc Phúc. Tốc độ nhanh rút gọn các nhịp. Chế độ giảm chuyển động hiện dấu chạm tĩnh. Hoạt ảnh dùng hai đợt sát thương hiện có, không tạo thêm hit.
+
 # Trình bày hành động chiến đấu
 
 Kết quả chiến đấu do engine giải quyết như trước. UI đọc sự kiện có cấu trúc, không phân tích battle log, không chọn mục tiêu lại, không dùng RNG. Không thay đổi save.

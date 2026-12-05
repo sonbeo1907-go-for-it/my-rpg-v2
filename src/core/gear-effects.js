@@ -40,6 +40,21 @@ function restoreTeamHpAtRoundStart(b,io){
  }
 }
 
+export function activateEndRoundGear(b,io){
+ const living=b.actors.filter(alive);
+ // Use lineup order to break ties among eligible wearers.
+ for(const actor of [...living].sort((a,z)=>(a.formationSlot??0)-(z.formationSlot??0))){
+  const allies=living.filter(ally=>ally.team===actor.team&&ally.id!==actor.id);
+  if(allies.some(ally=>ally.hp*actor.stats.maxHp>actor.hp*ally.stats.maxHp))continue;
+  for(const recipe of recipes(actor,'vital_mp_share')){
+   if(!ready(b,actor,recipe)||b.gearTeamProcRounds?.[actor.team]?.[recipe.effectGroup]===b.round)continue;
+   if(!allies.some(ally=>ally.mp<battleMaxMp(b.content,ally)))continue;
+   activateTeamGear(b,actor,recipe,io);
+   for(const ally of allies)io.restore(b,ally,'mp',Math.ceil(battleMaxMp(b.content,ally)*recipe.effect.ratio),actor.id);
+  }
+ }
+}
+
 export function activateRoundGear(b,io){
  restoreTeamHpAtRoundStart(b,io);
  for(const a of b.actors){if(!alive(a))continue;const seen=new Set();for(const r of a.gearEffects??[]){
@@ -175,8 +190,23 @@ function rollTeamAttackGear(b,actor,ctx,io){
  }
 }
 
+function gearAfterMoonlightFollowUp(b,actor,ctx,io){
+ if(ctx.reactionKind!=='follow_up'||!ctx.gearImpacts?.some(hit=>hit.elements.includes('moon')))return;
+ for(const recipe of recipes(actor,'moonlight_follow_up')){
+  const {status,duration}=recipe.effect;
+  const buff=io.status(b,actor,status,duration,actor.id);
+  let removed=0;
+  if(b.gearTeamProcRounds?.[actor.team]?.[recipe.effectGroup]!==b.round){
+   for(const enemy of b.actors)if(enemy.team!==actor.team&&alive(enemy))removed+=io.dispel(b,actor,enemy,1,false,true);
+  }
+  if(removed>0)activateTeamGear(b,actor,recipe,io);
+  else if(buff)activated(b,actor,recipe,io);
+ }
+}
+
 export function gearAfterAttack(b,actor,ctx,io){
  if(!alive(actor))return;
+ gearAfterMoonlightFollowUp(b,actor,ctx,io);
  rollTeamAttackGear(b,actor,ctx,io);
  if(!activeSkill(ctx))return;
  const hits=ctx.gearImpacts??[];

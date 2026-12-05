@@ -25,6 +25,7 @@ const ke3GearRewards = [
   'north_hearth_brooch', 'north_warded_blade', 'north_steadfast_attack', 'north_steadfast_magic',
   'north_ward_defense', 'north_ward_resistance', 'north_ward_attack', 'north_ward_magic',
   'north_soul_vigil', 'north_ruse',
+  'vital_mp_share', 'shield_team_resilience', 'moonlight_follow_up',
   ...CRITICAL_GEAR_ELEMENTS.flatMap(element =>
     ['attack','magic'].map(stat => 'north_crit_' + element + '_' + stat)),
 ].map(recipeId => ({ type: 'gear_recipe', recipeId }));

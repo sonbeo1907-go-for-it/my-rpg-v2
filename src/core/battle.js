@@ -52,7 +52,7 @@ import {shieldedDamageBonus} from './exclusive-field.js';
 import {evasionChance,hasTrueStrike} from './evasion.js';
 import {guardianRecipes,gearGuardAfterShield,gearShieldBroken,gearHealingOccurred} from './guardian-gear.js';
 import {exposureStatus} from './weakness.js';
-import {initializeGearEncounter,activateRoundGear,gearMainTurn,gearGuardReduction,gearIncomingMultiplier,gearOutgoingMultiplier,gearShieldExtra,gearHpLoss,gearAfterDirectHit,gearObserveWeakness,gearBuffApplied,prepareGearHealing,gearSkillHealed,gearAfterAction,gearAfterAttack,gearSwordSoulCreated,gearSupportMultiplier,prepareGearShielding,gearSoulVigil} from './gear-effects.js';
+import {initializeGearEncounter,activateRoundGear,activateEndRoundGear,gearMainTurn,gearGuardReduction,gearIncomingMultiplier,gearOutgoingMultiplier,gearShieldExtra,gearHpLoss,gearAfterDirectHit,gearObserveWeakness,gearBuffApplied,prepareGearHealing,gearSkillHealed,gearAfterAction,gearAfterAttack,gearSwordSoulCreated,gearSupportMultiplier,prepareGearShielding,gearSoulVigil} from './gear-effects.js';
 import { captureExposures, availableExposureStacks, resolveWeakness, reserveExposure, finishExposures } from './weakness.js';
 import {prepareCombatMode,prepareCompanion,roundSummons,expireRoundSummons} from './combat-summons.js';
 import {periodicPotency} from './periodic-damage.js';
@@ -613,6 +613,7 @@ function startRound(battle) {
   enterBossHunterModes(battle);
   battle.extraTurnGrants = new Set();
   battle.extraTurnUsed = new Set();
+  for(const actor of battle.actors)delete actor.pendingExtraTurnCooldown;
   battle.extraPhaseRequired = false;
   if (battle.round - (battle.roundOffset ?? 0) > 60) {
     battle.outcome = "draw";
@@ -792,6 +793,11 @@ function beginActorTurn(battle,actor,delegating=false) {
       advance(battle); // Skip the defeated actor, including a last-enemy victory.
       return false;
     }
+  }
+  if(battle.phase==='extra'&&actor.pendingExtraTurnCooldown){
+    const {amount,sourceId}=actor.pendingExtraTurnCooldown;
+    delete actor.pendingExtraTurnCooldown;
+    reduceCooldowns(battle,sourceId,actor,amount);
   }
   supportTurnStart(battle,actor,{announce:announcePassive,restore:gainResource,maxMp:battleMaxMp});
   gearMainTurn(battle,actor,gearIO);
@@ -1115,6 +1121,7 @@ function finishMainRound(battle) {
   expireWaningBuffs(battle,{emit:emitEvent,write});
   godRoundEnd(battle,{heal:healHp,write,emit:emitEvent,warn:announceTrialMechanic});
   if(checkOutcome(battle))return;
+  activateEndRoundGear(battle,gearIO);
   expireMoonlight(battle,moonlightIO);
   settleMoonlight(battle,moonlightIO);
   emitEvent(battle, { type: "round_end", round: battle.round });
@@ -1208,7 +1215,7 @@ export function abilityAvailability(battle, actor, skill) {
   if (formulaCheck) return formulaCheck;
   const modeCheck = modeAvailability(actor,skill);
   if (modeCheck) return modeCheck;
-  if ((actor.cooldowns[skill.id] ?? 0) > 0)
+  if (!skill.ignoreSkillCooldown && (actor.cooldowns[skill.id] ?? 0) > 0)
     return {
       ok: false,
       reason: `Hồi chiêu: ${actor.cooldowns[skill.id]} vòng.`,
@@ -1283,11 +1290,24 @@ function coverTarget(battle, target, area = false, reaction = false) {
 }
 
 // Element specialists react once after a complete active cast, after its exposure is settled.
-function dispelBuffs(battle,actor,target,count,all=false){
+function reduceCooldowns(battle,sourceId,target,amount,excluded){
+ let reduced=false;
+ for(const id of Object.keys(target.cooldowns)){
+  if(excluded?.includes(id)||target.cooldowns[id]<=0)continue;
+  target.cooldowns[id]=Math.max(0,target.cooldowns[id]-amount);
+  reduced=true;
+ }
+ if(reduced){
+  emitEvent(battle,{type:'cooldowns_reduced',sourceId,targetId:target.id,amount});
+  write(battle,target.name+': giảm '+amount+' vòng hồi chiêu đang có.');
+ }
+}
+function dispelBuffs(battle,actor,target,count,all=false,quietIfEmpty=false){
  const buffs=target.statuses.filter(status=>battle.content.statuses[status.id].kind==='buff'&&!battle.content.statuses[status.id].dispelImmune);
  const removed=all?buffs:buffs.slice(0,count);
  if(removed.length){target.statuses=target.statuses.filter(status=>!removed.includes(status));clampBattleMp(battle.content,target);emitEvent(battle,{type:'dispel',sourceId:actor.id,targetId:target.id,amount:removed.length});}
- write(battle,target.name+': bị xóa '+removed.length+' hiệu ứng có lợi.');
+ if(removed.length||!quietIfEmpty)write(battle,target.name+': bị xóa '+removed.length+' hiệu ứng có lợi.');
+ return removed.length;
 }
 function triggerElementSupports(battle,source,skill,context){
  if(!context.dealtDirectDamage||context.reaction||context.automatic||skill.activation==='passive'||skill.id.startsWith('$'))return;
@@ -2012,7 +2032,10 @@ function resolveHit(
   const dispelCount=effect.onHitDispelCount??exclusiveDispel?.count;
   if(living(target)&&vitalityDamage+absorbed>0&&dispelCount)dispelBuffs(battle,attacker,target,dispelCount);
   if (living(target) && attacker.team!==target.team && vitalityDamage+absorbed>0 && attacker.passive?.type==="attack_status") {
-    if (applyStatus(battle,target,attacker.passive.statusId,attacker.passive.duration,attacker.id)) announcePassive(battle,attacker,target.id);
+    const {statusId,duration}=attacker.passive;
+    const upgrade=exclusivePassive(attacker,'attack_status_upgrade');
+    const options=upgrade?{appliedModifiers:Object.fromEntries(Object.entries(battle.content.statuses[statusId].modifiers??{}).map(([key,n])=>[key,n*upgrade.ratio]))}:undefined;
+    if (applyStatus(battle,target,statusId,duration*(upgrade?.ratio??1),attacker.id,options)) announcePassive(battle,attacker,target.id);
   }
   if (!living(target)) {
     if (tryVengefulRevive(battle,target)) return;
@@ -2227,10 +2250,7 @@ function applyEffectBody(
     if (!living(target)) continue;
     if(effect.requiresDamageHit&&!actionContext.gearImpacts.some(hit=>hit.target.id===target.id))continue;
     if(effect.type==='summon_enemy'){spawnSummonedEnemy(battle,actor,effect);continue;}
-    if(effect.type==='reduce_cooldowns'){
-      let reduced=0;for(const id of Object.keys(target.cooldowns)){if(effect.excludeAbilityIds?.includes(id))continue;const before=target.cooldowns[id];target.cooldowns[id]=Math.max(0,before-effect.amount);reduced+=before-target.cooldowns[id];}
-      if(reduced){emitEvent(battle,{type:'cooldowns_reduced',sourceId:actor.id,targetId:target.id,amount:effect.amount});write(battle,target.name+': giảm '+effect.amount+' vòng hồi chiêu đang có.');}
-    }
+    if(effect.type==='reduce_cooldowns')reduceCooldowns(battle,actor.id,target,effect.amount,effect.excludeAbilityIds);
     if(effect.type==='increase_cooldowns'){
       const minimum=effect.minCooldown??1;
       let increased=0;
@@ -2336,6 +2356,10 @@ function applyEffectBody(
       }
     }
     if (effect.type === "grant_extra_turn") {
+      const cooldown=exclusivePassive(actor,'extra_turn_cooldown_reduction',actionContext.skillId);
+      if(battle.phase==='main'&&cooldown&&living(target)&&cooldown.amount>(target.pendingExtraTurnCooldown?.amount??0)){
+        target.pendingExtraTurnCooldown={amount:cooldown.amount,sourceId:actor.id};
+      }
       if (battle.phase === "extra") write(battle, `${target.name}: bỏ qua cấp Lượt Thêm trong Vòng Phụ.`);
       else if (battle.extraTurnGrants.has(target.id)) write(battle, `${target.name}: đã có Lượt Thêm trong vòng này.`);
       else {

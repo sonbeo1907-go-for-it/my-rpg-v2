@@ -2,7 +2,7 @@
 
 ## Trải nghiệm
 
-Nút xuất chiến ở bảng Quest và hầm ngục chia làm hai phần: thao tác thủ công hiện có và Farm lặp lại. Modal nhập 1–999 lượt, nút +/− và chọn nhanh 1/10/100/999; từ chối số lẻ, 0 và vượt giới hạn. Một lượt hầm ngục là cả chuỗi phòng, không phải từng wave. Hầm có trinh sát tái sử dụng danh sách phòng trong modal; lượt có giới hạn được hiển thị, không tiêu Thẻ Quét.
+Nút xuất chiến ở bảng Quest và hầm ngục chia làm hai phần: thao tác thủ công hiện có và Farm lặp lại. Modal nhập 1–9999 lượt, nút +/− và chọn nhanh 1/10/100/9999; từ chối số lẻ, 0 và vượt giới hạn. Một lượt hầm ngục là cả chuỗi phòng, không phải từng wave. Hầm có trinh sát tái sử dụng danh sách phòng trong modal; lượt có giới hạn được hiển thị, không tiêu Thẻ Quét.
 
 Trong combat PvE thông thường có nút Tự động, bật/tắt để giao hoặc nhận lại điều khiển. Farm dừng ngay việc tự chọn hành động/replay khi người chơi yêu cầu; trận đang chơi vẫn có thể tiếp tục thủ công. Không đánh Arena hoặc tự điều khiển phiên Biên Niên Ký. Câu chuyện Lữ Hành không có nút farm lặp ở trang truyện.
 
@@ -16,7 +16,7 @@ Tái sử dụng `runBattle` để thực thi một lệnh thật, phát sự ki
 
 ## Lưu thưởng và lặp
 
-`farm-session.js` kiểm tra 1–999, ghi nhận kết quả theo ID trận và chỉ nhận chiến thắng khi `rewardClaimed` đã được commit. Runtime gọi đường nhận thưởng gốc; tính tổng từ chênh lệch ví thực tế trước/sau giao dịch và `xpAwards.accepted`. Bao gồm tiền tệ thưởng lần đầu, không cộng lại khi nhấn nhận thưởng nhiều lần.
+`farm-session.js` kiểm tra 1–9999, ghi nhận kết quả theo ID trận và chỉ nhận chiến thắng khi `rewardClaimed` đã được commit. Runtime gọi đường nhận thưởng gốc; tính tổng từ chênh lệch ví thực tế trước/sau giao dịch và `xpAwards.accepted`. Bao gồm tiền tệ thưởng lần đầu, không cộng lại khi nhấn nhận thưởng nhiều lần.
 
 Chỉ tạo trận/chuyến tiếp theo sau `persist` thành công. Dùng campaign mới nhất để giữ XP, nâng cấp/mở khóa và phần thưởng; giữ lựa chọn quest/độ khó/cấp siêu trùm, dùng seed chiến đấu mới mỗi lượt. Mỗi quest mới hồi HP/MP như xuất chiến thủ công; trong một chuyến dungeon HP/MP/trạng thái theo luật carry của dungeon hiện tại.
 

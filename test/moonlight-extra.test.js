@@ -38,6 +38,18 @@ test('storm and seed effects use custom hit-synchronised timelines, including au
   const p=combatTimeline(events,c);const signatures=p.frames.filter(f=>f.kind==='signature'),hits=p.frames.filter(f=>f.kind==='hurt');assert.equal(signatures.length,id==='moonlight.bountiful_seed'?2:1);assert.ok(hits.every(f=>f.custom));assert.equal(signatures[0].at,hits[0].at);assert.ok(!p.frames.some(f=>f.kind==='formation'));
  }
 });
+test('Noelle mounts one gear and crescent on each damaged target, including shield hits',()=>{
+ const sourceId='noelle';
+ const events=[{type:'ability_cast',sourceId,abilityId:'noelle.thunder',targetId:'a',area:true},
+  {type:'damage',sourceId,targetId:'a',elements:['thunder','moon'],amount:15},
+  {type:'damage',sourceId,targetId:'b',elements:['thunder','moon'],amount:0,absorbed:4},
+  {type:'dodge',sourceId,targetId:'c'},
+  {type:'damage',sourceId,targetId:'d',elements:['thunder','moon'],amount:0,absorbed:0}];
+ const {frames}=combatTimeline(events,c);
+ const gears=frames.filter(frame=>frame.kind==='signature'&&frame.presentation==='moonlight_noelle');
+ assert.deepEqual(gears.map(frame=>frame.targetId),['a','b']);
+ assert.ok(gears.every(frame=>!frame.area&&frames.some(hit=>hit.targetId===frame.targetId&&hit.at===frame.at&&['hurt','block'].includes(hit.kind))));
+});
 test('runtime snapshot exposes dynamic blessing stat without mutating persistent state',()=>{
  const b=battle();activate(b);const before=structuredClone(b.moonlight),view=moonlightSnapshot(b);assert.ok(view.party.active.statValue>0);assert.deepEqual(b.moonlight,before);
 });

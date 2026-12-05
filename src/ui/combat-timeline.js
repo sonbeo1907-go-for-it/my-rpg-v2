@@ -8,17 +8,26 @@ export function iaidoHitDelay(presentation,index,speed='normal',reduced=false){
  return Math.round((beats[index]??index*105)*(speed==='fast'?.45:1));
 }
 export function anabelHitDelay(presentation,speed='normal',reduced=false){return reduced?0:presentation==='anabel_dawn'?(speed==='fast'?100:220):0;}
+const isMoonHit=event=>event.type==='damage'&&!event.periodic&&(event.element==='moon'||event.elements?.includes('moon'))&&(event.amount>0||event.absorbed>0);
+const flynnCast='moonlight_flynn',flynnCommand='moonlight_flynn_command';
+
 export function combatTimeline(events,content,{speed='normal',reduced=false}={}){
  const frames=[],actions=new Map(),passives=new Set();let cursor=0,lastImpact=-100;
+ const scaleBeat=ms=>reduced?0:Math.round(ms*(speed==='fast'?.45:1));
+ const flynnBeat=scaleBeat(200),commandBeat=scaleBeat(500);
  const lead=reduced?0:speed==='fast'?35:120,step=reduced?0:speed==='fast'?25:85,duration=reduced?50:speed==='fast'?125:300;
  const add=(event,kind,at,extra={})=>frames.push({...event,...extra,kind,at:reduced?0:at,duration,id:String(event.key??event.visualId??events.indexOf(event))+':'+kind+':'+frames.length});
  for(const event of events){
   if(event.type==='ability_cast'||event.type==='reaction'){
    const skill=content.abilities[event.abilityId],reaction=event.type==='reaction';
+   const commander=event.moonlight&&reaction?actions.get(event.commanderId):null;
+   const flynnOrder=commander?.presentation===flynnCast;
+   const presentation=flynnOrder?flynnCommand:event.presentation??skill?.presentation;
    const reactionGap=reaction?Math.max(step,skill?.presentationFollowUpDelayMs??0):step;
-   const start=Math.max(cursor,lastImpact+(lastImpact<0?0:reactionGap));
+   const commandStart=flynnOrder&&commander.impactAt!==undefined?commander.impactAt+commandBeat-lead:0;
+   const start=Math.max(cursor,lastImpact+(lastImpact<0?0:reactionGap),commandStart);
    const attack=event.attack??skill?.effects?.some(effect=>effect.type==='damage')??true;
-   const action={start,presentation:event.presentation??skill?.presentation,custom:custom(event.presentation?event:skill),targetId:event.targetId,area:skill?.target!=='random_enemies'&&(event.area??(skill?.target?.startsWith('all_')||skill?.target==='enemy_splash')),primary:skill?.effects?.some(effect=>effect.primaryMultiplier!==undefined||effect.to==='primary'),automatic:event.automaticCast};
+   const action={start,presentation,custom:custom({presentation}),targetId:event.targetId,area:skill?.target!=='random_enemies'&&(event.area??(skill?.target?.startsWith('all_')||skill?.target==='enemy_splash')),primary:skill?.effects?.some(effect=>effect.primaryMultiplier!==undefined||effect.to==='primary'),automatic:event.automaticCast};
    actions.set(event.sourceId,action);cursor=start+lead;
    add(event,'source',start,{attack,automatic:action.automatic,label:reaction?event.label:event.label??skill?.name??(event.abilityId==='$defend'?'Phòng thủ':'Đánh thường'),reaction});
    if(!reduced&&['iaido_draw','iaido_eclipse'].includes(action.presentation)){
@@ -45,18 +54,44 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
   if(!['damage','dodge','heal','mp_restore','shield','status','effect_blocked','cleanse','dispel','hp_spent','revive'].includes(event.type))continue;
   const action=actions.get(event.sourceId);
   let at=Math.max(cursor,action? action.start+lead+(action.presentation?.startsWith('anabel_')?anabelHitDelay(action.presentation,speed,reduced):action.presentation?.startsWith('iaido_')?iaidoHitDelay(action.presentation,event.hitIndex??0,speed,reduced):(event.hitIndex??0)*step):0);
+  const moonHit=isMoonHit(event);
+  if(action?.presentation===flynnCast&&(moonHit||action.signature&&(event.type==='damage'||event.type==='dodge'))){
+   const impact=at;
+   at=Math.max(at,action.start+lead+flynnBeat);
+   action.impactAt=Math.max(action.impactAt??0,at);
+   if(moonHit&&!action.signature){
+    action.signature=true;
+    const targetId=action.targetId??event.targetId;
+    if(!reduced){
+     add(event,'signature',Math.max(impact,at-flynnBeat),{presentation:'moonlight_flynn_right',area:true,custom:true,targetId});
+     frames.at(-1).duration=speed==='fast'?250:480;
+    }
+    add(event,'signature',at,{presentation:reduced?'moonlight_flynn_pair':'moonlight_flynn_left',area:true,custom:true,targetId});
+    frames.at(-1).duration=reduced?80:speed==='fast'?280:560;
+   }
+  }
   if(['heal','mp_restore','revive'].includes(event.type)&&lastImpact>=0)at=Math.max(at,lastImpact+step/2);
   if((event.type==='damage'||event.type==='dodge')&&(/^(hero|nature)_/.test(action?.presentation??''))&&!action.signature){action.signature=true;add(event,'signature',at,{presentation:action.presentation,area:action.area,custom:true});frames.at(-1).duration=reduced?80:speed==='fast'?190:560;}
   if((event.type==='damage'||event.type==='dodge')&&action?.presentation?.startsWith('iaido_')){action.iaidoHits??=new Set();const key=event.hitIndex??0;if(!action.iaidoHits.has(key)){action.iaidoHits.add(key);add(event,'signature',at,{presentation:action.presentation,area:Boolean(action.area&&!event.primaryOnly),custom:true});frames.at(-1).duration=reduced?80:speed==='fast'?100:event.primaryOnly?400:action.presentation==='iaido_twin'?(key%2?190:240):200;}}
   if((event.type==='damage'||event.type==='dodge')&&action?.presentation==='anabel_dawn'&&!action.signature){action.signature=true;const contactDelay=anabelHitDelay(action.presentation,speed,reduced);add(event,'signature',at-contactDelay,{presentation:action.presentation,area:false,custom:true,contactDelay});frames.at(-1).duration=reduced?80:speed==='fast'?340:660;}
   if((event.type==='damage'||event.type==='dodge')&&['anabel_slash','anabel_cleave'].includes(action?.presentation)&&!action.signature){action.signature=true;add(event,'signature',at,{presentation:action.presentation,area:false,custom:true});frames.at(-1).duration=reduced?80:speed==='fast'?180:action.presentation==='anabel_cleave'?430:320;}
-  if((event.type==='damage'||event.type==='dodge')&&action?.presentation?.startsWith('moonlight_')){
-   action.moonlightTargets??=new Set();const seed=['moonlight_seed','moonlight_eclipse'].includes(action.presentation),key=seed?event.targetId:'area';
-   if(!action.moonlightTargets.has(key)){action.moonlightTargets.add(key);add(event,'signature',at,{presentation:action.presentation,area:!seed,custom:true});frames.at(-1).duration=reduced?80:speed==='fast'?240:620;}
+  if((event.type==='damage'||event.type==='dodge')&&action?.presentation?.startsWith('moonlight_')&&action.presentation!==flynnCast){
+   const noelle=action.presentation==='moonlight_noelle';
+   const local=['moonlight_seed','moonlight_eclipse'].includes(action.presentation)||(noelle&&moonHit);
+   const key=local?event.targetId:'area';
+   const eligible=noelle?event.type==='damage'&&(event.amount>0||event.absorbed>0):action.presentation!==flynnCommand||moonHit;
+   if(eligible){
+    action.moonlightTargets??=new Set();
+    if(!action.moonlightTargets.has(key)){
+     action.moonlightTargets.add(key);
+     add(event,'signature',at,{presentation:noelle&&!moonHit?'moonlight_storm':action.presentation,area:!local,custom:true});
+     frames.at(-1).duration=reduced?80:speed==='fast'?240:620;
+    }
+   }
   }
   if(event.type==='damage'||event.type==='dodge')lastImpact=Math.max(lastImpact,at);
   const kind=event.type==='damage'?event.amount>0?'hurt':event.absorbed>0?'block':'zero':event.type;
-  add(event,kind,at,{custom:action?.custom&&!event.periodic&&(!event.automatic||action.presentation?.startsWith('moonlight_')),primary:Boolean(action?.primary&&event.targetId===action.targetId)});
+  add(event,kind,at,{custom:action?.custom&&(action.presentation!==flynnCast||moonHit)&&!event.periodic&&(!event.automatic||action.presentation?.startsWith('moonlight_')),primary:Boolean(action?.primary&&event.targetId===action.targetId)});
  }
  return {frames,duration:frames.length?Math.max(reduced?60:speed==='fast'?180:620,...frames.map(frame=>frame.at+frame.duration+20)):reduced?60:speed==='fast'?180:620};
 }

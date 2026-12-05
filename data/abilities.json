@@ -13935,7 +13935,8 @@
             "primaryMultiplier": 3.6,
             "rankScaling": true
           }
-        ]
+        ],
+        "ignoreSkillCooldown": true
       },
       "empty": {
         "cost": {
@@ -13963,13 +13964,14 @@
       }
     },
     "rules": [
-      "C? D? Quang: ti?u 1 t?ng, kh?ng t?n MP ho?c h?i chi?u.",
-      "H?t D? Quang: tr? 35 MP, h?i chi?u 3 v?ng.",
-      "Hi?u l?nh ch? x?y ra khi L?i S?m Th?nh N? ?ang t?n t?i v? d?ng ATK c?a Ch?c Ph?c. H? s? ??n Flynn v? hi?u l?nh ??u t?ng theo Rank k? n?ng."
+      "Có Dư Quang: tiêu 1 tầng. Vẫn dùng được khi bản trả MP đang hồi chiêu.",
+      "Hết Dư Quang: trả 35 MP, hồi chiêu 3 vòng.",
+      "Khi Lôi Sấm Thịnh Nộ đang hoạt động, hiệu lệnh dùng ATK của Chúc Phúc. Cả đòn Flynn và hiệu lệnh tăng theo Rank kỹ năng."
     ],
     "skillLineId": "flynn.burst",
     "growthProfile": "damage",
-    "rankable": true
+    "rankable": true,
+    "presentation": "moonlight_flynn"
   },
   {
     "id": "bianca.bargain",

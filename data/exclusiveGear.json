@@ -1804,5 +1804,174 @@
         }
       ]
     }
+  },
+  {
+    "id": "chloe.velvet_paw",
+    "characterId": "chloe",
+    "name": "Bao Vuốt Nhung",
+    "description": "Trấn Phái riêng của Chloe.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Bao Vuốt Nhung",
+      "description": "Mèo Vờn Chuột giảm gấp đôi ATK/MAG và kéo dài gấp đôi. Chăm Chút Bằng Chân Mèo cấp Bạo Kích theo ATK và MAG trong 2 lượt chính.",
+      "effects": [
+        {
+          "type": "attack_status_upgrade",
+          "name": "Mèo Vờn Chuột",
+          "description": "Mèo Vờn Chuột giảm 20% ATK/MAG trong 2 lượt chính.",
+          "ratio": 2
+        },
+        {
+          "type": "skill_extra_effects",
+          "name": "Nhịp Chân Mèo",
+          "description": "Chăm Chút Bằng Chân Mèo cấp Bạo Kích theo ATK và MAG trong 2 lượt chính.",
+          "abilityIds": [
+            "chloe.care"
+          ],
+          "effects": [
+            {
+              "type": "status",
+              "status": "chloe_critical_scaling",
+              "duration": 2
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "roland.march_baton",
+    "characterId": "roland",
+    "name": "Gậy Lệnh Hai Cánh",
+    "description": "Trấn Phái riêng của Roland.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Gậy Lệnh Hai Cánh",
+      "description": "Quân Lệnh Song Hành giảm còn 27 MP và hồi chiêu 3 vòng. Hai đồng đội ở ô kề nhận 25% khuếch đại sát thương trong 2 lần gây sát thương.",
+      "effects": [
+        {
+          "type": "skill_mp_multiplier",
+          "name": "Tiếp Sức",
+          "description": "Quân Lệnh Song Hành giảm còn 27 MP.",
+          "abilityIds": [
+            "roland.march"
+          ],
+          "mpMultiplier": 0.5
+        },
+        {
+          "type": "skill_cooldown_reduction",
+          "name": "Rút Ngắn Hồi Chiêu",
+          "description": "Quân Lệnh Song Hành hồi chiêu 3 vòng.",
+          "abilityIds": [
+            "roland.march"
+          ],
+          "amount": 3
+        },
+        {
+          "type": "skill_extra_effects",
+          "name": "Quân Lệnh Cường Công",
+          "description": "Hai đồng đội ở ô kề nhận 25% khuếch đại trong 2 lần gây sát thương.",
+          "abilityIds": [
+            "roland.march"
+          ],
+          "effects": [
+            {
+              "type": "status",
+              "status": "roland_march_amp"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "lionel.signal_whistle",
+    "characterId": "lionel",
+    "name": "Còi Lệnh Tiên Phong",
+    "description": "Trấn Phái riêng của Lionel.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Còi Lệnh Tiên Phong",
+      "description": "Tiến Lên Một Lần Nữa! giảm còn 18 MP và hồi chiêu 2 vòng. Đầu Lượt Thêm, đồng đội được giảm 3 vòng hồi chiêu đang có.",
+      "effects": [
+        {
+          "type": "skill_mp_multiplier",
+          "name": "Tiếp Sức",
+          "description": "Tiến Lên Một Lần Nữa! giảm còn 18 MP.",
+          "abilityIds": [
+            "lionel.encore"
+          ],
+          "mpMultiplier": 0.5
+        },
+        {
+          "type": "skill_cooldown_reduction",
+          "name": "Rút Ngắn Hồi Chiêu",
+          "description": "Tiến Lên Một Lần Nữa! hồi chiêu 2 vòng.",
+          "abilityIds": [
+            "lionel.encore"
+          ],
+          "amount": 2
+        },
+        {
+          "type": "extra_turn_cooldown_reduction",
+          "name": "Tín Hiệu Xuất Kích",
+          "description": "Đầu Lượt Thêm của người nhận, giảm 3 vòng hồi chiêu đang có.",
+          "abilityIds": [
+            "lionel.encore"
+          ],
+          "amount": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "karin.blood_edge",
+    "characterId": "karin",
+    "name": "Huyết Ngọc Cuồng Đao",
+    "description": "Trấn Phái riêng của Karin.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Huyết Ngọc Cuồng Đao",
+      "description": "Mỗi 1% HP đã mất cho +1% tỷ lệ Bạo Kích và +2% sát thương Bạo Kích. Huyết Thệ Cuồng Đao cấp Lượt Thêm cho Karin.",
+      "effects": [
+        {
+          "type": "missing_hp_critical",
+          "name": "Máu Nhuộm Lưỡi Đao",
+          "description": "Mỗi 1% HP đã mất cho +1% tỷ lệ Bạo Kích và +2% sát thương Bạo Kích.",
+          "chanceRatio": 1,
+          "damageRatio": 2
+        },
+        {
+          "type": "skill_extra_effects",
+          "name": "Huyết Thệ Nối Đao",
+          "description": "Huyết Thệ Cuồng Đao cấp Lượt Thêm cho Karin.",
+          "abilityIds": [
+            "karin.blood_oath"
+          ],
+          "effects": [
+            {
+              "type": "grant_extra_turn",
+              "to": "self"
+            }
+          ]
+        }
+      ]
+    }
   }
 ]

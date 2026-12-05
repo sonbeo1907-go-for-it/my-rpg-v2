@@ -45,10 +45,10 @@ function addSkill(b,actor,skill){
  return skill.id;
 }
 
-test('all KE3 recipes unlock with the existing first clear and pay the special recipe price',()=>{
+test('all 31 KE3 recipes unlock with the existing first clear and preserve their recipe prices',()=>{
  const ids=content.encounters.north_ke_03.firstClearRewards.map(r=>r.recipeId);
- assert.equal(ids.length,28);
- assert.equal(new Set(ids).size,28);
+ assert.equal(ids.length,31);
+ assert.equal(new Set(ids).size,31);
  const s=createGameSave(content);
  s.claimedFirstClearRewards=['east_ke_08','north_ke_01','north_ke_02'];
  assert.ok(ids.every(id=>!gearRecipeUnlocked(s,content.gearEffects[id])));
@@ -59,10 +59,19 @@ test('all KE3 recipes unlock with the existing first clear and pay the special r
  const b=createBattle(content,s,'north_ke_03',()=>.99);b.outcome='victory';
  const clear=claimBattleReward(s,b,content);
  assert.ok(ids.every(id=>gearRecipeUnlocked(clear,content.gearEffects[id])));
- assert.equal(b.firstClearRewards.filter(r=>r.type==='gear_recipe').length,28);
+ assert.equal(b.firstClearRewards.filter(r=>r.type==='gear_recipe').length,31);
  const forged=craftGear(clear,content,craft);
  assert.equal(clear.coins-forged.coins,18000);
  assert.equal(clear.prismaFragments-forged.prismaFragments,3200);
+ const current={...s,claimedFirstClearRewards:[...s.claimedFirstClearRewards,'north_ke_03']};
+ for(const effectId of ['vital_mp_share','shield_team_resilience','moonlight_follow_up']){
+  const selection={materialId:'gear_1',effectId};
+  assert.throws(()=>craftGear(s,content,selection),/điều kiện|mở/);
+  const item=craftGear(current,content,selection);
+  assert.equal(item.gear.at(-1).effectId,effectId);
+  assert.equal(current.coins-item.coins,12000);
+  assert.equal(current.prismaFragments-item.prismaFragments,2400);
+ }
 });
 
 test('hearth uses the strongest living wearer, once per team at each main round start',()=>{

@@ -12,9 +12,16 @@ export const MAX_CRITICAL_MULTIPLIER=2;
 export function stackCriticalDamageBonuses(bonuses=[]){
  return Math.min(MAX_CRITICAL_MULTIPLIER,CRITICAL_MULTIPLIER+bonuses.reduce((sum,n)=>sum+(Number.isFinite(n)&&n>0?n:0),0));
 }
+function missingHpCriticalBonus(actor,key){
+ const ratio=Math.max(0,Math.min(1,1-(actor?.hp??actor?.stats?.maxHp)/actor?.stats?.maxHp))||0;
+ return specialPassives(actor,'missing_hp_critical').reduce((sum,p)=>sum+ratio*p[key],0);
+}
+const criticalAtStat=(actor,stat,atStat)=>Math.min(1,Math.max(0,baseStatValue(actor,stat))/atStat);
+const bestStatCritical=(actor,atStat)=>Math.max(criticalAtStat(actor,'attack',atStat),criticalAtStat(actor,'magic',atStat));
+
 export function criticalDamageMultiplier(actor,content,effect){
  const bonuses=specialPassives(actor,'critical_damage_bonus').map(p=>p.ratio);
- bonuses.push(actor?.teamCriticalDamageBonus??0);
+ bonuses.push(actor?.teamCriticalDamageBonus??0,missingHpCriticalBonus(actor,'damageRatio'));
  if(effect){
   const elements=damageElements(effect);
   for(const recipe of guardianRecipes(actor,'element_critical_damage'))if(elements.includes(recipe.effect.element))bonuses.push(recipe.effect.ratio);
@@ -28,16 +35,17 @@ export function criticalDamageMultiplier(actor,content,effect){
 }
 export function criticalChance(actor,weakness=false,content) {
  const stage=actor?.teamCriticalStage;
- let gearChance=stage?Math.min(1,Math.max(0,baseStatValue(actor,'attack'),baseStatValue(actor,'magic'))/stage.atStat):0;
+ let gearChance=stage?bestStatCritical(actor,stage.atStat):0;
  for(const recipe of actor?.gearEffects??[]){const e=recipe.effect;if(!['critical_chance','normal_damage_chance'].includes(e.type))continue; // Legacy encounter snapshots.
-  gearChance=Math.max(gearChance,Math.min(1,Math.max(0,baseStatValue(actor,e.stat)/e.atStat)));
+  gearChance=Math.max(gearChance,criticalAtStat(actor,e.stat,e.atStat));
  }
- const exclusiveChance=specialPassives(actor,'critical_chance_bonus').reduce((sum,p)=>sum+p.ratio,0);
+ const exclusiveChance=specialPassives(actor,'critical_chance_bonus').reduce((sum,p)=>sum+p.ratio,missingHpCriticalBonus(actor,'chanceRatio'));
  let statusChance=0;
  for(const status of activeStatuses(actor??{})){
   const definition=content?.statuses?.[status.id];
   if(definition?.kind!=='buff'||status.remaining!=null&&status.remaining<=0||(status.stacks??1)<=0)continue;
   if(definition.damageUses&&(status.charges??0)<=0)continue;
+  if(definition.criticalScaling)gearChance=Math.max(gearChance,bestStatCritical(actor,150));
   statusChance+=(status.appliedModifiers?.criticalChanceBonus??definition.modifiers?.criticalChanceBonus??0)*(definition.modifiersPerStack?status.stacks??1:1);
  }
  const gearPenalty=[...guardianRecipes(actor,'crit_tradeoff')].reduce((sum,recipe)=>sum+recipe.effect.critPenalty,0);

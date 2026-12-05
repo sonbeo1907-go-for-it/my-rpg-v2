@@ -1,3 +1,7 @@
+## Ba Gear IV và bốn Trấn Phái · 05/12/2026
+
+Farm lặp lại tối đa 9.999 lượt mỗi phiên. Bình Sinh Lực, Huy Hiệu Đồng Thuẫn và Vòng Trăng Hồi Âm yêu cầu hoàn thành KE3 Thảo Phạt Phương Bắc, giữ giá rèn phổ thông. Trấn Chloe, Roland, Lionel và Karin mở qua Bản Thiết Kế. Trấn Lionel trừ 3 vòng hồi chiêu ở đầu Lượt Thêm. Vòng Trăng Hồi Âm chỉ tính hạn mức xóa buff của phe sau khi thực sự xóa được buff. Xem [GUARDIAN_GEAR](GUARDIAN_GEAR.md) và [SUPPORT_EXCLUSIVES](SUPPORT_EXCLUSIVES_2026_11_09.md).
+
 ## Hội Thợ Săn Drageshelmfjall — 04/12/2026
 
 
