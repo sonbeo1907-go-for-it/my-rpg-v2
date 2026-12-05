@@ -589,7 +589,13 @@ function moonlightPulse(battle,source,definition,targets,amount,phase,request,co
  const ctx={...attackContext(battle,source),skill,skillId:skill.id,reaction:true,reactionKind:'follow_up',automatic:true,primaryTargetId:primary.id,...(phase==='command'&&commander?{moonlightCommanderId:commander.id}:{})};
  emitEvent(battle,{type:phase==='command'?'reaction':'ability_cast',...(phase==='command'?{kind:'follow_up',label:FOLLOW_UP_LABEL}:{}),sourceId:source.id,...(phase==='command'&&commander?{commanderId:commander.id}:{}),targetId:primary.id,targetIds:targets.map(a=>a.id),abilityId:skill.id,presentation:skill.presentation,area:options.targetMode!=='selected',automaticCast:true,moonlight:true,team:source.team});
  write(battle,phase==='command'&&commander?commander.name+' ra lệnh cho '+source.name+' Liên kích.':source.name+' tấn công · '+(phase==='start'?'đầu vòng':'cuối vòng')+'.');
- for(let i=0;i<maxHits;i++)for(const {target,hits} of plan){if(i>=hits||!living(target)||battle.outcome)continue;hit(battle,source,target,primaryDamageEffect({...skill.effects[0],gearPower:amount},target.id===primary.id),i,{area:options.targetMode!=='selected',reaction:true,actionContext:ctx});}
+ for(let i=0;i<maxHits;i++){
+  ctx.hitIndex=i;
+  for(const {target,hits} of plan){
+   if(i>=hits||!living(target)||battle.outcome)continue;
+   hit(battle,source,target,primaryDamageEffect({...skill.effects[0],gearPower:amount},target.id===primary.id),i,{area:options.targetMode!=='selected',reaction:true,actionContext:ctx});
+  }
+ }
  finishAttackContext(battle,source,ctx);
  transitionBossPhases(battle,{write,restoreMp:gainResource});
  return ctx.pvpDenied!==true;

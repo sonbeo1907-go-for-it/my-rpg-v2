@@ -10,6 +10,19 @@ export function iaidoHitDelay(presentation,index,speed='normal',reduced=false){
 export function anabelHitDelay(presentation,speed='normal',reduced=false){return reduced?0:presentation==='anabel_dawn'?(speed==='fast'?100:220):0;}
 const isMoonHit=event=>event.type==='damage'&&!event.periodic&&(event.element==='moon'||event.elements?.includes('moon'))&&(event.amount>0||event.absorbed>0);
 const flynnCast='moonlight_flynn',flynnCommand='moonlight_flynn_command';
+const lunarSkills=new Map([
+ ['luna.lament',{presentation:'lunar_petals',area:true,duration:460}],
+ ['luna.promise',{presentation:'lunar_petals',area:true,duration:460}],
+ ['luna.pulse',{presentation:'lunar_horizon',area:true,duration:620}],
+ ['shashthi.pulse',{presentation:'lunar_rite',area:true,duration:440}],
+ ['elsavetta.dawn',{presentation:'lunar_lantern',area:true,duration:420}],
+ ['maria.judgment',{presentation:'lunar_sin',area:false,duration:430}],
+]);
+const lunarOrders=new Map([
+ ['bianca.harvest',{presentation:'lunar_wax',area:false,beat:125,gap:155,duration:390}],
+ ['phyllis.requiem',{presentation:'lunar_vigil',area:true,beat:145,gap:170,duration:400}],
+ ['maria.judgment',{presentation:'lunar_sin',area:false,gap:220,duration:540}],
+]);
 
 export function combatTimeline(events,content,{speed='normal',reduced=false}={}){
  const frames=[],actions=new Map(),passives=new Set();let cursor=0,lastImpact=-100;
@@ -22,12 +35,14 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
    const skill=content.abilities[event.abilityId],reaction=event.type==='reaction';
    const commander=event.moonlight&&reaction?actions.get(event.commanderId):null;
    const flynnOrder=commander?.presentation===flynnCast;
-   const presentation=flynnOrder?flynnCommand:event.presentation??skill?.presentation;
-   const reactionGap=reaction?Math.max(step,skill?.presentationFollowUpDelayMs??0):step;
+   const lunarOrder=commander&&lunarOrders.get(commander.abilityId);
+   const lunar=lunarOrder??lunarSkills.get(event.abilityId);
+   const presentation=lunar?.presentation??(flynnOrder?flynnCommand:event.presentation??skill?.presentation);
+   const reactionGap=reaction?Math.max(step,scaleBeat(lunarOrder?.gap??0),skill?.presentationFollowUpDelayMs??0):step;
    const commandStart=flynnOrder&&commander.impactAt!==undefined?commander.impactAt+commandBeat-lead:0;
    const start=Math.max(cursor,lastImpact+(lastImpact<0?0:reactionGap),commandStart);
    const attack=event.attack??skill?.effects?.some(effect=>effect.type==='damage')??true;
-   const action={start,presentation,custom:custom({presentation}),targetId:event.targetId,area:skill?.target!=='random_enemies'&&(event.area??(skill?.target?.startsWith('all_')||skill?.target==='enemy_splash')),primary:skill?.effects?.some(effect=>effect.primaryMultiplier!==undefined||effect.to==='primary'),automatic:event.automaticCast};
+   const action={start,abilityId:event.abilityId,presentation,lunar,custom:Boolean(lunar)||custom({presentation}),targetId:event.targetId,area:skill?.target!=='random_enemies'&&(event.area??(skill?.target?.startsWith('all_')||skill?.target==='enemy_splash')),primary:skill?.effects?.some(effect=>effect.primaryMultiplier!==undefined||effect.to==='primary'),automatic:event.automaticCast};
    actions.set(event.sourceId,action);cursor=start+lead;
    add(event,'source',start,{attack,automatic:action.automatic,label:reaction?event.label:event.label??skill?.name??(event.abilityId==='$defend'?'Phòng thủ':'Đánh thường'),reaction});
    if(!reduced&&['iaido_draw','iaido_eclipse'].includes(action.presentation)){
@@ -55,6 +70,24 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
   const action=actions.get(event.sourceId);
   let at=Math.max(cursor,action? action.start+lead+(action.presentation?.startsWith('anabel_')?anabelHitDelay(action.presentation,speed,reduced):action.presentation?.startsWith('iaido_')?iaidoHitDelay(action.presentation,event.hitIndex??0,speed,reduced):(event.hitIndex??0)*step):0);
   const moonHit=isMoonHit(event);
+  const lunar=action?.lunar&&event.abilityId===action.abilityId&&!event.periodic&&action.lunar;
+  if(lunar&&event.type==='damage'&&(event.amount>0||event.absorbed>0)){
+   const hitIndex=event.hitIndex??0;
+   if(lunar.beat)at=Math.max(at,action.start+lead+hitIndex*scaleBeat(lunar.beat));
+   action.lunarHits??=new Set();
+   const beat=reduced?0:hitIndex;
+   const key=lunar.area?beat:event.targetId+':'+beat;
+   if(!action.lunarHits.has(key)){
+    action.lunarHits.add(key);
+    add(event,'signature',at,{presentation:lunar.presentation,area:lunar.area,custom:true});
+    frames.at(-1).duration=reduced?80:scaleBeat(lunar.duration);
+   }
+  }
+  if(action?.presentation==='lunar_petals'&&action.abilityId==='luna.promise'&&event.type==='status'&&event.statusId==='luna_promise'&&!action.promiseLight){
+   action.promiseLight=true;
+   add(event,'signature',at,{presentation:'lunar_petals',area:true,custom:true,lunarBoon:true});
+   frames.at(-1).duration=reduced?80:scaleBeat(360);
+  }
   if(action?.presentation===flynnCast&&(moonHit||action.signature&&(event.type==='damage'||event.type==='dodge'))){
    const impact=at;
    at=Math.max(at,action.start+lead+flynnBeat);
@@ -91,7 +124,7 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
   }
   if(event.type==='damage'||event.type==='dodge')lastImpact=Math.max(lastImpact,at);
   const kind=event.type==='damage'?event.amount>0?'hurt':event.absorbed>0?'block':'zero':event.type;
-  add(event,kind,at,{custom:action?.custom&&(action.presentation!==flynnCast||moonHit)&&!event.periodic&&(!event.automatic||action.presentation?.startsWith('moonlight_')),primary:Boolean(action?.primary&&event.targetId===action.targetId)});
+  add(event,kind,at,{custom:(action?.lunar?Boolean(lunar)&&event.type==='damage':action?.custom)&&(action.presentation!==flynnCast||moonHit)&&!event.periodic&&(!event.automatic||lunar||action.presentation?.startsWith('moonlight_')),primary:Boolean(action?.primary&&event.targetId===action.targetId)});
  }
  return {frames,duration:frames.length?Math.max(reduced?60:speed==='fast'?180:620,...frames.map(frame=>frame.at+frame.duration+20)):reduced?60:speed==='fast'?180:620};
 }

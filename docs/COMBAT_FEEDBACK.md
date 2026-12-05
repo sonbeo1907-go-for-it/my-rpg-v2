@@ -1,3 +1,15 @@
+## VFX Nguyệt của Luna và đồng đội
+
+Mặt trăng là mô-típ chung của bảy VFX. Hai kỹ năng đầu của Luna dùng chung cánh hoa và bóng song cửa. Ước Hẹn Ngoài Song Cửa có thêm một nhịp nhẹ tại hàng đồng đội khi cấp buff thành công. Lời Hát Chạm Chân Trời dùng sóng trăng với điểm nhấn theo hệ của đòn cuối vòng. Cả hai tách khỏi hoạt ảnh chuyển nền.
+
+- Shashthi dùng vòng nghi lễ và ánh trăng cho Ánh Trăng Giáng Phúc đầu vòng.
+- Bianca dùng trăng khắc trên dấu sáp khi Hạt Giống Bội Thu đáp hiệu lệnh Thu Lời Dưới Trăng. Dấu xuất hiện một lần, mầm cây lóe theo từng hit thực tế.
+- Phyllis dùng ánh đèn dầu, trăng tím bạc và bóng mũi kích khi Bài Ca Vô Danh đáp hiệu lệnh Cho Những Tên Chưa Khắc. Mỗi nhịp Liên kích có một VFX diện rộng.
+- Elsavetta dùng ngọn đèn khắc trăng cho đòn cá nhân đầu vòng của Lời Ca Mở Lối.
+- Maria dùng dấu nhật thực và vết cháy cho Xin Thiêu Hết Tội Lỗi Này. Luồng Hỏa–Nguyệt xuất hiện khi Chúc Phúc thực sự đánh theo hiệu lệnh.
+
+Hiệu lệnh nhận diện theo cả kỹ năng nguồn và thực thể gây sát thương. Đợt đánh tự động của Chúc Phúc dùng VFX chung. Khiên hấp thụ sát thương vẫn cho dấu chạm. Chế độ giảm chuyển động gom các nhịp VFX trùng vị trí thành dấu tĩnh; số sát thương giữ nguyên.
+
 ## VFX Nguyệt của Noelle và Flynn · 05/12/2026
 
 Mạch Sét Dẫn Lối tạo bánh răng và trăng lưỡi liềm tại từng địch nhận sát thương Nguyệt vào HP hoặc khiên. Đòn Lôi thông thường dùng hiệu ứng sét cũ. Kỹ năng 3 của Flynn dùng hai vệt kích xanh tím chéo thẳng, có tia sét xanh trắng gãy khúc chạy dọc thân kích, từ bên phải sang bên trái, cách nhau 200 ms ở tốc độ thường. Vệt trái rộng hơn và đi kèm số sát thương cá nhân. Nếu Lôi Sấm Thịnh Nộ thực sự đáp hiệu lệnh, hai vệt xuất hiện đồng thời 500 ms sau nhịp trái và dùng số sát thương của nguồn Chúc Phúc. Tốc độ nhanh rút gọn các nhịp. Chế độ giảm chuyển động hiện dấu chạm tĩnh. Hoạt ảnh dùng hai đợt sát thương hiện có, không tạo thêm hit.
