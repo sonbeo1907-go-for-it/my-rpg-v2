@@ -869,7 +869,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
           <p>{battle.northernArtNotice.advice} Chúc Phúc đang hoạt động sẽ chặn chiêu.</p>
         </div>
       </article>}
-      <SummonScenes presentation={battle.presentation} actors={battle.actors} round={battle.round}/>
+      <SummonScenes presentation={battle.presentation} actors={battle.actors} round={battle.round} sessionId={battle.sessionId}/>
       <CombatEffects events={events} content={content} sessionId={battle.sessionId} speed={animationSpeed} onCue={setVisualAction}/>
       <AcademicEffects events={events} sessionId={battle.sessionId} speed={animationSpeed}/>
       <CosmicEffects events={events} sessionId={battle.sessionId} speed={animationSpeed} arena={Boolean(battle.arena)}/>

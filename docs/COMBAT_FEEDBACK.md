@@ -57,6 +57,12 @@ Thuật Sư được ưu tiên VFX đặc trưng cho cơ chế, không chỉ gly
 
 Đây là quy tắc thiết kế nội dung, không phải điều kiện `roleGroup === sorcerer` tự bật overlay. Mỗi nguồn phải có presentation/lifecycle rõ ràng, đúng mục tiêu, cleanup, reduced motion và không can thiệp simulation.
 
+## Sân Khấu Rực Đèn của Robina
+
+Sân khấu PvE dùng nền Nhà hát Thủ đô, rèm nhung, hai đèn đổi màu chậm và hai hàng khán giả ở chân màn hình. Rèm mở rồi đèn sáng, sau đó gậy cổ vũ bắt đầu phát sáng. Khi Robina rời dạng hoặc gục, đèn mờ trước, rồi tới gậy cổ vũ và cuối cùng là rèm cùng sân khấu. Lớp nền không chặn tương tác và tự dọn sau 1,46 giây. Giảm chuyển động hiển thị cảnh tĩnh và gỡ ngay khi dạng kết thúc.
+
+Nền và BGM `robina_song` dùng trình chọn cảnh PvE. Bộ điều khiển nhạc tiếp tục phát BGM trận khi Robina rời dạng. Hoạt ảnh kết màn chạy song song với lượt kế tiếp. Arena dùng nhãn dạng trong ô nhân vật như thường lệ.
+
 ## Điểm mở rộng
 
 `src/ui/combat-timeline.js` là bộ lập lịch thuần; `src/components/combat-effects.tsx` dựng VFX chung; `src/app/combat.css` chứa style. Skill mới dùng bộ mặc định từ target/effects/element; chỉ cần `presentation` riêng khi có hoạt ảnh đặc thù. Mọi sự kiện native mới có thể phát `passive` với sourceId và label, tránh phát theo thay đổi chỉ số suy đoán.

@@ -2894,7 +2894,8 @@ h1[tabindex='-1']:focus { outline: none; }
 .developer-astoria{padding:1rem;border:1px solid #9b75c7;border-radius:6px;background:linear-gradient(135deg,#241b37,#101b26)}
 .developer-astoria h3{color:#dec0ff}.developer-astoria button{display:block;margin:1.2rem 0}.developer-astoria small{color:var(--muted)}
 .summon-backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;background-size:cover;background-position:center;animation:cosmic-arrive .45s ease-out}
-.battle-page[data-combat-mode]{isolation:isolate}.battle-page[data-combat-mode]>.page-header,.battle-page[data-combat-mode]>.battle-layout,.battle-page[data-combat-mode]>.combat-log,.battle-page[data-combat-mode]>section{position:relative;z-index:1}
+.battle-page:is([data-combat-mode],:has(> [data-robina-stage])){isolation:isolate}
+.battle-page:is([data-combat-mode],:has(> [data-robina-stage]))>:is(.page-header,.battle-layout,.combat-log,section){position:relative;z-index:1}
 .battle-page[data-combat-mode] .battlefield{background:rgba(10,12,27,.68);border-color:#705194}.battle-page[data-combat-mode] .combatant{background:rgba(13,14,32,.82)}
 .summon-state{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;margin-bottom:1rem;padding:.8rem 1rem;border:1px solid #9771bd;background:#160e28dc;color:#e3c3ff}.summon-state span{color:#acbde4;font-size:.85em}
 .summon-eye-halo{position:absolute;inset:25% 32% 36%;background:radial-gradient(ellipse,#9493ff20,transparent 65%);animation:cosmic-breathe 3.5s ease-in-out infinite alternate}

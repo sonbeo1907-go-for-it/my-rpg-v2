@@ -253,6 +253,14 @@
     "loop": true
   },
   {
+    "id": "robina_song",
+    "name": "Robina · Sân Khấu Rực Đèn",
+    "tracks": [
+      "/bgm/robina_song.mp3"
+    ],
+    "loop": true
+  },
+  {
     "id": "song_of_the_moon",
     "name": "Luna · Khúc Hát Của Trăng Tự Do",
     "tracks": [

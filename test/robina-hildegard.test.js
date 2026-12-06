@@ -5,6 +5,7 @@ import {createGameSave} from '../src/core/game-save.js';
 import {activeActor,createBattle,executeAction,forecastBattleAction,getActor} from '../src/core/battle.js';
 import {createArenaBattle} from '../src/core/arena.js';
 import {baseStatValue} from '../src/core/combat-math.js';
+import {battlePresentation} from '../src/core/combat-modes.js';
 import {criticalChance,criticalDamageMultiplier} from '../src/core/critical.js';
 import {resolveCombatTargets} from '../src/ui/combat-presentation.js';
 
@@ -99,6 +100,10 @@ test('Robina stage applies both stat curves, pulses at later round starts and en
  hildegard.hp=40;
  cast(b,robina,'robina.stage');
  assert.equal(robina.activeMode,'capital_stage');
+ const stage=battlePresentation(b.actors);
+ assert.equal(stage.background,'/art/robina-stage.svg');
+ assert.equal(stage.music,'robina_song');
+ assert.deepEqual(c.music[stage.music].tracks,['/bgm/robina_song.mp3']);
  assert.equal(hildegard.hp,40);
  assert.equal(baseStatValue(hildegard,'attack'),attack+12);
  assert.equal(baseStatValue(hildegard,'magic'),magic+12);
@@ -109,9 +114,18 @@ test('Robina stage applies both stat curves, pulses at later round starts and en
  assert.equal(statuses(hildegard,'robina_stage_guard')[0]?.expiresAfterRound,b.round);
  while(b.round<=5)advanceRound(b);
  assert.equal(robina.activeMode,undefined);
+ assert.equal(battlePresentation(b.actors),null);
  assert.equal(baseStatValue(hildegard,'attack'),attack);
  assert.equal(criticalChance(hildegard,false,c),0);
  assert.equal(statuses(hildegard,'robina_stage_guard').length,0);
+});
+
+test('Robina uses the local mode display in the Arena',()=>{
+ const {b,robina}=setup({arena:true});
+ cast(b,robina,'robina.stage');
+ assert.equal(robina.activeMode,'capital_stage');
+ assert.equal(robina.combatModes.capital_stage.presentationScope,'none');
+ assert.equal(battlePresentation(b.actors),null);
 });
 
 test('Hildegard shields from ATK and grants an extra turn; boss immunity survives her ATK stun',()=>{

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none">
+  <defs>
+    <radialGradient id="house" cx="50%" cy="66%" r="75%">
+      <stop stop-color="#2b2244"/><stop offset=".57" stop-color="#12142d"/><stop offset="1" stop-color="#070812"/>
+    </radialGradient>
+    <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#342743"/><stop offset=".46" stop-color="#1b1937"/><stop offset="1" stop-color="#111022"/>
+    </linearGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#4e314a"/><stop offset=".3" stop-color="#aa796f"/><stop offset=".5" stop-color="#e0ae8a"/><stop offset=".7" stop-color="#aa796f"/><stop offset="1" stop-color="#4e314a"/>
+    </linearGradient>
+    <linearGradient id="velvet" x2="0" y2="1">
+      <stop stop-color="#140d25"/><stop offset=".66" stop-color="#281536"/><stop offset="1" stop-color="#3c214e"/>
+    </linearGradient>
+    <g id="arch-wing" fill="none">
+      <path d="M-5 653V181Q-5 83 119 74H818" stroke="#0b0a19" stroke-width="49"/>
+      <path d="M15 655V194Q15 105 120 91H818M43 657V197Q43 126 139 111H818" stroke="#8e5f73" stroke-width="2" opacity=".52"/>
+      <path d="M114 645V237Q114 138 229 138H818M128 642V241Q128 153 234 152H818" stroke="#a08294" stroke-width="1.6" opacity=".18"/>
+    </g>
+    <g id="roof-drape">
+      <path d="M-30-7H561C508 19 450 93 341 108 252 120 226 86 176 88 115 91 72 163-12 162Z" fill="url(#velvet)" stroke="#100a1d" stroke-width="3"/>
+      <path d="M-14 122C66 126 101 68 170 68 232 68 251 92 330 86 407 79 460 41 517 7M-12 143C59 147 111 77 172 79 222 77 251 106 334 98 428 89 480 33 541 6" fill="none" stroke="url(#gold)" stroke-width="2" opacity=".52"/>
+      <path d="M-25 92C47 98 85 40 149 41 220 42 226 66 309 60 384 55 443 30 480 3" fill="none" stroke="#6a4176" stroke-width="16" opacity=".36"/>
+    </g>
+  </defs>
+  <path fill="url(#house)" d="M0 0H1600V900H0z"/>
+  <use href="#arch-wing"/><use href="#arch-wing" transform="translate(1600 0) scale(-1 1)"/>
+  <g stroke="#c5a3bd" stroke-opacity=".075" fill="none" stroke-width="1.5">
+    <path d="M235 668V268L800 160l565 108v400M279 668V296l521-98 521 98v372M330 660V332l470-91 470 91v328"/>
+    <path d="M687 236 800 207l113 29-113 29zM744 234l56-14 56 14-56 14z"/>
+  </g>
+  <path d="M0 678Q800 592 1600 678V838Q800 939 0 838Z" fill="url(#floor)"/>
+  <g fill="none" stroke="#b291b9" opacity=".14" stroke-width="1.5">
+    <path d="M0 706Q800 619 1600 706M0 748Q800 655 1600 748M0 798Q800 704 1600 798M286 874 640 643M535 900 720 637M800 900V635m265 265-185-263m434 237-354-231"/>
+  </g>
+  <path d="M0 816Q800 902 1600 816v84H0Z" fill="#111020"/>
+  <path d="M0 817Q800 902 1600 817M0 830Q800 918 1600 830" fill="none" stroke="url(#gold)" stroke-width="2.5" opacity=".68"/>
+  <use href="#roof-drape"/><use href="#roof-drape" transform="translate(1600 0) scale(-1 1)"/>
+  <path d="M428-8h744Q1031 66 800 67 574 67 428-8Z" fill="url(#velvet)"/>
+  <path d="M448 1q151 52 352 51 202 0 352-51" fill="none" stroke="url(#gold)" opacity=".59" stroke-width="2"/>
+  <path d="M780 54 800 42l20 12-20 17z" fill="#9c677a"/>
+</svg>

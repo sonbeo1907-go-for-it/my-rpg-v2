@@ -550,3 +550,19 @@
 
 @font-face{font-family:"Prisma Moon";src:url('/fonts/grenze-gotisch/GrenzeGotisch.ttf') format('truetype');font-weight:100 900;font-style:normal;font-display:swap}
 .vfx-number>.moon-damage-number{font-family:"Prisma Moon",Georgia,serif;font-weight:700;font-size:1.18em;font-variant-numeric:lining-nums;color:#d5edff}
+
+/* Robina's light fades in the backdrop while cards keep the same contrast. */
+.battle-page:is([data-combat-mode="capital_stage"],:not([data-combat-mode]):has(> [data-robina-stage])) .battlefield {
+  background: rgba(12, 12, 26, .61);
+  border-color: #776476;
+}
+.battle-page:is([data-combat-mode="capital_stage"],:not([data-combat-mode]):has(> [data-robina-stage])) .combatant {
+  background: rgba(16, 17, 30, .94);
+}
+
+.summon-state.summon-state-capital_stage {
+  justify-content: flex-start;
+  background: #241b32;
+  border-color: #776476;
+  color: #f1dae7;
+}

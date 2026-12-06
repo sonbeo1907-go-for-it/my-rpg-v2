@@ -6012,7 +6012,9 @@
         "durationRounds": 5,
         "baseStatBonuses": {},
         "exitMpRatio": 0,
-        "presentationScope": "none",
+        "presentationScope": "battle",
+        "background": "/art/robina-stage.svg",
+        "music": "robina_song",
         "allowedAbilities": [
           "$attack",
           "$defend",

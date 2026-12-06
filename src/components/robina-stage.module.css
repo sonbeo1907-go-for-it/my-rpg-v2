@@ -1,0 +1,103 @@
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--stage-opacity, 1);
+  transition: opacity 280ms ease-out;
+}
+
+.art {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: max(100%, 69vh);
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+.house, .audience, .curtains, .lightLevel, .stickGlow {
+  opacity: 1;
+}
+
+.curtainPanel {
+  transform-box: view-box;
+  animation: drawCurtain 960ms cubic-bezier(.64, .03, .23, 1) both;
+}
+
+@keyframes drawCurtain {
+  from { transform: translateX(0) scaleX(1); }
+  to { transform: translateX(-37%) scaleX(.99); }
+}
+
+.lightLevel {
+  transition: opacity 610ms ease 980ms;
+}
+
+.stickGlow {
+  transition: opacity 520ms ease 1260ms;
+}
+
+@starting-style {
+  .stage, .lightLevel, .stickGlow { opacity: 0; }
+}
+
+.blueLight {
+  --gel-a: -16deg;
+  --gel-b: 20deg;
+  --gel-c: 63deg;
+}
+
+.roseLight {
+  --gel-a: 64deg;
+  --gel-b: 117deg;
+  --gel-c: 13deg;
+}
+
+.blueLight, .roseLight {
+  animation: gelCycle 20s ease-in-out infinite;
+}
+
+@keyframes gelCycle {
+  0%, 18%, 100% { filter: hue-rotate(var(--gel-a)); }
+  35%, 52% { filter: hue-rotate(var(--gel-b)); }
+  69%, 84% { filter: hue-rotate(var(--gel-c)); }
+}
+
+.fanArm {
+  transform-origin: 0 0;
+  animation: sway var(--sway-duration) ease-in-out var(--sway-delay) infinite alternate;
+}
+
+@keyframes sway {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(16deg); }
+}
+
+.stage[data-robina-stage="leaving"] .lightLevel {
+  opacity: 0;
+  transition: opacity 540ms ease-out;
+}
+
+.stage[data-robina-stage="leaving"] .stickGlow {
+  opacity: 0;
+  transition: opacity 510ms ease 220ms;
+}
+
+.stage[data-robina-stage="leaving"] .house,
+.stage[data-robina-stage="leaving"] .audience,
+.stage[data-robina-stage="leaving"] .curtains {
+  opacity: 0;
+  transition: opacity 510ms ease 870ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage, .stage *, .stage[data-robina-stage="leaving"] * {
+    animation: none;
+    transition: none;
+  }
+  .curtainPanel { transform: translateX(-37%) scaleX(.99); }
+  .blueLight, .roseLight { filter: hue-rotate(var(--gel-a)); }
+  .stage[data-robina-stage="leaving"] { display: none; }
+}
