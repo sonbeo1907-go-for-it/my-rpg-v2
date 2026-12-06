@@ -15738,5 +15738,88 @@
       "paid_mp_threshold"
     ],
     "rankable": true
+  },
+  {
+    "id": "ruby.inscription",
+    "name": "Khắc Văn Hộ Bích",
+    "description": "Dựng khiên theo RES của Ruby và tăng MP tối đa cho cả đội.",
+    "target": "all_allies",
+    "cost": {
+      "mp": 15
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "shield",
+        "scalingStat": "resistance",
+        "multiplier": 1.6
+      },
+      {
+        "type": "status",
+        "status": "ruby_mp_script",
+        "duration": 3
+      }
+    ],
+    "skillLineId": "ruby.inscription",
+    "growthProfile": "shield",
+    "growthGroups": [
+      "shield",
+      "stat_buff"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "ruby.silence",
+    "name": "Câu Chú Ghìm Lực",
+    "description": "Đánh phép Thường toàn địch và giảm ATK/MAG của những mục tiêu trúng đòn.",
+    "target": "all_enemies",
+    "cost": {
+      "mp": 15
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "plain",
+        "scalingStat": "magic",
+        "multiplier": 1
+      },
+      {
+        "type": "status",
+        "status": "ruby_silence",
+        "duration": 3,
+        "requiresDamageHit": true
+      }
+    ],
+    "skillLineId": "ruby.silence",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "ruby.lexicon",
+    "name": "Mở Niêm Cổ Thư",
+    "description": "Mở cổ thư, tăng RES của Ruby và gia cố khiên toàn đội. Từ đầu vòng kế, Liên kích Khắc Văn Hộ Bích.",
+    "target": "self",
+    "cost": {
+      "mp": 40
+    },
+    "cooldown": 4,
+    "effects": [
+      {
+        "type": "enter_mode",
+        "mode": "ancient_lexicon"
+      }
+    ],
+    "skillLineId": "ruby.lexicon",
+    "growthProfile": "stat_buff",
+    "growthGroups": [
+      "stat_buff"
+    ],
+    "growthAdapter": "mode_stat_buff",
+    "rankable": true
   }
 ]

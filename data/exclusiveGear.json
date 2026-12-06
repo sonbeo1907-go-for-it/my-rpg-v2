@@ -1064,16 +1064,44 @@
       "blueprint": true
     },
     "passive": {
-      "type": "resource_skill_penetration",
-      "abilityIds": [
-        "valery.tempest"
-      ],
-      "resourceId": "wind_focus",
-      "damageType": "magical",
-      "ratio": 0.05,
-      "description": "Xuyên Vân Nhất Tiễn xuyên thêm 5% RES với mỗi Điểm Ngắm Gió thực tiêu.",
+      "type": "bundle",
       "name": "Hắc Phong Xuyên Vân",
-      "rules": []
+      "description": "Tĩnh Tâm Chờ Gió tạo 2 Điểm Ngắm Gió. Nỏ Gió Truy Dấu tạo thêm 1 điểm trong dạng. Xuyên Vân Nhất Tiễn xuyên 5% RES mỗi điểm đã tiêu.",
+      "effects": [
+        {
+          "type": "resource_skill_penetration",
+          "abilityIds": [
+            "valery.tempest"
+          ],
+          "resourceId": "wind_focus",
+          "damageType": "magical",
+          "ratio": 0.05,
+          "description": "Xuyên Vân Nhất Tiễn xuyên thêm 5% RES với mỗi Điểm Ngắm Gió thực tiêu.",
+          "name": "Hắc Phong Xuyên Vân",
+          "rules": []
+        },
+        {
+          "type": "native_passive_override",
+          "name": "Nội Tại Nâng Cao",
+          "description": "Trong Thế Ngắm Hắc Phong, mỗi hành động hợp lệ tạo 2 Điểm Ngắm Gió.",
+          "passiveType": "mode_support_charge",
+          "changes": {
+            "amount": 2,
+            "description": "Trong Thế Ngắm Hắc Phong, mỗi hành động hợp lệ tạo 2 Điểm Ngắm Gió."
+          }
+        },
+        {
+          "type": "mode_skill_resource",
+          "name": "Nỏ Đón Luồng Gió",
+          "description": "Nỏ Gió Truy Dấu tạo 1 Điểm Ngắm Gió khi đang trong dạng.",
+          "abilityIds": [
+            "valery.shot"
+          ],
+          "modeId": "wind_aim",
+          "resourceId": "wind_focus",
+          "amount": 1
+        }
+      ]
     }
   },
   {
@@ -1963,6 +1991,460 @@
           "description": "Huyết Thệ Cuồng Đao cấp Lượt Thêm cho Karin.",
           "abilityIds": [
             "karin.blood_oath"
+          ],
+          "effects": [
+            {
+              "type": "grant_extra_turn",
+              "to": "self"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "aldric.endless_reservoir",
+    "characterId": "aldric",
+    "name": "Bình Ma Lực Không Đáy",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Bình Ma Lực Không Đáy",
+      "description": "MP tối đa +50%. Khi MP xuống dưới 30%, hồi đầy MP. Hồi chiêu 5 vòng.",
+      "effects": [
+        {
+          "type": "stat_boost",
+          "name": "Sức Chứa Đại Hải",
+          "description": "MP tối đa +50%.",
+          "modifiers": {
+            "maxMp": 0.5
+          }
+        },
+        {
+          "type": "low_mp_refill",
+          "name": "Đại Hải Dâng Trào",
+          "description": "Khi MP xuống dưới 30%, hồi đầy MP. Hồi chiêu 5 vòng.",
+          "threshold": 0.3,
+          "cooldownRounds": 5
+        }
+      ]
+    }
+  },
+  {
+    "id": "noctis.final_edict",
+    "characterId": "noctis",
+    "name": "Huy Hiệu Không Nhân Chứng",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "full_spend_critical",
+      "name": "Huy Hiệu Không Nhân Chứng",
+      "description": "Mật Lệnh — Không Nhân Chứng tiêu 6 Bằng Chứng luôn Bạo Kích và được thêm 30% sát thương Bạo Kích.",
+      "abilityIds": [
+        "noctis.sentence"
+      ],
+      "teamResourceId": "evidence",
+      "minimum": 6,
+      "damageBonus": 0.3
+    }
+  },
+  {
+    "id": "finmel.twin_frost",
+    "characterId": "finmel",
+    "name": "Tinh Thạch Hàn Triều",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Tinh Thạch Hàn Triều",
+      "description": "Sát thương Thủy của đồng đội khác cũng tạo Hàn Tinh. Mỗi Hàn Tinh thực nhận cho +5 MAG căn bản trong 3 lượt chính, tối đa 3 tầng.",
+      "effects": [
+        {
+          "type": "native_passive_override",
+          "name": "Nội Tại Nâng Cao",
+          "description": "Sát thương trực tiếp của đồng đội khác thuộc mọi hệ đều tạo 1 Hàn Tinh, tối đa 1 tầng mỗi hành động.",
+          "passiveType": "element_ally_charge",
+          "changes": {
+            "elementMatch": "any",
+            "description": "Sát thương trực tiếp của đồng đội khác thuộc mọi hệ đều tạo 1 Hàn Tinh, tối đa 1 tầng mỗi hành động."
+          }
+        },
+        {
+          "type": "resource_stat_status",
+          "name": "Hàn Tinh Tích Tụ",
+          "description": "Nhận Hàn Tinh cho +5 MAG căn bản trong 3 lượt chính mỗi tầng, tối đa 3.",
+          "resourceId": "frost_crystal",
+          "statusId": "finmel_signature_frost",
+          "duration": 3,
+          "baseStatPerStack": {
+            "magic": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "albeldo.windward_aegis",
+    "characterId": "albeldo",
+    "name": "Huy Hiệu Song Phòng",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "native_passive_override",
+      "name": "Huy Hiệu Song Phòng",
+      "description": "Gió Lặng Sau Hàng Khiên giảm cả sát thương vật lí và phép cho toàn đội, cùng mức tính theo SPD căn bản.",
+      "passiveType": "base_speed_physical_guard",
+      "changes": {
+        "protectsMagic": true,
+        "description": "Giảm sát thương vật lí và phép cho toàn đội theo SPD căn bản của Albedo, tối đa 30% tại 90 SPD căn bản."
+      }
+    }
+  },
+  {
+    "id": "henrris.windbarb",
+    "characterId": "henrris",
+    "name": "Mũi Gió Khoan Giáp",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "after_skill_status",
+      "name": "Mũi Gió Khoan Giáp",
+      "description": "Mũi Tên Xé Giáp tăng 30% ATK cho Henrris trong 4 lượt chính.",
+      "abilityIds": [
+        "henrris.rend"
+      ],
+      "statusId": "henrris_signature_draw",
+      "duration": 4
+    }
+  },
+  {
+    "id": "lumine.armed_charter",
+    "characterId": "lumine",
+    "name": "Ấn Lệnh Hội Trưởng",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Ấn Lệnh Hội Trưởng",
+      "description": "Điều Lệ: Võ Trang cấp Lượt Thêm cho Lumine. Giảm 1 vòng hồi chiêu của Phán Quyết Thủy Ngân.",
+      "effects": [
+        {
+          "type": "skill_extra_effects",
+          "name": "Tiếp Nhịp",
+          "description": "Bản thân nhận Lượt Thêm.",
+          "abilityIds": [
+            "lumine.armament"
+          ],
+          "effects": [
+            {
+              "type": "grant_extra_turn",
+              "to": "self"
+            }
+          ]
+        },
+        {
+          "type": "skill_cooldown_reduction",
+          "name": "Rút Ngắn Hồi Chiêu",
+          "description": "Giảm 1 vòng hồi chiêu.",
+          "abilityIds": [
+            "lumine.verdict"
+          ],
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "joshua.crimson_reserve",
+    "characterId": "joshua",
+    "name": "Ly Rượu Dự Phòng",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "mode_guaranteed_critical",
+      "name": "Ly Rượu Dự Phòng",
+      "description": "Trong Kế Hoạch B, mọi đòn đủ điều kiện Bạo Kích của Joshua luôn Bạo Kích.",
+      "modeId": "plan_b"
+    }
+  },
+  {
+    "id": "arden.field_mortar",
+    "characterId": "arden",
+    "name": "Cối Thuốc Hai Ngăn",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "skill_heal_regen",
+      "name": "Cối Thuốc Hai Ngăn",
+      "description": "Hồi HP từ kỹ năng đạt 150% lượng gốc. Mỗi lần Hồi phục theo lượt do Arden cấp còn hồi 15% MP tối đa cho người nhận.",
+      "healMultiplier": 1.5,
+      "mpRatio": 0.15
+    }
+  },
+  {
+    "id": "mori.storm_scabbard",
+    "characterId": "mori",
+    "name": "Vỏ Kiếm Tay Sấm",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Vỏ Kiếm Tay Sấm",
+      "description": "Lôi Kiếm Vô Câu và Vạn Lý Lôi Vũ giảm 1 vòng hồi chiêu và tiêu nửa MP.",
+      "effects": [
+        {
+          "type": "skill_cooldown_reduction",
+          "name": "Rút Ngắn Hồi Chiêu",
+          "description": "Giảm 1 vòng hồi chiêu.",
+          "abilityIds": [
+            "mori.unbound",
+            "mori.storm"
+          ],
+          "amount": 1
+        },
+        {
+          "type": "skill_mp_multiplier",
+          "name": "Nhẹ Tay Rút Kiếm",
+          "description": "Lôi Kiếm Vô Câu và Vạn Lý Lôi Vũ tiêu nửa MP.",
+          "abilityIds": [
+            "mori.unbound",
+            "mori.storm"
+          ],
+          "mpMultiplier": 0.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "viktor.loaded_sight",
+    "characterId": "viktor",
+    "name": "Ống Ngắm Sáu Rãnh",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "spent_resource_critical",
+      "name": "Ống Ngắm Sáu Rãnh",
+      "description": "Mỗi viên Thuốc Súng Viktor tiêu cho kỹ năng tăng 15% tỷ lệ Bạo Kích của kỹ năng đó.",
+      "teamResourceId": "gunpowder",
+      "ratio": 0.15
+    }
+  },
+  {
+    "id": "isabelle.black_rose_cartridge",
+    "characterId": "isabelle",
+    "name": "Hộp Đạn Hoa Hồng Đen",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Hộp Đạn Hoa Hồng Đen",
+      "description": "Liên kích mạnh tương đương Rank 5 · Thông Thạo 3. Khi một thành viên dùng Thuốc Súng, chiêu của người đó được +5% tỷ lệ Bạo Kích mỗi viên đã tiêu.",
+      "effects": [
+        {
+          "type": "skill_scaling_override",
+          "name": "Đòn Thế Thuần Thục",
+          "description": "Hệ số tương đương Rank 5 · Thông Thạo 3. Đấu Trường áp dụng Rank 5.",
+          "abilityIds": [
+            "isabelle.salute"
+          ],
+          "equivalentRank": 8
+        },
+        {
+          "type": "team_spent_resource_critical",
+          "name": "Đạn Chì Có Dấu",
+          "description": "Chiêu của thành viên tiêu Thuốc Súng được +5% tỷ lệ Bạo Kích mỗi viên đã tiêu.",
+          "teamResourceId": "gunpowder",
+          "ratio": 0.05
+        }
+      ]
+    }
+  },
+  {
+    "id": "cerise.recon_pin",
+    "characterId": "cerise",
+    "name": "Ghim Áo Tiền Trạm",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Ghim Áo Tiền Trạm",
+      "description": "Thoáng Ảnh Phản Kích mạnh tương đương Rank 5 · Thông Thạo 3 và kích một lần mỗi vòng. Viễn Trinh Xuất Kích giảm 1 vòng hồi chiêu.",
+      "effects": [
+        {
+          "type": "native_passive_override",
+          "name": "Nội Tại Nâng Cao",
+          "description": "Mỗi vòng một lần: tự giải hiệu ứng bất lợi và phản đòn khi địch dùng kỹ năng hỗ trợ.",
+          "passiveType": "enemy_support_counter",
+          "changes": {
+            "cooldownRounds": 1,
+            "description": "Mỗi vòng một lần: tự giải hiệu ứng bất lợi và phản đòn khi địch dùng kỹ năng hỗ trợ."
+          }
+        },
+        {
+          "type": "skill_scaling_override",
+          "name": "Đòn Thế Thuần Thục",
+          "description": "Hệ số tương đương Rank 5 · Thông Thạo 3. Đấu Trường áp dụng Rank 5.",
+          "abilityIds": [
+            "cerise.riposte"
+          ],
+          "equivalentRank": 8
+        },
+        {
+          "type": "skill_cooldown_reduction",
+          "name": "Rút Ngắn Hồi Chiêu",
+          "description": "Giảm 1 vòng hồi chiêu.",
+          "abilityIds": [
+            "cerise.formation"
+          ],
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "flammelapis.tidal_siege",
+    "characterId": "flammelapis",
+    "name": "Ấn Triều Phá Thành",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "shield_hit_repeat",
+      "name": "Ấn Triều Phá Thành",
+      "description": "Triều Kiếm Bạo Phá gây thêm 70% sát thương lên địch có khiên. Khi trúng khiên, Liên kích lại chiêu với +70% sát thương.",
+      "abilityIds": [
+        "flammelapis.tidebreak"
+      ],
+      "ratio": 0.7
+    }
+  },
+  {
+    "id": "ember.fireproof_notebook",
+    "characterId": "ember",
+    "name": "Sổ Tay Chống Cháy",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Sổ Tay Chống Cháy",
+      "description": "Khoan Đã, Chỗ Đó Dễ Cháy! giảm 2 vòng hồi chiêu. Buff Lần Này Chắc Chắn Thành Công! kéo dài thêm 1 lượt.",
+      "effects": [
+        {
+          "type": "skill_cooldown_reduction",
+          "name": "Rút Ngắn Hồi Chiêu",
+          "description": "Giảm 2 vòng hồi chiêu.",
+          "abilityIds": [
+            "ember.mark"
+          ],
+          "amount": 2
+        },
+        {
+          "type": "skill_status_duration",
+          "name": "Duy Trì Hiệu Lực",
+          "description": "Kéo dài buff thêm 1 lượt.",
+          "abilityIds": [
+            "ember.cheer"
+          ],
+          "statusId": "ember_fervor",
+          "extraDuration": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "myonne.merchant_seal",
+    "characterId": "myonne",
+    "name": "Ấn Khách Quen",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "weakness_team_mp",
+      "name": "Ấn Khách Quen",
+      "description": "Khách Quen Được Hoàn Phí hồi 12% MP tối đa cho toàn đội, mỗi vòng một lần.",
+      "ratio": 0.12
+    }
+  },
+  {
+    "id": "verena.pledged_ring",
+    "characterId": "verena",
+    "name": "Nhẫn Gửi Ngày Mai",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Nhẫn Gửi Ngày Mai",
+      "description": "Khi có Thế Chấp, +35% sát thương và +20% tỷ lệ Bạo Kích. Ngọn Lửa Vì Ngày Mai cấp Lượt Thêm cho Verena.",
+      "effects": [
+        {
+          "type": "native_passive_override",
+          "name": "Nội Tại Nâng Cao",
+          "description": "Khi có Thế Chấp, gây thêm 35% sát thương và chỉ nhận hồi HP từ bản thân.",
+          "passiveType": "life_mortgage_pact",
+          "changes": {
+            "damageBonus": 0.35,
+            "description": "Khi có Thế Chấp, gây thêm 35% sát thương và chỉ nhận hồi HP từ bản thân."
+          }
+        },
+        {
+          "type": "mortgage_critical",
+          "name": "Lửa Từ Lời Hứa",
+          "description": "+20% tỷ lệ Bạo Kích khi có Thế Chấp trước khi trả chi phí.",
+          "ratio": 0.2
+        },
+        {
+          "type": "skill_extra_effects",
+          "name": "Tiếp Nhịp",
+          "description": "Bản thân nhận Lượt Thêm.",
+          "abilityIds": [
+            "verena.tomorrow"
           ],
           "effects": [
             {

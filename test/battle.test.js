@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/load-content.mjs';
 import { createCampaign, completeStoryEvent } from '../src/core/progression.js';
 import { createBattle, getActor, activeActor, executeAction, executeEnemyTurn, abilityAvailability, targetsFor } from '../src/core/battle.js';
+import { battleMaxMp } from '../src/core/stat-values.js';
 import { seededRandom } from '../src/core/random.js';
 import { eligibleSecondaryAlly } from '../src/core/witch-cycle.js';
 
@@ -171,7 +172,7 @@ test('every character can complete a deterministic headless battle without inval
       executeAction(battle, { actorId: actor.id, abilityId, targetId: target?.id, allyTargetId: allyTarget?.id, ...(skill?.effects.some(effect=>effect.type==='edit_formula') ? {formulaEdit:defaultFormulaEdit(actor.formulaField)} : {}) });
       for (const member of battle.actors) {
         assert.ok(Number.isFinite(member.hp) && member.hp >= 0 && member.hp <= member.stats.maxHp, `${id}: HP`);
-        assert.ok(Number.isFinite(member.mp) && member.mp >= 0 && member.mp <= member.stats.maxMp, `${id}: MP`);
+        assert.ok(Number.isFinite(member.mp) && member.mp >= 0 && member.mp <= battleMaxMp(content, member), `${id}: MP`);
         for (const [key, value] of Object.entries(member.resourceValues)) assert.ok(value >= 0 && value <= member.resources[key].max, `${id}: resource`);
       }
     }

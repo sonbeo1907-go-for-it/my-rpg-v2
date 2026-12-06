@@ -28,14 +28,15 @@ export function northernMoonResistance(target, effect) {
   return target.northMechanic === 'geogre' && damageElements(effect).includes('moon') ? .8 : 1;
 }
 
-export function northernShieldSplit(source, shield, amount) {
-  if (source.northMechanic !== 'runaway_crane') {
+export function northernShieldSplit(source, shield, amount, shieldMultiplier = 1) {
+  const crane=source.northMechanic==='runaway_crane';
+  if (!crane&&shieldMultiplier===1) {
     const absorbed = Math.min(shield, amount);
     return { absorbed, hpDamage: amount - absorbed };
   }
-  // Convert only the raw power spent breaking the shield back from the shield scale.
-  const shieldRatio = .6;
-  const hpRatio = 1.5;
+  // Only the power used up by the shield is affected by its damage multiplier.
+  const shieldRatio = (crane ? .6 : 1)*shieldMultiplier;
+  const hpRatio = crane ? 1.5 : 1;
   const absorbed = Math.min(shield, Math.floor(amount * shieldRatio));
   const rawSpill = shield > absorbed ? 0 : Math.max(0, amount - absorbed / shieldRatio);
   return { absorbed, hpDamage: Math.floor(rawSpill * hpRatio + 1e-9) };

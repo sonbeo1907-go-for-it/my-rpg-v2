@@ -2,8 +2,10 @@ import {baseStatValue} from './combat-math.js';
 import {battleStat} from './stat-values.js';
 import {isAlive} from './actor-life.js';
 
-export function teamPhysicalGuard(battle,team){
- return Math.max(0,...battle.actors.filter(a=>a.team===team&&isAlive(a)&&a.passive?.type==='base_speed_physical_guard').map(a=>Math.min(a.passive.cap,Math.max(0,baseStatValue(a,'speed'))/a.passive.atSpeed*a.passive.cap)));
+export function teamPhysicalGuard(battle,team,damageType='physical'){
+ return Math.max(0,...battle.actors.filter(a=>a.team===team&&isAlive(a)&&a.passive?.type==='base_speed_physical_guard'
+  &&(damageType==='physical'||damageType==='magical'&&a.passive.protectsMagic))
+  .map(a=>Math.min(a.passive.cap,Math.max(0,baseStatValue(a,'speed'))/a.passive.atSpeed*a.passive.cap)));
 }
 export function alteredDefenseBonus(content,attacker,target){
  const p=attacker.passive;if(p?.type!=='altered_defense_damage')return 0;

@@ -92,6 +92,7 @@
 - [Gear Siêu Cấp, tái rèn dòng phụ và thưởng Quest](T4_FORGE.md)
 - [Truy Nã và Gear IV hiệu ứng](BOUNTY_GEAR.md)
 - [Trấn Phái và Bản Thiết Kế](BLUEPRINT_EXCLUSIVES.md)
+- [Thông Thạo đến Verena và đợt Trấn Phái mới](VERENA_MASTERY_AND_SIGNATURES.md)
 - [Icon trang bị và giao diện Trấn Phái](EQUIPMENT_UI.md)
 - [Tự động chiến đấu và farm lặp lại](AUTO_FARM.md)
 
@@ -104,6 +105,8 @@
 - [Rà UI với taste-skill](ARENA_UI_REVIEW.md)
 
 ## Nhân vật / boss / truyện (snapshot chuyên đề)
+
+- [Ruby — Người Giải Cổ Ngữ](RUBY.md)
 
 - [Phe phái, slug và nhãn hiển thị — 04/11/2026](AFFILIATIONS.md)
 - [Mori / Sandra / Tywin — cấu hình playtest](MORI_SANDRA_TYWIN.md)

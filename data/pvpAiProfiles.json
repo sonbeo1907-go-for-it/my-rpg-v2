@@ -1961,5 +1961,21 @@
       "hildegard.gale": 14,
       "hildegard.breakthrough": 20
     }
+  },
+  {
+    "id": "ruby",
+    "role": "defensive_support",
+    "healBelow": 0.5,
+    "reserveMpRatio": 0.15,
+    "setupAbilities": [
+      "ruby.inscription",
+      "ruby.lexicon"
+    ],
+    "burstAbilities": [],
+    "skillBias": {
+      "ruby.inscription": 14,
+      "ruby.silence": 9,
+      "ruby.lexicon": 24
+    }
   }
 ]

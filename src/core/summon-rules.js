@@ -22,11 +22,13 @@ export function validateSummonDefinition(actor,content,fail) {
    const aura=mode.teamCriticalSupport;
    if(!aura||life!=='rounds'||aura.atStat!==150||aura.baseBonuses?.attack!==12||aura.baseBonuses?.magic!==12||Object.keys(aura.baseBonuses).length!==2)fail(id+': invalid mode critical aura');
   }
+  if(mode.teamShieldDamageReduction!==undefined&&(!Number.isFinite(mode.teamShieldDamageReduction)||mode.teamShieldDamageReduction<=0||mode.teamShieldDamageReduction>=1))fail(id+': invalid shield protection');
   if(mode.roundStartAbility!==undefined){
    const pulse=content.abilities[mode.roundStartAbility];
    const attack=pulse?.target==='all_enemies'&&pulse.effects.every(e=>['damage','command_moonlight'].includes(e.type));
-   const support=pulse?.target==='all_allies'&&pulse.effects.every(e=>e.type==='heal'||e.type==='status'&&content.statuses[e.status]?.kind==='buff');
-   if(!['rounds','turns'].includes(life)||pulse?.activation!=='passive'||(!attack&&!support))fail(id+': invalid mode pulse');
+   const support=pulse?.target==='all_allies'&&pulse.effects.every(e=>['heal','shield'].includes(e.type)||e.type==='status'&&content.statuses[e.status]?.kind==='buff');
+   const ownSupport=support&&pulse.activation!=='passive'&&own(pulse.id)&&mode.allowedAbilities?.includes(pulse.id);
+   if(!['rounds','turns'].includes(life)||!(pulse?.activation==='passive'&&(attack||support)||ownSupport))fail(id+': invalid mode pulse');
   }
   if(mode.statModifiers!==undefined&&(!mode.statModifiers||typeof mode.statModifiers!=='object'||Array.isArray(mode.statModifiers)||Object.entries(mode.statModifiers).some(([key,n])=>!['attack','magic','defense','resistance','speed'].includes(key)||!Number.isFinite(n)||Math.abs(n)>1)))fail(id+': invalid mode stat modifiers');
   if(mode.mpCostReduction!==undefined&&(!Number.isFinite(mode.mpCostReduction)||mode.mpCostReduction<=0||mode.mpCostReduction>=1||!Array.isArray(mode.discountAbilityIds)||!mode.discountAbilityIds.length||mode.discountAbilityIds.some(key=>!mode.allowedAbilities.includes(key)||!content.abilities[key]?.effects.some(e=>e.type==='damage'))))fail(id+': invalid mode MP discount');

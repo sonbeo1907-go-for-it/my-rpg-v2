@@ -4,6 +4,8 @@ import {activeStatuses} from './status-state.js';
 import {damageFlags} from './damage-kind.js';
 import {damageElements} from './elements.js';
 import {guardianRecipes} from './guardian-gear.js';
+import {isAlive} from './actor-life.js';
+import {lifeDebt} from './life-debt.js';
 
 export const CRITICAL_MULTIPLIER=1.5;
 export const WEAKNESS_CRITICAL_CHANCE=.15;
@@ -19,8 +21,9 @@ function missingHpCriticalBonus(actor,key){
 const criticalAtStat=(actor,stat,atStat)=>Math.min(1,Math.max(0,baseStatValue(actor,stat))/atStat);
 const bestStatCritical=(actor,atStat)=>Math.max(criticalAtStat(actor,'attack',atStat),criticalAtStat(actor,'magic',atStat));
 
-export function criticalDamageMultiplier(actor,content,effect){
+export function criticalDamageMultiplier(actor,content,effect,extraBonus=0){
  const bonuses=specialPassives(actor,'critical_damage_bonus').map(p=>p.ratio);
+ bonuses.push(extraBonus);
  bonuses.push(actor?.teamCriticalDamageBonus??0,missingHpCriticalBonus(actor,'damageRatio'),actor?.passive?.type==='critical_breaker'?actor.passive.damageBonus:0);
  if(effect){
   const elements=damageElements(effect);
@@ -33,7 +36,7 @@ export function criticalDamageMultiplier(actor,content,effect){
  }
  return Math.max(1,stackCriticalDamageBonuses(bonuses)-(actor.trialSupport?.critDamage??0));
 }
-export function criticalChance(actor,weakness=false,content) {
+export function criticalChance(actor,weakness=false,content,actionBonus=0) {
  const stage=actor?.teamCriticalStage;
  let gearChance=stage?bestStatCritical(actor,stage.atStat):0;
  for(const recipe of actor?.gearEffects??[]){const e=recipe.effect;if(!['critical_chance','normal_damage_chance'].includes(e.type))continue; // Legacy encounter snapshots.
@@ -49,16 +52,37 @@ export function criticalChance(actor,weakness=false,content) {
   statusChance+=(status.appliedModifiers?.criticalChanceBonus??definition.modifiers?.criticalChanceBonus??0)*(definition.modifiersPerStack?status.stacks??1:1);
  }
  const gearPenalty=[...guardianRecipes(actor,'crit_tradeoff')].reduce((sum,recipe)=>sum+recipe.effect.critPenalty,0);
- return Math.max(0,Math.min(1,gearChance+exclusiveChance+statusChance+(weakness?WEAKNESS_CRITICAL_CHANCE:0)-gearPenalty)-(actor.trialSupport?.critChance??0));
+ return Math.max(0,Math.min(1,gearChance+exclusiveChance+statusChance+actionBonus+(weakness?WEAKNESS_CRITICAL_CHANCE:0)-gearPenalty)-(actor.trialSupport?.critChance??0));
+}
+
+function exclusiveCriticalBonuses(battle,actor,context){
+ const spent=context.teamResourceSpent??{};
+ const fullSpend=specialPassives(actor,'full_spend_critical').find(p=>p.abilityIds.includes(context.skillId)&&(spent[p.teamResourceId]??0)>=p.minimum);
+ const mode=specialPassives(actor,'mode_guaranteed_critical').some(p=>p.modeId===actor.activeMode);
+ let chance=0;
+ if((context.mortgageDamageBonus??lifeDebt(actor))>0)
+  for(const p of specialPassives(actor,'mortgage_critical'))chance+=p.ratio;
+ for(const p of specialPassives(actor,'spent_resource_critical'))chance+=p.ratio*(spent[p.teamResourceId]??0);
+ if(Object.values(spent).some(n=>n>0)){
+  const boosts=new Map();
+  for(const ally of battle.actors??[]){
+   if(ally.team!==actor.team||!isAlive(ally))continue;
+   for(const p of specialPassives(ally,'team_spent_resource_critical'))
+    boosts.set(p.teamResourceId,Math.max(boosts.get(p.teamResourceId)??0,p.ratio));
+  }
+  for(const [key,ratio] of boosts)chance+=ratio*(spent[key]??0);
+ }
+ return {chance,guaranteed:mode||Boolean(fullSpend),damageBonus:fullSpend?.damageBonus??0};
 }
 
 // Share the roll, not the result: weakness can differ across targets/hits.
 // Reactions own a fresh action context. Moon damage never rolls or benefits.
 export function resolveCritical(battle,actor,effect,context,weakness=false,suppressed=false,guaranteed=false) {
  if(!actor||suppressed||!damageFlags(effect).normalDamage)return {critical:false,multiplier:1};
- const chance=guaranteed?1:criticalChance(actor,weakness,battle.content);
+ const exclusive=exclusiveCriticalBonuses(battle,actor,context);
+ const chance=guaranteed||exclusive.guaranteed?1:criticalChance(actor,weakness,battle.content,exclusive.chance);
  if(chance===0)return {critical:false,multiplier:1};
- if(chance===1)return {critical:true,multiplier:criticalDamageMultiplier(actor,battle.content,effect)};
+ if(chance===1)return {critical:true,multiplier:criticalDamageMultiplier(actor,battle.content,effect,exclusive.damageBonus)};
  const rolls=context.criticalRolls??=new Map();
  if(!rolls.has(actor.id)){
   const roll=battle.random();
@@ -66,7 +90,7 @@ export function resolveCritical(battle,actor,effect,context,weakness=false,suppr
   rolls.set(actor.id,roll);
  }
  const critical=rolls.get(actor.id)<chance;
- return {critical,multiplier:critical?criticalDamageMultiplier(actor,battle.content,effect):1};
+ return {critical,multiplier:critical?criticalDamageMultiplier(actor,battle.content,effect,exclusive.damageBonus):1};
 }
 
 export function criticalMultiplier(battle,actor,effect,context,weakness=false) {return resolveCritical(battle,actor,effect,context,weakness).multiplier;}

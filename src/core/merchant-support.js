@@ -13,7 +13,7 @@ export function supportTurnStart(battle,owner,io){
 export function drainHitMp(battle,source,target,effect,context,io){
  if(!effect.mpDrainRatio||!isAlive(source)||source.team===target.team)return;
  const seen=context.mpDrainedTargets??=new Set();if(seen.has(target.id))return;seen.add(target.id);
- const amount=Math.min(target.mp,Math.ceil(io.maxMp(battle.content,target)*effect.mpDrainRatio));if(amount<=0)return;target.mp-=amount;
+ const amount=Math.min(target.mp,Math.ceil(io.maxMp(battle.content,target)*effect.mpDrainRatio));if(amount<=0)return;io.restore(battle,target,'mp',-amount,source.id);
  io.emit(battle,{type:'mp_drain',sourceId:source.id,targetId:target.id,amount});io.write(battle,source.name+' hút '+amount+' MP từ '+target.name+'.');io.restore(battle,source,'mp',amount,source.id);
 }
 export function validateMerchantSupport(content){

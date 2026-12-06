@@ -130,7 +130,7 @@ export function trialRoundEnd(battle,io){
   const interval=trialRule(battle,'timeInterval',4);
   if(battle.round%interval===0){state.reverseRound=battle.round+1;announceTrialMechanic(battle,io,'warning','Nghịch Thời sắp bắt đầu','Vòng '+state.reverseRound+' xếp lượt từ SPD thấp đến cao.');}
   const echo=trialRule(battle,'timeEcho',0);if(echo)io.pulse(battle,boss,{type:'damage',damageType:'magical',element:'dark',multiplier:echo});
-  const drain=trialRule(battle,'timeDrain',0);if(drain)for(const ally of battle.actors.filter(a=>a.team==='party'&&isAlive(a))){const lost=Math.min(ally.mp,Math.ceil(io.maxMp(battle.content,ally)*drain));ally.mp-=lost;if(lost)io.write(battle,ally.name+' mất '+lost+' MP bởi Nợ Thời Gian.');}
+  const drain=trialRule(battle,'timeDrain',0);if(drain)for(const ally of battle.actors.filter(a=>a.team==='party'&&isAlive(a))){const lost=Math.min(ally.mp,Math.ceil(io.maxMp(battle.content,ally)*drain));if(lost)io.restore(battle,ally,'mp',-lost);if(lost)io.write(battle,ally.name+' mất '+lost+' MP bởi Nợ Thời Gian.');}
  }
 }
 export function trialMechanicText(battle){

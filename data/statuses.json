@@ -2490,5 +2490,40 @@
       "magic": 0.5,
       "maxMp": 0.3
     }
+  },
+  {
+    "id": "ruby_mp_script",
+    "name": "Văn Mạch Dồi Dào",
+    "kind": "buff",
+    "modifiers": {
+      "maxMp": 0.2
+    },
+    "durationClock": "main_turn"
+  },
+  {
+    "id": "ruby_silence",
+    "name": "Câu Chú Ghìm Lực",
+    "kind": "debuff",
+    "modifiers": {
+      "attack": -0.2,
+      "magic": -0.2
+    },
+    "durationClock": "main_turn"
+  },
+  {
+    "id": "finmel_signature_frost",
+    "name": "Hàn Tinh Tích Tụ",
+    "kind": "buff",
+    "maxStacks": 3,
+    "durationClock": "main_turn"
+  },
+  {
+    "id": "henrris_signature_draw",
+    "name": "Kéo Căng Dây Cung",
+    "kind": "buff",
+    "modifiers": {
+      "attack": 0.3
+    },
+    "durationClock": "main_turn"
   }
 ]

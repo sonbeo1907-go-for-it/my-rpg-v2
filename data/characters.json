@@ -6242,5 +6242,65 @@
       "description": "Đòn Thủy của Skadi luôn Bạo Kích khi trúng điểm yếu Thủy.",
       "element": "water"
     }
+  },
+  {
+    "id": "ruby",
+    "releaseId": 135,
+    "name": "Ruby",
+    "title": "Người Giải Cổ Ngữ",
+    "affiliation": "magic_academy",
+    "tags": [
+      "magic_academy"
+    ],
+    "element": "plain",
+    "role": "Hỗ Trợ Phòng Thủ",
+    "roleGroup": "defensive_support",
+    "basicDamageType": "magical",
+    "description": "Dựng khiên bằng cổ ngữ, tiếp MP cho đồng đội và gia cố khiên trong dạng chiến đấu.",
+    "biography": "Ruby học ngành Ngôn ngữ Ma Pháp Cổ ở Học viện Ma pháp. Cô thường mang bản chép tay vào buổi thực hành để thử xem một câu chú cổ còn giữ được nghĩa đến đâu.",
+    "stats": {
+      "maxHp": 190,
+      "maxMp": 180,
+      "attack": 12,
+      "magic": 18,
+      "defense": 18,
+      "resistance": 28,
+      "speed": 20
+    },
+    "abilities": [
+      "ruby.inscription",
+      "ruby.silence",
+      "ruby.lexicon"
+    ],
+    "passive": {
+      "type": "shielded_round_mp",
+      "name": "Dư Âm Cổ Ngữ",
+      "description": "Đầu vòng, mỗi thành viên đang có khiên hồi 8% MP tối đa. Người còn dưới 50% MP hồi 16%.",
+      "ratio": 0.08,
+      "lowMpThreshold": 0.5,
+      "lowMpMultiplier": 2
+    },
+    "combatModes": {
+      "ancient_lexicon": {
+        "name": "Mở Niêm Cổ Thư",
+        "summary": "4 vòng · +40% RES · Khiên cả đội chịu ít hơn 20% sát thương · Liên kích đầu vòng",
+        "lifetime": "rounds",
+        "durationRounds": 4,
+        "baseStatBonuses": {},
+        "statModifiers": {
+          "resistance": 0.4
+        },
+        "teamShieldDamageReduction": 0.2,
+        "roundStartAbility": "ruby.inscription",
+        "exitMpRatio": 0,
+        "presentationScope": "none",
+        "allowedAbilities": [
+          "$attack",
+          "$defend",
+          "ruby.inscription",
+          "ruby.silence"
+        ]
+      }
+    }
   }
 ]

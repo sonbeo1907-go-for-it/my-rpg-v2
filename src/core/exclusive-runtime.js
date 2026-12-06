@@ -3,9 +3,34 @@ import {isAlive} from "./actor-life.js";
 import {specialPassives,hasLiveStatus} from './exclusive-specials.js';
 import {procAvailable,markProc} from './exclusive-hooks.js';
 import {exclusiveShieldAmount} from './exclusive-shield.js';
+import {battleMaxMp} from './stat-values.js';
 const alive=isAlive;
 function announce(b,a,p,io,targetId=a.id){io.emit(b,{type:'passive',sourceId:a.id,targetId,label:p.name,exclusive:true});io.write(b,a.name+' kích hoạt '+p.name+'.');}
-export function exclusiveResourceChanged(b,a,id,delta,io){if(!delta||!alive(a))return;for(const p of specialPassives(a,'resource_stat_status'))if(p.resourceId===id){announce(b,a,p,io);io.status(b,a,p.statusId,p.duration,a.id);}}
+export function exclusiveResourceChanged(b,a,id,delta,io){
+ if(!delta||!alive(a))return;
+ for(const p of specialPassives(a,'resource_stat_status')){
+  if(p.resourceId!==id||p.baseStatPerStack&&delta<0)continue;
+  let options;
+  if(p.baseStatPerStack){
+   const previous=a.statuses.find(s=>s.id===p.statusId)?.stacks??0;
+   const stacks=Math.min(b.content.statuses[p.statusId].maxStacks,previous+delta);
+   options={stacks:delta,baseStatModifiers:Object.fromEntries(Object.entries(p.baseStatPerStack).map(([key,n])=>[key,n*stacks]))};
+  }
+  announce(b,a,p,io);
+  io.status(b,a,p.statusId,p.duration,a.id,options);
+ }
+}
+export function exclusiveMpSpent(battle,actor,amount,io){
+ if(amount<=0||!alive(actor))return;
+ const [p]=specialPassives(actor,'low_mp_refill');
+ if(!p)return;
+ const maxMp=battleMaxMp(battle.content,actor);
+ const key='exclusive:low_mp_refill';
+ if(actor.mp>=maxMp*p.threshold||battle.round-(actor.procRounds?.[key]??-Infinity)<p.cooldownRounds)return;
+ markProc(battle,actor,key);
+ announce(battle,actor,p,io);
+ io.restore(battle,actor,'mp',maxMp-actor.mp);
+}
 export function exclusiveAttackResourceChance(a,statusId,trigger,readStat){const p=specialPassives(a,'brace_chance').find(p=>p.statusId===statusId&&p.resourceId===trigger.resource);return p?Math.min(1,trigger.chance+p.bonusChance*Math.max(0,readStat(p.stat))/p.atStat):trigger.chance;}
 export function exclusiveHealBonus(b,a,target,skill,io){
  let bonus=0;for(const p of specialPassives(a)){
@@ -18,6 +43,7 @@ export function exclusiveAfterSkill(b,a,skill,context,io){
  for(const p of specialPassives(a)){
   if(p.type==='defend_recovery'&&skill.id==='$defend'){announce(b,a,p,io);io.restore(b,a,p.resourceId,p.amount);io.heal(b,a,a.stats.maxHp*p.hpRatio,a.id,p.name);}
   if(p.abilityIds&&!p.abilityIds.includes(skill.id))continue;
+  if(p.type==='mode_skill_resource'&&a.activeMode===p.modeId)io.restore(b,a,p.resourceId,p.amount);
   if(p.type==='after_skill_shield'){
    const targets=p.target==='all_allies'?team:p.target==='self'?[a]:[[...team].sort((x,y)=>x.hp/x.stats.maxHp-y.hp/y.stats.maxHp)[0]].filter(Boolean);
    if(targets.length){
