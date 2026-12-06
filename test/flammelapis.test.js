@@ -63,10 +63,10 @@ test('Flammelapis is a Water physical Hunters Guild sword keeper with 95 MP',()=
  assert.equal(c.passive.type,'enemy_shield_mode');
  assert.equal(c.passive.modeId,'ancient_sword');
  const mode=c.combatModes.ancient_sword;
- assert.equal(mode.lifetime,'turns');
- assert.equal(mode.durationTurns,2);
+ assert.equal(mode.lifetime,'rounds');
+ assert.equal(mode.durationRounds,2);
  assert.equal(mode.statModifiers.attack,0.35);
- assert.deepEqual(mode.entryEffects,[{type:'status',status:'siegebreaker',duration:2}]);
+ assert.deepEqual(mode.entryEffects,[{type:'status',status:'siegebreaker',duration:2,durationClock:'round'}]);
  assert.deepEqual(validateContent(base),[]);
 });
 
@@ -96,13 +96,14 @@ test('an enemy shield skill wakes the ancient sword once per round with +35% ATK
  const baseAttack=battleStat(content,flam,'attack');
  cast(battle,enemy.id,'test.barrier',enemy.id);
  assert.equal(flam.activeMode,'ancient_sword');
- assert.equal(flam.modeTurnsRemaining,2);
+ assert.equal(flam.modeExpiresAfterRound,2);
  assert.ok(hasSiegebreaker(flam),'vào dạng phải nhận Phá Thành');
- assert.equal(flam.statuses.find(status=>status.id==='siegebreaker').remaining,2);
+ assert.equal(flam.statuses.find(status=>status.id==='siegebreaker').expiresAfterRound,2);
  assert.ok(Math.abs(battleStat(content,flam,'attack')-baseAttack*1.35)<1e-9,'mode phải cộng 35% ATK');
  assert.ok(battle.events.some(event=>event.type==='mode_enter'&&event.mode==='ancient_sword'));
- cast(battle,enemy.id,'test.barrier',enemy.id);
- assert.equal(flam.modeTurnsRemaining,2,'đang ở dạng thì không vào lại, không refresh');
+ battle.queue=[enemy.id,flam.id];battle.cursor=0;
+ executeAction(battle,{actorId:enemy.id,abilityId:'test.barrier',targetId:enemy.id});
+ assert.equal(flam.modeExpiresAfterRound,2,'đang ở dạng thì không vào lại, không refresh');
 });
 
 test('a shield that is refused or weaker than the old one still rouses the mode',()=>{
@@ -135,19 +136,21 @@ test('damaging enemy skills and ally shields never trigger the mode',()=>{ const
  assert.equal(flam.activeMode,undefined,'khiên phe mình không kích');
 });
 
-test('the mode lasts two of Flammelapis own turns and then releases Phá Thành',()=>{
- const {battle,content,flam,enemies}=fixture();
- const enemy=enemies[0];
- enemy.abilities=[...enemy.abilities,'test.barrier'];
- const baseAttack=battleStat(content,flam,'attack');
- cast(battle,enemy.id,'test.barrier',enemy.id);
- cast(battle,flam.id,'flammelapis.slash',enemy.id);
- assert.equal(flam.activeMode,'ancient_sword');
- assert.equal(flam.modeTurnsRemaining,1);
- cast(battle,flam.id,'flammelapis.slash',enemy.id);
- assert.equal(flam.activeMode,undefined,'hết lượt thứ hai phải rời dạng');
- assert.equal(hasSiegebreaker(flam),false,'Phá Thành đi cùng dạng');
- assert.equal(battleStat(content,flam,'attack'),baseAttack);
+test('Flammelapis mode and its Phá Thành end together at the round boundary',()=>{
+ const {battle,content,flam}=world();
+ const attackBefore=battleStat(content,flam,'attack');
+ while(!flam.activeMode)stepBattle(battle);
+ const deadline=flam.modeExpiresAfterRound;
+ assert.equal(deadline,flam.procRounds.enemy_shield_mode+1);
+ assert.equal(flam.statuses.find(s=>s.id==='siegebreaker').expiresAfterRound,deadline);
+ while(battle.round<=deadline){
+  assert.equal(flam.activeMode,'ancient_sword');
+  assert.ok(hasSiegebreaker(flam));
+  stepBattle(battle);
+ }
+ assert.equal(flam.activeMode,undefined);
+ assert.equal(hasSiegebreaker(flam),false);
+ assert.equal(battleStat(content,flam,'attack'),attackBefore);
 });
 
 test('Kiếm Ấn gives one ally Phá Thành for two turns, not Flammelapis alone',()=>{
@@ -204,22 +207,22 @@ test('giới hạn một lần mỗi vòng đi qua chuyển vòng thật',()=>{
  for(let i=0;i<260&&entries.length<2;i++){
   assert.ok(!battle.outcome,'trận kết thúc ngoài dự kiến');
   stepBattle(battle);
-  if(flam.activeMode&&last!==flam.activeMode)entries.push({round:battle.round,turns:flam.modeTurnsRemaining,proc:flam.procRounds.enemy_shield_mode});
+  if(flam.activeMode&&last!==flam.activeMode)entries.push({round:battle.round,deadline:flam.modeExpiresAfterRound,proc:flam.procRounds.enemy_shield_mode});
   last=flam.activeMode;
  }
  assert.equal(entries.length,2,'phải vào dạng lần hai ở một vòng sau');
- assert.equal(entries[0].turns,2);
+ assert.equal(entries[0].deadline,entries[0].proc+1);
  assert.equal(entries[0].proc,entries[0].round,'lần kích ghi đúng vòng');
  assert.ok(entries[1].round>entries[0].round,'không được vào dạng hai lần trong cùng vòng');
  assert.equal(entries[1].proc,entries[1].round);
 });
 
-test('lượt bị choáng khi đang ở dạng vẫn trừ một lượt mode',()=>{
+test('lượt bị choáng không thay đổi vòng hết hạn dạng',()=>{
  const {battle,flam}=world();
  for(let i=0;i<120&&!flam.activeMode;i++){assert.ok(!battle.outcome,'trận kết thúc ngoài dự kiến');stepBattle(battle);}
  assert.equal(flam.activeMode,'ancient_sword');
  flam.statuses.push({id:'stunned',remaining:1,sourceId:'test'});
- const before=flam.modeTurnsRemaining,logStart=battle.log.length;
+ const before=flam.modeExpiresAfterRound,logStart=battle.log.length;
  let skipped=false;
  for(let i=0;i<120&&!skipped;i++){
   assert.ok(!battle.outcome,'trận kết thúc ngoài dự kiến');
@@ -227,11 +230,11 @@ test('lượt bị choáng khi đang ở dạng vẫn trừ một lượt mode',
   skipped=battle.log.slice(logStart).some(line=>line.includes(flam.name)&&line.includes('bị choáng'));
  }
  assert.ok(skipped,'phải có lượt bị choáng');
- if(before===1)assert.equal(flam.activeMode,undefined,'lượt choáng cuối phải rời dạng');
- else{assert.equal(flam.modeTurnsRemaining,before-1,'choáng vẫn tính một lượt');assert.equal(flam.activeMode,'ancient_sword');}
+ assert.equal(flam.modeExpiresAfterRound,before);
+ assert.equal(flam.activeMode,'ancient_sword');
 });
 
-test('Lượt Thêm của Flammelapis trừ thêm đúng một lượt mode',()=>{
+test('Lượt Thêm của Flammelapis giữ mode và Phá Thành đến hết vòng',()=>{
  const {battle,flam}=world('forest_patrol',['flammelapis','lionel','iris','arthur']);
  const lionel=getActor(battle,'lionel');lionel.mp=999;
  let granted=false,reached=false;
@@ -245,11 +248,13 @@ test('Lượt Thêm của Flammelapis trừ thêm đúng một lượt mode',()=
  }
  assert.ok(reached,'phải tới Vòng Phụ của Flammelapis khi đang ở dạng');
  assert.equal(battle.phase,'extra');
- const before=flam.modeTurnsRemaining;
+ const deadline=flam.modeExpiresAfterRound;
+ assert.equal(flam.statuses.find(s=>s.id==='siegebreaker')?.expiresAfterRound,deadline);
  executeAction(battle,{actorId:flam.id,abilityId:'$defend',targetId:flam.id});
- if(before===1)assert.equal(flam.activeMode,undefined,'lượt thêm cuối phải rời dạng');
- else{assert.equal(flam.modeTurnsRemaining,before-1,'lượt thêm trừ đúng một lượt');assert.equal(flam.activeMode,'ancient_sword');}
- assert.equal(battle.events.filter(event=>event.type==='mode_exit').length,before===1?1:0,'rời dạng đúng một lần');
+ assert.equal(flam.modeExpiresAfterRound,deadline);
+ assert.equal(flam.activeMode,'ancient_sword');
+ assert.ok(hasSiegebreaker(flam));
+ assert.ok(!battle.events.some(event=>event.type==='mode_exit'));
 });
 
 test('trùm nhiều hành động trong một lượt chỉ kích nội tại một lần',()=>{

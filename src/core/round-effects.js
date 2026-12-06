@@ -6,7 +6,7 @@ export function expireRoundEffects(battle,io,atEnd=false) {
   syncPerformanceStages(battle,io,atEnd);
   for (const actor of battle.actors) {
     actor.statuses=actor.statuses.filter(status=>{
-      if (battle.content.statuses[status.id].durationClock!=='round') return true;
+      if (status.expiresAfterRound===undefined&&battle.content.statuses[status.id].durationClock!=='round') return true;
       status.expiresAfterRound??=battle.round+status.remaining-1;
       status.remaining=Math.max(0,status.expiresAfterRound-battle.round+(atEnd?0:1));
       if (status.remaining>0) return true;

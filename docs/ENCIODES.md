@@ -8,7 +8,7 @@ HP 155 · MP 120 · ATK 32 · MAG 10 · DEF 20 · RES 18 · SPD 22.
 
 | Kỹ năng | MP / CD gốc | Hiệu ứng |
 | --- | --- | --- |
-| Thương Lộ Rộng Mở | 25 / 3 vòng từ lúc dùng | Mode trong 3 lượt chính của Enciodes, tính cả lượt kích hoạt |
+| Thương Lộ Rộng Mở | 25 / 3 vòng từ lúc dùng | Mode trong 3 vòng, tính cả vòng kích hoạt |
 | Thu Hồi Công Nợ | 12 / 0 | Mục tiêu chính 150% ATK, hai địch kề bên 100% ATK. Hút 5% MP tối đa của từng địch trúng đòn; gắn 2 lần Nhiễu Ma Lực |
 | Trao Vốn Lên Đường | 15 / 2 vòng | Một đồng đội khác nhận 25% ATK và SPD trong 3 lượt chính, rồi nhận Lượt Thêm |
 
@@ -20,7 +20,7 @@ Nội tại **Đôi Bên Cùng Lợi** giảm 15% MP tiêu hao của cả đội
 
 Đầu và cuối mỗi vòng chung khi mode còn hiệu lực: Chuyến Hàng Qua Bão đánh toàn địch 150% ATK vật lí Thủy, trúng giảm 25% DEF trong 3 lượt chính của mục tiêu. Mỗi nhịp chỉ chạy một lần mỗi vòng. Không tạo pulse riêng ở ranh giới Vòng Chính/Vòng Phụ.
 
-Mode tính cả lượt bật; Lượt Thêm không trừ thời hạn. Dùng ở R1, hết sau lượt chính R3; không còn pulse cuối R3. Chu kỳ bình thường có pulse cuối R1, đầu/cuối R2 và đầu R3. CD 3 vòng gán lúc thi triển; sẵn sàng dùng lại R5. Không thể bật lại trong khi dạng còn hoạt động. Thắng/thua thật hoặc nguồn gục dọn mode ngay; qua wave/phase cùng trận giữ lượt còn lại và không phát lại kích hoạt.
+Dùng ở vòng 1, dạng tồn tại đến hết vòng 3. Chuyến Hàng Qua Bão đánh ở cuối vòng 1, đầu/cuối vòng 2 và đầu/cuối vòng 3. Hồi MP vẫn xử lý ở đầu lượt chính của Enciodes. Hồi chiêu 3 vòng bắt đầu lúc thi triển, dùng lại ở vòng 5. Nếu sang đợt/phòng trong cùng trận, giữ mốc hết dạng đã tính.
 
 ## Hút MP, debuff và Lượt Thêm
 

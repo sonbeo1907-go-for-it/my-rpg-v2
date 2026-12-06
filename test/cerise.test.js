@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';
 import {createGameSave} from '../src/core/game-save.js';
-import {createBattle,executeAction,getActor} from '../src/core/battle.js';
+import {activeActor,createBattle,executeAction,getActor} from '../src/core/battle.js';
 import {resolveRankedAbility} from '../src/core/skill-resolver.js';
 import {seededRandom} from '../src/core/random.js';
 import {battleStat} from '../src/core/stat-values.js';
@@ -79,35 +79,28 @@ test('the counter respects its shared two-round cooldown',()=>{
  assert.equal(counters(battle).length,1,'đủ hai vòng thì kích lại');
 });
 
-test('Viễn Trinh Xuất Kích grants +30% ATK and 50% evasion for three of her turns',()=>{
- const {battle,content,cerise,enemy}=fixture();
+test('Viễn Trinh Xuất Kích keeps +30% ATK and 50% evasion through the last round, including skipped actions',()=>{
+ const {battle,content,cerise}=fixture();
  const attackBefore=battleStat(content,cerise,'attack');
- assert.equal(evasionChance(cerise,{damageType:'physical'}),0);
- assert.equal(evasionChance(cerise,{damageType:'magical'}),0);
- cast(battle,cerise.id,'cerise.formation',cerise.id);
- assert.equal(cerise.activeMode,'recon_mode');
- assert.ok(Math.abs(battleStat(content,cerise,'attack')-attackBefore*1.3)<1e-9,'+30% ATK');
- assert.equal(evasionChance(cerise,{damageType:'physical'}),0.5);
- assert.equal(evasionChance(cerise,{damageType:'magical'}),0.5);
- assert.equal(cerise.modeTurnsRemaining,2,'lượt thi triển tính là lượt đầu');
- cast(battle,cerise.id,'$attack',enemy.id);
- assert.equal(cerise.activeMode,'recon_mode','còn lượt thứ hai');
- cast(battle,cerise.id,'$attack',enemy.id);
- assert.equal(cerise.activeMode,undefined,'hết lượt thứ ba thì rời dạng');
- assert.equal(evasionChance(cerise,{damageType:'physical'}),0);
- assert.ok(Math.abs(battleStat(content,cerise,'attack')-attackBefore)<1e-9,'ATK trở lại sau khi rời dạng');
-});
-
-test('a stunned turn still counts against the mode duration',()=>{
- const {battle,cerise,ally}=fixture();
- cast(battle,cerise.id,'cerise.formation',cerise.id);
- assert.equal(cerise.modeTurnsRemaining,2);
+ const step=(abilityId='$defend')=>{
+  const actor=activeActor(battle);
+  executeAction(battle,{actorId:actor.id,abilityId,targetId:actor.id});
+ };
+ while(activeActor(battle).id!==cerise.id)step();
+ const first=battle.round;
+ step('cerise.formation');
+ assert.equal(cerise.modeExpiresAfterRound,first+2);
+ assert.equal(evasionChance(cerise,{damageType:'physical'}),.5);
+ assert.equal(evasionChance(cerise,{damageType:'magical'}),.5);
+ assert.ok(Math.abs(battleStat(content,cerise,'attack')-attackBefore*1.3)<1e-9);
  cerise.statuses.push({id:'stunned',remaining:1,stacks:1});
- battle.outcome=null;battle.queue=[ally.id,cerise.id];battle.cursor=0;battle.phase='main';
- executeAction(battle,{actorId:ally.id,abilityId:'$defend',targetId:ally.id});
- assert.ok(battle.log.some(line=>line.includes('bị choáng')),'lượt phải bị bỏ qua');
- assert.equal(cerise.modeTurnsRemaining,1,'lượt bị choáng vẫn trừ thời hạn dạng');
+ while(!battle.log.some(line=>line.includes('bị choáng')))step();
  assert.equal(cerise.activeMode,'recon_mode');
+ assert.equal(cerise.modeExpiresAfterRound,first+2);
+ while(battle.round<first+3)step();
+ assert.equal(cerise.activeMode,undefined);
+ assert.equal(evasionChance(cerise,{damageType:'physical'}),0);
+ assert.ok(Math.abs(battleStat(content,cerise,'attack')-attackBefore)<1e-9);
 });
 
 test('skill rank raises the mode ATK bonus and the damage coefficients',()=>{

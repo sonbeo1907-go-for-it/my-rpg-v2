@@ -124,21 +124,36 @@ test('Flynn personal and commanded glaives follow their actual lunar hits with p
  assert.equal(sig(combatTimeline(cast(ordinary,'flynn','flynn.burst'),ordinary.content).frames).length,0);
 });
 test('Flynn has independent primary/all-other damage, optional command and Noelle response',()=>{
- for(const charges of [0,1]){const b=setup(['flynn','noelle','tywin','iris']);storm(b);const a=getActor(b,'flynn');a.resourceValues.storm_charge=charges;const mp=a.mp,noelleMp=getActor(b,'noelle').mp;cast(b,a.id,'flynn.burst','enemy_1');const own=hits(b,a.id,'enemy_1')[0],other=hits(b,a.id,'enemy_0')[0],command=hits(b,'moonlight_party','enemy_1')[0],side=hits(b,'moonlight_party','enemy_0')[0];assert.ok(own.amount>other.amount);assert.ok(command.amount>side.amount);assert.ok(Math.abs(command.amount/side.amount-(charges?3.6/2:4.8/3.2))<.05);assert.equal(a.resourceValues.storm_charge,0);assert.equal(a.mp,mp-(charges?0:35));assert.equal(getActor(b,'noelle').mp,noelleMp);assert.equal(b.moonlight.party.active.followUps.noelle.count,1);assert.ok(hits(b,'noelle').length);assert.ok(own.elements.includes('moon'));assert.equal(a.modeTurnsRemaining,4);}
+ for(const charges of [0,1]){const b=setup(['flynn','noelle','tywin','iris']);storm(b);const a=getActor(b,'flynn');a.resourceValues.storm_charge=charges;const mp=a.mp,noelleMp=getActor(b,'noelle').mp;cast(b,a.id,'flynn.burst','enemy_1');const own=hits(b,a.id,'enemy_1')[0],other=hits(b,a.id,'enemy_0')[0],command=hits(b,'moonlight_party','enemy_1')[0],side=hits(b,'moonlight_party','enemy_0')[0];assert.ok(own.amount>other.amount);assert.ok(command.amount>side.amount);assert.ok(Math.abs(command.amount/side.amount-(charges?3.6/2:4.8/3.2))<.05);assert.equal(a.resourceValues.storm_charge,0);assert.equal(a.mp,mp-(charges?0:35));assert.equal(getActor(b,'noelle').mp,noelleMp);assert.equal(b.moonlight.party.active.followUps.noelle.count,1);assert.ok(hits(b,'noelle').length);assert.ok(own.elements.includes('moon'));assert.equal(a.modeExpiresAfterRound,5);}
  const b=setup(['flynn','noelle','tywin','iris']);getActor(b,'flynn').resourceValues.storm_charge=1;cast(b,'flynn','flynn.burst');assert.equal(hits(b,'moonlight_party').length,0);assert.ok(hits(b,'flynn').length);
 });
 test('Flynn activation includes +12 base ATK and +20% blessing ATK immediately; commands do not refresh',()=>{
- const b=setup(['flynn','noelle','tywin','iris']);storm(b);const a=getActor(b,'flynn');assert.equal(a.activeMode,'moon_storm');assert.equal(a.modeTurnsRemaining,5);assert.equal(battleStat(c,a,'attack'),50);const expected=(50+35+battleStat(c,getActor(b,'tywin'),'attack'))/3*1.2;assert.equal(moonlightSnapshot(b).party.active.statValue,expected);assert.equal(b.events.find(e=>e.type==='moonlight_enter').statValue,expected);
- a.resourceValues.storm_charge=1;cast(b,a.id,'flynn.burst');assert.equal(a.modeTurnsRemaining,4);assert.equal(getActor(b,'moonlight_party').stats.attack,expected);
+ const b=setup(['flynn','noelle','tywin','iris']);storm(b);const a=getActor(b,'flynn');assert.equal(a.activeMode,'moon_storm');assert.equal(a.modeExpiresAfterRound,5);assert.equal(battleStat(c,a,'attack'),50);const expected=(50+35+battleStat(c,getActor(b,'tywin'),'attack'))/3*1.2;assert.equal(moonlightSnapshot(b).party.active.statValue,expected);assert.equal(b.events.find(e=>e.type==='moonlight_enter').statValue,expected);
+ a.resourceValues.storm_charge=1;cast(b,a.id,'flynn.burst');assert.equal(a.modeExpiresAfterRound,5);assert.equal(getActor(b,'moonlight_party').stats.attack,expected);
 });
-test('Flynn forecast does not spend MP, layers, mode turns or Noelle reaction quota',()=>{
+test('Flynn forecast does not spend MP, layers, mode time or Noelle reaction quota',()=>{
  const b=setup(['flynn','noelle','tywin','iris']);storm(b);const a=getActor(b,'flynn');a.resourceValues.storm_charge=1;b.queue=['flynn','noelle','tywin','iris','enemy_0'];b.cursor=0;const old=structuredClone({a,moonlight:b.moonlight});const trial=forecastBattleAction(b,{actorId:a.id,abilityId:'flynn.burst',targetId:'enemy_0'});assert.equal(trial.moonlight.party.active.followUps.noelle.count,1);assert.deepEqual({a,moonlight:b.moonlight},old);
 });
-test('Flynn mode spends only his main turns, including stun, and outlasts blessing expiry',()=>{
- const b=setup(['flynn','noelle','tywin','iris']);storm(b);const a=getActor(b,'flynn');next(b);const remaining=a.modeTurnsRemaining;
- b.queue=['iris','flynn','noelle','tywin','enemy_0'];b.cursor=0;a.statuses.push({id:'stunned',remaining:1,stacks:1,sourceId:'enemy_0'});executeAction(b,{actorId:'iris',abilityId:'$defend',targetId:'iris'});assert.equal(a.modeTurnsRemaining,remaining-1);
- b.phase='extra';cast(b,'flynn','$defend','flynn');assert.equal(a.modeTurnsRemaining,remaining-1);b.phase='main';while(b.round<4)next(b);assert.equal(b.moonlight.party.active,null);assert.equal(a.activeMode,'moon_storm');cast(b,'flynn','$attack');assert.ok(hits(b,'flynn')[0].elements.includes('moon'));
+test('Flynn keeps the same deadline through Stun and Extra and outlasts the blessing',()=>{
+ const b=setup(['flynn','noelle','tywin','iris']);
+ storm(b);
+ const a=getActor(b,'flynn');
+ next(b);
+ b.queue=['iris','flynn','noelle','tywin','enemy_0'];b.cursor=0;
+ a.statuses.push({id:'stunned',remaining:1,stacks:1,sourceId:'enemy_0'});
+ executeAction(b,{actorId:'iris',abilityId:'$defend',targetId:'iris'});
+ assert.equal(a.modeExpiresAfterRound,5);
+ b.phase='extra';cast(b,'flynn','$defend','flynn');b.phase='main';
+ assert.equal(a.modeExpiresAfterRound,5);
+ while(b.round<4)next(b);
+ assert.equal(b.moonlight.party.active,null);
+ assert.equal(a.activeMode,'moon_storm');
+ cast(b,'flynn','$attack');
+ assert.ok(hits(b,'flynn')[0].elements.includes('moon'));
+ while(b.round<6)next(b);
+ assert.equal(a.activeMode,undefined);
 });
+
 test('Shashthi and Flynn validate mode/variant/provider contracts and reject malformed new data',()=>{
  assert.deepEqual(validateContent(c),[]);for(const mutate of [cc=>cc.characters.flynn.combatModes.moon_storm.durationClock='round',cc=>cc.abilities['flynn.burst'].resourceVariants.ready.cost={mp:0},cc=>cc.abilities['shashthi.gift'].effects[0].moonlightProviderBonus={modifierMultiplier:3,durationMultiplier:2},cc=>cc.characters.astraea.moonlightRevelation.modePerRound=100]){const cc=structuredClone(c);mutate(cc);assert.ok(validateContent(cc).length);}
 });
@@ -158,7 +173,7 @@ test('Flynn commands share Noelle three-per-round quota with pulses and do not c
 });
 test('a killed primary falls back for the blessing command, and activation refresh never duplicates base bonuses',()=>{
  const b=setup(['flynn','noelle','tywin','iris']);storm(b);const a=getActor(b,'flynn');a.resourceValues.storm_charge=1;getActor(b,'enemy_1').hp=1;cast(b,a.id,'flynn.burst','enemy_1');const event=b.events.find(e=>e.type==='reaction'&&e.sourceId==='moonlight_party');assert.equal(event.targetId,'enemy_0');assert.ok(hits(b,'moonlight_party','enemy_0')[0].amount>hits(b,'moonlight_party','enemy_2')[0].amount);
- while(b.round<4)next(b);a.modeTurnsRemaining=2;cast(b,'noelle','noelle.thunder');cast(b,'tywin','$attack');assert.equal(a.modeTurnsRemaining,5);assert.equal(battleStat(c,a,'attack'),50);assert.equal(b.events.filter(e=>e.type==='mode_refresh').length,1);
+ while(b.round<4)next(b);cast(b,'noelle','noelle.thunder');cast(b,'tywin','$attack');assert.equal(a.modeExpiresAfterRound,8);assert.equal(battleStat(c,a,'attack'),50);assert.equal(b.events.filter(e=>e.type==='mode_refresh').length,1);while(b.round<9)next(b);assert.equal(a.activeMode,undefined);
 });
 test('Flynn mode and Shashthi seed survive a dungeon room without reactivation or clock resets',()=>{
  for(const party of [['flynn','noelle','tywin','iris'],['shashthi','yufina','astraea','iris']]){const run=createDungeonRun(c,account(party),'gold_mine','easy',{random:()=>0,rewardRandom:()=>0,now:new Date('2026-11-20T05:00:00Z')});for(const e of run.battle.actors.filter(a=>a.team==='enemy'))e.hp=e.stats.maxHp=100000;

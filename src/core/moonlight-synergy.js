@@ -13,7 +13,14 @@ export function moonlightActivated(battle,team,definition,io){
    io.write(battle,actor.name+': '+actor.resources[p.resource].name+' '+actor.resourceValues[p.resource]+' / '+actor.resources[p.resource].max+'.');continue;
   }
   if(p.type!=='moonlight_activation_mode')continue;
-  if(actor.activeMode===p.modeId){actor.modeTurnsRemaining=Math.max(actor.modeTurnsRemaining??0,actor.combatModes[p.modeId].durationTurns);io.emit(battle,{type:'mode_refresh',sourceId:actor.id,mode:p.modeId});io.write(battle,actor.name+': '+actor.combatModes[p.modeId].name+' kéo dài lên 5 lượt chính.');}
+  if(actor.activeMode===p.modeId){
+   const mode=actor.combatModes[p.modeId];
+   const roundClock=mode.lifetime==='rounds';
+   if(roundClock)actor.modeExpiresAfterRound=Math.max(actor.modeExpiresAfterRound??0,battle.round+mode.durationRounds-1);
+   else actor.modeTurnsRemaining=Math.max(actor.modeTurnsRemaining??0,mode.durationTurns);
+   io.emit(battle,{type:'mode_refresh',sourceId:actor.id,mode:p.modeId});
+   io.write(battle,actor.name+': '+mode.name+' làm mới trong '+(roundClock?mode.durationRounds+' vòng':mode.durationTurns+' lượt chính')+'.');
+  }
   else if(!actor.activeMode)enterCombatMode(battle,actor,p.modeId,io);
  }
 }
@@ -49,7 +56,7 @@ export function validateMoonlightSynergies(content){
   const p=actor.passive;
   if(p?.type==='moonlight_activation_resource'&&(!actor.moonlightBlessings?.includes(p.blessingId)||!Number.isInteger(p.amount)||p.amount<1||p.amount!==actor.resources?.[p.resource]?.max))fail(actor.id);
   if(p?.type==='moonlight_potency'&&(!actor.moonlightBlessings?.includes(p.blessingId)||!actor.combatModes?.[p.modeId]||!Number.isFinite(p.ratio)||p.ratio<0||!Number.isFinite(p.modeRatio)||p.modeRatio<p.ratio||p.modeRatio>2))fail(actor.id);
-  if(p?.type==='moonlight_activation_mode'&&(!actor.moonlightBlessings?.includes(p.blessingId)||actor.combatModes?.[p.modeId]?.lifetime!=='turns'||actor.combatModes[p.modeId]?.durationClock!=='main_turn'||!Number.isFinite(p.blessingAttackBonus)||p.blessingAttackBonus<0||p.blessingAttackBonus>1))fail(actor.id);
+  if(p?.type==='moonlight_activation_mode'&&(!actor.moonlightBlessings?.includes(p.blessingId)||actor.combatModes?.[p.modeId]?.lifetime!=='rounds'||!Number.isFinite(p.blessingAttackBonus)||p.blessingAttackBonus<0||p.blessingAttackBonus>1))fail(actor.id);
  }
  for(const skill of Object.values(content.abilities??{})){
   if(skill.targetElements!==undefined&&(!Array.isArray(skill.targetElements)||!skill.targetElements.length||new Set(skill.targetElements).size!==skill.targetElements.length||skill.targetElements.some(e=>!['light','earth','water','thunder','fire','wind','plain','dark','moon','sword_soul'].includes(e))||!['ally','all_allies'].includes(skill.target)))fail(skill.id);

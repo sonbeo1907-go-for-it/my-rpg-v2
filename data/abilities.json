@@ -14526,7 +14526,7 @@
   {
     "id": "enciodes.trade",
     "name": "Thương Lộ Rộng Mở",
-    "description": "Vào dạng trong 3 lượt chính, tính cả lượt kích hoạt. Hào quang giảm MP tăng thành 30%; đầu lượt chính hồi MP, đầu và cuối vòng tấn công toàn địch.",
+    "description": "Vào dạng trong 3 vòng. Đầu lượt chính của Enciodes, hồi MP cho cả đội. Đầu và cuối vòng, tấn công toàn địch.",
     "target": "self",
     "cost": {
       "mp": 25
@@ -15488,10 +15488,10 @@
   {
     "id": "qilin.stance",
     "name": "Tĩnh Tâm Trừ Yêu",
-    "description": "Vào dạng trong 3 lượt chính, tính cả lượt thi triển. Nhận ATK, Thăng Tiến và Bạo Kích theo ATK.",
+    "description": "Vào dạng trong 3 vòng. Tăng ATK, nhận Thăng Tiến và Bạo Kích theo ATK.",
     "target": "self",
     "cost": {
-      "mp": 30
+      "mp": 20
     },
     "cooldown": 3,
     "effects": [

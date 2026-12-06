@@ -2079,7 +2079,7 @@ function applyStatus(
   statusId,
   duration,
   sourceId,
-  { silent = false, stacks = 1, charges, flatSkillBonus, appliedModifiers, linkedAppliedModifiers, baseStatModifiers, debtMaxHpRatio, chanceScaling, bypassControlImmunity=false, exclusiveReaction=false } = {},
+  { silent = false, stacks = 1, charges, durationClock, flatSkillBonus, appliedModifiers, linkedAppliedModifiers, baseStatModifiers, debtMaxHpRatio, chanceScaling, bypassControlImmunity=false, exclusiveReaction=false } = {},
 ) {
   const definition = battle.content.statuses[statusId];
   const source = getActor(battle, sourceId);
@@ -2148,7 +2148,7 @@ function applyStatus(
     stacks: Math.min(definition.maxStacks ?? 1, previousStacks + stacks),
     ...(previous?.refreshedRound !== undefined ? { refreshedRound: previous.refreshedRound } : {}),
   };
-  if (definition.durationClock === "round") applied.expiresAfterRound=battle.round+duration-1;
+  if ((durationClock??definition.durationClock) === "round") applied.expiresAfterRound=battle.round+duration-1;
   if (definition.effectImmunity)
     applied.charges = definition.effectImmunity.charges;
   if (definition.damageUses) applied.charges=charges??definition.damageUses;
@@ -2370,7 +2370,7 @@ function applyEffectBody(
       const duration = statusEffect.duration === undefined ? undefined : statusEffect.duration + (extension?.statusId === effect.status ? extension.extraDuration : 0);
       if (battle.content.statuses[effect.status].exposedElement) recordCreatedExposure(battle.content,actionContext,applyStatus(battle, target, effect.status, duration, actor.id, {stacks:count}));
       else for (let i = 0; i < count; i++) {
-        const applied = applyStatus(battle, target, effect.status, duration, actor.id, {charges:effect.charges,...(effect.baseStatModifiers?{baseStatModifiers:effect.baseStatModifiers}:{}),...(effect.flatSkillScaling?{flatSkillBonus:stat(battle,actor,effect.flatSkillScaling.stat)*effect.flatSkillScaling.multiplier}:{}),appliedModifiers:statusEffect.appliedModifiers,linkedAppliedModifiers:effect.linkedAppliedModifiers,debtMaxHpRatio:effect.debtMaxHpRatio,chanceScaling:effect.chanceScaling});
+        const applied = applyStatus(battle, target, effect.status, duration, actor.id, {charges:effect.charges,durationClock:effect.durationClock,...(effect.baseStatModifiers?{baseStatModifiers:effect.baseStatModifiers}:{}),...(effect.flatSkillScaling?{flatSkillBonus:stat(battle,actor,effect.flatSkillScaling.stat)*effect.flatSkillScaling.multiplier}:{}),appliedModifiers:statusEffect.appliedModifiers,linkedAppliedModifiers:effect.linkedAppliedModifiers,debtMaxHpRatio:effect.debtMaxHpRatio,chanceScaling:effect.chanceScaling});
         if (!applied || applied.stacks >= (battle.content.statuses[effect.status].maxStacks ?? 1)) break;
       }
     }
@@ -2465,7 +2465,7 @@ function finishStatuses(
 ) {
   actor.statuses = actor.statuses.filter((status) => {
     if (!oldStatuses.includes(status)) return true;
-    if (battle.content.statuses[status.id].damageOverTime || battle.content.statuses[status.id].durationClock === "round") return true;
+    if (battle.content.statuses[status.id].damageOverTime || status.expiresAfterRound!==undefined || battle.content.statuses[status.id].durationClock === "round") return true;
     if (offensive && battle.content.statuses[status.id].consumeOnAttack)
       return false;
     if (

@@ -38,7 +38,7 @@ Danh hiệu **Người giữ đèn trăm năm**. Tên kỹ năng gắn với ng�
 
 DPS vật lí hệ Lôi. HP175 / MP90 / ATK38 / MAG10 / DEF20 / RES18 / SPD18. Cấp quyền Thủy–Lôi → Lôi Sấm Thịnh Nộ. Có tối đa3 **Dư Quang**, mặc định0.
 
-- **Lời Thề Bên Đèn Cũ:** khi Chúc Phúc Lôi Sấm Thịnh Nộ thực sự kích hoạt ở phe Flynn, vào hoặc kéo dài mode đến5 **lượt chính của Flynn**. Mode tăng12 ATK căn bản, mọi sát thương Flynn thêm Nguyệt và ATK động của Chúc Phúc tăng20% sau công thức trung bình. ATK+12 của Flynn được tính vào trung bình trước bước×1,2. Không cộng chồng nhiều bản bonus. Đợt tự động/hiệu lệnh không làm mới mode.
+- **Lời Thề Bên Đèn Cũ:** khi Chúc Phúc Lôi Sấm Thịnh Nộ thực sự kích hoạt ở phe Flynn, vào hoặc làm mới dạng trong **5 vòng**, tính cả vòng kích hoạt Chúc Phúc. Mode tăng12 ATK căn bản, mọi sát thương Flynn thêm Nguyệt và ATK động của Chúc Phúc tăng20% sau công thức trung bình. ATK+12 của Flynn được tính vào trung bình trước bước×1,2. Không cộng chồng nhiều bản bonus. Đợt tự động/hiệu lệnh không làm mới mode.
 - **Khơi Lại Ánh Đèn:** 5MP, CD1. Toàn địch60%ATK, bản thân tăng25%ATK trong3 lượt chính, tạo2 Dư Quang và nhận Lượt Thêm. Rank tăng đòn theo10%, buff theo5%.
 - **Hoành Kích Xua Đêm:** 8MP, CD0. Toàn địch120%ATK, xóa1 buff và giảm25%SPD trong2 lượt chính của mục tiêu. Rank tăng sát thương, không tăng độ giảm SPD hoặc số buff xóa.
 - **Vì Những Người Nằm Lại:** cùng một ô lệnh, nhánh tự chọn trước chi phí theo Dư Quang thực có:
@@ -55,10 +55,10 @@ CD3 bắt đầu khi dùng bản 35 MP và chỉ khóa bản đó. Khi có Dư Q
 ### Đồng hồ và vòng đời
 
 - CD1 dùngR1 khóaR2, sẵn sàngR3. Vì vậy R1 Khơi Lại Ánh Đèn → Vòng Phụ tiêu1 tầng → R2 tiêu1 tầng → R3 Khơi Lại Ánh Đèn tiếp. Lượt Thêm vẫn chỉ được một/người/vòng theo engine.
-- Mode `lifetime:turns, durationClock:main_turn`. Mỗi lượt chính Flynn kết thúc hoặc bị Choáng bỏ qua đều giảm1. Lượt Thêm, người khác hành động, đòn ra lệnh và phản ứng không giảm. Lượt đầu tiên sau kích hoạt được tính khi thực sự đi qua hook cuối lượt chính. Không đổi đồng hồ các mode cũ.
+- Mode dùng `lifetime:rounds, durationRounds:5`. Tính vòng Lôi Sấm Thịnh Nộ kích hoạt, hết sau Vòng Phụ của vòng cuối. Khi Chúc Phúc kích hoạt lại trong lúc Flynn còn dạng, lấy mốc muộn hơn giữa mốc cũ và vòng mới +4.
 - Mode có thể còn sau khi Chúc Phúc hết3 vòng. Khi Chúc Phúc được ghép lại, thời hạn mode trở về ít nhất5, không cộng thêm5 hoặc cộng thêm12ATK lần nữa.
 - Mode tiêu chuẩn như Yufina/Joshua, không cảnh toàn bàn. Gục hoặc kết quả cuối trận dọn qua hook mode có sẵn; không hoàn MP.
-- Wave/phòng giữ actor mode, số lượt chính còn lại và deadline Chúc Phúc; không tái kích hoạt. Phase boss giữ cùng trận, quota và đồng hồ. Encounter mới Chronicle vẫn chỉ mang HP/MP theo hợp đồng nội dung hiện tại. Forecast chạy clone, không trừ MP/tầng/quota/đồng hồ trận thật.
+- Wave/phòng giữ actor mode, mốc hết dạng và mốc hết Chúc Phúc; không tái kích hoạt. Phase boss giữ cùng trận, quota và đồng hồ. Encounter mới Chronicle vẫn chỉ mang HP/MP theo hợp đồng nội dung hiện tại. Forecast chạy clone, không trừ MP/tầng/quota/đồng hồ trận thật.
 
 ### Noelle và nguồn thứ năm
 

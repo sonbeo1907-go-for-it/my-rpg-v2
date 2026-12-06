@@ -32,20 +32,20 @@ Rạn Khiên (`shield_fracture`) là debuff có sẵn: giảm **35%** lượng k
 
 `type: enemy_shield_mode`, `modeId: ancient_sword`.
 
-Mỗi **vòng** một lần: khi một kẻ địch dùng kỹ năng **chủ động có chứa hiệu ứng tạo khiên**, Flammelapis vào dạng **Cổ Kiếm Phá Thành** 2 lượt.
+Mỗi **vòng** một lần: khi một kẻ địch dùng kỹ năng **chủ động có chứa hiệu ứng tạo khiên**, Flammelapis vào dạng **Cổ Kiếm Phá Thành** 2 vòng.
 
 Hợp đồng vòng đời (theo mục 2 của [COMBAT_LIFECYCLE_CONTRACT](COMBAT_LIFECYCLE_CONTRACT.md)):
 
 | Mục | Quyết định |
 | --- | --- |
-| Đơn vị / chủ đồng hồ | Mode đếm **lượt của Flammelapis** (`lifetime: turns`, `durationTurns: 2`). Phá Thành đếm theo lượt của **người nhận** (clock mặc định của status) |
+| Đơn vị / chủ đồng hồ | Mode đếm **2 vòng** (`lifetime: rounds`, `durationRounds: 2`). Phá Thành tự cấp cùng thời hạn với dạng. Phá Thành do Kiếm Ấn vẫn đếm lượt người nhận |
 | Điểm bắt đầu | Sau khi kỹ năng địch được giải xong (`resolveAction`), xét **danh sách effect của kỹ năng** có `type: "shield"` hay không. Không phụ thuộc kết quả: khiên yếu hơn khiên cũ, khiên bị Oán Hận/từ chối, hay mục tiêu đã đầy khiên đều vẫn kích hoạt |
-| Lần đầu / thời điểm giảm | Vào dạng giữa lượt địch nên chưa tiêu lượt nào; lượt Flammelapis kế tiếp là lượt thứ nhất. Mode trừ ở `spendModeTurn` cuối lượt cô; Phá Thành trừ ở `finishStatuses` cùng mốc nên hai bên hết cùng lúc |
-| Bỏ lượt / Lượt Thêm | Lượt bị choáng vẫn gọi `finishStatuses` + `spendModeTurn`, nên vẫn tính. Lượt Thêm của chính cô cũng tính. Không trừ khi đồng đội/địch hành động |
+| Lần đầu / thời điểm giảm | Tính cả vòng địch thi triển kỹ năng khiên. Hết sau toàn bộ Vòng Phụ của vòng kế tiếp. |
+| Bỏ lượt / Lượt Thêm | Lượt bị Choáng và Lượt Thêm cùng dùng mốc vòng hiện tại. |
 | Lệnh thất bại | Không kích: lệnh bị từ chối (thiếu MP, sai target, đang CD) không vào `resolveAction` nên không tiêu hạn mức. Kỹ năng đã thi triển mà khiên không áp được vẫn tính |
 | Phản ứng / nhiều move | Chỉ kỹ năng chủ động: bỏ qua `$defend`, `$attack`, kỹ năng `activation: passive`, phản công/Liên kích và đòn tự động. Boss nhiều move có nhiều lần thi triển trong cùng vòng vẫn chỉ một lần nhờ `procAvailable`/`markProc` theo `battle.round` |
 | Làm mới / thay thế | Đang ở dạng thì bỏ qua (không refresh, không cộng dồn). Rời dạng rồi mới có thể vào lại ở vòng khác. Kiếm Ấn làm mới thời hạn Phá Thành, không cộng tầng |
-| Kết thúc | Hết 2 lượt → `leaveCombatMode` + hết hạn Phá Thành; không hồi MP, không refund. Gục hoặc kết thúc trận đi qua cleanup mode |
+| Kết thúc | Hết 2 vòng thì rời dạng và Phá Thành tự cấp hết theo mốc vòng. Gục hoặc kết thúc trận dọn dạng ngay |
 | Carry / lưu | Mode nằm trên actor như mode khác: giữ qua wave/phòng dungeon và phase boss trong cùng battle; trận mới đặt lại; Quest/dungeon thường không serialize battle |
 | Điểm cập nhật / chống lặp | `battle.js::triggerShieldModeRouse` (gọi cuối `resolveAction`, sau khi effect chạy), hạn mức bằng `procRounds`; không có hook nào khác được ghi hạn mức |
 
@@ -53,10 +53,9 @@ Ghi chú phạm vi: chỉ effect `shield` **trực tiếp trong danh sách effec
 
 ## Dạng · Cổ Kiếm Phá Thành
 
-`lifetime: turns`, `durationTurns: 2`; `statModifiers: { attack: 0.35 }`; `entryEffects` cấp `siegebreaker` 2 lượt.
+`lifetime: rounds`, `durationRounds: 2`; `statModifiers: { attack: 0.35 }`; `entryEffects` cấp `siegebreaker` trong 2 vòng. Phá Thành vẫn là buff có thể bị chặn hoặc xóa.
 
 - +35% ATK và Phá Thành; không đổi nền/BGM (`presentationScope: none`), chưa có VFX riêng — phần nhận diện còn thiếu nếu muốn theo chuẩn lớp Thuật Sư.
-- Được vào dạng ngoài lượt của mình nên "2 lượt" là hai cơ hội hành động kế tiếp, không phải hai vòng.
 - Chỉ vào dạng khi **chưa** ở dạng; đang ở dạng thì bỏ qua tín hiệu mới.
 
 ## Chiêu Mộ
@@ -70,15 +69,15 @@ Ghi chú phạm vi: chỉ effect `shield` **trực tiếp trong danh sách effec
 
 ## Kiểm chứng
 
-`test/flammelapis.test.js` phủ: định danh/chỉ số, trần 15 MP và CD, kích cả khi khiên không mạnh hơn khiên cũ, kích từ kỹ năng khiên thật trong content, không kích từ kỹ năng sát thương hoặc khiên phe mình, hết dạng sau 2 lượt của cô, buff đồng đội 2 lượt, Rank giảm MP, lan mục tiêu chính + ô kề (kể cả ô biên) kèm Rạn Khiên 3 lượt, AI profile, banner pool và `validateContent` rỗng.
+`test/flammelapis.test.js` phủ: định danh/chỉ số, trần 15 MP và CD, kích cả khi khiên không mạnh hơn khiên cũ, kích từ kỹ năng khiên thật trong content, không kích từ kỹ năng sát thương hoặc khiên phe mình, hết dạng sau 2 vòng, buff đồng đội 2 lượt, Rank giảm MP, lan mục tiêu chính + ô kề (kể cả ô biên) kèm Rạn Khiên 3 lượt, AI profile, banner pool và `validateContent` rỗng.
 
 Bốn regression vòng đời đi qua chuyển lượt/vòng thật (không gán `battle.round`, không tự gọi tick):
 
 | Ca | Cách đi qua engine | Điều được chốt |
 | --- | --- | --- |
 | Giới hạn mỗi vòng | Đánh `$defend`/kỹ năng khiên qua hàng đợi thật tới khi vòng tự tăng | Vào dạng lần hai chỉ ở vòng sau; `procRounds` bằng đúng vòng kích |
-| Bị choáng | Đẩy `stunned` rồi để lượt trước hành động, `advance` vào lượt cô | Lượt choáng trừ đúng một lượt mode, vẫn còn dạng |
-| Lượt Thêm | Lionel dùng `lionel.encore`, chờ Vòng Phụ của cô | Vòng Phụ trừ đúng một lượt; rời dạng đúng một lần khi hết lượt cuối |
+| Bị choáng | Đẩy `stunned` rồi để lượt trước hành động, `advance` vào lượt cô | Lượt bị Choáng giữ nguyên mốc hết dạng |
+| Lượt Thêm | Lionel dùng `lionel.encore`, chờ Vòng Phụ của cô | Mode và Phá Thành còn hiệu lực ở Vòng Phụ đến mốc kết vòng |
 | Trùm nhiều hành động | Trùm thử `actionsPerTurn: 2` với rotation hai kỹ năng khiên | Hai lần thi triển trong một lượt chỉ tạo một lần vào dạng |
 | PvP mirror | `createArenaBattle` với Flammelapis + Elaine hai bên | Bản sao chỉ phản ứng với kỹ năng khiên của phe đối diện; mode và ATK không rò sang bên kia |
 

@@ -20,7 +20,7 @@ export function validateMerchantSupport(content){
  const errors=[],bad=id=>errors.push(id+': invalid merchant support');for(const a of Object.values(content.characters??{})){const p=a.passive;if(p?.type==='team_mp_discount'&&(!p.name||!p.description||!Number.isFinite(p.ratio)||p.ratio<=0||p.ratio>=1))bad(a.id);
   for(const mode of Object.values(a.combatModes??{})){
    if(mode.mpDiscountMultiplier!==undefined&&(p?.type!=='team_mp_discount'||!Number.isFinite(mode.mpDiscountMultiplier)||mode.mpDiscountMultiplier<1||p.ratio*mode.mpDiscountMultiplier>=1))bad(a.id);
-   if(mode.mainTurnTeamMpRatio!==undefined&&(!Number.isFinite(mode.mainTurnTeamMpRatio)||mode.mainTurnTeamMpRatio<=0||mode.mainTurnTeamMpRatio>1||mode.lifetime!=='turns'||mode.durationClock!=='main_turn'))bad(a.id);
+   if(mode.mainTurnTeamMpRatio!==undefined&&(!Number.isFinite(mode.mainTurnTeamMpRatio)||mode.mainTurnTeamMpRatio<=0||mode.mainTurnTeamMpRatio>1||mode.lifetime!=='rounds'))bad(a.id);
   }
  }
  for(const s of Object.values(content.abilities??{}))for(const e of s.effects??[]){if(e.mpDrainRatio!==undefined&&(e.type!=='damage'||!Number.isFinite(e.mpDrainRatio)||e.mpDrainRatio<=0||e.mpDrainRatio>1))bad(s.id);

@@ -18,9 +18,9 @@ Mỗi hit mang hai nguyên tố, chỉ xét điểm yếu một lần. Tăng t�
 
 Native `team_resource_mode`, khai resource/threshold/modeId bằng data. Pool đội đạt ít nhất6, chủ sống và chưa có mode → tự vào **Lục Hồn Thủy Kính**, +25%ATK và Khai Phá Điểm Yếu. Không tiêu Hồn Kiếm. Theo dõi thay đổi tài nguyên, đầu vòng/carry và đầu lượt chủ; hai phe PvP độc lập.
 
--3**lượt của chính Miyuki**, tính lượt vừa vào dạng nếu cô đang hành động, Lượt Thêm và lượt bị choáng. Đồng đội hành động không trừ. Không dùng clock vòng hoặc chỉ main_turn.
+- Dạng tồn tại **3 vòng**, tính vòng kích hoạt và kết thúc sau Vòng Phụ của vòng cuối. Nếu vẫn đủ 6 Hồn Kiếm khi sang vòng kế tiếp, Miyuki tự vào lại.
 - Khi mode đang hoạt động, tạo thêm/overflow không refresh thời hạn. Resource giảm dưới6 không kết thúc dạng sớm.
-- Hết lượt thứ3 thì rời dạng; không tái vào ngay trong cùng lần exit. Đầu lượt kế mà vẫn đủ6 thì vào lại, theo quyết định người dùng. Một thay đổi tài nguyên hợp lệ sau exit cũng có thể kích lại nếu vẫn đủ điều kiện. Không đệ quy trong cùng callback.
+- Có thể vào dạng khi tài nguyên đạt ngưỡng trong vòng hoặc khi đầu vòng vẫn đủ ngưỡng. Không tái vào trong cùng lần xử lý kết thúc dạng.
 - Khai Phá gắn trực tiếp vào mode (`weaknessMultiplier:2`), không là status có clock riêng; rời dạng không để dư buff, không cộng×1,5×2. Không cho gỡ một status riêng rồi mất cơ chế mode.
 - Giữ qua wave/phòng như các mode khác; snapshot/forecast không sửa trận thật. KO/kết thúc trận cleanup qua checkCombatMode như luật chung.
 
@@ -46,7 +46,7 @@ Ngoại lệ người dùng chốt: **Nhện khổng lồ vẫn tự Choáng khi
 
 ## Kiểm chứng
 
-`test/miyuki.test.js`: vào/tái vào/không refresh mode, turn/extra/skip, snapshot/forecast, hai nhánh phí, x2 điểm yếu, xác suất biên, HộẤn, boss/minion và tự Choáng nhện. Bộ chung Hồn Kiếm kiểm Shion không chọn người ngoài nhóm. E2E kiểm Miyuki trong combat và preview, chấm banner, điều khoản pity riêng/hết hạn.
+`test/miyuki.test.js`: vào/tái vào/không refresh mode, mốc hết vòng, snapshot/forecast, hai nhánh phí, x2 điểm yếu, xác suất biên, HộẤn, boss/minion và tự Choáng nhện. Bộ chung Hồn Kiếm kiểm Shion không chọn người ngoài nhóm. E2E kiểm Miyuki trong combat và preview, chấm banner, điều khoản pity riêng/hết hạn.
 
 Trình bày Miyuki dùng `presentationScope:none` như mode tiêu chuẩn của Yufina/Joshua: có nhãn/tóm tắt trên card, không lấy mặt nạ riêng của Lunarmare.
 

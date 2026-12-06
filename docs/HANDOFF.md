@@ -1,3 +1,7 @@
+## Đồng hồ dạng chiến đấu · 06/12/2026
+
+Flynn 5 vòng, Flammelapis 2 vòng, Enciodes/Qilin/Cerise/Miyuki 3 vòng. Tính cả vòng kích hoạt, hết sau Vòng Phụ của vòng cuối. Enciodes vẫn hồi MP đầu lượt chính của anh, đồng thời đánh ở cuối vòng chót. Qilin dùng 20 MP và nhận +14 ATK căn bản, +35% ATK, Thăng Tiến và Bạo Kích theo ATK. Checkpoint trận cũ giữ đồng hồ dạng đã lưu. Xem [COMBAT_LIFECYCLE_CONTRACT](COMBAT_LIFECYCLE_CONTRACT.md).
+
 ## Ba Gear IV và bốn Trấn Phái · 05/12/2026
 
 Farm lặp lại tối đa 9.999 lượt mỗi phiên. Bình Sinh Lực, Huy Hiệu Đồng Thuẫn và Vòng Trăng Hồi Âm yêu cầu hoàn thành KE3 Thảo Phạt Phương Bắc, giữ giá rèn phổ thông. Trấn Chloe, Roland, Lionel và Karin mở qua Bản Thiết Kế. Trấn Lionel trừ 3 vòng hồi chiêu ở đầu Lượt Thêm. Vòng Trăng Hồi Âm chỉ tính hạn mức xóa buff của phe sau khi thực sự xóa được buff. Xem [GUARDIAN_GEAR](GUARDIAN_GEAR.md) và [SUPPORT_EXCLUSIVES](SUPPORT_EXCLUSIVES_2026_11_09.md).
@@ -166,7 +170,7 @@ Shashthi là thánh nữ kế nhiệm của tín ngưỡng Thần Mặt Trăng t
 
 Hai provider chính thức #119/#120 vào gacha; Shashthi mở Quang–Thổ, Flynn thêm người cấp Thủy–Lôi. Đọc [SHASHTHI_FLYNN](SHASHTHI_FLYNN.md) cho hợp đồng đầy đủ. Shashthi tăng seed20% trước khuếch đại, trong mode thành50% tổng; buff MAG chỉ chọn Quang/Thổ, provider nhận gấp đôi hệ số/thời hạn. Yufina/Astraea thêm Hé Lộ30 Pure: Yufina mode thêm Nguyệt và hit120%MAG cố định; Astraea trong Vườn thêm Nguyệt cho Liên kích và trần3/vòng chung Main/Extra.
 
-Flynn mode5 lượt chính, +12baseATK và ×1,2ATK Chúc Phúc, kích/gia hạn chỉ ở actual activation. durationClock main_turn là ngoại lệ khai báo, không đổi mode cũ. Trảm Lôi tự chọn resourceVariants theo tầng, chi phí/CD/preview/AI cùng nhánh; hiệu lệnh là source Chúc Phúc độc lập, main/others riêng, Noelle vẫn đáp ứng chung3/vòng. Test rotation thật R1 charge→Extra burst→R2 burst→R3 charge, stun/Extra/carry/PvP/forecast. Hai mode mới dùng presentationScope none; không dùng VFX Selene.
+Flynn vào hoặc làm mới dạng 5 vòng khi Lôi Sấm Thịnh Nộ thực sự kích hoạt. Trong dạng, +12 ATK căn bản và ATK Chúc Phúc ×1,2. Trảm Lôi tự chọn resourceVariants theo tầng, chi phí/CD/preview/AI cùng nhánh; hiệu lệnh là source Chúc Phúc độc lập, main/others riêng, Noelle vẫn đáp ứng chung3/vòng. Test rotation thật R1 charge→Extra burst→R2 burst→R3 charge, stun/Extra/carry/PvP/forecast. Hai mode mới dùng presentationScope none; không dùng VFX Selene.
 
 
 ## Hắc Ảnh Arthur Lv70/80/90 — 20/11/2026

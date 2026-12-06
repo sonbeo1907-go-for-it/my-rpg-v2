@@ -20,7 +20,7 @@ SPD cố ý ở mức trung bình: nếu cần "nhanh" thì tăng qua dạng ch�
 | --- | --- | --- |
 | Lướt Gió Cắt `cerise.slash` | 11 / CD1 | Đơn mục tiêu 150% ATK Phong; gắn Đứt Dòng Ma Lực, −20% MAG trong 2 lượt chính của người nhận |
 | Nhát Chém Chớp `cerise.strike` | 24 / CD3 | Đơn mục tiêu 320% ATK, **Hội Tâm** (không thể né) |
-| Viễn Trinh Xuất Kích `cerise.formation` | 18 / CD4 | Vào dạng 3 lượt |
+| Viễn Trinh Xuất Kích `cerise.formation` | 18 / CD4 | Vào dạng 3 vòng |
 | Phản Kích Chớp Ảnh `cerise.riposte` | — | Tự động, 420% ATK |
 
 Damage Rank ×1,1 mỗi Rank; mode stat buff ×1,05 mỗi Rank (ATK của dạng từ +30% lên +31,5% ở Rank 2).
@@ -37,12 +37,12 @@ Mỗi **2 vòng** một lần: khi một kẻ địch dùng kỹ năng **chủ �
 
 ## Dạng · Viễn Trinh Xuất Kích
 
-`lifetime: turns`, `durationTurns: 3` — đếm **lượt của chính Cerise**, tính cả lượt thi triển: vào dạng ở lượt 1 thì hết sau lượt 3 của cô.
+`lifetime: rounds`, `durationRounds: 3`. Nếu bật ở vòng 1, dạng tồn tại đến hết Vòng Phụ của vòng 3.
 
 - +30% ATK (stat buff theo Rank) và né **50% đòn vật lí lẫn phép**.
 - Né của dạng dùng chung đường `evasionChance` với né từ nội tại khác: Hội Tâm và đòn `unavoidable` vẫn bỏ qua; không né Độc.
 - Không đổi nền bàn đấu hay BGM (`presentationScope: none`), không có VFX riêng — phần này còn thiếu nếu muốn nhận diện như các Thuật Sư.
-- Hết 3 lượt, gục, hoặc hết trận thì rời dạng; không có hồi MP khi rời.
+- Hết 3 vòng, gục, hoặc hết trận thì rời dạng; không có hồi MP khi rời.
 
 ## Mở khóa
 
@@ -52,7 +52,7 @@ Save cũ chỉ thêm state khóa, không tự mở khóa nhân vật.
 
 ## Nghiệm chứng
 
-`test/cerise.test.js`: affiliation/tag, kích nội tại + giải debuff, loại trừ Phòng thủ/đòn sát thương/kỹ năng đồng đội, hạn mức 2 vòng, +30% ATK và 50% né trong 3 lượt, lượt bị choáng vẫn trừ thời hạn dạng, Rank, Hội Tâm, debuff MAG, và `validateContent` trả mảng rỗng. Đã chạy `validate`, full `npm test` (1092 pass), `typecheck`.
+`test/cerise.test.js`: affiliation/tag, kích nội tại + giải debuff, loại trừ Phòng thủ/đòn sát thương/kỹ năng đồng đội, hạn mức 2 vòng, +30% ATK và 50% né trong 3 vòng, lượt bị Choáng giữ nguyên mốc hết hạn, Rank, Hội Tâm, debuff MAG, và `validateContent` trả mảng rỗng. Đã chạy `validate`, full `npm test` (1092 pass), `typecheck`.
 
 ## Còn mở
 

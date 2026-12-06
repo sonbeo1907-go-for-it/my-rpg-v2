@@ -1,7 +1,7 @@
 import {seededRandom}from'../src/core/random.js';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {loadContent}from'../scripts/load-content.mjs';import {createGameSave,encodeGameSave,decodeGameSave}from'../src/core/game-save.js';
-import {createBattle,executeAction,forecastBattleAction,planAutoBattleTurn}from'../src/core/battle.js';
+import {activeActor,createBattle,executeAction,forecastBattleAction,planAutoBattleTurn}from'../src/core/battle.js';
 import {teamResourceState}from'../src/core/team-resources.js';import{battleStat}from'../src/core/stat-values.js';
 import{statusApplicationChance,validStatusChance}from'../src/core/status-chance.js';
 import{resolveWeakness}from'../src/core/weakness.js';import{resolveRankedAbility}from'../src/core/skill-resolver.js';import{validateContent}from'../src/core/content.js';
@@ -19,17 +19,50 @@ test('Miyuki official gacha/AI and fixed cleanse, ranked damage and unchanged ch
  assert.deepEqual(validateContent(c0),[]);assert.ok(c0.banners.standard.characterPool.includes('miyuki'));assert.ok(c0.pvpAiProfiles.miyuki);const s=createGameSave(c0);assert.ok(decodeGameSave(encodeGameSave(s,c0),c0).characters.miyuki);assert.ok(!s.unlockedCharacterIds.includes('miyuki'));
  const {b,m,c,e}=setup();assert.ok(planAutoBattleTurn(b));const a=resolveRankedAbility(c,m,'miyuki.burst',5);assert.equal(a.effects[0].onHitStatus.chanceScaling.cap,.8);assert.equal(a.effects[0].rankDamageFactor,1.1**4);assert.ok(passivePresentation(m,c).facts.length);assert.ok(skillPresentation(c.abilities['miyuki.burst'],m,c).facts.some(x=>x.includes('80%')));
 });
-test('team reaching six enters immediately without payment and does not refresh an active three-turn mode',()=>{
- const x=setup();x.pool.value=4;use(x.b,x.ally,'$defend');assert.equal(x.m.activeMode,undefined);fill(x);assert.equal(x.pool.value,6);assert.equal(x.m.activeMode,'soul_tide');assert.equal(x.m.modeTurnsRemaining,3);assert.equal(battleStat(x.c,x.m,'attack'),40);fill(x,1);assert.equal(x.m.modeTurnsRemaining,3);
- const restored=restoreChronicleBattle(x.c,snapshotChronicleBattle(x.b));assert.equal(restored.actors.find(a=>a.id==='miyuki').modeTurnsRemaining,3);
+function untilRound(b,round){
+ for(let i=0;i<60&&b.round<round;i++){
+  const actor=activeActor(b);
+  executeAction(b,{actorId:actor.id,abilityId:'$defend',targetId:actor.id});
+ }
+ assert.equal(b.round,round);
+}
+test('team reaching six enters immediately, does not spend souls or refresh the three-round mode',()=>{
+ const x=setup();
+ x.pool.value=4;
+ use(x.b,x.ally,'$defend');
+ assert.equal(x.m.activeMode,undefined);
+ fill(x);
+ assert.equal(x.pool.value,6);
+ assert.equal(x.m.activeMode,'soul_tide');
+ assert.equal(x.m.modeExpiresAfterRound,3);
+ assert.equal(battleStat(x.c,x.m,'attack'),40);
+ fill(x,1);
+ assert.equal(x.m.modeExpiresAfterRound,3);
+ const restored=restoreChronicleBattle(x.c,snapshotChronicleBattle(x.b));
+ assert.equal(restored.actors.find(a=>a.id==='miyuki').modeExpiresAfterRound,3);
 });
-test('mode clocks owner turns including Extra Turn and skipped turn; expiry waits until next turn to re-enter',()=>{
- const x=setup();fill(x);use(x.b,x.m,'$attack',x.e);assert.equal(x.m.modeTurnsRemaining,2);x.b.phase='extra';use(x.b,x.m,'$defend');assert.equal(x.m.modeTurnsRemaining,1);x.b.phase='main';x.m.statuses.push({id:'stunned',remaining:1,sourceId:x.e.id});x.b.queue=[x.ally.id,x.m.id,x.e.id];x.b.cursor=0;executeAction(x.b,{actorId:x.ally.id,abilityId:'$defend',targetId:x.ally.id});assert.equal(x.m.activeMode,undefined);assert.ok(x.b.log.some(x=>x.includes('rời sân')));
- x.b.queue=[x.ally.id,x.m.id,x.e.id];x.b.cursor=0;executeAction(x.b,{actorId:x.ally.id,abilityId:'$defend',targetId:x.ally.id});assert.equal(x.m.activeMode,'soul_tide');assert.equal(x.m.modeTurnsRemaining,3);
+test('Miyuki re-enters next round when her mode expires and the team still has six souls',()=>{
+ const x=setup();
+ fill(x);
+ untilRound(x.b,3);
+ assert.equal(x.m.modeExpiresAfterRound,3);
+ untilRound(x.b,4);
+ assert.equal(x.m.activeMode,'soul_tide');
+ assert.equal(x.m.modeExpiresAfterRound,6);
+ assert.equal(x.pool.value,6);
 });
-test('expiry below threshold does not re-enter; mode grants x2 weakness and no standalone lingering buff',()=>{
- const x=setup();fill(x);x.e.weaknesses=['water'];let effect=x.c.abilities['miyuki.strike'].effects[0];assert.equal(resolveWeakness(x.c,x.m,x.e,effect,{}).multiplier,2);x.pool.value=0;for(let i=0;i<3;i++)use(x.b,x.m,'$attack',x.e);assert.equal(x.m.activeMode,undefined);assert.equal(resolveWeakness(x.c,x.m,x.e,effect,{}).multiplier,1.5);assert.ok(!x.m.statuses.some(s=>x.c.statuses[s.id].weaknessMultiplier));
+test('expiry below threshold removes the mode weakness bonus without re-entering',()=>{
+ const x=setup();
+ fill(x);
+ x.e.weaknesses=['water'];
+ const effect=x.c.abilities['miyuki.strike'].effects[0];
+ assert.equal(resolveWeakness(x.c,x.m,x.e,effect,{}).multiplier,2);
+ x.pool.value=0;
+ untilRound(x.b,4);
+ assert.equal(x.m.activeMode,undefined);
+ assert.equal(resolveWeakness(x.c,x.m,x.e,effect,{}).multiplier,1.5);
 });
+
 test('offering cleanses actual debuffs and adds explicit plus natural soul, burst prefers four else MP',()=>{
  const x=setup();x.m.statuses=[{id:'mana_disruption',remaining:null,charges:1,mpCostIncrease:.5,sourceId:x.e.id},{id:'exposure_dark',remaining:null,stacks:1,sourceId:x.e.id}];use(x.b,x.m,'miyuki.offering');assert.equal(x.m.statuses.length,0);assert.equal(x.pool.value,2);
  for(const funded of [false,true]){const y=setup();y.pool.value=funded?4:3;use(y.b,y.m,'miyuki.burst',y.e);assert.equal(y.m.mp,funded?100:76);assert.equal(y.pool.value,funded?1:4);}
