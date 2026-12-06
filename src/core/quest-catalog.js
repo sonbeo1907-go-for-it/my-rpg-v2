@@ -1,4 +1,5 @@
 import {chronicleEncounterAllowed} from './chronicle-rules.js';
+import {requiredEncounterPartyIds} from './party.js';
 import { encounterTier, victoryCoinReward } from './economy.js';
 
 export const BOUNTY_PREREQUISITES=['iris_story_revenge','takeshi_story_horizon','fiona_story_drei'];
@@ -29,8 +30,9 @@ export function assertQuestUnlocked(encounter, campaign) {
     throw new Error(encounter?.id==='imprisoned_protomut'?'Hãy hoàn thành Đêm Không Yên Dưới Mái Trọ trước.':encounter?.category==='east_super' ? 'Đại Yêu Ma chưa mở khóa. Hãy đánh bại Yamata no Orochi.' : encounter?.travelerStory ? 'Hãy hoàn thành chương trước để mở khóa chương này.' : 'Nhiệm vụ chưa mở khóa. Điều kiện mở khóa sẽ được bổ sung sau.');
 }
 export function assertEncounterParty(encounter, campaign, content) {
-  if (encounter.requiredPartyIds?.some(id => !campaign.party.includes(id)))
-    throw new Error(`Trận này bắt buộc có ${encounter.requiredPartyIds.map(id => content.characters[id].name).join(', ')} trong đội hình.`);
+  const required = requiredEncounterPartyIds(encounter, campaign);
+  if (required.some(id => !campaign.party.includes(id)))
+    throw new Error(`Trận này bắt buộc có ${required.map(id => content.characters[id].name).join(', ')} trong đội hình.`);
 }
 export function encounterReturnPath(content, id,difficultyId,enemyLevel,selection) {
   if(content.encounters[id]?.category==='training')return '/chronicles/training';

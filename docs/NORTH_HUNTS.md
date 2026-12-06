@@ -13,7 +13,7 @@ Cấu hình playtest: Lv50, boss Hagen HP nguồn 2550/ATK58, quái quán trọ 
 
 ## Hội Thợ Săn Drageshelmfjall
 
-Thắng **Lời Thề Dưới Gió Bắc** sau KE2 với Arthur trong đội để mở năm nhiệm vụ Lv50. Năm lần thắng đầu ghi nhận riêng và có thể lấy theo bất kỳ thứ tự nào. Clara gặp nhóm trong phần dẫn truyện. Kết nạp được ghi bằng lần thắng đầu và đoạn kết, không cấp nhân vật. Nhiệm vụ nhiều đợt dùng luồng giữ trạng thái của Phương Đông. Nhiệm vụ đơn có thể kết thúc bằng điều kiện đầu hàng của Đội Phó Viễn Chinh.
+Thắng **Lời Thề Dưới Gió Bắc** sau KE2 với Arthur trong đội để mở năm nhiệm vụ Lv50. Năm lần thắng đầu ghi nhận riêng và có thể lấy theo bất kỳ thứ tự nào. Clara gặp nhóm trong phần dẫn truyện. Kết nạp được ghi bằng lần thắng đầu và đoạn kết, không cấp nhân vật. Nhiệm vụ nhiều đợt dùng luồng giữ trạng thái của Phương Đông. Nhiệm vụ đơn có thể kết thúc bằng điều kiện đầu hàng của Đội Phó Viễn Chinh. Sau khi nhận thưởng lần đầu KE3, có thể đánh lại với bất kỳ đội hình hợp lệ nào.
 
 - KE3 và năm hợp đồng dùng lại hệ số công kích ban đầu. Đánh thường dùng hệ số 100%. Độ khó đến từ đòn báo trước và cơ chế từng màn.
 - Sói Bắc Phong có 19.998 HP. Tỷ lệ Bạo Kích về 0 riêng hit nhắm Sói. Từ 50% HP, đòn quét báo trước một vòng, dùng 95% ATK. ATK Lv50 là 88, không nhân sát thương ở phase hai.

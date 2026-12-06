@@ -119,7 +119,7 @@ export function northernHuntData(skill, unit, quest) {
     quest('north_ke_03', 'Lời Thề Dưới Gió Bắc',
       'Sau đêm tại quán trọ, Arthur và các bạn gặp Clara đang lần dấu ma vật. Cô dẫn họ đến Hội Thợ Săn Drageshelmfjall. Trong chuyến tuần tra đầu tiên, cả nhóm phải chặn Sói Bắc Phong trước khi nó xuống đường vào thị trấn. Sói miễn Bạo Kích đối với các đòn đánh vào nó.',
       3, [['north_wind_wolf']], { firstClear: 'north_ke_02' }, {
-        requiredPartyIds: ['arthur'], firstClearRewards: ke3GearRewards, victoryLog: 'Clara đưa cả nhóm về hội. Những người thợ săn miền tuyết ghi tên đội Arthur và giao cho họ năm nhiệm vụ đầu tiên.',
+        requiredPartyIds: ['arthur'], requiredPartyFirstClearOnly: true, firstClearRewards: ke3GearRewards, victoryLog: 'Clara đưa cả nhóm về hội. Những người thợ săn miền tuyết ghi tên đội Arthur và giao cho họ năm nhiệm vụ đầu tiên.',
       }),
     hunt(1, 'Những Ngọn Đèn Chưa Tắt',
       'Phyllis và Elsavetta nhờ nhóm Arthur giúp giữ lối qua nghĩa trang. Trong tuyết dày, đèn của những người từng trực ở đây lần lượt sáng lên. Bốn dạng Vong Hồn Người Giữ Đèn yếu Nguyệt và có thể trở lại nếu chưa bị hạ hết HP tối đa.',

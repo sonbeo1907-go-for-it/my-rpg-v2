@@ -18,6 +18,8 @@ import { STAT_LABELS } from "../core/catalog.js";
 import {victoryRewardPreview} from '../core/quest-rewards.js';
 import { encounterTier, victoryCoinReward } from "../core/economy.js";
 import { QuestLayout, QuestIllustration } from "./quest-layout";
+import { PartyLink } from "./party-link";
+import { requiredEncounterPartyIds } from "../core/party.js";
 import { questCatalog, questCategory, SINISTER_UNLOCK_FLAG, bountyUnlocked, eastSuperUnlocked } from "../core/quest-catalog.js";
 export function rewardNames(content: any, encounter: any) {
   return summarizeGearRecipeRewards(encounter.firstClearRewards)
@@ -45,6 +47,9 @@ export function QuestPage() {
   const selected =
     encounters.find((encounter) => encounter.id === filters.selected) ??
     encounters[0];
+  const firstClearParty: string[] = selected?.requiredPartyFirstClearOnly ? requiredEncounterPartyIds(selected, campaign) : [];
+  const missingFirstClearMember = firstClearParty.some(id => !campaign.party.includes(id));
+  const deploymentDisabled = busy || missingFirstClearMember;
   const fixedDifficulty=Boolean(selected?.fixedEnemyLevel);
   const difficultyScope=fixedDifficulty?[selected.defaultDifficulty]:(selected?.allowedDifficulties??Object.keys(content.progressionRules.default.questDifficulties).filter((key)=>!/^(east|north)_/.test(key)));
   const difficultyId=Object.hasOwn(content.progressionRules.default.questDifficulties,filters.difficulty)&&difficultyScope.includes(filters.difficulty)?filters.difficulty:selected?.defaultDifficulty;
@@ -226,9 +231,13 @@ export function QuestPage() {
                   );
                 })}
               </div>
+              {firstClearParty.length > 0 && <p className={missingFirstClearMember ? "warning" : "first-clear"} role="status">
+                Lần đầu cần {firstClearParty.map(id => content.characters[id].name).join(", ")} trong đội.
+                {missingFirstClearMember && <> <PartyLink>Chỉnh đội hình →</PartyLink></>}
+              </p>}
               <div className="deployment-actions"><button
                 className="gold embark"
-                disabled={busy}
+                disabled={deploymentDisabled}
                 onClick={() => {
                   if (preferences.controlMode === "gamepad")
                     setConfirmId(selected.id);
@@ -237,7 +246,7 @@ export function QuestPage() {
               >
                 <Icon name="sword" />
                 Xuất chiến<span>→</span>
-              </button><FarmLaunch disabled={busy} target={{kind:'quest',id:selected.id,difficultyId:difficulty?.id,superLevel:selected?.superLevels?selectedLevel:undefined}} label={selected.name+' · '+(difficulty?.name??'Cấp cố định')+' · Level '+selectedLevel}/></div>
+              </button><FarmLaunch disabled={deploymentDisabled} target={{kind:'quest',id:selected.id,difficultyId:difficulty?.id,superLevel:selected?.superLevels?selectedLevel:undefined}} label={selected.name+' · '+(difficulty?.name??'Cấp cố định')+' · Level '+selectedLevel}/></div>
             </div>
           )}
           </>}
@@ -252,7 +261,7 @@ export function QuestPage() {
               <button onClick={() => setConfirmId(null)}>Hủy</button>
               <button
                 className="gold"
-                disabled={busy}
+                disabled={deploymentDisabled}
                 onClick={() => {
                   const id = confirmId;
                   setConfirmId(null);

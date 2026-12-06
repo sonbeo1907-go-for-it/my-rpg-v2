@@ -1,5 +1,10 @@
 import { ownsCharacter } from './ownership.js';
 
+export function requiredEncounterPartyIds(encounter, campaign) {
+  if (encounter?.requiredPartyFirstClearOnly && campaign.claimedFirstClearRewards?.includes(encounter.id)) return [];
+  return encounter?.requiredPartyIds ?? [];
+}
+
 export function isValidParty(party, characters) {
   if (!Array.isArray(party) || party.length < 1 || party.length > 4) return false;
   if (!party.every(id => id === null || (typeof id === 'string' && Object.hasOwn(characters, id)))) return false;

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';
-import {createGameSave} from '../src/core/game-save.js';
+import {changePresetSlot,createGameSave,decodeGameSave,encodeGameSave} from '../src/core/game-save.js';
 import {createBattle,activeActor,executeAction,executeEnemyTurn,targetsFor,forecastBattleAction} from '../src/core/battle.js';
 import {levelScaledEnemyStats} from '../src/core/enemy-scaling.js';
 import {claimBattleReward} from '../src/core/economy.js';
@@ -89,6 +89,30 @@ test('KE4 at Lv55 HP v2 requires KE3 and Arthur, and only claimed victory unlock
   const q=content.encounters[id];assert.ok(levelScaledEnemyStats(content.enemies[q.enemies[0]],55,content,1,q).maxHp>=minimum);
  }
  assert.equal(enemies(fixture(hunts[2]))[1].hp,15057);
+});
+
+test('KE3 and KE4 only require Arthur until each first-clear reward is claimed',()=>{
+ const initial=save(false);
+ initial.claimedFirstClearRewards=initial.claimedFirstClearRewards.filter(id=>id!=='north_ke_03');
+ let campaign=initial;
+ for(const id of ['north_ke_03',key]){
+  const withoutArthur=changePresetSlot(campaign,0,null);
+  assert.throws(()=>createBattle(content,withoutArthur,id),/Arthur/);
+  const first=createBattle(content,campaign,id);
+  first.outcome='defeat';
+  assert.equal(claimBattleReward(campaign,first,content),campaign);
+  first.outcome='victory';
+  const invalidVictor={...first,actors:first.actors.filter(actor=>actor.id!=='arthur')};
+  assert.throws(()=>claimBattleReward(campaign,invalidVictor,content),/thiếu nhân vật bắt buộc/);
+  campaign=decodeGameSave(encodeGameSave(claimBattleReward(campaign,first,content),content),content);
+  const freeParty=changePresetSlot(campaign,0,null);
+  const replay=createBattle(content,freeParty,id);
+  assert.ok(!replay.actors.some(actor=>actor.id==='arthur'));
+  replay.outcome='victory';
+  const replayed=claimBattleReward(freeParty,replay,content);
+  assert.equal(replayed.victories,freeParty.victories+1);
+  assert.equal(replayed.claimedFirstClearRewards.filter(clear=>clear===id).length,1);
+ }
 });
 
 test('three Lampkeeper waves preserve HP and MP and only pay once on the final wave',()=>{

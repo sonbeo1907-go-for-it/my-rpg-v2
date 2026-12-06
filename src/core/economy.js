@@ -9,6 +9,7 @@ import {prepareVictoryReward} from './quest-rewards.js';
 import {recordDailyClear} from './daily-commissions.js';
 import { grantQuestExclusive,grantPartyQuestExclusives } from './exclusive-rewards.js';
 import { ownsCharacter, unlockCharacter } from './ownership.js';
+import { requiredEncounterPartyIds } from './party.js';
 import { gearSlotCapacity, unlockDuplicateSlot } from './gear-slots.js';
 import { completeStoryEvent } from './story-events.js';
 
@@ -109,10 +110,10 @@ export function claimBattleReward(campaign, battle, content, persist = () => {},
   if (battle.outcome !== 'victory' || battle.rewardClaimed) return campaign;
   const encounter = content.encounters[battle.encounterId];
   if (encounter?.waves && (battle.storyWave?.totalWaves!==encounter.waves.length || battle.storyWave?.waveIndex!==encounter.waves.length-1)) return campaign;
-  if (encounter?.travelerStory || encounter?.category==='bounty' || encounter?.category==='north_key') {
+  if (encounter?.travelerStory || encounter?.category==='bounty' || encounter?.category==='north_key' || encounter?.requiredPartyFirstClearOnly) {
     if (encounter.requires?.firstClear && !campaign.claimedFirstClearRewards?.includes(encounter.requires.firstClear)) throw new Error('Chương truyện trước chưa hoàn thành.');
     if (encounter.requires?.firstClears?.some(id=>!campaign.claimedFirstClearRewards?.includes(id))) throw new Error('Hãy hoàn thành đủ các câu chuyện bắt buộc trước khi nhận thưởng chương truyện.');
-    if (encounter.requiredPartyIds?.some(id => !battle.actors?.some(actor => actor.team === 'party' && (actor.definitionId ?? actor.id) === id))) throw new Error('Đội tham chiến thiếu nhân vật bắt buộc.');
+    if (requiredEncounterPartyIds(encounter, campaign).some(id => !battle.actors?.some(actor => actor.team === 'party' && (actor.definitionId ?? actor.id) === id))) throw new Error('Đội tham chiến thiếu nhân vật bắt buộc.');
   }
   if((encounter?.travelerStory||encounter?.category==='north_key')&&encounter.fixedEnemyLevel!==undefined&&battle.enemyLevel!==encounter.fixedEnemyLevel)throw Error('Cấp thử thách không khớp phần thưởng.');
   const settlement=battle.trial?settleTrialReward(campaign,battle,now):null;

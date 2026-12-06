@@ -61,26 +61,26 @@ export function northernKe4Data(skill, unit, quest) {
   const horn = ['north4.horn_ram', 'north4.horn_roar', 'north4.dig', 'north4.erupt', 'north4.call'];
   const duel = ['north4.anabel_slash', 'north4.anabel_dawn', 'north4.anabel_order'];
   const enemies = [
-    boss('north4_red_comet', 'Hồng Tinh — Long Dực Xé Mây', 'wind', 9650, 54, 57, 108, 144, 19, ['water', 'thunder'], dragon, 'dragon',
+    boss('north4_red_comet', 'Hồng Tinh — Long Dực Xé Mây', 'wind', 9650, 54, 57, 108, 144, 19, ['earth', 'dark'], dragon, 'dragon',
       phases(dragon[0], [['Lượn Qua Dãy Núi', 1, [dragon[1]]], ['Vệt Lửa Đỏ', .7, [dragon[2], dragon[1]]], ['Sao Đỏ Rơi Xuống', .35, [dragon[1], dragon[2], dragon[1]]]])),
-    boss('north4_stone_lizard', 'Thằn Lằn Vảy Phiến', 'earth', 4670, 51, 24, 50, 40, 14, ['water', 'thunder'], lizard, 'lizard',
+    boss('north4_stone_lizard', 'Thằn Lằn Vảy Phiến', 'earth', 4670, 51, 24, 50, 40, 14, ['fire', 'wind'], lizard, 'lizard',
       phases(lizard[0], [['Áo Giáp Phiến Đá', 1, [lizard[1]]], ['Phiến Đá Khép Lại', .5, [lizard[1], lizard[1]]]])),
     boss('north4_emberblade', 'Hỏa Tích Đuôi Kiếm', 'fire', 7000, 55, 25, 56, 48, 17, ['water'], blade, 'tail_body',
       phases(blade[0], [['Lưỡi Kiếm Nằm Im', 1, [blade[2]]], ['Kiếm Đuôi Nung Đỏ', .7, [blade[2], blade[1]]], ['Nhát Chém Cuối', .35, [blade[1], blade[2]]]])),
     unit('north4_ember_tail', 'Đuôi Kiếm Nung Đỏ', 'fire', 2340, 0, 0, 44, 42, 0, ['water'], [], {
       northKe4: 'tail_part', controlImmunities: ['stun'],
     }),
-    boss('north4_hollow_horn', 'Song Giác Đục Núi', 'earth', 6230, 54, 25, 48, 42, 16, ['water', 'wind'], horn, 'burrow',
+    boss('north4_hollow_horn', 'Song Giác Đục Núi', 'earth', 6230, 54, 25, 48, 42, 16, ['wind'], horn, 'burrow',
       phases(horn[0], [['Dưới Sống Núi', 1, [horn[1]]], ['Hang Đá Động', .7, [horn[1], horn[0]]], ['Sừng Cày Vực Sâu', .35, [horn[1], horn[1]]]])),
     unit('north4_cave_guard', 'Hộ Thú Khe Hang', 'earth', 710, 31, 10, 38, 32, 14, ['wind'], ['north4.guard_bash'], {
       initialStatuses: [{ status: 'north4_sentry' }],
     }),
     boss('north4_anabel', 'Anabel — Trưởng Đoàn Viễn Chinh', 'light', 4352, 66, 12, 57, 47, 19, ['dark'], duel, 'duelist',
       phases(duel[0], [['Lời Thách Đấu', 1, [duel[2], duel[0], duel[1]]]])),
-    unit('north4_expedition_knight', 'Kị Sĩ Giữ Trại', 'earth', 820, 37, 15, 38, 30, 15, ['water'], ['north4.escort_blade', 'north4.escort_guard'], {
+    unit('north4_expedition_knight', 'Kị Sĩ Giữ Trại', 'earth', 820, 37, 15, 38, 30, 15, ['plain'], ['north4.escort_blade', 'north4.escort_guard'], {
       ai: { priorities: [], rotation: ['north4.escort_blade', 'north4.escort_guard'] },
     }),
-    unit('north4_expedition_bow', 'Cung Thủ Vách Tuyết', 'wind', 650, 37, 13, 27, 30, 20, ['thunder'], ['north4.escort_arrow']),
+    unit('north4_expedition_bow', 'Cung Thủ Vách Tuyết', 'wind', 650, 37, 13, 27, 30, 20, ['fire'], ['north4.escort_arrow']),
     unit('north4_expedition_gunner', 'Xạ Thủ Đèo Phủ', 'thunder', 650, 39, 13, 26, 29, 18, ['earth'], ['north4.escort_shot']),
   ];
   const fixed = { enemyLevel: 55, fixedEnemyLevel: 55, defaultDifficulty: 'north_55', allowedDifficulties: ['north_55'], hpScalingVersion: 2 };
@@ -91,7 +91,7 @@ export function northernKe4Data(skill, unit, quest) {
   const encounters = [
     quest('north_ke_04', 'Dưới Vệt Sao Đỏ', 'Arthur cùng nhóm bạn gặp Anabel, Hildegard và Patricia ở trại Viễn Chinh. Khi họ đang bàn cách xuống đèo, một con rồng xé mây lao qua lều. Hạ nó khỏi không trung trước cú bổ nhào. Sát thương hiệu ứng phá thế bay nhanh gấp đôi.',
       9, [['north4_red_comet']], { firstClear: 'north_ke_03' }, {
-        ...fixed, requiredPartyIds: ['arthur'],
+        ...fixed, requiredPartyIds: ['arthur'], requiredPartyFirstClearOnly: true,
         firstClearRewards: [{ type: 'character', characterId: 'stella' }],
         victoryLog: 'Anabel cho dựng lại lều và mở sổ thảo phạt mới. Năm tuyến đường quanh trại đã có thể đi qua.',
       }),

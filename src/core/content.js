@@ -543,6 +543,9 @@ export function validateContent(content) {
       fail(`${id}: invalid quest unlock requirement`);
     if (encounter.requires?.firstClears!==undefined && (!Array.isArray(encounter.requires.firstClears)||!encounter.requires.firstClears.length||new Set(encounter.requires.firstClears).size!==encounter.requires.firstClears.length||encounter.requires.firstClears.some(key=>key===id||!content.encounters[key]))) fail(id+': invalid prerequisite chapters');
     if (encounter.requiredPartyIds !== undefined && (!Array.isArray(encounter.requiredPartyIds) || !encounter.requiredPartyIds.length || new Set(encounter.requiredPartyIds).size !== encounter.requiredPartyIds.length || encounter.requiredPartyIds.some(characterId=>!content.characters[characterId]))) fail(`${id}: invalid required party`);
+    if (encounter.requiredPartyFirstClearOnly !== undefined &&
+      (encounter.requiredPartyFirstClearOnly !== true || !encounter.requiredPartyIds?.length || !encounter.firstClearRewards?.length))
+      fail(id + ': invalid first-clear party requirement');
     if (encounter.waves !== undefined) {
       if ((!encounter.travelerStory && !['chronicle','east_key','east_hunt','north_key'].includes(encounter.category)) || !Array.isArray(encounter.waves) || encounter.waves.length<2 || encounter.waves.length>20 || JSON.stringify(encounter.enemies)!==JSON.stringify(encounter.waves[0])) fail(id+': invalid story waves');
       else for(const wave of encounter.waves) {

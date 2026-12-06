@@ -1,6 +1,6 @@
 # KE4 · Dưới Vệt Sao Đỏ
 
-Thắng KE3 rồi đưa Arthur tới trại Viễn Chinh. Thắng và nhận phần thưởng KE4 mở năm hợp đồng Lv55 và chiêu mộ Stella. Hồ sơ đã nhận thưởng KE4 trước bản cập nhật tự nhận Stella khi tải lại. Các màn có thể hoàn thành theo thứ tự bất kỳ. Cả sáu màn dùng đường HP v2 và chỉ số gốc Lv1. Dùng nhạc Drageshelmfjall và Drageshelmfjall Boss.
+Thắng KE3 rồi đưa Arthur tới trại Viễn Chinh để clear KE4 lần đầu. Sau khi nhận thưởng lần đầu, có thể đánh lại với bất kỳ đội hình hợp lệ nào. Thắng và nhận phần thưởng KE4 mở năm hợp đồng Lv55 và chiêu mộ Stella. Hồ sơ đã nhận thưởng KE4 trước bản cập nhật tự nhận Stella khi tải lại. Các màn có thể hoàn thành theo thứ tự bất kỳ. Cả sáu màn dùng đường HP v2 và chỉ số gốc Lv1. Dùng nhạc Drageshelmfjall và Drageshelmfjall Boss.
 
 | Màn | HP thực tế ở Lv55 | Đấu pháp |
 | --- | ---: | --- |
@@ -10,6 +10,8 @@ Thắng KE3 rồi đưa Arthur tới trại Viễn Chinh. Thắng và nhận ph�
 | Lưỡi Kiếm Trong Than | Hỏa Tích 45.043, đuôi 15.057 | Đuôi còn nguyên cho thân giảm 25% sát thương thường. Mốc 70% và 35% để lộ đuôi. |
 | Tiếng Sừng Từ Lòng Đá | Song Giác 40.088 | Lặn tránh sát thương thường, bị sát thương hiệu ứng ép trồi lên. Gọi hộ thú ở 70% và 35%. |
 | So Kiếm Bên Lửa Trại | Anabel 28.004 | Tỉ thí cùng hai kị sĩ giữ trại, một cung thủ và một xạ thủ. Hạ Anabel để kết thúc. |
+
+Hồng Tinh yếu Thổ/Ám. Thằn Lằn Vảy Phiến yếu Hỏa/Phong. Thân và đuôi Hỏa Tích yếu Thủy. Song Giác và hộ thú yếu Phong. Đội tỉ thí có Anabel yếu Ám, kị sĩ yếu Thường, cung thủ yếu Hỏa và xạ thủ yếu Thổ.
 
 ## Nhịp cơ chế
 
