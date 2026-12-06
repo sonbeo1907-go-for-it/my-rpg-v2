@@ -36,7 +36,10 @@ export function criticalDamageMultiplier(actor,content,effect,extraBonus=0){
  }
  return Math.max(1,stackCriticalDamageBonuses(bonuses)-(actor.trialSupport?.critDamage??0));
 }
+const criticalSuppressed=(actor,content)=>activeStatuses(actor??{}).some(status=>content?.statuses?.[status.id]?.suppressCritical);
+
 export function criticalChance(actor,weakness=false,content,actionBonus=0) {
+ if(criticalSuppressed(actor,content))return 0;
  const stage=actor?.teamCriticalStage;
  let gearChance=stage?bestStatCritical(actor,stage.atStat):0;
  for(const recipe of actor?.gearEffects??[]){const e=recipe.effect;if(!['critical_chance','normal_damage_chance'].includes(e.type))continue; // Legacy encounter snapshots.
@@ -51,8 +54,10 @@ export function criticalChance(actor,weakness=false,content,actionBonus=0) {
   if(definition.criticalScaling)gearChance=Math.max(gearChance,definition.criticalScaling===true?bestStatCritical(actor,150):criticalAtStat(actor,definition.criticalScaling,150));
   statusChance+=(status.appliedModifiers?.criticalChanceBonus??definition.modifiers?.criticalChanceBonus??0)*(definition.modifiersPerStack?status.stacks??1:1);
  }
+ const mode=actor?.combatModes?.[actor.activeMode];
+ const modeChance=(actor?.modeAppliedModifiers??mode?.statModifiers)?.criticalChanceBonus??0;
  const gearPenalty=[...guardianRecipes(actor,'crit_tradeoff')].reduce((sum,recipe)=>sum+recipe.effect.critPenalty,0);
- return Math.max(0,Math.min(1,gearChance+exclusiveChance+statusChance+actionBonus+(weakness?WEAKNESS_CRITICAL_CHANCE:0)-gearPenalty)-(actor.trialSupport?.critChance??0));
+ return Math.max(0,Math.min(1,gearChance+exclusiveChance+statusChance+modeChance+actionBonus+(weakness?WEAKNESS_CRITICAL_CHANCE:0)-gearPenalty)-(actor.trialSupport?.critChance??0));
 }
 
 function exclusiveCriticalBonuses(battle,actor,context){
@@ -78,7 +83,7 @@ function exclusiveCriticalBonuses(battle,actor,context){
 // Share the roll, not the result: weakness can differ across targets/hits.
 // Reactions own a fresh action context. Moon damage never rolls or benefits.
 export function resolveCritical(battle,actor,effect,context,weakness=false,suppressed=false,guaranteed=false) {
- if(!actor||suppressed||!damageFlags(effect).normalDamage)return {critical:false,multiplier:1};
+ if(!actor||suppressed||!damageFlags(effect).normalDamage||criticalSuppressed(actor,battle.content))return {critical:false,multiplier:1};
  const exclusive=exclusiveCriticalBonuses(battle,actor,context);
  const chance=guaranteed||exclusive.guaranteed?1:criticalChance(actor,weakness,battle.content,exclusive.chance);
  if(chance===0)return {critical:false,multiplier:1};

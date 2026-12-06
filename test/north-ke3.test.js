@@ -70,7 +70,7 @@ test('KE2 gates KE3, which records a first clear and opens all five independent 
   assert.equal(claimBattleReward(s,b,content),s);
   b.outcome = 'victory';
   s = claimBattleReward(s,b,content);
-  assert.deepEqual(questCatalog(content,s,{tab:'north'}).map(e=>e.id).slice(-5), hunts);
+  assert.deepEqual(questCatalog(content,s,{tab:'north'}).filter(e=>e.northHunt).map(e=>e.id), hunts);
   for (const id of hunts) {
     assert.equal(createBattle(content,s,id).enemyLevel,50);
     assert.throws(()=>createBattle(content,s,id,()=>.99,{enemyLevel:1}));

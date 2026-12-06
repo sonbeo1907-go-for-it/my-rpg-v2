@@ -2525,5 +2525,14 @@
       "attack": 0.3
     },
     "durationClock": "main_turn"
+  },
+  {
+    "id": "stella_res_mark",
+    "name": "Điểm Vỡ Dưới Băng",
+    "kind": "debuff",
+    "durationClock": "round",
+    "modifiers": {
+      "resistance": -0.2
+    }
   }
 ]

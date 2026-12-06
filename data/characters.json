@@ -6302,5 +6302,62 @@
         ]
       }
     }
+  },
+  {
+    "id": "stella",
+    "releaseId": 136,
+    "name": "Stella",
+    "title": "Trinh Sát Dòng Băng",
+    "affiliation": "expedition_corps",
+    "tags": [
+      "expedition_corps"
+    ],
+    "element": "water",
+    "role": "DPS Ma Pháp",
+    "roleGroup": "magical_dps",
+    "basicDamageType": "magical",
+    "description": "Tìm điểm dễ phá ở kẻ địch còn khỏe nhất rồi dồn sát thương Thủy vào mục tiêu.",
+    "biography": "Stella làm trinh sát cho Sư đoàn Viễn Chinh tại Dragehelmsfjall. Cô dẫn đường qua những đoạn suối đóng băng và nhận ra lớp băng sắp nứt trước khi người khác nghe thấy tiếng rạn.",
+    "stats": {
+      "maxHp": 160,
+      "maxMp": 100,
+      "attack": 10,
+      "magic": 34,
+      "defense": 14,
+      "resistance": 20,
+      "speed": 16
+    },
+    "abilities": [
+      "stella.tide",
+      "stella.purge",
+      "stella.finisher"
+    ],
+    "passive": {
+      "type": "turn_start_highest_hp_debuff",
+      "name": "Điểm Vỡ Dưới Băng",
+      "description": "Đầu lượt của Stella, giảm 20% RES của kẻ địch có tỷ lệ HP cao nhất đến hết vòng.",
+      "statusId": "stella_res_mark"
+    },
+    "combatModes": {
+      "rising_tide": {
+        "name": "Thủy Triều Dâng",
+        "summary": "3 vòng · +35% MAG · +12% Tỷ lệ Bạo Kích",
+        "lifetime": "rounds",
+        "durationRounds": 3,
+        "baseStatBonuses": {},
+        "statModifiers": {
+          "magic": 0.35,
+          "criticalChanceBonus": 0.12
+        },
+        "exitMpRatio": 0,
+        "presentationScope": "none",
+        "allowedAbilities": [
+          "$attack",
+          "$defend",
+          "stella.purge",
+          "stella.finisher"
+        ]
+      }
+    }
   }
 ]

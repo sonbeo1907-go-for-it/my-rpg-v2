@@ -124,6 +124,12 @@
         "level": 50,
         "xp": 1150,
         "rewardMultiplier": 2.25
+      },
+      "north_55": {
+        "name": "Phương Bắc · 55",
+        "level": 55,
+        "xp": 1350,
+        "rewardMultiplier": 2.25
       }
     },
     "enemyGrowth": {

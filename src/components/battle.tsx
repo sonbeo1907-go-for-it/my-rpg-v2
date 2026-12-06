@@ -36,6 +36,7 @@ import { basicAbility, DEFEND, abilityAvailability, targetsFor } from "../core/b
 import { weaknessElements } from "../core/weakness.js";
 import { activeStatuses } from "../core/status-state.js";
 import { ELEMENT_NAMES, DAMAGE_TYPE_NAMES } from "../core/content.js";
+import {northKe4Notices} from '../core/north-ke4-rules.js';
 import { bossPhase, bossFireMultiplier } from "../core/boss-mechanics.js";
 import { battleMaxMp,battleStat } from "../core/stat-values.js";
 import { FOLLOW_UP_LABEL } from "../core/follow-up.js";
@@ -903,6 +904,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
               ))}
           </div>
           {battle.actors.some((a:any)=>a.team==='enemy'&&isAlive(a)&&a.preparedMove)&&<section className="enemy-telegraphs" aria-live="polite">{battle.actors.filter((a:any)=>a.team==='enemy'&&isAlive(a)&&a.preparedMove).map((a:any)=><div key={a.id} data-enemy-telegraph={a.id}><Icon name="hourglass"/><div><strong>{a.name} đang chuẩn bị: {content.abilities[a.preparedMove.abilityId].name}</strong><p>{content.abilities[a.preparedMove.abilityId].windup.message} Thi triển từ lượt chính ở vòng {a.preparedMove.readyRound}.</p></div></div>)}</section>}
+          <NorthExpeditionNotices battle={battle}/>
           {battle.arena&&<ArenaPlayerBar team="enemy"/>}
           {!battle.arena&&!farm?.enabled&&<div className="enemy-action-slot" role="status" aria-atomic="true">
             {enemyCue&&<div className="enemy-action-cue" data-enemy-action={openingCue?'opening':'resolved'}>
@@ -1017,4 +1019,15 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
       {preferences.battleLogs&&<BattleLog />}
     </main>
   );
+}
+
+function NorthExpeditionNotices({battle}: {battle:any}) {
+ const notices: {id:string;name:string;lines:string[];flight?:{hp:number;maxHp:number}}[]=northKe4Notices(battle);
+ if(!notices.length)return null;
+ return <section className="enemy-telegraphs" aria-live="polite">{notices.map(({id,name,lines,flight})=>
+   <div key={id} data-enemy-telegraph={id}><Icon name="hourglass"/><div><strong>{name}</strong>
+     {lines.map(line=><p key={line}>{line}</p>)}
+     {flight&&<progress className="enemy-flight-meter" aria-label={`Sức bay của ${name}`} value={flight.hp} max={flight.maxHp}/> }
+   </div></div>
+ )}</section>;
 }

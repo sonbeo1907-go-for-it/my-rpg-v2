@@ -1,3 +1,4 @@
+import {northKe4FormationLimit} from './north-ke4-rules.js';
 import {isAlive} from './actor-life.js';
 import {activeStatuses} from './status-state.js';
 
@@ -158,7 +159,7 @@ export function validateBossRitual(actor,content,fail){
 
 export function validateEncounterBosses(encounter,content,fail){
   const enemies=(encounter.enemies??[]).map(id=>content.enemies[id]).filter(Boolean);
-  if(enemies.reduce((n,e)=>n+(e.formationSpan??1),0)>4)fail(encounter.id+': encounter formation exceeds four slots');
+  if(enemies.reduce((n,e)=>n+(e.formationSpan??1),0)>(northKe4FormationLimit(encounter,enemies)||4))fail(encounter.id+': encounter formation exceeds four slots');
   const rule=encounter.bossEncounter;
   if(!rule)return;
   if(rule.type!=='linked_bosses'||enemies.length!==2||enemies.some(e=>!e.boss||!e.controlImmunities?.includes('stun'))||!Number.isInteger(rule.firstWarningRound)||rule.firstWarningRound<2||!Number.isInteger(rule.cycleRounds)||rule.cycleRounds<3||!Number.isInteger(rule.marks)||rule.marks<1||rule.marks>6||rule.survivor?.actionsPerTurn!==2||!Number.isFinite(rule.survivor?.damageMultiplier)||rule.survivor.damageMultiplier<1||rule.survivor.damageMultiplier>2){fail(encounter.id+': invalid linked bosses');return;}

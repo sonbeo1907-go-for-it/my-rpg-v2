@@ -1,4 +1,5 @@
 import {mpConversionBonus} from './advanced-combat.js';
+import {northKe4ResistanceMultiplier} from './north-ke4-rules.js';
 import { activeStatuses } from './status-state.js';
 import { effectiveStat, defenseAverageBonus } from './combat-math.js';
 
@@ -21,7 +22,7 @@ export function statusModifier(content, actor, key, ignoreConsumables = false) {
 export function battleStat(content, actor, key, ignoreConsumables = false, additionalModifier = 0, baseBonus = 0) {
   if(actor.passive?.type==='defense_average_conversion'&&actor.passive.toStat===key)baseBonus+=defenseAverageBonus(actor,battleStat(content,actor,'defense'),battleStat(content,actor,'resistance'))-defenseAverageBonus(actor);
   if(actor.passive?.type==='mp_stat_conversion'&&actor.passive.toStat===key)baseBonus+=mpConversionBonus(actor,battleMaxMp(content,actor))-mpConversionBonus(actor);
-  return effectiveStat(actor,key,statusModifier(content,actor,key,ignoreConsumables) + additionalModifier,baseBonus);
+  return effectiveStat(actor,key,statusModifier(content,actor,key,ignoreConsumables) + additionalModifier,baseBonus)*(key==='resistance'?northKe4ResistanceMultiplier(actor):1);
 }
 
 // Prepared stats remain immutable; temporary capacity is derived for every MP consumer.

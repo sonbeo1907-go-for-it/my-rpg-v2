@@ -32,7 +32,7 @@ export const eastBossAbilities=[
  A('east.yuki_frost','Hàn Khí Bám Đường','enemy',1.8,'water',{description:'Hàn Khí bám vào mục tiêu, làm chậm và cản hồi phục.',status:'deep_wound',duration:2,mp:9}),
  A('east.orochi_devour','Đêm Nuốt Trời','enemy',2.5,'dark',{windup:'Một đầu xà tụ lực nuốt chửng mục tiêu! Phải phòng thủ hoặc phá thế.',status:'deep_wound',duration:2,mp:12,heavy:true}),
  A('east.orochi_wave','Sóng Đầu Xà','all_enemies',1.55,'dark',{description:'Sóng xà ảnh quét toàn đội, bào mòn sức tấn công.',status:'time_weakened',duration:2,mp:11}),
- A('east.orochi_spawn','Đầu Xà Trỗi Dậy','all_enemies',0.4,'dark',{description:'Orochi gọi thêm đầu xà; chém đầu để làm yếu boss.',mp:9,summon:{enemyId:'east_snake_spirit',count:2,maxAdds:3,addTag:'orochi_head'}}),
+ A('east.orochi_spawn','Đầu Xà Trỗi Dậy','all_enemies',0.4,'dark',{description:'Orochi gọi thêm đầu xà; chém đầu để làm yếu boss.',mp:9,summon:{enemyId:'east_snake_spirit',count:2,maxAdds:3,addTag:'orochi_head',removeOnDefeat:true}}),
  A('east.captain_spawn','Lính Bổ Sung Lên Boong','all_enemies',0.35,'water',{description:'Thuyền trưởng gọi lính bổ sung; giới hạn số lính.',mp:8,summon:{enemyId:'east_pirate',count:2,maxAdds:2,addTag:'pirate_add'}}),
  A('east.tree_root','Rễ Cổ Mộc Siết','all_enemies',1.2,'earth',{description:'Rễ cây trồi lên giữ chân toàn đội.',status:'sword_eye_slow',duration:2,mp:8}),
  A('east.tree_crush','Thân Cây Nghiền','enemy',1.8,'earth',{windup:'Cổ Mộc dồn sức vào một cú nghiền! Có thể phòng thủ hoặc phá rễ.',status:'bounty_guardian_crack',duration:2,mp:10,heavy:true}),

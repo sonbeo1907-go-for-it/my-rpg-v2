@@ -16,7 +16,7 @@ export function legacyBestiary(campaign,content){
 }
 export function battleDiscoveries(battle,content){
  if(!battle||battle.training||battle.arena||!content.encounters[battle.encounterId])return [];
- return normalizeBestiary([...(battle.actors??[])].filter(a=>a.team==='enemy'&&a.actorKind!=='character'&&content.enemies[a.definitionId]).map(a=>({enemyId:a.definitionId,encounterIds:[battle.encounterId]})),content);
+ return normalizeBestiary([...(battle.actors??[]),...(battle.sourceActors??[]).filter(a=>a.removeOnDefeat)].filter(a=>a.team==='enemy'&&a.actorKind!=='character'&&content.enemies[a.definitionId]).map(a=>({enemyId:a.definitionId,encounterIds:[battle.encounterId]})),content);
 }
 export function mergeBestiary(value,discoveries,content){return normalizeBestiary([...(Array.isArray(value)?value:[]),...discoveries],content);}
 export function recordBattleDiscovery(campaign,battle,content){

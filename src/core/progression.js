@@ -333,6 +333,7 @@ export function deserializeCampaign(raw, content) {
   result.claimedFirstClearRewards = [...claimed];
   if(claimed.includes('east_ke_08')&&!result.storyFlags.includes('east_campaign_completed'))result.storyFlags.push('east_campaign_completed');
   if (claimed.includes('east_ke_03') && !result.unlockedCharacterIds.includes('senya')) result.unlockedCharacterIds.push('senya');
+  if (claimed.includes('north_ke_04') && Object.hasOwn(content.characters, 'stella') && !result.unlockedCharacterIds.includes('stella')) result.unlockedCharacterIds.push('stella');
   for (const id of Object.keys(content.characters)) {
     const saved = input.characters?.[id];
     if (!Object.hasOwn(input.characters, id)) continue; // New content characters can be added to an older save.

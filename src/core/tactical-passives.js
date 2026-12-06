@@ -30,6 +30,10 @@ export function validateTacticalPassives(content){
    if(!p.name||!p.description||!mode||mode.lifetime!=='permanent'||mode.exitCondition!=='no_boss'||!mode.allowedAbilities?.length)errors.push(a.id+': invalid boss hunter mode');
   }
   if(p?.type==='speed_lock_ally'&&(!p.name||!p.description))errors.push(a.id+': invalid speed lock ally');
+  if(p?.type==='turn_start_highest_hp_debuff'){
+   const status=content.statuses[p.statusId];
+   if(!p.name||!p.description||status?.kind!=='debuff'||status.durationClock!=='round')errors.push(a.id+': invalid turn-start highest HP debuff');
+  }
   if(p?.type==='water_ally_mp'&&(!p.name||!p.description||!Number.isFinite(p.ratio)||p.ratio<=0||p.ratio>0.1))errors.push(a.id+': invalid water ally MP');
  }
  return errors;

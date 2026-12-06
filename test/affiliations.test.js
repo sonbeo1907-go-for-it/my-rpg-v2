@@ -12,7 +12,7 @@ const EXPECTED={
  magic_academy:['ariel','artesia','auguste','aurora','charlotte','clark','drake','eri','finmel','fran','gairyu','kreider','luka','lumine','mariel','monica','rotary','ruby'],
  house_ranoc:['helena','kyle','leonardo','lisbeth'],
  rhett_research_facility:['aisha','amaryllis','arden','noelle','rhett'],
- expedition_corps:['anabel','patricia','vilgard','ardelia','belochkin','chen','angelica','melpiphia','hildegard'],
+ expedition_corps:['anabel','patricia','vilgard','ardelia','belochkin','chen','angelica','melpiphia','hildegard','stella'],
  capital_theater:['robina'],
 };
 const members=faction=>Object.values(content.characters).filter(c=>c.affiliation===faction).map(c=>c.id).sort();

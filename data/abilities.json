@@ -15821,5 +15821,82 @@
     ],
     "growthAdapter": "mode_stat_buff",
     "rankable": true
+  },
+  {
+    "id": "stella.tide",
+    "name": "Thủy Triều Dâng",
+    "description": "Vào dạng chiến đấu, tăng MAG và Tỷ lệ Bạo Kích của Stella.",
+    "target": "self",
+    "cost": {
+      "mp": 15
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "enter_mode",
+        "mode": "rising_tide"
+      }
+    ],
+    "skillLineId": "stella.tide",
+    "growthProfile": "stat_buff",
+    "growthGroups": [
+      "stat_buff"
+    ],
+    "growthAdapter": "mode_stat_buff",
+    "rankable": true
+  },
+  {
+    "id": "stella.purge",
+    "name": "Nước Xiết Gột Ấn",
+    "description": "Đánh phép Thủy một địch và xóa một buff nếu trúng.",
+    "target": "enemy",
+    "cost": {
+      "mp": 6
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "water",
+        "scalingStat": "magic",
+        "multiplier": 1.5,
+        "onHitDispelCount": 1
+      }
+    ],
+    "skillLineId": "stella.purge",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "stella.finisher",
+    "name": "Mũi Triều Xuyên Giáp",
+    "description": "Dồn sát thương phép Thủy vào một địch. Đòn đánh mạnh hơn khi địch còn trên nửa HP.",
+    "target": "enemy",
+    "cost": {
+      "mp": 12
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "water",
+        "scalingStat": "magic",
+        "multiplier": 5.5,
+        "targetHpAmplification": {
+          "above": 0.5,
+          "ratio": 0.3
+        }
+      }
+    ],
+    "skillLineId": "stella.finisher",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
   }
 ]

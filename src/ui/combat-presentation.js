@@ -1,3 +1,4 @@
+import {northKe4Targetable} from '../core/north-ke4-rules.js';
 import {eligibleSecondaryAlly} from '../core/witch-cycle.js';
 import {rankedSupportFollowup} from '../core/support-charge.js';
 import {flatMagicSkillTotal,magicalSkillHitCount} from '../core/performance-stage.js';
@@ -28,7 +29,7 @@ const statNames = { criticalChanceBonus:'tỷ lệ Bạo Kích',criticalDamageBo
 
 export function resolveCombatTargets(battle, actor, skill, selection = {}) {
   const allies = battle.actors.filter(item => item.team === 'party' && isAlive(item));
-  const enemies = battle.actors.filter(item => item.team === 'enemy' && isAlive(item));
+  const enemies = battle.actors.filter(item => item.team === 'enemy' && isAlive(item) && northKe4Targetable(battle,item));
   const rememberedAlly = allies.find(item => item.id === selection.allyId)?.id ?? allies[0]?.id ?? '';
   let enemyId = enemies.find(item => item.id === selection.enemyId)?.id ?? enemies[0]?.id ?? '';
   const legal = actor && skill && !battle.outcome ? targetsFor(battle, actor, skill) : [];
@@ -135,6 +136,7 @@ export function statusDetails(status, actor, battle, content) {
   const source = battle.actors.find(item => item.id === status.sourceId) ?? battle.sourceActors?.find(item => item.id === status.sourceId) ?? actor;
   const presentation = skillPresentation({ target: 'self', effects: [{ type: 'status', status: status.id, appliedModifiers:status.appliedModifiers, baseStatModifiers:status.baseStatModifiers, ...(status.remaining !== null ? { duration: status.remaining } : {}) }] }, source, content, { live: true, statusCharges: status.charges,statusPermanent:status.modeBound===true });
   const lines = [...presentation.facts, ...presentation.rules];
+  if(definition.suppressCritical)lines.unshift('Tỷ lệ Bạo Kích về 0%, kể cả đòn được bảo đảm Bạo Kích. Có thể giải.');
   if(definition.healingDebt)lines.unshift(`Còn ${status.debtHp??0} HP Thế Chấp cần thanh toán. Thanh toán không kích hiệu ứng được hồi HP.`);
   if(definition.healingDebt&&actor.passive?.blockExternalHealing)lines.unshift('Khi còn Thế Chấp: chỉ hồi phục từ bản thân mới trả nợ và hồi HP. Nguồn khác bị chặn.');
   if(status.baseStatModifiers&&definition.modifiersPerStack)lines.unshift(Object.entries(status.baseStatModifiers).map(([key,n])=>'+'+n+' '+({attack:'ATK',magic:'MAG',defense:'DEF',resistance:'RES',speed:'SPD'}[key]??key)+' căn bản').join(' · ')+' · '+status.stacks+' tầng');

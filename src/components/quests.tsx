@@ -163,7 +163,7 @@ export function QuestPage() {
               return (
               <div key={encounter.id} className="quest-list-entry">
               {encounter.category==='east_super'&&encounters[index-1]?.category!=='east_super'&&<h3 className="east-super-heading"><Icon name="skull"/>Đại Yêu Ma<small>Hậu Bát Kỳ Xà · Lv60–90</small></h3>}
-              {encounter.northHunt&&!encounters[index-1]?.northHunt&&<h3 className="east-super-heading"><Icon name="scroll"/>Hợp Đồng Hội Thợ Săn<small>Drageshelmfjall · Lv50</small></h3>}
+              {encounter.northHunt&&!encounters[index-1]?.northHunt&&<h3 className="east-super-heading"><Icon name="scroll"/>{encounter.hpScalingVersion===2?"Hợp Đồng Trại Viễn Chinh":"Hợp Đồng Hội Thợ Săn"}<small>Drageshelmfjall · Lv{encounter.fixedEnemyLevel}</small></h3>}
               <button
                 className={`quest-card ${selected?.id === encounter.id ? "selected" : ""}`}
                 data-encounter-id={encounter.id}

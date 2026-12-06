@@ -46,3 +46,8 @@ Hoàn thành Lời Thề Dưới Gió Bắc mở 31 công thức tại Thợ Rè
 | Đêm Đè Vai với +50% ATK | 36 | 0 | 0 |
 
 Các lượt trở lại của Geogre cho trần 10.800, 12.960 và 13.500 khi không bào HP tối đa trong Oán Hận. Mỗi lần đều hồi đầy theo trần mới.
+
+
+## Trại Viễn Chinh
+
+KE4 mở sau KE3 và dùng đường HP v2 ở Lv55. Xem [Dưới Vệt Sao Đỏ và năm hợp đồng](NORTH_KE4_EXPEDITION.md).
