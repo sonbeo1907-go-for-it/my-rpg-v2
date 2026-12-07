@@ -425,6 +425,9 @@
 
 /* Shared combat feedback: one formation effect, small per-hit outcomes, no layout shift. */
 .enemy-grid,.ally-grid{position:relative;isolation:isolate}
+.battle-page:not([data-combat-mode]) .battlefield.north-forest {
+  background: linear-gradient(#102124ba,#101d22ef),url('/art/chronicles/book1/scene-i-border-forest.svg') center/cover;
+}
 .shared-combat-fx{position:absolute;inset:0;z-index:9;pointer-events:none!important;border-radius:inherit;color:var(--vfx-color);animation:shared-vfx-fade var(--vfx-duration) ease-out both;contain:layout style}
 .shared-combat-fx svg{position:absolute;width:clamp(70px,65%,160px);height:70%;left:50%;top:50%;transform:translate(-50%,-50%);opacity:.8;overflow:visible}
 .shared-combat-fx.fx-formation{z-index:8;inset:-8px;overflow:hidden}

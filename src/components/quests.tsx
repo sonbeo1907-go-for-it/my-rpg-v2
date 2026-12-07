@@ -24,7 +24,7 @@ import { questCatalog, questCategory, SINISTER_UNLOCK_FLAG, bountyUnlocked, east
 export function rewardNames(content: any, encounter: any) {
   return summarizeGearRecipeRewards(encounter.firstClearRewards)
     .map((reward: any) =>
-      ["currency","exclusive_recipe","gear_recipe_batch"].includes(reward.type)?firstClearRewardLabel(content,reward):reward.type === "gear_recipe" ? `Công thức ${content.gearEffects[reward.recipeId].name}` : reward.type === "upgrade"
+      ["currency","exclusive_recipe","gear_recipe_batch","gear_slot"].includes(reward.type)?firstClearRewardLabel(content,reward):reward.type === "gear_recipe" ? `Công thức ${content.gearEffects[reward.recipeId].name}` : reward.type === "upgrade"
         ? content.upgrades[reward.upgradeId].name
         : reward.type === "exclusive" ? `${content.exclusiveGear[reward.templateId].name} (${(STAT_LABELS as any)[content.exclusiveGear[reward.templateId].source.statKey]} +${content.exclusiveGear[reward.templateId].source.statValue})`
         : `${reward.type === "duplicate" ? "Bản trùng " : ""}${content.characters[reward.characterId].name}`,

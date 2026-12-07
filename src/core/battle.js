@@ -1,6 +1,11 @@
 import {initializeNorthKe4,northKe4RoundStart,northKe4Targetable,northKe4Incoming,blockNorthKe4Damage,
   observeNorthKe4Hit,observeNorthKe4Defeat,finishNorthKe4Attack,consumeNorthKe4Stagger,northKe4BossJob,
   northKe4BossCast} from './north-ke4-rules.js';
+import {
+  initializeNorthKe5,northKe5RoundStart,northKe5RoundEnd,northKe5Targetable,northKe5AfterHit,northKe5Defeat,
+  northKe5BossJobs,northKe5Cast,northKe5Defend,northKe5WingDamage,northKe5ShieldedRoar,northKe5CriticalMultiplier,
+  northKe5CooldownReduction,
+} from './north-ke5-rules.js';
 import {activateRoundExclusiveEffects} from './exclusive-round-effects.js';
 import {damageFlags,copyDamageFlags,incomingDamageKindMultiplier} from './damage-kind.js';
 import {resolveCritical} from './critical.js';
@@ -96,7 +101,7 @@ import {
   bossHealthFloor,
   bossFireMultiplier,
   suppressOnWeakness,
-  transitionBossPhases,
+  transitionBossPhases as updateBossPhases,
   bossTurnJobs,
 } from "./boss-mechanics.js";
 import { activeStatuses } from "./status-state.js";
@@ -119,6 +124,10 @@ const criticalSupportIO={announce:announcePassive,restore:gainResource,procAvail
 const shieldRoundIO={...criticalSupportIO,maxMp:battleMaxMp};
 const gearIO={status:applyStatus,dispel:dispelBuffs,heal:healHp,restore:gainResource,emit:emitEvent,write,shield:(battle,actor,flat)=>applyEffect(battle,actor,[actor],{type:'shield',flat},0,false)};
 const northKe4IO={write,emit:emitEvent,status:applyStatus,heal:healHp,counter:northKe4Counter};
+const northKe5IO={write,emit:emitEvent,status:applyStatus,spawn:spawnSummonedEnemy,detonate:detonateNorthKe5Blast};
+function transitionBossPhases(battle,io){
+  updateBossPhases(battle,{...io,spawn:spawnSummonedEnemy});
+}
 const living = isAlive;
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -267,6 +276,7 @@ export function createBattle(
   for(const actor of actors)for(const initial of actor.initialStatuses??[])applyStatus(battle,actor,initial.status,initial.duration,actor.id,{stacks:initial.stacks??1,silent:true});
   initializeEncounterBosses(battle);
   initializeNorthKe4(battle,northKe4IO);
+  initializeNorthKe5(battle);
   initializeTrial(battle,campaign,options.trial,{status:applyStatus,write});
   initializeTeamResources(battle,options.teamResources);
   initializeMoonlight(battle,options.moonlight);
@@ -644,6 +654,7 @@ function startRound(battle) {
   battle.round += 1;
   battle.phase = "main";
   northKe4RoundStart(battle,northKe4IO);
+  northKe5RoundStart(battle,northKe5IO);
   trialRoundStart(battle,{write,emit:emitEvent});
   delete battle.shieldAuraSnapshot;
   battle.categoryUsage = {};
@@ -692,7 +703,7 @@ function startRound(battle) {
   settleMoonlight(battle,moonlightIO);
   if (checkOutcome(battle)) return;
   cleanupTurnDelegations(battle);grantDelegationExtraTurns(battle,{write,emit:emitEvent});
-  battle.queue = orderActorIds(battle,battle.actors.filter(actor=>living(actor)&&actor.northKe4!=='tail_part').map(actor=>actor.id));
+  battle.queue = orderActorIds(battle,battle.actors.filter(actor=>living(actor)&&actor.northKe4!=='tail_part'&&actor.northKe5!=='thicket').map(actor=>actor.id));
   encounterBossRoundStart(battle,{write,emit:emitEvent});
   battle.mainTurnOrder = [...battle.queue];
   battle.cursor = 0;
@@ -806,7 +817,7 @@ function beginActorTurn(battle,actor,delegating=false) {
     const critical=resolveCritical(battle,periodicSource,periodicEffect,{},false,suppressNorthernCrit(battle,periodicSource,actor));
     const periodicNativeReduction=actor.passive?.appliesToPeriodic?actor.passive.amount:0;
     const requested=Math.floor(Math.floor(incomingDamageKindMultiplier(actor,periodicEffect)*lunarPeriodic*status.potency*(status.stacks??1)*bossIncomingMultiplier(actor)*incomingDamageMultiplier(modifier(battle,actor,"damageTakenBonus"))*northernMoonResistance(actor,periodicEffect)*(1-clamp(agonyReduction(actor)+northernAgonyGuard(actor,periodicEffect)+periodicNativeReduction+teamDamageGuard(battle,actor.team),0,.75)))*critical.multiplier);
-    const periodicPower=blockNorthKe4Damage(battle,periodicSource,actor,periodicEffect,null,northKe4IO)?0:Math.floor(requested*northKe4Incoming(battle,actor,periodicEffect,false));
+    const periodicPower=!northKe5Targetable(actor)||blockNorthKe4Damage(battle,periodicSource,actor,periodicEffect,null,northKe4IO)?0:Math.floor(requested*northKe4Incoming(battle,actor,periodicEffect,false));
     const periodicCap=applyPvpDamageCap(battle,getActor(battle,status.sourceId),actor,periodicPower,battle.pvpRules?pvpPeriodicContext(battle,getActor(battle,status.sourceId),actor):{},false,modeIO);
     const life=applyLifeDamage(battle,actor,periodicCap.amount>0?periodicCap.amount:status.potency>0&&isInAgony(actor)?1:0,{element:periodicEffect.element,elements:damageElements(periodicEffect),healthFloor:bossHealthFloor(actor)},{write,emit:emitEvent});
     const amount=life.hpLost+life.maxHpLost;
@@ -994,6 +1005,7 @@ function tryVengefulRevive(battle,target){
 }
 function onActorDefeated(battle,killer,target) {
   observeNorthKe4Defeat(battle,target,northKe4IO);
+  northKe5Defeat(battle,target,northKe5IO);
   cleanupTurnDelegations(battle);
   clearLifeDebt(target);
   syncSpeedLocks(battle);
@@ -1167,6 +1179,7 @@ function finishMainRound(battle) {
       gainResource(battle, target, "mp", Math.ceil(battleMaxMp(battle.content,target) * passive.ratio), source.id);
     }
   }
+  if(northKe5RoundEnd(battle,northKe5IO)&&checkOutcome(battle))return;
   expireFormulaFields(battle,modeIO,true);
   expireRoundEffects(battle,modeIO,true);
   expireTurnOrderField(battle,modeIO,true);
@@ -1200,7 +1213,7 @@ export function targetsFor(battle, actor, skill) {
   let targets = battle.actors.filter(
     (target) =>
       living(target) &&
-      (allies ? target.team === actor.team : target.team !== actor.team && northKe4Targetable(battle,target)),
+      (allies ? target.team === actor.team : target.team !== actor.team && northKe4Targetable(battle,target) && northKe5Targetable(target)),
   );
   if(skill.targetElements)targets=targets.filter(target=>skill.targetElements.includes(target.element));
   if(skill.targetElement)targets=targets.filter(target=>target.element===skill.targetElement);
@@ -1255,7 +1268,7 @@ function recordEnemyTarget(battle, actor, skill, targetId) {
 // Legal anchors and actual area recipients are separate: splash must preserve formation gaps.
 export function selectedTargets(battle,actor,skill,targetId) {
   skill=formationAbility(skill,actor);
-  if (skill.target==="enemy_splash") return targetsFor(battle,actor,skill).some(target=>target.id===targetId)?splashEnemies(battle,actor,targetId).filter(target=>northKe4Targetable(battle,target)):[];
+  if (skill.target==="enemy_splash") return targetsFor(battle,actor,skill).some(target=>target.id===targetId)?splashEnemies(battle,actor,targetId).filter(target=>northKe4Targetable(battle,target)&&northKe5Targetable(target)):[];
   const legal=targetsFor(battle,actor,skill);
   return targetsAsGroup(skill)||skill.target==="self" ? legal : legal.filter(target=>target.id===targetId);
 }
@@ -1761,7 +1774,7 @@ function resolveHit(
   originalTarget,
   effect,
   spent,
-  { reaction = false, area = false, actionContext },
+  { reaction = false, area = false, actionContext, fixedDamage },
 ) {
   let target = coverTarget(battle, originalTarget, area, reaction);
   if (!living(attacker) || !living(target)) return;
@@ -1774,7 +1787,7 @@ function resolveHit(
   effect=moonlightDamageEffect(battle,attacker,effect,actionContext);
   effect={...effect,...damageFlags(effect),damageFlags:damageFlags(effect)};
   target=godCover(battle,target,effect);
-  if(blockNorthKe4Damage(battle,attacker,target,effect,actionContext,northKe4IO))return;
+  if(!northKe5Targetable(target)||blockNorthKe4Damage(battle,attacker,target,effect,actionContext,northKe4IO))return;
   if(target.id!==originalTarget.id)write(battle,`${target.name} chắn đòn cho ${originalTarget.name}.`);
   if(!actionContext.reaction&&!actionContext.automatic&&actionContext.skillId&&!actionContext.skillId.startsWith('$')&&originalTarget.id===actionContext.primaryTargetId&&[...guardianRecipes(attacker,'single_skill_echo')].length){
     const multiplier=damageMultiplier(effect,{spent,stacks:effect.consumeStatus?(target.statuses.find(s=>s.id===effect.consumeStatus)?.stacks??0):0,hpRatio:attacker.hp/attacker.stats.maxHp,buffs:buffTypeCount(battle.content,target)});
@@ -1917,6 +1930,7 @@ function resolveHit(
   const passive=attacker.passive;
   const guaranteedCritical=passive?.type==='element_weakness_critical'&&matchedElements.includes(passive.element);
   const critical=resolveCritical(battle,attacker,effect,actionContext,weakness,suppressNorthernCrit(battle,attacker,target),guaranteedCritical);
+  if (critical.critical) critical.multiplier*=northKe5CriticalMultiplier(target);
   const criticalPenetration=critical.critical&&effect.damageType==='physical'&&passive?.type==='critical_breaker'?passive.penetration:0;
   const defense=defenseStat*(1-clamp((effect.penetration??0)+extraPenetration+criticalPenetration,0,1));
   const hpAmplification=effect.targetHpAmplification;
@@ -1958,7 +1972,9 @@ function resolveHit(
     ),
   );
   amount=Math.max(1,Math.floor(amount*northernMoonResistance(target,effect)*encounterHitMultiplier(battle,attacker,target,actionContext)*incomingDamageKindMultiplier(target,effect)*northKe4Incoming(battle,target,effect,true)));
-  amount=Math.floor(amount*critical.multiplier);
+  const skillId=actionContext.skillId??actionContext.skill?.id;
+  const shieldedRoar=northKe5ShieldedRoar(skillId,target);
+  amount=fixedDamage??Math.floor(amount*critical.multiplier*northKe5WingDamage(attacker)*(shieldedRoar?2:1));
   const cappedHit=applyPvpDamageCap(battle,attacker,target,amount,actionContext,area,modeIO);amount=cappedHit.amount;
   if (!reaction && attacker.team!==target.team && target.shield>0) actionContext.shieldedAllyHits.add(target.id);
   const maxHpRoute=routesToMaxHp(target,damageElements(effect));
@@ -2026,7 +2042,7 @@ function resolveHit(
     ...(cappedHit.info?{pvpDamage:cappedHit.info}:{}),
     ...(life.maxHpLost?{maxHpDamage:life.maxHpLost}:{}),
     absorbed,
-    ...damageFlags(effect), damageFlags:damageFlags(effect),
+    ...damageFlags(effect), damageFlags:damageFlags(effect), ...(effect.damageKind?{damageKind:effect.damageKind}:{}),
     element: effect.element, ...(effect.additionalElements?{elements:damageElements(effect)}:{}),
     weakness,
     weaknessMultiplier,
@@ -2115,6 +2131,8 @@ function resolveHit(
   const exclusiveDispel=specialPassives(attacker,'skill_on_hit_dispel').find(p=>p.abilityIds.includes(actionContext.skillId));
   const dispelCount=effect.onHitDispelCount??exclusiveDispel?.count;
   if(living(target)&&vitalityDamage+absorbed>0&&dispelCount)dispelBuffs(battle,attacker,target,dispelCount);
+  if(living(target)&&attacker.team!==target.team&&vitalityDamage+absorbed>0)
+    northKe5AfterHit(battle,attacker,target,skillId,shieldedRoar,northKe5IO);
   if (living(target) && attacker.team!==target.team && vitalityDamage+absorbed>0 && attacker.passive?.type==="attack_status") {
     const {statusId,duration}=attacker.passive;
     const upgrade=exclusivePassive(attacker,'attack_status_upgrade');
@@ -2250,6 +2268,16 @@ function applyStatus(
   return applied;
 }
 
+function detonateNorthKe5Blast(battle,source,target) {
+  const context={...attackContext(battle,source),skillId:'north5.blast_detonation',automatic:true,primaryTargetId:target.id};
+  const effect={type:'damage',damageType:'magical',damageKind:'effect',element:'plain',multiplier:0,unavoidable:true};
+  for (const victim of [target,...adjacentAllies(battle,target)]) {
+    const fixedDamage=Math.floor(victim.stats.maxHp*(victim===target ? .35 : .15));
+    hit(battle,source,victim,effect,0,{area:true,reaction:true,actionContext:context,fixedDamage});
+  }
+  finishAttackContext(battle,source,context);
+}
+
 function retireDefeatedSummons(battle){
   const fallen=battle.actors.filter(actor=>actor.removeOnDefeat&&!living(actor));
   if(!fallen.length)return;
@@ -2279,7 +2307,7 @@ function spawnSummonedEnemy(battle,owner,effect){
       let formationSlot=0;while(occupied.has(formationSlot))formationSlot++;
       Object.assign(add,{removeOnDefeat:true,formationSlot});
     }
-    battle.actors.push(add);if(Array.isArray(battle.queue))battle.queue.push(id);
+    battle.actors.push(add);if(add.northKe5!=='thicket'&&Array.isArray(battle.queue))battle.queue.push(id);
     for(const initial of add.initialStatuses??[])applyStatus(battle,add,initial.status,initial.duration,add.id,{stacks:initial.stacks??1,silent:true});
     emitEvent(battle,{type:'summon_enemy',sourceId:owner.id,targetId:add.id,enemyId:definition.id,addTag:tag});
     write(battle,owner.name+' triệu hồi '+definition.name+'.');
@@ -2352,7 +2380,7 @@ function applyEffectBody(
   const recipients = (effect.to==='all_enemies'?battle.actors.filter(t=>t.team!==actor.team&&living(t)):effect.to==='selected_ally'?[chosenAlly(battle,actor,actionContext.allyTargetId)].filter(Boolean):effect.selectAlly ? (selectedAlly?[selectedAlly]:[]) : effect.to === "self" ? [actor] : effect.to==='primary'?targets.filter(t=>t.id===actionContext.primaryTargetId):effect.to==='all_allies'?battle.actors.filter(t=>t.team===actor.team&&living(t)):targets).filter(t=>!effect.recipientElements||effect.recipientElements.includes(t.element));
   const supportSnapshot=effect.snapshotScaling?scalingValue(effect,key=>stat(battle,actor,key)):undefined;
   for (const target of recipients) {
-    if (!living(target)||actor.team!==target.team&&!northKe4Targetable(battle,target)) continue;
+    if (!living(target)||actor.team!==target.team&&(!northKe4Targetable(battle,target)||!northKe5Targetable(target))) continue;
     if(effect.requiresDamageHit&&!actionContext.gearImpacts.some(hit=>hit.target.id===target.id))continue;
     if(effect.type==='summon_enemy'){spawnSummonedEnemy(battle,actor,effect);continue;}
     if(effect.type==='reduce_cooldowns')reduceCooldowns(battle,actor.id,target,effect.amount,effect.excludeAbilityIds);
@@ -2642,7 +2670,10 @@ function resolveActionBody(
     spent = cost.all ? actor.resourceValues[cost.id] : cost.amount;
     if (!deferredResource){actor.resourceValues[cost.id]-=spent;exclusiveResourceChanged(battle,actor,cost.id,-spent,specialIO);}
   }
-  if (skill.cooldown) actor.cooldowns[skill.id] = skill.cooldown + 1;
+  if (skill.cooldown) {
+    const cooldown=skill.cooldown-northKe5CooldownReduction(battle,actor,skill.id);
+    actor.cooldowns[skill.id]=cooldown>0?cooldown+1:0;
+  }
   recordNorthernArt(actor,skill);
   write(battle, `${actor.name} dùng ${skill.name}.`);
   if (skill.cost?.preferResource) write(battle,actor.name+': tiêu '+(selectedResource ? spent+' '+actor.resources[selectedResource.id].name : totalPaidMp+' MP')+'.');
@@ -2706,6 +2737,7 @@ function resolveActionBody(
   actionContext.skill={...skill,effects:effectiveEffects};
   prepareGearShielding(battle,actor,actionContext,gearIO);
   northKe4BossCast(battle,actor,skill,northKe4IO);
+  northKe5Cast(battle,actor,skill,northKe5IO);
   for (const effect of effectiveEffects)
     applyEffect(battle, actor, targets, effect, spent, area, actionContext);
   gearGuardAfterShield(battle,actor,skill,actionContext,gearIO);
@@ -2790,7 +2822,10 @@ function resolveActionBody(
   if(skill.id==='$defend'&&actor.passive?.type==='defend_element_mp'&&living(actor)){announcePassive(battle,actor);for(const ally of battle.actors.filter(a=>a.team===actor.team&&living(a)&&a.element===actor.passive.element))gainResource(battle,ally,'mp',Math.ceil(battleMaxMp(battle.content,ally)*actor.passive.ratio),actor.id);}
   if(skill.id==='$attack'&&actor.passive?.type==='basic_resource'&&living(actor)){gainResource(battle,actor,actor.passive.resource,actor.passive.amount,actor.id);exclusiveBasicResourceChance(battle,actor,key=>baseStatValue(actor,key),specialIO);}
   if(living(actor)&&actor.passive?.type==='skill_magic_charge'&&!skill.id.startsWith('$')&&skill.activation!=='passive')gainResource(battle,actor,actor.passive.resource,actor.passive.skillAmount,actor.id);
-  if(skill.id==='$defend')chargeSupportModes(battle,actor,actionContext);
+  if(skill.id==='$defend'){
+    chargeSupportModes(battle,actor,actionContext);
+    northKe5Defend(battle,actor,northKe5IO);
+  }
   gearAfterAction(battle,actor,skill,gearIO,mpBeforeAction);
   if((offensive&&skill.survivingTargetRepeat)||skill.resourceFollowUp||skill.chanceFollowUp){
     if(offensive)finishAttackContext(battle,actor,actionContext);
@@ -2834,8 +2869,9 @@ function executeBossTurn(battle, actor) {
   const oldStatuses = [...actor.statuses];
   beginBossRitualTurn(actor);
   const expeditionJob=northKe4BossJob(battle,actor);
+  const available=id=>abilityAvailability(battle,actor,battle.content.abilities[id]).ok;
   const jobs = expeditionJob ? [{abilityId:expeditionJob}]
-    : bossTurnJobs(battle, actor, id=>abilityAvailability(battle,actor,battle.content.abilities[id]).ok);
+    : northKe5BossJobs(battle,actor,available)??bossTurnJobs(battle,actor,available);
   let heavyUsed = false;
   for (const [index, job] of jobs.entries()) {
     if (battle.outcome || !living(actor)) break;

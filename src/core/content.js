@@ -45,6 +45,7 @@ export const ROLE_GROUPS = {
   tank: 'Thủ Hộ', fighter: 'Đấu sĩ', sorcerer: 'Thuật Sư'
 };
 import {validateNorthKe4,northKe4FormationLimit} from './north-ke4-rules.js';
+import {validateNorthKe5,northKe5FormationAllowed} from './north-ke5-rules.js';
 
 export const EFFECT_TYPES = ['extend_buffs','extend_debuffs','command_moonlight','performance_stage','bind_turns','bound_exposure','selected_ally_exposure','restore_team','steal_base_stat','end_mode','team_resource','damage', 'heal', 'shield', 'status', 'toggle_status', 'resource', 'cleanse', 'grant_extra_turn', 'enter_mode', 'turn_order_field', 'formula_field', 'edit_formula', 'end_formula', 'prepare_mode', 'summon_companion', 'summon_enemy', 'dispel', 'revive', 'reduce_cooldowns', 'increase_cooldowns'];
 
@@ -98,7 +99,7 @@ export function validateContent(content) {
       exists('abilities', skill, id);
       if (content.abilities[skill]?.activation === 'passive') fail(`${id}: passive ability ${skill} cannot be an active command`);
     }
-    if (!actor.abilities?.length && actor.northKe4!=='tail_part') fail(`${id}: requires abilities`);
+    if (!actor.abilities?.length && actor.northKe4!=='tail_part' && actor.northKe5!=='thicket') fail(`${id}: requires abilities`);
     for (const [resource, definition] of Object.entries(actor.resources ?? {})) {
       if (!Number.isInteger(definition.max) || definition.max < 1) fail(`${id}: invalid resource ${resource}`);
     }
@@ -139,6 +140,7 @@ export function validateContent(content) {
       if(content.enemies[id]!==actor||actor.group!=='agony'||native?.type!=='agony_revenant'||!native.name||!native.description||!r||r.roundsAfterTrigger!==1||r.damageReduction!==.3||r.directMaxHpElement!==undefined||actor.boss)fail(id+': invalid agony enemy');
     }
     validateNorthKe4(actor,content,fail);
+    validateNorthKe5(actor,content,fail);
     if(actor.northMechanic!==undefined&&(content.enemies[id]!==actor||!['wind_wolf','runaway_crane','geogre'].includes(actor.northMechanic)))fail(id+': invalid northern mechanic');
     if(actor.northMechanic==='geogre'&&(actor.agony?.returnMaxHpGrowth!==.2||actor.agony?.maxHpCapRatio!==1.5))fail(id+': invalid legendary agony return');
     if(actor.northMechanic!=='geogre'&&(actor.agony?.returnMaxHpGrowth!==undefined||actor.agony?.maxHpCapRatio!==undefined))fail(id+': invalid agony return');
@@ -557,8 +559,11 @@ export function validateContent(content) {
     if (!encounter.enemies?.length) fail(`${id}: requires enemies`);
     for (const enemy of encounter.enemies ?? []) exists('enemies', enemy, id);
     validateEncounterBosses(encounter,content,fail);
-    if (encounter.enemies?.some(enemy => content.enemies[enemy]?.boss) && encounter.enemies.length !== 1 && encounter.bossEncounter?.type!=='linked_bosses' && !northKe4FormationLimit(encounter,encounter.enemies.map(id=>content.enemies[id]).filter(Boolean))) fail(`${id}: scripted boss requires a solo encounter`);
+    const enemies=encounter.enemies?.map(enemy=>content.enemies[enemy]).filter(Boolean)??[];
+    if (enemies.some(enemy => enemy.boss) && encounter.enemies.length !== 1 && encounter.bossEncounter?.type!=='linked_bosses' && !northKe4FormationLimit(encounter,enemies) && !northKe5FormationAllowed(encounter,enemies)) fail(`${id}: scripted boss requires a solo encounter`);
     if(encounter.rewardTier==='super'&&encounter.enemies?.length===1){const boss=content.enemies[encounter.enemies[0]];if(boss&&!boss.boss&&!boss.controlImmunities?.includes('stun'))fail(id+': superboss requires stun immunity');}
+    if (enemies.some(enemy=>['wing','paladinos'].includes(enemy.northKe5)) && !northKe5FormationAllowed(encounter,enemies))
+      fail(id+': invalid Paladinos formation');
     exists('music', encounter.bgm ?? 'normal', id);
     if(encounter.category!==undefined&&!['bounty','chronicle','east_key','east_hunt','east_super','north_key','trial','academy_special'].includes(encounter.category)) fail(id+': invalid quest category');
     if(encounter.rewardPolicy!==undefined&&!['none'].includes(encounter.rewardPolicy))fail(id+': invalid reward policy');

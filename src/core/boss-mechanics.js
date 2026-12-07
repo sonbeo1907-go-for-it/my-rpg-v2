@@ -4,6 +4,7 @@ import {battleMaxMp} from './stat-values.js';
 
 import {isAlive} from "./actor-life.js";
 import {northKe4HealthFloor,northKe4PhaseBlocked,northKe4PhaseChanged} from './north-ke4-rules.js';
+import {northKe5HealthFloor,northKe5PhaseChanged} from './north-ke5-rules.js';
 // Encounter rules are authored on enemy definitions; no character/encounter IDs in the battle engine.
 export function initializeBoss(actor) {
   if (!actor.boss) return;
@@ -14,7 +15,7 @@ export function bossPhase(actor) { return actor.boss?.phases[actor.bossState.pha
 
 export function bossHealthFloor(actor) {
   const next = actor.boss?.phases[actor.bossState.phase];
-  return northKe4HealthFloor(actor,next ? Math.ceil(actor.stats.maxHp * next.atHpRatio) : 0);
+  return Math.max(northKe5HealthFloor(actor),northKe4HealthFloor(actor,next ? Math.ceil(actor.stats.maxHp * next.atHpRatio) : 0));
 }
 
 export function bossFireMultiplier(actor, effect) {
@@ -43,6 +44,7 @@ export function transitionBossPhases(battle, io) {
     state.phase++;
     state.rotationStep = 0; state.pendingMoves = [];
     northKe4PhaseChanged(battle,actor,io);
+    northKe5PhaseChanged(battle,actor,io);
     const phase = bossPhase(actor);
     write(battle, `${actor.name} chuyển Giai đoạn ${state.phase}: ${phase.name}!`);
     const suppression = actor.statuses.find(status => status.id === actor.boss.suppression?.statusId);

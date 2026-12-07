@@ -136,6 +136,12 @@ export function statusDetails(status, actor, battle, content) {
   const source = battle.actors.find(item => item.id === status.sourceId) ?? battle.sourceActors?.find(item => item.id === status.sourceId) ?? actor;
   const presentation = skillPresentation({ target: 'self', effects: [{ type: 'status', status: status.id, appliedModifiers:status.appliedModifiers, baseStatModifiers:status.baseStatModifiers, ...(status.remaining !== null ? { duration: status.remaining } : {}) }] }, source, content, { live: true, statusCharges: status.charges,statusPermanent:status.modeBound===true });
   const lines = [...presentation.facts, ...presentation.rules];
+  if(status.blastRound!==undefined) {
+    return {source:source.name,duration:'Nổ cuối vòng '+status.blastRound,lines:[
+      status.stacks+'/3 tầng · 35% HP tối đa, lan 15% HP tối đa vào ô kề.',
+      'Phòng Thủ gỡ một tầng hoặc hoãn nổ. Thanh tẩy giải toàn bộ.',
+    ]};
+  }
   if(definition.suppressCritical)lines.unshift('Tỷ lệ Bạo Kích về 0%, kể cả đòn được bảo đảm Bạo Kích. Có thể giải.');
   if(definition.healingDebt)lines.unshift(`Còn ${status.debtHp??0} HP Thế Chấp cần thanh toán. Thanh toán không kích hiệu ứng được hồi HP.`);
   if(definition.healingDebt&&actor.passive?.blockExternalHealing)lines.unshift('Khi còn Thế Chấp: chỉ hồi phục từ bản thân mới trả nợ và hồi HP. Nguồn khác bị chặn.');

@@ -37,6 +37,7 @@ import { weaknessElements } from "../core/weakness.js";
 import { activeStatuses } from "../core/status-state.js";
 import { ELEMENT_NAMES, DAMAGE_TYPE_NAMES } from "../core/content.js";
 import {northKe4Notices} from '../core/north-ke4-rules.js';
+import {northKe5Notices,northKe5Targetable} from '../core/north-ke5-rules.js';
 import { bossPhase, bossFireMultiplier } from "../core/boss-mechanics.js";
 import { battleMaxMp,battleStat } from "../core/stat-values.js";
 import { FOLLOW_UP_LABEL } from "../core/follow-up.js";
@@ -876,7 +877,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
       <CosmicEffects events={events} sessionId={battle.sessionId} speed={animationSpeed} arena={Boolean(battle.arena)}/>
 
       {battle.encounterSupport&&(battle.encounterSupport.cannon||battle.encounterSupport.supply)&&<div className="fortress-support-battle">Hỗ trợ pháo đài · ATK +{Math.round(battle.encounterSupport.modifiers.attack*100)}% · MAG +{Math.round(battle.encounterSupport.modifiers.magic*100)}% · RES +{Math.round(battle.encounterSupport.modifiers.resistance*100)}%</div>}<div className="battle-layout">
-        <section className={`battlefield panel ${hasFormulaField?"has-academic-field":""}`}>
+        <section className={`battlefield panel ${hasFormulaField?"has-academic-field":""} ${battle.encounterId==="north_hunt_11"?"north-forest":""}`}>
           {!battle.arena&&<FormulaScene battle={{...battle,content}} content={content}/>}
           <div className="battle-reactions" aria-live="polite">
             {events
@@ -914,7 +915,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
           </div>}
           <div className={`enemy-grid ${battle.actors.some((a:any)=>a.team==='enemy'&&a.formationSpan===3)?'has-colossus':''}`}>
             {battle.actors
-              .filter((item: any) => item.team === "enemy")
+              .filter((item: any) => item.team === "enemy" && northKe5Targetable(item))
               .map(renderActor)}
           </div>
           <TurnOrder onHover={setHovered} />
@@ -1022,7 +1023,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
 }
 
 function NorthExpeditionNotices({battle}: {battle:any}) {
- const notices: {id:string;name:string;lines:string[];flight?:{hp:number;maxHp:number}}[]=northKe4Notices(battle);
+ const notices: {id:string;name:string;lines:string[];flight?:{hp:number;maxHp:number}}[]=[...northKe4Notices(battle),...northKe5Notices(battle)];
  if(!notices.length)return null;
  return <section className="enemy-telegraphs" aria-live="polite">{notices.map(({id,name,lines,flight})=>
    <div key={id} data-enemy-telegraph={id}><Icon name="hourglass"/><div><strong>{name}</strong>

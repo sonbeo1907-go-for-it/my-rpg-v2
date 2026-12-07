@@ -24,6 +24,8 @@ Hồng Tinh yếu Thổ/Ám. Thằn Lằn Vảy Phiến yếu Hỏa/Phong. Thân
 
 ## Stella · Trinh Sát Dòng Băng
 
+Stella mang hai tag Kị sĩ Sư đoàn Viễn Chinh và Học viện Ma pháp.
+
 - **Điểm Vỡ Dưới Băng.** Đầu lượt của Stella, kể cả Lượt Thêm, giảm 20% RES của địch có tỷ lệ HP cao nhất đến hết vòng. Khi bằng nhau, ưu tiên địch đứng trước trong danh sách chiến đấu. Hộ Ấn có thể chặn và kỹ năng thanh tẩy có thể giải debuff này.
 - **Thủy Triều Dâng.** +35% MAG và +12 điểm phần trăm Tỷ lệ Bạo Kích trong 3 vòng tính cả vòng kích hoạt. Tốn 15 MP. Hồi chiêu 3 vòng từ lúc dùng.
 - **Nước Xiết Gột Ấn.** 150% MAG phép Thủy đơn mục tiêu. Khi gây sát thương HP hoặc khiên, xóa một buff. Tốn 6 MP, không hồi chiêu.

@@ -1,7 +1,9 @@
 import { northernHuntData, northHuntStatuses } from './north-ke3-hunts.js';
 import { northernKe4Data, northKe4Statuses } from './north-ke4-campaign.js';
 
-export const northStatuses = [...northHuntStatuses, ...northKe4Statuses];
+import { northernKe5Data, northKe5Statuses } from './north-ke5-campaign.js';
+
+export const northStatuses = [...northHuntStatuses, ...northKe4Statuses, ...northKe5Statuses];
 
 // Northern opening: all authored stats are Lv1; difficulty is fixed at Lv50.
 const damage=(multiplier,element='earth',damageType='physical')=>({type:'damage',multiplier,element,damageType});
@@ -39,5 +41,9 @@ const expedition = northernKe4Data(skill, unit, quest);
 northAbilities.push(...expedition.abilities);
 northEnemies.push(...expedition.enemies);
 northEncounters.push(...expedition.encounters);
+const patrol = northernKe5Data(skill, unit, quest);
+northAbilities.push(...patrol.abilities);
+northEnemies.push(...patrol.enemies);
+northEncounters.push(...patrol.encounters);
 
 export const northMusic=[{id:'home_snow_town',name:'Thị Trấn Dưới Tuyết',tracks:['/bgm/bgm_snow_town.mp3'],loop:true}];

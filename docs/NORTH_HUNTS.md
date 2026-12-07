@@ -23,6 +23,8 @@ Thắng **Lời Thề Dưới Gió Bắc** sau KE2 với Arthur trong đội đ�
 - Khi ở Oán Hận và phe người chơi chưa có Chúc Phúc, Geogre cộng 50% ATK và có bốn kỹ năng riêng. Đầu Vòng Chính, sau hiệu ứng đầu vòng và giảm hồi chiêu, chọn và báo trước một chiêu Oán Hận. Geogre dùng đúng chiêu đó trong lượt của ông ở cùng vòng. Vào Oán Hận giữa vòng thì bắt đầu lên lịch từ vòng kế tiếp. Nếu đối phương gọi Chúc Phúc trước lượt Geogre, chiêu được thay bằng đòn thường. Hồi Chuông tối đa một lần mỗi đợt và chỉ Choáng một lượt chính. Đổi Ca giảm 1 CD phe Geogre, bỏ qua Hồi Chuông và chính nó. Kích Gác Mộ đạt 98% ATK. Hai đòn phụ gây sát thương diện rộng dùng 45% và 50% ATK.
 - Các trạng thái riêng nằm trên actor và được clone cho forecast. Không đổi save. Chúc Phúc cùng phe người chơi được kiểm tra trực tiếp lúc tính sức đánh hoặc kiểm tra quyền dùng. Phần thưởng ghi sau lần thắng kết thúc, dùng cùng biên nhận hiện có.
 
+[KE5 và ba hợp đồng tuần tra](NORTH_KE5.md) mở sau khi hoàn thành cả năm màn phụ của KE4.
+
 ### Công thức Gear IV từ KE-3
 
 Hoàn thành Lời Thề Dưới Gió Bắc mở 31 công thức tại Thợ Rèn. Hồ sơ đã thắng KE3 có thể rèn ngay. 28 công thức ban đầu vẫn tốn 3.200 Vụn Prisma, 18.000 Coin và một Gear III mỗi món. Bình Sinh Lực, Huy Hiệu Đồng Thuẫn và Vòng Trăng Hồi Âm tốn 2.400 Vụn Prisma, 12.000 Coin và một Gear III mỗi món.
