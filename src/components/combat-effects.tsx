@@ -40,13 +40,23 @@ export function CombatEffects({events,content,sessionId,speed,onCue}:{events:any
     anchor=document.querySelector<HTMLElement>(team==='party'?'.ally-grid':'.enemy-grid')??undefined;
     if(!card)anchor=document.querySelector<HTMLElement>(findCard(frame.sourceId)?.dataset.team==='party'?'.enemy-grid':'.ally-grid')??undefined;
    }
+   if(frame.cue)onCue?.(frame.cue);
    if(!anchor)return;
-   if(frame.kind==="source")onCue?.({sourceId:frame.sourceId,label:frame.label});
    if(card&&!reduced){
-    let keys:Keyframe[]|null=null;
-    if(frame.kind==='source'&&!frame.automatic&&!frame.presentation?.startsWith('iaido_'))keys=[{translate:'0 0'},{translate:`0 ${frame.attack?(card.dataset.team==='party'?-7:7):-3}px`,offset:.35},{translate:'0 0'}];
+    let keys:Keyframe[]|null=null, duration=frame.duration;
+    if(frame.motion&&card.matches('.combatant')){
+     const {advance,holdUntil,retreat}=frame.motion;
+     duration=holdUntil+retreat;
+     const forward=`0 ${card.dataset.team==='party'?-12:12}px`;
+     keys=[
+      {translate:'0 0',offset:0,easing:'cubic-bezier(.22,1,.36,1)'},
+      {translate:forward,offset:advance/duration},
+      {translate:forward,offset:holdUntil/duration,easing:'ease-in-out'},
+      {translate:'0 0',offset:1},
+     ];
+    }
     if(frame.kind==='hurt')keys=[{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}];
-    if(keys){animations.current=animations.current.filter(animation=>animation.playState==='running');animations.current.push(card.animate(keys,{duration:frame.duration,easing:'ease-out'}));}
+    if(keys){animations.current=animations.current.filter(animation=>animation.playState==='running');animations.current.push(card.animate(keys,{duration}));}
    }
    const item={...frame,anchor,reduced};setVisible(previous=>[...previous,item].slice(-64));
    later(()=>setVisible(previous=>previous.filter(item=>item.id!==frame.id)),frame.duration);
@@ -58,6 +68,12 @@ export function CombatEffects({events,content,sessionId,speed,onCue}:{events:any
   const cue=frame.kind==='source'||frame.kind==='passive';
   const color=frame.kind==='heal'?'#87e7a6':frame.kind==='revive'?'#ffd98a':['block','shield','effect_blocked'].includes(frame.kind)?'#78c8ff':frame.kind==='mp_restore'?'#c5a3ff':(COMBAT_COLORS as any)[frame.element]??'#ead69d';
   const text=cue?frame.label:frame.kind==='hurt'?`−${frame.amount}${frame.maxHpDamage?' HP tối đa':''}`:frame.kind==='block'?`Chặn ${frame.absorbed}`:frame.kind==='zero'?'0':frame.kind==='dodge'?'Né!':frame.kind==='heal'?`+${frame.amount} HP`:frame.kind==='revive'?`Hồi sinh · +${frame.amount} HP`:frame.kind==='mp_restore'?`+${frame.amount} MP`:frame.kind==='shield'?`+${frame.amount} Khiên`:frame.kind==='effect_blocked'?'Miễn nhiễm':frame.kind==='cleanse'?'Thanh tẩy':frame.kind==='dispel'?'Xóa '+frame.amount+' buff':frame.kind==='hp_spent'?'−'+frame.amount+' HP (chi phí)':null;
+  if(frame.reaction&&frame.kind==='source'){
+   const {enter,hold,exit}=frame.reactionMotion;
+   const style={'--reaction-in':`${enter}ms`,'--reaction-hold':`${hold}ms`,'--reaction-out':`${exit}ms`} as React.CSSProperties;
+   return createPortal(<div className="combat-local-reaction" aria-hidden="true" data-combat-fx="source" data-local-reaction={frame.label} data-fx-source={frame.sourceId} data-reaction-kind={frame.reactionKind}
+     style={{...style,'--reaction-row':frame.reactionRow} as React.CSSProperties}><span>{text}</span></div>,frame.anchor,frame.id);
+  }
   const critical=frame.critical&&['hurt','block'].includes(frame.kind);
   const hitGlyph=!cue&&!frame.custom&&!frame.periodic&&!['zero','dodge'].includes(frame.kind);
   return createPortal(<div className={`shared-combat-fx fx-${frame.kind} ${frame.primary?'primary-hit':''} ${critical?'critical-hit':''} ${frame.reduced?'reduced':''}`} data-combat-fx={frame.kind} data-fx-presentation={frame.presentation} data-fx-area={Boolean(frame.area)} data-fx-source={frame.sourceId} data-fx-target={frame.targetId} data-fx-damage-type={frame.damageType} data-fx-critical={Boolean(critical)} data-fx-hit={frame.hitIndex} data-fx-id={frame.id} data-fx-custom={Boolean(frame.custom)} data-beneficial={frame.beneficial} style={{'--vfx-contact':`${frame.contactDelay??0}ms`,'--vfx-color':color,'--vfx-duration':`${frame.duration}ms`,'--vfx-hit-offset':`${((frame.hitIndex??0)%3)*(critical?42:22)}px`} as React.CSSProperties} aria-hidden="true">

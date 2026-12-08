@@ -29,3 +29,35 @@ test('passive pulses deduplicate a team trigger, basics use cast metadata, and p
 test('fast mode compresses beats and reduced motion resolves the same outcomes with no movement delay',()=>{
  const events=[cast('slash'),hit('a'),hit('a',1),cast('burst'),hit('b')];const normal=combatFeedbackDuration(events,content,'normal'),fast=combatFeedbackDuration(events,content,'fast'),reduced=combatTimeline(events,content,{reduced:true});assert.ok(fast<normal);assert.equal(reduced.duration,70);assert.ok(reduced.frames.every(f=>f.at===0));assert.equal(reduced.frames.filter(f=>f.kind==='hurt').length,3);
 });
+
+test('each cast holds its forward pose through its last hit and retreats before the next independent cast',()=>{
+ const {frames,duration}=combatTimeline([cast('slash'),hit('a'),hit('a',1),cast('burst'),hit('b')],content);
+ const [first,second]=frames.filter(frame=>frame.kind==='source');
+ const firstHits=frames.filter(frame=>frame.kind==='hurt'&&frame.targetId==='a');
+ assert.equal(firstHits[0].at-(first.at+first.motion.advance),85);
+ assert.equal(first.at+first.motion.holdUntil-firstHits.at(-1).at,90);
+ assert.ok(second.at>=first.at+first.motion.holdUntil+first.motion.retreat);
+ assert.ok(duration>=second.at+second.motion.holdUntil+second.motion.retreat);
+ const fast=combatTimeline([cast('slash'),hit('a')],content,{speed:'fast'});
+ const actor=fast.frames.find(frame=>frame.kind==='source'), impact=fast.frames.find(frame=>frame.kind==='hurt');
+ assert.equal(impact.at-(actor.at+actor.motion.advance),35);
+ assert.equal(actor.at+actor.motion.holdUntil-impact.at,45);
+});
+
+test('reaction callouts keep a full 500 ms hold in all speeds and reserve stable rows for the same source',()=>{
+ const reaction={type:'reaction',kind:'follow_up',sourceId:'ally',targetId:'a',abilityId:'fu',label:'Liên kích'};
+ const events=[cast('slash'),hit('a'),reaction,hit('a',0,{sourceId:'ally',abilityId:'fu'}),reaction,hit('b',0,{sourceId:'ally',abilityId:'fu'})];
+ for(const options of [{},{speed:'fast'},{reduced:true}]){
+  const plan=combatTimeline(events,content,options);
+  const labels=plan.frames.filter(frame=>frame.kind==='source'&&frame.reaction);
+  assert.deepEqual(labels.map(frame=>frame.reactionRow),[0,1]);
+  for(const label of labels){
+   assert.equal(label.sourceId,'ally');
+   assert.equal(label.cue.reaction,true);
+   assert.equal(label.reactionMotion.hold,500);
+   assert.equal(label.duration,label.reactionMotion.enter+500+label.reactionMotion.exit);
+   assert.ok(plan.duration>=label.at+label.duration);
+   assert.equal(Boolean(label.motion),!options.reduced);
+  }
+ }
+});

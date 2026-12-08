@@ -25,10 +25,16 @@ const lunarOrders=new Map([
 ]);
 
 export function combatTimeline(events,content,{speed='normal',reduced=false}={}){
- const frames=[],actions=new Map(),passives=new Set();let cursor=0,lastImpact=-100;
+ const frames=[],actions=new Map(),passives=new Set(),casts=[],reactionRows=new Map();
+ let cursor=0,lastImpact=-100;
+ const advance=reduced?0:speed==='fast'?45:95;
+ const pauseBeforeImpact=reduced?0:speed==='fast'?35:85;
+ const settle=reduced?0:speed==='fast'?45:90, retreat=reduced?0:speed==='fast'?60:125;
+ const reactionIn=reduced?0:speed==='fast'?100:150, reactionOut=reduced?0:speed==='fast'?145:220;
+ const reactionHold=500;
  const scaleBeat=ms=>reduced?0:Math.round(ms*(speed==='fast'?.45:1));
  const flynnBeat=scaleBeat(200),commandBeat=scaleBeat(500);
- const lead=reduced?0:speed==='fast'?35:120,step=reduced?0:speed==='fast'?25:85,duration=reduced?50:speed==='fast'?125:300;
+ const lead=advance+pauseBeforeImpact,step=reduced?0:speed==='fast'?25:85,duration=reduced?50:speed==='fast'?125:300;
  const add=(event,kind,at,extra={})=>frames.push({...event,...extra,kind,at:reduced?0:at,duration,id:String(event.key??event.visualId??events.indexOf(event))+':'+kind+':'+frames.length});
  for(const event of events){
   if(event.type==='ability_cast'||event.type==='reaction'){
@@ -40,13 +46,32 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
    const presentation=lunar?.presentation??(flynnOrder?flynnCommand:event.presentation??skill?.presentation);
    const reactionGap=reaction?Math.max(step,scaleBeat(lunarOrder?.gap??0),skill?.presentationFollowUpDelayMs??0):step;
    const commandStart=flynnOrder&&commander.impactAt!==undefined?commander.impactAt+commandBeat-lead:0;
-   const start=Math.max(cursor,lastImpact+(lastImpact<0?0:reactionGap),commandStart);
+   const previous=casts.at(-1);
+   const handoff=previous ? previous.contactAt+settle+retreat : 0;
+   const start=Math.max(cursor,lastImpact+(lastImpact<0?0:reactionGap),commandStart,handoff);
    const attack=event.attack??skill?.effects?.some(effect=>effect.type==='damage')??true;
    const action={start,abilityId:event.abilityId,presentation,lunar,custom:Boolean(lunar)||custom({presentation}),targetId:event.targetId,area:skill?.target!=='random_enemies'&&(event.area??(skill?.target?.startsWith('all_')||skill?.target==='enemy_splash')),primary:skill?.effects?.some(effect=>effect.primaryMultiplier!==undefined||effect.to==='primary'),automatic:event.automaticCast};
+   const skillName=skill?.name??(!reaction?event.label:undefined)??(event.abilityId==='$defend'?'Phòng thủ':'Đánh thường');
+   const label=reaction?event.label??(event.kind==='counter'?'Phản Công':'Liên kích'):event.label??skillName;
+   const cue={sourceId:event.sourceId,label,skillName:reaction?skill?.name:skillName,reaction,automatic:action.automatic};
    actions.set(event.sourceId,action);cursor=start+lead;
-   add(event,'source',start,{attack,automatic:action.automatic,label:reaction?event.label:event.label??skill?.name??(event.abilityId==='$defend'?'Phòng thủ':'Đánh thường'),reaction});
+   add(event,'source',start,{attack,automatic:action.automatic,label,reaction,reactionKind:reaction?event.kind:undefined,cue});
+   const frame=frames.at(-1);
+   if(reaction){
+    frame.duration=reactionIn+reactionHold+reactionOut;
+    frame.reactionMotion={enter:reactionIn,hold:reactionHold,exit:reactionOut};
+    const rows=reactionRows.get(event.sourceId)??[];
+    const free=rows.findIndex(end=>end<=frame.at);
+    frame.reactionRow=free===-1?rows.length:free;
+    rows[frame.reactionRow]=frame.at+frame.duration;
+    reactionRows.set(event.sourceId,rows);
+   }
+   Object.assign(action,{frame,cue,contactAt:Math.max(0,start+lead)});
+   casts.push(action);
    if(!reduced&&['iaido_draw','iaido_eclipse'].includes(action.presentation)){
-    const hilt=action.presentation==='iaido_draw';add(event,'anticipation',start+(hilt?35:lead),{presentation:hilt?'iaido_hilt':'iaido_still',area:!hilt,custom:true,targetId:hilt?event.sourceId:event.targetId});frames.at(-1).duration=speed==='fast'?80:180;
+    const hilt=action.presentation==='iaido_draw';
+    add(event,'anticipation',start+lead,{presentation:hilt?'iaido_hilt':'iaido_still',area:!hilt,custom:true,targetId:hilt?event.sourceId:event.targetId});
+    frames.at(-1).duration=hilt?iaidoHitDelay(action.presentation,0,speed):speed==='fast'?80:180;
    }
    if(action.presentation==='anabel_command'){add(event,'signature',start+lead,{presentation:action.presentation,custom:true,area:false,targetId:action.presentation==='anabel_command'?event.sourceId:event.targetId,contactDelay:anabelHitDelay(action.presentation,speed,reduced)});frames.at(-1).duration=reduced?80:speed==='fast'?340:660;}
    if(action.presentation==='iaido_awaken'){add(event,'signature',start+lead,{presentation:action.presentation,area:false,custom:true,targetId:event.sourceId});frames.at(-1).duration=reduced?80:speed==='fast'?420:900;}
@@ -122,10 +147,17 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
     }
    }
   }
+  const castContact=action&&!event.periodic&&(!event.abilityId||event.abilityId===action.abilityId);
+  if(castContact)action.contactAt=Math.max(action.contactAt,at);
   if(event.type==='damage'||event.type==='dodge')lastImpact=Math.max(lastImpact,at);
   const kind=event.type==='damage'?event.amount>0?'hurt':event.absorbed>0?'block':'zero':event.type;
-  add(event,kind,at,{custom:(action?.lunar?Boolean(lunar)&&event.type==='damage':action?.custom)&&(action.presentation!==flynnCast||moonHit)&&!event.periodic&&(!event.automatic||lunar||action.presentation?.startsWith('moonlight_')),primary:Boolean(action?.primary&&event.targetId===action.targetId)});
+  add(event,kind,at,{custom:(action?.lunar?Boolean(lunar)&&event.type==='damage':action?.custom)&&(action.presentation!==flynnCast||moonHit)&&!event.periodic&&(!event.automatic||lunar||action.presentation?.startsWith('moonlight_')),primary:Boolean(action?.primary&&event.targetId===action.targetId),cue:castContact?action.cue:undefined});
  }
- return {frames,duration:frames.length?Math.max(reduced?60:speed==='fast'?180:620,...frames.map(frame=>frame.at+frame.duration+20)):reduced?60:speed==='fast'?180:620};
+ // The card completes its advance before contact and stays forward through the last hit.
+ for(const action of casts)if(!reduced&&!action.automatic){
+  action.frame.motion={advance,holdUntil:action.contactAt-action.start+settle,retreat};
+ }
+ const tail=frames.map(frame=>Math.max(frame.duration,frame.motion?frame.motion.holdUntil+frame.motion.retreat:0)+frame.at+20);
+ return {frames,duration:Math.max(reduced?60:speed==='fast'?180:620,...tail)};
 }
 export function combatFeedbackDuration(events,content,speed,reduced=false){return combatTimeline(events,content,{speed,reduced}).duration;}

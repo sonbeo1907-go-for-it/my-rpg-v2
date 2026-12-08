@@ -128,7 +128,8 @@ export function CombatantCard({
   onSelect: () => void;
 }) {
   const { battle, content } = useGame();
-  const acting = battle.activeId === actor.id && !battle.outcome;
+  const ownerId=battle.actionTurn?.ownerId??battle.delegatedTurn?.ownerId??battle.activeId;
+  const acting = ownerId===actor.id && (!battle.outcome||battle.actionTurn);
   const voodoo=actor.statuses?.find((s:any)=>content.statuses[s.id]?.turnDelegation&&(s.remaining==null||s.remaining>0));
   return (
     <article
@@ -161,7 +162,7 @@ export function CombatantCard({
           <i />
         </span>
       )}
-      {acting && <span className="acting-label">◆ Đang hành động</span>}
+      {acting && <span className="acting-label">◆ Lượt hiện tại</span>}
       {battle.arena&&<span className={`arena-side-label ${actor.team}`}>{actor.team==='party'?'Đội của bạn':'Đội đối thủ'} · Ô {(actor.formationSlot??0)+1}</span>}
       <LocalCombatMode actor={actor}/>
       {actor.performanceStage&&battle.round<=actor.performanceStage.expiresAfterRound&&<p className="status-badge buff" aria-label="Sân Khấu đang hiệu lực">{actor.performanceStage.name} · Còn {actor.performanceStage.expiresAfterRound-battle.round+1} vòng</p>}
@@ -506,14 +507,24 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
   },[battle?.sessionId,battle?.outcome,busy]);
   const [hovered, setHovered] = useState("");
   const [visualAction,setVisualAction]=useState<any>(null);
-  const visualName=battle?.actors.find((item:any)=>item.id===visualAction?.sourceId)?.name;
+  const playingTurn=battle?.actionTurn;
+  const visibleOutcome=playingTurn?null:battle?.outcome;
+  const visualSource=battle?.actors.find((item:any)=>item.id===visualAction?.sourceId)
+    ??battle?.sourceActors?.find((item:any)=>item.id===visualAction?.sourceId);
+  const visualName=visualSource?.name??(visualAction?.sourceId?.startsWith('moonlight_')?'Nguyệt Quang Chúc Phúc':undefined);
   const [savedFormulaEdit,setSavedFormulaEdit]=useState<any>(null);
   useEffect(()=>setSavedFormulaEdit(null),[battle?.sessionId,battle?.activeId,battle?.round,battle?.phase,battleUI.skillId]);
   const actor = battle?.actors.find((item: any) => item.id === battle.activeId);
   const openingCue = enemyOpening?.sessionId === battle?.sessionId ? enemyOpening : null;
-  const enemyCue = battle && !battle.arena && !farm?.enabled
-    ? openingCue ?? enemyTurnAction(events, content, battle.actors)
-    : null;
+  const resolvedEnemyCue=battle&&!battle.arena&&!farm?.enabled
+    ?enemyTurnAction(events,content,battle.actors):null;
+  const enemyCue=openingCue??(!playingTurn||resolvedEnemyCue?.windup?resolvedEnemyCue:null);
+  const activeOwner=battle?.actors.find((item:any)=>item.id===battle.delegatedTurn?.ownerId)??actor;
+  const turnName=playingTurn?.ownerName??activeOwner?.name;
+  const delegatedName=playingTurn
+    ?playingTurn.actorId!==playingTurn.ownerId?playingTurn.actorName:undefined
+    :actor&&actor.id!==activeOwner?.id?actor.name:undefined;
+  const turnHeading=<><h2>Lượt của {turnName}</h2>{delegatedName&&<p className="combat-turn-delegate">{delegatedName} hành động thay</p>}</>;
   const commandActor = actor?.team === "party" ? actor : null;
   const skills = commandActor
     ? commandAbilityIds(commandActor).map((id:string)=>resolveBattleAbility({...battle,content},commandActor,id==="$attack"?basicAbility(commandActor):id==="$defend"?DEFEND:content.abilities[id]))
@@ -737,11 +748,11 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
         key={item.id}
         actor={item}
         selected={
-          !battle.outcome &&
+          !playingTurn && !battle.outcome &&
           [targets!.allyId, targets!.enemyId].includes(item.id)
         }
         affected={
-          !battle.outcome &&
+          !playingTurn && !battle.outcome &&
           targetsAsGroup(skill) &&
           targets!.affectedIds.includes(item.id)
         }
@@ -760,6 +771,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
   let formulaEdit=defaultFormulaEdit(ownFormula);
   if(savedFormulaEdit){try{validateFormulaEdit(ownFormula,savedFormulaEdit);formulaEdit=savedFormulaEdit;}catch{}}
   const hasFormulaField=battle.actors.some((item:any)=>activeFormula({...battle,content},item));
+  const roundLabel='Vòng '+((playingTurn?.phase??battle.phase)==='extra'?'Phụ':'Chính')+' '+(playingTurn?.round??battle.round);
   const arenaVersion=battle.arena?.rulesetVersion?` · Luật ${battle.arena.rulesetVersion}`:'';
   const targetLabel = skill?.target === "adjacent_allies" ? targetsFor({...battle,content},commandActor,skill).map((item:any)=>item.name).join(" · ") || "Không có đồng đội ở ô kề" : skill?.target === "random_enemies" ? randomTargetLabel(skill) : skill?.target.startsWith("all_")
     ? (TARGET_NAMES as any)[skill.target] + (skill.effects.some((effect:any)=>effect.primaryMultiplier!==undefined||effect.to==='primary') ? ` · Chính: ${target?.name ?? ""}` : "")
@@ -792,8 +804,8 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
         }
         subtitle={
           battle.dungeon
-            ? `${battle.dungeon.stageLabel ?? "Đợt"} ${battle.dungeon.waveIndex + 1}/${battle.dungeon.totalWaves}${battle.dungeon.revealRooms ? "" : ` · ${content.encounters[battle.encounterId].name}`} · Vòng ${battle.phase === "extra" ? "Phụ" : "Chính"} ${battle.round}`
-            : `${battle.storyWave ? 'Đợt '+(battle.storyWave.waveIndex+1)+'/'+battle.storyWave.totalWaves+' · ' : ''}Vòng ${battle.phase === "extra" ? "Phụ" : "Chính"} ${battle.round}${arenaVersion}`
+            ? `${battle.dungeon.stageLabel ?? "Đợt"} ${battle.dungeon.waveIndex + 1}/${battle.dungeon.totalWaves}${battle.dungeon.revealRooms ? "" : ` · ${content.encounters[battle.encounterId].name}`} · ${roundLabel}`
+            : `${battle.storyWave ? 'Đợt '+(battle.storyWave.waveIndex+1)+'/'+battle.storyWave.totalWaves+' · ' : ''}${roundLabel}${arenaVersion}`
         }
         back={
           battle.dungeon
@@ -872,38 +884,13 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
         </div>
       </article>}
       <SummonScenes presentation={battle.presentation} actors={battle.actors} round={battle.round} sessionId={battle.sessionId}/>
-      <CombatEffects events={events} content={content} sessionId={battle.sessionId} speed={animationSpeed} onCue={setVisualAction}/>
+      <CombatEffects events={events} content={content} sessionId={battle.sessionId} speed={playingTurn?.speed??animationSpeed} onCue={setVisualAction}/>
       <AcademicEffects events={events} sessionId={battle.sessionId} speed={animationSpeed}/>
       <CosmicEffects events={events} sessionId={battle.sessionId} speed={animationSpeed} arena={Boolean(battle.arena)}/>
 
       {battle.encounterSupport&&(battle.encounterSupport.cannon||battle.encounterSupport.supply)&&<div className="fortress-support-battle">Hỗ trợ pháo đài · ATK +{Math.round(battle.encounterSupport.modifiers.attack*100)}% · MAG +{Math.round(battle.encounterSupport.modifiers.magic*100)}% · RES +{Math.round(battle.encounterSupport.modifiers.resistance*100)}%</div>}<div className="battle-layout">
         <section className={`battlefield panel ${hasFormulaField?"has-academic-field":""} ${battle.encounterId==="north_hunt_11"?"north-forest":""}`}>
           {!battle.arena&&<FormulaScene battle={{...battle,content}} content={content}/>}
-          <div className="battle-reactions" aria-live="polite">
-            {events
-              .filter((event) => event.type === "reaction")
-              .map((event) => (
-                <div
-                  key={event.key}
-                  className={`reaction-ribbon ${event.kind}`}
-                >
-                  <strong>{event.label}</strong>
-                  <span>
-                    {
-                      battle.actors.find(
-                        (item: any) => item.id === event.sourceId,
-                      )?.name
-                    }{" "}
-                    →{" "}
-                    {
-                      battle.actors.find(
-                        (item: any) => item.id === event.targetId,
-                      )?.name
-                    }
-                  </span>
-                </div>
-              ))}
-          </div>
           {battle.actors.some((a:any)=>a.team==='enemy'&&isAlive(a)&&a.preparedMove)&&<section className="enemy-telegraphs" aria-live="polite">{battle.actors.filter((a:any)=>a.team==='enemy'&&isAlive(a)&&a.preparedMove).map((a:any)=><div key={a.id} data-enemy-telegraph={a.id}><Icon name="hourglass"/><div><strong>{a.name} đang chuẩn bị: {content.abilities[a.preparedMove.abilityId].name}</strong><p>{content.abilities[a.preparedMove.abilityId].windup.message} Thi triển từ lượt chính ở vòng {a.preparedMove.readyRound}.</p></div></div>)}</section>}
           <NorthExpeditionNotices battle={battle}/>
           {battle.arena&&<ArenaPlayerBar team="enemy"/>}
@@ -928,7 +915,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
               .map(renderActor)}
           </div>
           {battle.arena&&<ArenaPlayerBar team="party"/>}
-          {battle.outcome && (
+          {visibleOutcome && (
             <div className="battle-outcome">
               {battle.outcome === "victory"
                 ? battle.rewardClaimed
@@ -949,16 +936,21 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
         </section>
         <aside className="command-panel panel">
           <span className="eyebrow">HÀNH ĐỘNG</span>
-          {battle.outcome ? (
+          {visibleOutcome ? (
             farm?.enabled?<p>Đang tổng kết và chuẩn bị lượt farm tiếp theo…</p>:<BattleResultControls />
-          ) : actor?.team === "enemy" ? (
+          ) : playingTurn||actor?.team==="enemy" ? (
             <>
-              <h2>{busy&&visualName?visualName+" đang thi triển":"Lượt của "+actor.name}</h2>
-              <p>{busy&&visualAction?visualAction.label:"Đối thủ đang hành động…"}</p>
+              {turnHeading}
+              <p className="combat-action-summary" role="status" aria-atomic="true" data-action-reaction={Boolean(playingTurn&&visualAction?.reaction)}>
+                {playingTurn&&visualAction&&visualName
+                  ? <><strong>{visualName}</strong> {visualAction.reaction?'chen vào · ':visualAction.automatic?'tự kích hoạt · ':'đang thi triển · '}{visualAction.label}{visualAction.reaction&&visualAction.skillName&&visualAction.skillName!==visualAction.label?' — '+visualAction.skillName:''}</>
+                  : enemyCue&&(enemyCue.windup||openingCue) ? <><strong>{enemyCue.sourceName}</strong> chuẩn bị · {enemyCue.label}</>
+                  : playingTurn ? 'Đang kết toán hành động…' : 'Đối thủ đang chuẩn bị…'}
+              </p>
             </>
           ) : (
             <>
-              <h2>{busy&&visualName?visualName+" đang thi triển":"Lượt của "+actor?.name}</h2>
+              {turnHeading}
               <p className="command-hint">
                 Chọn kỹ năng và bấm trực tiếp vào thẻ mục tiêu. Rê chuột hoặc
                 chạm giữ kỹ năng để xem chi tiết.

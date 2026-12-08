@@ -65,6 +65,12 @@ Không tự hiểu “3 lượt” là “3 lần cast”. Nếu tài liệu kh�
 - Che chắn đổi mục tiêu tại `resolveHit`, không tạo hành động mới. `cover` chỉ áp cho đòn đơn mục tiêu; `coverArea`/`coverReactions` mở thêm cho đòn diện rộng và phản ứng (Liên kích/phản công). `coverTeam` gắn status lên **chính người bảo hộ** và biến nó thành hào quang che cả đội: thời hạn trôi theo lượt chính của người bảo hộ (Vòng Phụ không trừ, lượt choáng Vòng Chính vẫn trừ), đồng đội hành động không ảnh hưởng. Nguồn Che chắn phải còn sống, và đòn nhắm chính người chắn không bị đổi; người bảo hộ gục thì hào quang tắt ngay.
 - Giảm đòn Che chắn: hệ số `cover_guard` (nội tại) và giảm đòn Trấn Phái nhân riêng, chặn tổng ở 70%; không tính là status giảm sát thương nên không cộng vào trần 75% của `damageReduction`.
 
+### Nhịp trình bày hành động
+
+Trước mỗi lượt, giao diện chụp chủ lượt, người được ủy lượt và hàng chờ. Giữ thông tin này trong bảng hành động và thanh thứ tự đến khi timeline phát xong, kể cả khi Liên kích hoặc Phản Công xen vào. Chủ lượt và người thi triển có nhãn riêng. Timeline dùng sự kiện đã kết toán và tự hủy khi đổi phiên hoặc rời trang. Trạng thái trình bày chỉ nằm trong phiên giao diện.
+
+Thẻ người thi triển tiến về giữa sân, dừng 85 ms trước khi thi triển, rồi dừng 90 ms sau hit hoặc hiệu ứng cuối trước khi lùi lại. Tốc độ Nhanh dùng hai khoảng dừng 35 ms và 45 ms. Liên kích và Phản Công hiện tại thẻ nguồn với 500 ms đọc ở trạng thái rõ nét giữa hai pha fade. Nhiều nhãn của cùng nguồn có hàng riêng khi thời gian hiển thị trùng nhau. Giảm chuyển động giữ phần chữ và bỏ dịch chuyển. Giữ những mốc chạm riêng của kỹ năng có VFX.
+
 ## 4. Bản đồ luồng thực thi
 
 ### Đầu vòng: `startRound`

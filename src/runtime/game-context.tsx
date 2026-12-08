@@ -21,6 +21,7 @@ import {allocatePoints,limitBreak} from '../core/leveling.js';
 import {sweepDungeon as sweepDungeonAction} from '../core/dungeon.js';
 import {enemyTurnAction} from '../ui/combat-presentation.js';
 import {combatFeedbackDuration} from "../ui/combat-timeline.js";
+import {turnOrderEntries} from "../core/turn-delegation.js";
 import {
   createContext,
   useContext,
@@ -232,7 +233,7 @@ export function GameProvider({
     setActiveProfile(saved);
     syncProfiles();
   };
-  const publish = () => {
+  const publish = (actionTurn: any = null) => {
     const current = runtime.current;
     discoveries.current=mergeBestiary(discoveries.current,battleDiscoveries(current,content),content);
     if(current?.arena){try{saveArenaSession(localStorage,activeProfileId.current,current);}catch{}}
@@ -261,6 +262,7 @@ export function GameProvider({
             training:structuredClone(current.training??null),
             contributions:structuredClone(current.contributions??null),
             actionCount:current.actionCount,
+            actionTurn,
             arena:structuredClone(current.arena??null),
             chronicle:structuredClone(current.chronicle??null),
             trial:structuredClone(current.trial??null),
@@ -654,15 +656,33 @@ export function GameProvider({
     const resolved=(source:any,name:string)=>{
       running.arena.activity[source.team]={phase:'resolved',sourceId:source.id,sourceName:source.name,skillName:name,summary:arenaActionSummary(source,name,running.events)};
     };
-    const delay = () => combatFeedbackDuration(runtime.current?.events??[],content,speedRef.current,document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const delay = (speed=speedRef.current) => document.hidden?80:
+      combatFeedbackDuration(runtime.current?.events??[],content,speed,window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    function captureActionTurn(){
+      const current=runtime.current;
+      const order=turnOrderEntries(current).map(({actor,ownerId,key,delegated}:any)=>({
+        id:actor.id,name:actor.name,characterName:actor.characterName,team:actor.team,turnKey:key,delegated,
+        turnOwner:current.actors.find((member:any)=>member.id===ownerId)?.name,
+      }));
+      const entry=order[0];
+      return entry?{
+        round:current.round,phase:current.phase,speed:speedRef.current,
+        ownerId:entry.turnKey,ownerName:entry.turnOwner??entry.name,actorId:entry.id,actorName:entry.name,order,
+      }:null;
+    }
+    async function showAction(turn: ReturnType<typeof captureActionTurn>){
+      publish(turn);
+      await sleep(delay(turn?.speed));
+      if(turn)setBattle((view:any)=>view?.actionTurn===turn?{...view,actionTurn:null}:view);
+    }
     try {
       if (command) {
         const source=activeActor(running),name=running.arena?await announce(source,command):'';
         if(!canContinue())return;
+        const turn=captureActionTurn();
         await performCombatStep(b=>executeAction(b,command));
         if(running.arena)resolved(source,name);
-        publish();
-        await sleep(delay());
+        await showAction(turn);
       }
       while (true) {
         if(automated&&!farmRef.current?.enabled&&!runtime.current.outcome)return;
@@ -679,6 +699,7 @@ export function GameProvider({
             name=await announce(source,planned);if(!canContinue())return;
           }
           const opening=!running.arena&&!automated&&!document.hidden&&runtime.current.actionCount===0;
+          const turn=captureActionTurn();
           await performCombatStep(b=>executeEnemyTurn(b,planned));
           if(opening){
             const current=runtime.current;
@@ -691,8 +712,7 @@ export function GameProvider({
             }
           }
           if(running.arena)resolved(source,name);
-          publish();
-          await sleep(delay());
+          await showAction(turn);
         }
         if(runtime.current.chronicle&&runtime.current.outcome==='victory'&&runtime.current.continuesOnVictory){
           const trial=advanceChronicleWave(content,campaignRef.current,restoreChronicleBattle(content,snapshotChronicleBattle(runtime.current))),next=checkpointChronicleBattle(campaignRef.current,content,trial);
