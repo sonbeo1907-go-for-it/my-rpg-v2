@@ -14,9 +14,18 @@ export function resourceCost(skill,actor) {
   const preferred=skill.cost?.preferResource;
   return preferred && (actor?.resourceValues?.[preferred.id]??0)>=preferred.amount ? preferred : skill.cost?.resource??null;
 }
+function rankMpCostFactor(skill,actor) {
+  const rankedMp=skill.growthGroups?.includes('output_buff_mp')||skill.growthProfile==='output_buff_mp';
+  return skill.rankMpMultiplier??(rankedMp&&actor?.team!=='enemy'?outputMpFactor(getActorSkillRank(actor,skill),actor?.skillProgression):1);
+}
+
 export function mpPaymentCap(skill,actor) {
-  const caps=skill.cost?.currentMp?.caps;
-  return caps ? caps[Math.min(caps.length,skill.skillRank??getActorSkillRank(actor,skill))-1] : null;
+  const payment=skill.cost?.currentMp;
+  return payment ? Math.ceil(payment.cap*rankMpCostFactor(skill,actor)) : null;
+}
+
+export function mpPaymentRatio(skill,actor) {
+  return skill.cost.currentMp.ratio*rankMpCostFactor(skill,actor);
 }
 
 export function paidMpDamageEffect(skill,actor,effect,paidMp) {
@@ -31,12 +40,12 @@ export function mpCost(skill,actor,battle) {
   if(preferredLifeDebtCost(skill,actor))return 0;
   const payment=skill.cost?.currentMp;
   const cap=mpPaymentCap(skill,actor);
-  const base=payment ? Math.min(cap,Math.max(1,Math.ceil((actor?.mp??actor?.stats?.maxMp??0)*payment.ratio))) : skill.cost?.preferResource && resourceCost(skill,actor)===skill.cost.preferResource ? 0 : skill.cost?.mp??0;
-  if(base<=0)return base;
+  const base=payment ? Math.min(payment.cap,(actor?.mp??actor?.stats?.maxMp??0)*payment.ratio) : skill.cost?.preferResource && resourceCost(skill,actor)===skill.cost.preferResource ? 0 : skill.cost?.mp??0;
+  if(!payment&&base<=0)return base;
   const p=actor?.passive,mode=actor?.combatModes?.[actor.activeMode];
   const native=p?.type==='kill_mp_discount' && (actor.statuses??[]).some(s=>s.id===p.statusId && (s.remaining==null||s.remaining>0)) ? 1-p.ratio : 1;
   const discount=mode?.mpCostReduction && mode.discountAbilityIds.includes(skill.id) ? 1-mode.mpCostReduction : 1;
-  const normal=Math.max(1,Math.ceil(base*native*discount*northKe5MpMultiplier(battle,actor)*(1-(battle?teamMpDiscount(battle,actor.team):actor.teamMpCostReduction??0))*specialMpMultiplier(actor,skill.id)*(skill.rankMpMultiplier??((skill.growthGroups?.includes('output_buff_mp')||skill.growthProfile==='output_buff_mp')&&actor?.team!=='enemy'?outputMpFactor(getActorSkillRank(actor,skill),actor?.skillProgression):1))));
+  const normal=Math.max(1,Math.ceil(base*native*discount*northKe5MpMultiplier(battle,actor)*(1-(battle?teamMpDiscount(battle,actor.team):actor.teamMpCostReduction??0))*specialMpMultiplier(actor,skill.id)*rankMpCostFactor(skill,actor)));
   const increase=Math.max(0,...activeStatuses({...actor,statuses:actor?.statuses??[]}).filter(s=>(s.remaining==null||s.remaining>0)&&(s.charges??1)>0).map(s=>s.mpCostIncrease??0));
   const fullMoon=p?.type==='moonlight_full_sinner'&&(battle?moonlightCyclePhase(battle,actor.team)?.id:actor.lunarCyclePhase)==='full';
   return Math.min(cap??Infinity,Math.ceil(normal*(1+increase)*(fullMoon?p.fullMoonMpMultiplier:1)));

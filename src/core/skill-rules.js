@@ -12,7 +12,7 @@ export function skillGrowthGroups(content,skill){
  if(skill.linkedPassiveGrowth||rankedModePulse(content,skill))groups.add('damage');
  if(rankedModePulse(content,skill))for(const a of Object.values(content.characters??{}))for(const m of Object.values(a.combatModes??{}))for(const id of [m.roundStartAbility,m.roundEndAbility])if(content.abilities[id]?.rankFromAbility===skill.id)for(const e of content.abilities[id].effects)if(['heal','shield'].includes(e.type))groups.add(e.type);
  for(const effect of skill.effects??[]){
-  if(effect.type==='damage')groups.add(effect.paidMpScaling?'paid_mp_threshold':skill.id==='$attack'?'basic':'damage');
+  if(effect.type==='damage')groups.add(skill.id==='$attack'?'basic':'damage');
   if(effect.type==='command_moonlight'&&effect.rankScaling===true)groups.add('damage');
   if(effect.flatSkillScaling)groups.add('damage');
   if(effect.baseStatModifiers&&Object.values(effect.baseStatModifiers).some(n=>n>0))groups.add('stat_buff');
@@ -22,7 +22,8 @@ export function skillGrowthGroups(content,skill){
    if(GROWING_STATS.some(key=>(status.modifiers?.[key]??0)>0))groups.add('stat_buff');
    if(OUTPUT_BUFF_STATS.some(key=>(status.modifiers?.[key]??0)>0)&&skill.cost?.mp>0&&Math.ceil(skill.cost.mp*outputMpFactor(5))<skill.cost.mp)groups.add('output_buff_mp');
   }
-  if(skill.mpOnlyGrowth===true&&skill.cost?.mp>0&&Math.ceil(skill.cost.mp*outputMpFactor(5))<skill.cost.mp)groups.add('output_buff_mp');
+  const maxMpCost=skill.cost?.mp??skill.cost?.currentMp?.cap??0;
+ if(skill.mpOnlyGrowth===true&&Math.ceil(maxMpCost*outputMpFactor(5))<maxMpCost)groups.add('output_buff_mp');
   if(skill.rankOnly===true)groups.add('stat_buff');
   if(effect.type==='enter_mode'&&skill.growthAdapter==='mode_stat_buff')groups.add('stat_buff');
   if(effect.type==='enter_mode'&&effect.followUpBonus>0)groups.add('damage');

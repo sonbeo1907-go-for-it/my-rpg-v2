@@ -69,7 +69,7 @@ Không tự hiểu “3 lượt” là “3 lần cast”. Nếu tài liệu kh�
 
 Trước mỗi lượt, giao diện chụp chủ lượt, người được ủy lượt và hàng chờ. Giữ thông tin này trong bảng hành động và thanh thứ tự đến khi timeline phát xong, kể cả khi Liên kích hoặc Phản Công xen vào. Chủ lượt và người thi triển có nhãn riêng. Timeline dùng sự kiện đã kết toán và tự hủy khi đổi phiên hoặc rời trang. Trạng thái trình bày chỉ nằm trong phiên giao diện.
 
-Thẻ người thi triển tiến về giữa sân, dừng 85 ms trước khi thi triển, rồi dừng 90 ms sau hit hoặc hiệu ứng cuối trước khi lùi lại. Tốc độ Nhanh dùng hai khoảng dừng 35 ms và 45 ms. Liên kích và Phản Công hiện tại thẻ nguồn với 500 ms đọc ở trạng thái rõ nét giữa hai pha fade. Nhiều nhãn của cùng nguồn có hàng riêng khi thời gian hiển thị trùng nhau. Giảm chuyển động giữ phần chữ và bỏ dịch chuyển. Giữ những mốc chạm riêng của kỹ năng có VFX.
+Thẻ người thi triển tiến về giữa sân, dừng 85 ms trước khi thi triển, rồi dừng 90 ms sau hit hoặc hiệu ứng cuối trước khi lùi lại. Tốc độ Nhanh dùng hai khoảng dừng 35 ms và 45 ms. Liên kích và Phản Công hiện tại thẻ nguồn với 500 ms đọc ở trạng thái rõ nét giữa hai pha fade. Nhiều nhãn của cùng nguồn có hàng riêng khi thời gian hiển thị trùng nhau. Giảm chuyển động giữ phần chữ và bỏ dịch chuyển. Ở tốc độ Thường, VFX chung giữ 440 ms và hai hit liên tiếp trong cùng chiêu cách nhau 115 ms. Tốc độ Nhanh, Giảm chuyển động và các mốc chạm của VFX riêng giữ nhịp cũ.
 
 ## 4. Bản đồ luồng thực thi
 

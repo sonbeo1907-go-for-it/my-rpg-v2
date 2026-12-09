@@ -1,11 +1,11 @@
-import {baseStatValue} from './combat-math.js';
+import {battleBaseStat} from './stat-values.js';
 
 // A transfer creates two independent dispellable statuses. Prepared stats never mutate.
 export function stealBaseStat(battle,actor,target,effect,io){
  const own=actor.statuses.find(s=>s.id===effect.buff),lost=target.statuses.find(s=>s.id===effect.debuff);
  const held=own?.baseStatModifiers?.[effect.stat]??0;
  const debt=Math.max(0,-(lost?.baseStatModifiers?.[effect.stat]??0));
- const base=Math.max(0,baseStatValue(target,effect.stat));
+ const base=Math.max(0,battleBaseStat(battle.content,target,effect.stat));
  const amount=Math.max(0,Math.min(base*effect.ratio,effect.cap-held,effect.cap-debt));
  if(amount<=0){io.write(battle,actor.name+': không thể cướp thêm '+effect.cap+' '+({attack:'ATK',magic:'MAG',defense:'DEF',resistance:'RES',speed:'SPD'}[effect.stat])+' căn bản.');return 0;}
  const applied=io.status(battle,target,effect.debuff,undefined,actor.id,{baseStatModifiers:{[effect.stat]:-debt-amount}});

@@ -4,17 +4,24 @@ import {loadContent} from '../scripts/load-content.mjs';
 import {createGameSave} from '../src/core/game-save.js';
 import {activeActor,abilityAvailability,createBattle,executeAction,getActor} from '../src/core/battle.js';
 import {criticalChance,criticalDamageMultiplier} from '../src/core/critical.js';
-import {battleStat,battleMaxMp} from '../src/core/stat-values.js';
-import {mpCost} from '../src/core/conditional-combat.js';
+import {battleBaseStat,battleStat,battleMaxMp} from '../src/core/stat-values.js';
+import {skillCost} from '../src/ui/skill-presentation.js';
+import {skillPresentation} from '../src/ui/skill-copy.js';
+import {mpCost,mpPaymentCap} from '../src/core/conditional-combat.js';
 import {resolveRankedAbility} from '../src/core/skill-resolver.js';
 
 const content=await loadContent();
 
-function setup(party,options={}){
+function setup(party,options={},gearEffects=[]){
   const save=createGameSave(content);
   save.party=party;
   save.partyPresets[0].slots=party;
   save.unlockedCharacterIds=[...new Set([...save.unlockedCharacterIds,...party])];
+  const owner=party[0];
+  if(gearEffects.length){
+    save.gear=gearEffects.map((effectId,index)=>({id:'rune_'+(index+1),typeId:'t4_effect',effectId,stats:{}}));
+    save.equipment[owner]=save.gear.map(item=>item.id);
+  }
   const battle=createBattle(content,save,'forest_patrol',()=>.99,options);
   for(const enemy of battle.actors.filter(actor=>actor.team==='enemy')){
     enemy.hp=enemy.stats.maxHp=100000;
@@ -128,7 +135,7 @@ test('Benedict increases ATK once per round up to 70% and exposes every enemy hi
   }
 });
 
-test('Skadi guarantees Water weakness crits and Rank lowers paid MP for the same maximum multiplier',()=>{
+test('Skadi guarantees Water weakness crits and Deluge Rank increases damage and discounts current MP cost',()=>{
   const battle=setup(['skadi','iris','fiona','arthur']);
   const enemy=getActor(battle,'enemy_0');
   const skadi=getActor(battle,'skadi');
@@ -140,13 +147,39 @@ test('Skadi guarantees Water weakness crits and Rank lowers paid MP for the same
   assert.equal(battleMaxMp(content,skadi),260);
   assert.equal(skadi.mp,168);
 
-  for(const [rank,expectedCost,expectedDamage] of [[1,78,351],[5,60,450]]){
-    skadi.mp=260;
+  skadi.stats.maxMp=450;
+  for(const [rank,initialMp,expectedCost,expectedDamage] of [[1,260,78,351],[5,260,55,517],[1,400,100,450],[5,400,70,658]]){
+    skadi.mp=initialMp;
     skadi.cooldowns={};
     skadi.skillRanks={'skadi.deluge':rank};
     const skill=resolveRankedAbility(content,skadi,content.abilities['skadi.deluge']);
     assert.equal(mpCost(skill,skadi,battle),expectedCost);
     assert.equal(damage(cast(battle,'skadi','skadi.deluge'),'skadi')[0].amount,expectedDamage);
-    assert.equal(skadi.mp,260-expectedCost);
+    assert.equal(skadi.mp,initialMp-expectedCost);
   }
+  const skill=resolveRankedAbility(content,skadi,'skadi.deluge');
+  assert.equal(mpPaymentCap(skill,skadi),70);
+  assert.match(skillCost(skill,{...skadi,mp:undefined}),/21% MP hiện tại · tối đa 70 MP/);
+  assert.ok(skillPresentation(skill,skadi,content).facts.some(line=>line.includes('1.464,1% MAG')&&line.includes('70 MP')));
+});
+
+test('both mana conversion gears follow maximum MP through a buff and expiration, including base MAG critical scaling',()=>{
+  const b=setup(['skadi','iris','fiona','arthur'],{},['mana_attack_conversion','mana_magic_conversion','arcane_insight']);
+  const skadi=getActor(b,'skadi');
+  const state=()=>['attack','magic'].map(key=>battleBaseStat(content,skadi,key));
+  const before=state();
+  const crit=criticalChance(skadi,false,content);
+  cast(b,'skadi','skadi.preparation','skadi');
+  assert.equal(battleMaxMp(content,skadi),260);
+  assert.deepEqual(state(),before.map(n=>n+3));
+  assert.ok(Math.abs(criticalChance(skadi,false,content)-crit-3/150)<1e-9);
+  const buffedMag=battleStat(content,skadi,'magic');
+  cast(b,'skadi','skadi.rite');
+  assert.ok(skadi.mp<200);
+  assert.deepEqual(state(),before.map(n=>n+3));
+  assert.equal(battleStat(content,skadi,'magic'),buffedMag);
+  for(let round=0;round<7;round++)advanceRound(b);
+  assert.equal(battleMaxMp(content,skadi),200);
+  assert.deepEqual(state(),before);
+  assert.equal(criticalChance(skadi,false,content),crit);
 });

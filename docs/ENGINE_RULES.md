@@ -32,6 +32,7 @@ selectedAllyBuffBonus chỉ nhân buff dựa trên hệ mục tiêu đồng đ�
 
 ## Chỉ số, sát thương và kết quả
 
+- Chiến Ấn Mạch Nguồn và Pháp Ấn Mạch Nguồn cộng 1 ATK hoặc MAG căn bản cho mỗi 20 MP tối đa đang có, tối đa 25. Buff hoặc debuff MP tối đa cập nhật phần cộng ngay, kể cả khi tính Bạo Kích theo chỉ số căn bản. Tiêu hay hồi MP không đổi phần cộng.
 - Lv nhân vật không tự tăng stat. Resolver cộng phân bổ/gear/Trấn/bonus căn bản theo handler, rồi các modifier %. Không cộng lại nội tại trên stat đã resolve. “Căn bản” thường gồm gear/phân bổ, không gồm buff% tạm; các conversion cần đọc đúng hàm baseStatValue/evasionBaseSpeed.
 - scalingStat và damageType độc lập: Yufina scale ATK gây phép; Lumine scale MAG gây vật lí. Vật lí qua DEF, phép qua RES; hybrid có nhiều phần trong cùng hành động, không gộp phòng thủ thành một.
 - Hệ không có bảng tương khắc mặc định. Điểm yếu là dữ liệu/tạm thời, mặc định × 1,5; Khai Phá Điểm Yếu thay thành× 2, không × 1,5 × 2. Weakness nguyên tố và loại đòn không nhân lặp.

@@ -15707,18 +15707,12 @@
   {
     "id": "skadi.deluge",
     "name": "Đại Lễ Thủy Triều",
-    "description": "Tiêu 30% MP hiện tại để tấn công một địch. Tăng Rank giúp đạt hệ số 1000% MAG với ít MP hơn.",
+    "description": "Dùng một phần MP hiện tại để gây sát thương phép Thủy lên một địch. Tăng Rank tăng sát thương và giảm MP tiêu hao.",
     "target": "enemy",
     "cost": {
       "currentMp": {
         "ratio": 0.3,
-        "caps": [
-          100,
-          90,
-          80,
-          70,
-          60
-        ]
+        "cap": 100
       }
     },
     "cooldown": 3,
@@ -15734,8 +15728,10 @@
     ],
     "skillLineId": "skadi.deluge",
     "growthProfile": "damage",
+    "mpOnlyGrowth": true,
     "growthGroups": [
-      "paid_mp_threshold"
+      "damage",
+      "output_buff_mp"
     ],
     "rankable": true
   },

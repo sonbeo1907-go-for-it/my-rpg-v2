@@ -395,7 +395,7 @@
   {
     "id": "mana_attack_conversion",
     "name": "Chiến Ấn Mạch Nguồn",
-    "description": "+1 ATK căn bản mỗi 20 MP tối đa, tối đa +25 tại 500 MP.",
+    "description": "+1 ATK căn bản mỗi 20 MP tối đa đang có, tối đa +25 ATK.",
     "costClass": "common",
     "effectGroup": "gear_mana_attack",
     "hook": "base_stats",
@@ -414,7 +414,7 @@
   {
     "id": "mana_magic_conversion",
     "name": "Pháp Ấn Mạch Nguồn",
-    "description": "+1 MAG căn bản mỗi 20 MP tối đa, tối đa +25 tại 500 MP.",
+    "description": "+1 MAG căn bản mỗi 20 MP tối đa đang có, tối đa +25 MAG.",
     "costClass": "common",
     "effectGroup": "gear_mana_magic",
     "hook": "base_stats",

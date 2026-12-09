@@ -55,7 +55,10 @@ export function CombatEffects({events,content,sessionId,speed,onCue}:{events:any
       {translate:'0 0',offset:1},
      ];
     }
-    if(frame.kind==='hurt')keys=[{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}];
+    if(frame.kind==='hurt'){
+     duration=Math.min(duration,300);
+     keys=[{transform:'translateX(0)'},{transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}];
+    }
     if(keys){animations.current=animations.current.filter(animation=>animation.playState==='running');animations.current.push(card.animate(keys,{duration}));}
    }
    const item={...frame,anchor,reduced};setVisible(previous=>[...previous,item].slice(-64));

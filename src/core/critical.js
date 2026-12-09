@@ -1,4 +1,4 @@
-import {baseStatValue} from './combat-math.js';
+import {battleBaseStat} from './stat-values.js';
 import {specialPassives} from './exclusive-specials.js';
 import {activeStatuses} from './status-state.js';
 import {damageFlags} from './damage-kind.js';
@@ -18,8 +18,8 @@ function missingHpCriticalBonus(actor,key){
  const ratio=Math.max(0,Math.min(1,1-(actor?.hp??actor?.stats?.maxHp)/actor?.stats?.maxHp))||0;
  return specialPassives(actor,'missing_hp_critical').reduce((sum,p)=>sum+ratio*p[key],0);
 }
-const criticalAtStat=(actor,stat,atStat)=>Math.min(1,Math.max(0,baseStatValue(actor,stat))/atStat);
-const bestStatCritical=(actor,atStat)=>Math.max(criticalAtStat(actor,'attack',atStat),criticalAtStat(actor,'magic',atStat));
+const criticalAtStat=(content,actor,stat,atStat)=>Math.min(1,Math.max(0,battleBaseStat(content,actor,stat))/atStat);
+const bestStatCritical=(content,actor,atStat)=>Math.max(criticalAtStat(content,actor,'attack',atStat),criticalAtStat(content,actor,'magic',atStat));
 
 export function criticalDamageMultiplier(actor,content,effect,extraBonus=0){
  const bonuses=specialPassives(actor,'critical_damage_bonus').map(p=>p.ratio);
@@ -41,9 +41,9 @@ const criticalSuppressed=(actor,content)=>activeStatuses(actor??{}).some(status=
 export function criticalChance(actor,weakness=false,content,actionBonus=0) {
  if(criticalSuppressed(actor,content))return 0;
  const stage=actor?.teamCriticalStage;
- let gearChance=stage?bestStatCritical(actor,stage.atStat):0;
+ let gearChance=stage?bestStatCritical(content,actor,stage.atStat):0;
  for(const recipe of actor?.gearEffects??[]){const e=recipe.effect;if(!['critical_chance','normal_damage_chance'].includes(e.type))continue; // Legacy encounter snapshots.
-  gearChance=Math.max(gearChance,criticalAtStat(actor,e.stat,e.atStat));
+  gearChance=Math.max(gearChance,criticalAtStat(content,actor,e.stat,e.atStat));
  }
  const exclusiveChance=specialPassives(actor,'critical_chance_bonus').reduce((sum,p)=>sum+p.ratio,missingHpCriticalBonus(actor,'chanceRatio'));
  let statusChance=0;
@@ -51,7 +51,7 @@ export function criticalChance(actor,weakness=false,content,actionBonus=0) {
   const definition=content?.statuses?.[status.id];
   if(definition?.kind!=='buff'||status.remaining!=null&&status.remaining<=0||(status.stacks??1)<=0)continue;
   if(definition.damageUses&&(status.charges??0)<=0)continue;
-  if(definition.criticalScaling)gearChance=Math.max(gearChance,definition.criticalScaling===true?bestStatCritical(actor,150):criticalAtStat(actor,definition.criticalScaling,150));
+  if(definition.criticalScaling)gearChance=Math.max(gearChance,definition.criticalScaling===true?bestStatCritical(content,actor,150):criticalAtStat(content,actor,definition.criticalScaling,150));
   statusChance+=(status.appliedModifiers?.criticalChanceBonus??definition.modifiers?.criticalChanceBonus??0)*(definition.modifiersPerStack?status.stacks??1:1);
  }
  const mode=actor?.combatModes?.[actor.activeMode];

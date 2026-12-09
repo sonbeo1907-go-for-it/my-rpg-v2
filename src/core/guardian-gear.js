@@ -1,6 +1,7 @@
 import {isAlive} from './actor-life.js';
 export const GUARDIAN_GEAR_TYPES=['shield_team_guard','ally_shield_relay','support_cooldown','full_hp_offense','low_hp_offense','single_skill_echo','debuff_skill_echo','healing_team_resonance'];
 export function* guardianRecipes(actor,type){const groups=new Set();for(const r of actor?.gearEffects??[]){if(r.effect.type!==type||groups.has(r.effectGroup))continue;groups.add(r.effectGroup);yield r;}}
+export function mpGearStatBonus(effect,maxMp){return Math.min(effect.cap,Math.floor(maxMp*effect.ratio));}
 export function conditionalGearBaseBonus(actor,key){
  let extra=0;
  const conditions = {

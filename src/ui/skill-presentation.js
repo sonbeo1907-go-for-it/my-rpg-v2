@@ -17,7 +17,7 @@ import { formulaDamage, formulaPower, FORMULA_NAMES } from '../core/formula-fiel
 import { scalingValue, scalingLabel } from '../core/scaling.js';
 import {gearSupportMultiplier,previewGearShieldCaster} from '../core/gear-effects.js';
 import { damageMultiplier, supportAmount, effectiveStat, speedDamageBonus, speedDamageRatio, mpRestoreAmount, EMERGENCY_HEAL_MULTIPLIER, EMERGENCY_HP_THRESHOLD } from '../core/combat-math.js';
-import { mpCost, hpCost, resourceCost,mpPaymentCap,paidMpDamageEffect } from '../core/conditional-combat.js';
+import { mpCost, hpCost, resourceCost,mpPaymentCap,mpPaymentRatio,paidMpDamageEffect } from '../core/conditional-combat.js';
 import {scaledTeamEffect,teamResourceDefinition,scaledSpentTeamEffect,teamSpendStatBonuses} from '../core/team-resources.js';
 import { battleMaxMp,battleStat } from '../core/stat-values.js';
 
@@ -35,7 +35,7 @@ export function skillCost(skill, actor, battle) {
   const costs = [];
   if(skill.cost?.currentMp){
     const cap=mpPaymentCap(skill,actor);
-    costs.push(actor?.mp!==undefined ? mpCost(skill,actor,battle)+' MP · trần '+cap+' MP' : percent(skill.cost.currentMp.ratio)+' MP hiện tại · tối đa '+cap+' MP');
+    costs.push(actor?.mp!==undefined ? mpCost(skill,actor,battle)+' MP · trần '+cap+' MP' : percent(mpPaymentRatio(skill,actor))+' MP hiện tại · tối đa '+cap+' MP');
   }
   if(skill.cost?.preferLifeDebtRatio){const n=Math.ceil(actor.stats.maxHp*skill.cost.preferLifeDebtRatio);costs.push('Ưu tiên '+n+' Thế Chấp ('+Math.round(skill.cost.preferLifeDebtRatio*100)+'% HP tối đa) · Không đủ: '+mpCost({...skill,cost:{mp:skill.cost.mp}},actor)+' MP');if(actor.hp!==undefined)costs.push('Hiện tại: '+(preferredLifeDebtCost(skill,actor)?n+' Thế Chấp':mpCost(skill,actor)+' MP'));}
   if(skill.cost?.consumeAllLifeDebt)costs.push('Toàn bộ Thế Chấp'+(actor.hp!==undefined?' ('+lifeDebt(actor)+' HP)':''));

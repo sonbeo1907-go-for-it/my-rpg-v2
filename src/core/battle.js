@@ -93,7 +93,7 @@ import {
   FOLLOW_UP_LABEL,
   REACTION_LABELS,
 } from "./follow-up.js";
-import { battleMaxMp,clampBattleMp,battleStat } from "./stat-values.js";
+import { battleMaxMp,clampBattleMp,battleBaseStat,battleStat } from "./stat-values.js";
 import { assertOwnedParty } from "./ownership.js";
 import { assertValidEquipment } from "./equipment.js";
 import {
@@ -2743,7 +2743,7 @@ function resolveActionBody(
   gearGuardAfterShield(battle,actor,skill,actionContext,gearIO);
   recordRoundCategory(battle,actor,skill);
   for(const effect of skill.effects)if(effect.consumeSelfStatus)actor.statuses=actor.statuses.filter(status=>status.id!==effect.consumeSelfStatus);
-  const resourcePassive=actor.passive;if(living(actor)&&resourcePassive?.type==='starting_resource_skill_chance'&&skill.id===resourcePassive.abilityId&&(actor.resourceValues[resourcePassive.resource]??0)<actor.resources[resourcePassive.resource].max){const chance=Math.min(resourcePassive.cap,Math.max(0,baseStatValue(actor,resourcePassive.stat))/resourcePassive.atStat*resourcePassive.cap);if(battle.random()<chance){announcePassive(battle,actor,actor.id);gainResource(battle,actor,resourcePassive.resource,resourcePassive.amount);}}
+  const resourcePassive=actor.passive;if(living(actor)&&resourcePassive?.type==='starting_resource_skill_chance'&&skill.id===resourcePassive.abilityId&&(actor.resourceValues[resourcePassive.resource]??0)<actor.resources[resourcePassive.resource].max){const chance=Math.min(resourcePassive.cap,Math.max(0,battleBaseStat(battle.content,actor,resourcePassive.stat))/resourcePassive.atStat*resourcePassive.cap);if(battle.random()<chance){announcePassive(battle,actor,actor.id);gainResource(battle,actor,resourcePassive.resource,resourcePassive.amount);}}
   for(const exclusive of exclusivePassives(actor).filter(p=>(!p.abilityIds||p.abilityIds.includes(skill.id))&&living(actor))) {
     if (exclusive.type === "after_skill_status") {
       const duration=battle.content.statuses[exclusive.statusId]?.persistent?undefined:exclusive.duration;
@@ -2774,7 +2774,7 @@ function resolveActionBody(
   exclusiveAfterSkill(battle,actor,skill,actionContext,specialIO);
   if (deferredResource) {
     const resourceId = selectedResource.id;
-    const keep=specialResourceKeepChance(actor,skill.id,resourceId,key=>baseStatValue(actor,key));
+    const keep=specialResourceKeepChance(actor,skill.id,resourceId,key=>battleBaseStat(battle.content,actor,key));
     if(keep&&battle.random()<keep.chance){
       announcePassive(battle,actor,actor.id,keep.passive.name);
       write(battle,`${actor.name}: ${keep.passive.name} giữ lại ${actor.resources[resourceId].name}.`);
@@ -2820,7 +2820,7 @@ function resolveActionBody(
     }
   }
   if(skill.id==='$defend'&&actor.passive?.type==='defend_element_mp'&&living(actor)){announcePassive(battle,actor);for(const ally of battle.actors.filter(a=>a.team===actor.team&&living(a)&&a.element===actor.passive.element))gainResource(battle,ally,'mp',Math.ceil(battleMaxMp(battle.content,ally)*actor.passive.ratio),actor.id);}
-  if(skill.id==='$attack'&&actor.passive?.type==='basic_resource'&&living(actor)){gainResource(battle,actor,actor.passive.resource,actor.passive.amount,actor.id);exclusiveBasicResourceChance(battle,actor,key=>baseStatValue(actor,key),specialIO);}
+  if(skill.id==='$attack'&&actor.passive?.type==='basic_resource'&&living(actor)){gainResource(battle,actor,actor.passive.resource,actor.passive.amount,actor.id);exclusiveBasicResourceChance(battle,actor,key=>battleBaseStat(battle.content,actor,key),specialIO);}
   if(living(actor)&&actor.passive?.type==='skill_magic_charge'&&!skill.id.startsWith('$')&&skill.activation!=='passive')gainResource(battle,actor,actor.passive.resource,actor.passive.skillAmount,actor.id);
   if(skill.id==='$defend'){
     chargeSupportModes(battle,actor,actionContext);

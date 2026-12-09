@@ -35,7 +35,9 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
  const scaleBeat=ms=>reduced?0:Math.round(ms*(speed==='fast'?.45:1));
  const flynnBeat=scaleBeat(200),commandBeat=scaleBeat(500);
  const lead=advance+pauseBeforeImpact,step=reduced?0:speed==='fast'?25:85,duration=reduced?50:speed==='fast'?125:300;
- const add=(event,kind,at,extra={})=>frames.push({...event,...extra,kind,at:reduced?0:at,duration,id:String(event.key??event.visualId??events.indexOf(event))+':'+kind+':'+frames.length});
+ const sharedDuration=reduced||speed==='fast'?duration:440;
+ const sharedStep=reduced||speed==='fast'?step:115;
+ const add=(event,kind,at,extra={})=>frames.push({...event,kind,at:reduced?0:at,duration,...extra,id:String(event.key??event.visualId??events.indexOf(event))+':'+kind+':'+frames.length});
  for(const event of events){
   if(event.type==='ability_cast'||event.type==='reaction'){
    const skill=content.abilities[event.abilityId],reaction=event.type==='reaction';
@@ -86,14 +88,14 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
    }
    if(!action.custom&&action.area&&attack){
     const types=[...new Set((skill?.effects??[]).filter(effect=>effect.type==='damage').map(effect=>effect.damageType))];
-    for(const damageType of types)add(event,'formation',start+lead,{damageType,element:skill.effects.find(effect=>effect.type==='damage'&&effect.damageType===damageType)?.element});
+    for(const damageType of types)add(event,'formation',start+lead,{damageType,duration:sharedDuration,element:skill.effects.find(effect=>effect.type==='damage'&&effect.damageType===damageType)?.element});
    }
    continue;
   }
-  if(event.type==='passive'||event.type==='skill_base_bonus'||event.type==='mode_exit'||event.type==='agony_enter'||event.type==='agony_return') {const label=event.label??content.characters[event.sourceId]?.passive?.name??'Nội tại',key=event.sourceId+':'+label;if(!passives.has(key)){passives.add(key);add(event,'passive',Math.max(cursor,lastImpact+35),{label});}continue;}
+  if(event.type==='passive'||event.type==='skill_base_bonus'||event.type==='mode_exit'||event.type==='agony_enter'||event.type==='agony_return') {const label=event.label??content.characters[event.sourceId]?.passive?.name??'Nội tại',key=event.sourceId+':'+label;if(!passives.has(key)){passives.add(key);add(event,'passive',Math.max(cursor,lastImpact+35),{label,duration:sharedDuration});}continue;}
   if(!['damage','dodge','heal','mp_restore','shield','status','effect_blocked','cleanse','dispel','hp_spent','revive'].includes(event.type))continue;
   const action=actions.get(event.sourceId);
-  let at=Math.max(cursor,action? action.start+lead+(action.presentation?.startsWith('anabel_')?anabelHitDelay(action.presentation,speed,reduced):action.presentation?.startsWith('iaido_')?iaidoHitDelay(action.presentation,event.hitIndex??0,speed,reduced):(event.hitIndex??0)*step):0);
+  let at=Math.max(cursor,action? action.start+lead+(action.presentation?.startsWith('anabel_')?anabelHitDelay(action.presentation,speed,reduced):action.presentation?.startsWith('iaido_')?iaidoHitDelay(action.presentation,event.hitIndex??0,speed,reduced):(event.hitIndex??0)*(action.custom?step:sharedStep)):0);
   const moonHit=isMoonHit(event);
   const lunar=action?.lunar&&event.abilityId===action.abilityId&&!event.periodic&&action.lunar;
   if(lunar&&event.type==='damage'&&(event.amount>0||event.absorbed>0)){
@@ -151,7 +153,7 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
   if(castContact)action.contactAt=Math.max(action.contactAt,at);
   if(event.type==='damage'||event.type==='dodge')lastImpact=Math.max(lastImpact,at);
   const kind=event.type==='damage'?event.amount>0?'hurt':event.absorbed>0?'block':'zero':event.type;
-  add(event,kind,at,{custom:(action?.lunar?Boolean(lunar)&&event.type==='damage':action?.custom)&&(action.presentation!==flynnCast||moonHit)&&!event.periodic&&(!event.automatic||lunar||action.presentation?.startsWith('moonlight_')),primary:Boolean(action?.primary&&event.targetId===action.targetId),cue:castContact?action.cue:undefined});
+  add(event,kind,at,{duration:action?.custom?duration:sharedDuration,custom:(action?.lunar?Boolean(lunar)&&event.type==='damage':action?.custom)&&(action.presentation!==flynnCast||moonHit)&&!event.periodic&&(!event.automatic||lunar||action.presentation?.startsWith('moonlight_')),primary:Boolean(action?.primary&&event.targetId===action.targetId),cue:castContact?action.cue:undefined});
  }
  // The card completes its advance before contact and stays forward through the last hit.
  for(const action of casts)if(!reduced&&!action.automatic){

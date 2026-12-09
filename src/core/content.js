@@ -309,7 +309,7 @@ export function validateContent(content) {
     if (!Number.isInteger(skill.cooldown ?? 0) || (skill.cooldown ?? 0) < 0) fail(`${id}: invalid cooldown`);
     if(skill.cost?.currentMp!==undefined){
       const payment=skill.cost.currentMp;
-      if(!payment||!Number.isFinite(payment.ratio)||payment.ratio<=0||payment.ratio>=1||!Array.isArray(payment.caps)||payment.caps.length!==5||payment.caps.some((n,i)=>!Number.isInteger(n)||n<1||i>0&&n>=payment.caps[i-1])||Object.keys(skill.cost).length!==1||skill.effects.length!==1||skill.effects[0].type!=='damage'||skill.effects[0].paidMpScaling!==true)fail(id+': invalid current-MP damage cost');
+      if(!payment||!Number.isFinite(payment.ratio)||payment.ratio<=0||payment.ratio>=1||!Number.isInteger(payment.cap)||payment.cap<1||Object.keys(skill.cost).length!==1||skill.effects.length!==1||skill.effects[0].type!=='damage'||skill.effects[0].paidMpScaling!==true)fail(id+': invalid current-MP damage cost');
     }
     if (!Number.isFinite(skill.cost?.mp ?? 0) || (skill.cost?.mp ?? 0) < 0) fail(`${id}: invalid MP cost`);
     if(skill.cost?.hpMaxRatio!==undefined && (!Number.isFinite(skill.cost.hpMaxRatio)||skill.cost.hpMaxRatio<=0||skill.cost.hpMaxRatio>=1))fail(id+': invalid HP cost');

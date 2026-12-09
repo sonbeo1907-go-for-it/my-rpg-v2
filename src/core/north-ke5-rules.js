@@ -4,7 +4,9 @@ export const northKe5Hunts = Array.from({length:5},(_,i)=>'north_hunt_'+(6+i).to
 export const blastStatusId = 'north5_blast_charge';
 
 const wingSkills = ['north5.wing_sweep','north5.wing_shot'];
-const wingEnraged = (battle,actor) => actor.northKe5==='wing' && actor.northKe5EnragedRound===battle.round;
+const wingEnraged = (battle,actor) => actor.northKe5==='wing' && actor.northKe5EnragedRound<=battle.round;
+const wingEnrageOpening = (battle,actor) => actor.northKe5==='wing' && actor.northKe5EnragedRound===battle.round;
+const wingMechanicBroken = actor => actor.hp<actor.stats.maxHp*.4;
 const thickets = (battle,owner) => battle.actors.filter(plant=>plant.summonedBy===owner.id && plant.northKe5==='thicket' && isAlive(plant));
 const announce = (battle,actor,kind,label,io) => {
   io.write(battle,label);
@@ -36,7 +38,7 @@ export function northKe5RoundStart(battle,io) {
     if (!state || !isAlive(actor)) continue;
     if (actor.northKe5==='paladinos' && state.enragedRound===battle.round) {
       delete state.hpFloor;
-      announce(battle,actor,'stance','Paladinos nổi Cuồng Nộ đến hết vòng này.',io);
+      announce(battle,actor,'stance','Paladinos nổi Cuồng Nộ. Cánh chưa bị phá đánh hai lần mỗi vòng đến hết trận.',io);
       for (const wing of battle.actors.filter(member=>member.northKe5==='wing' && member.team===actor.team))
         for (const id of wingSkills) wing.cooldowns[id]=Math.max(0,(wing.cooldowns[id]??0)-1);
     }
@@ -54,13 +56,13 @@ export function northKe5PhaseChanged(battle,actor,io) {
   announce(battle,actor,'warning','Paladinos dựng cánh. Cuồng Nộ sẽ bắt đầu ở vòng '+enragedRound+'.',io);
 }
 
-export const northKe5Heightened = (battle,actor) => actor.northKe5==='paladinos' && actor.northKe5State?.enragedRound===battle.round;
+export const northKe5Heightened = (battle,actor) => actor.northKe5==='paladinos' && actor.northKe5State?.enragedRound<=battle.round;
 export const northKe5Targetable = actor => !actor.northKe5State?.hidden;
 export const northKe5HealthFloor = actor => actor.northKe5==='wing'?1:actor.northKe5State?.hpFloor??0;
 export const northKe5CriticalMultiplier = target => target.northKe5==='wing'?1.25:1;
 export const northKe5WingDamage = actor => actor.northKe5==='wing' && actor.hp<actor.stats.maxHp*.7 ? .8 : 1;
-export const northKe5MpMultiplier = (battle,actor) => battle && actor && wingEnraged(battle,actor) ? .5 : 1;
-export const northKe5CooldownReduction = (battle,actor,id) => wingEnraged(battle,actor) && wingSkills.includes(id)?1:0;
+export const northKe5MpMultiplier = (battle,actor) => battle && actor && wingEnrageOpening(battle,actor) ? .5 : 1;
+export const northKe5CooldownReduction = (battle,actor,id) => wingEnrageOpening(battle,actor) && wingSkills.includes(id)?1:0;
 export const northKe5ShieldedRoar = (skillId,target) => skillId==='north5.stun_roar' && target.shield>0;
 
 export function northKe5BossJobs(battle,actor,available) {
@@ -68,7 +70,7 @@ export function northKe5BossJobs(battle,actor,available) {
   const hidden=actor.northKe5State?.hidden;
   if (hidden) return [{abilityId:hidden.readyRound<=battle.round?'north5.ambush':'$wait'}];
   if (!wingEnraged(battle,actor)) return null;
-  const count=actor.hp<actor.stats.maxHp*.4?1:2;
+  const count=wingMechanicBroken(actor)?1:2;
   return [...wingSkills.filter(available),'north5.wing_strike','north5.wing_strike']
     .slice(0,count).map(abilityId=>({abilityId}));
 }
@@ -130,13 +132,13 @@ export function northKe5Notices(battle) {
   return battle.actors.flatMap(actor=>{
     if (!isAlive(actor)) return [];
     const state=actor.northKe5State, lines=[];
-    if (northKe5Heightened(battle,actor)) lines.push('Cuồng Nộ đến hết vòng này · Cánh có thể ra hai đòn');
+    if (northKe5Heightened(battle,actor)) lines.push('Cuồng Nộ đến hết trận · Cánh chưa bị phá đánh hai lần mỗi vòng');
     else if (state?.enragedRound>battle.round) lines.push('Cuồng Nộ vào vòng '+state.enragedRound);
     if (state?.hidden) lines.push('Còn '+thickets(battle,actor).length+'/5 bụi · Vồ ở vòng '+state.hidden.readyRound);
     if (actor.northKe5==='ravager') for (const move of actor.bossState.pendingMoves)
       lines.push(battle.content.abilities[move.abilityId].name+' · Thi triển vòng '+move.readyRound);
     if (actor.northKe5==='wing' && actor.hp<actor.stats.maxHp*.7)
-      lines.push('Còn 80% sức đánh'+(actor.hp<actor.stats.maxHp*.4?' · Một hành động mỗi vòng':''));
+      lines.push('Còn 80% sức đánh'+(wingMechanicBroken(actor)?' · Cánh đã bị phá, chỉ đánh một lần mỗi vòng':''));
     return lines.length?[{id:actor.id,name:actor.name,lines}]:[];
   });
 }

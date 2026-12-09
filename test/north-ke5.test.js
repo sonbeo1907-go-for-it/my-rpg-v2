@@ -6,7 +6,7 @@ import {activeActor,createBattle,executeAction,executeEnemyTurn,forecastBattleAc
 import {claimBattleReward} from '../src/core/economy.js';
 import {gearSlotCapacity} from '../src/core/gear-slots.js';
 import {requiredEncounterPartyIds} from '../src/core/party.js';
-import {northKe5Hunts,blastStatusId} from '../src/core/north-ke5-rules.js';
+import {northKe5Hunts,blastStatusId,northKe5Notices} from '../src/core/north-ke5-rules.js';
 
 const content=await loadContent(), key='north_ke_05';
 const afterKey=['north_hunt_11','north_hunt_12','north_hunt_13'];
@@ -88,7 +88,7 @@ test('KE5 needs all five KE4 hunts and Stella once, grants one slot, and opens t
  for(const id of afterKey)assert.equal(createBattle(content,replaySave,id).enemyLevel,55);
 });
 
-test('Paladinos has a one-time 80% stopper and wings act twice only during one full enraged round',()=>{
+test('Paladinos has a one-time 80% stopper and unbroken wings act twice for the rest of the fight',()=>{
  const b=fixture(key), body=monster(b,'paladinos'), wings=b.actors.filter(a=>a.northKe5==='wing');
  assert.equal(body.hp,60000);
  assert.deepEqual(wings.map(a=>[a.level,a.hp,a.stats.defense,a.stats.resistance]),[[55,20000,300,325],[55,20000,300,325]]);
@@ -98,20 +98,34 @@ test('Paladinos has a one-time 80% stopper and wings act twice only during one f
  hit(b,body,200000);
  assert.equal(body.hp,48000);
  const [left,right]=wings;
- left.hp=13000;right.hp=7900;
+ const castWing=wing=>{
+  aim(b,wing);
+  executeEnemyTurn(b);
+  return b.events.filter(e=>e.type==='ability_cast'&&e.sourceId===wing.id).map(e=>e.abilityId);
+ };
+ assert.equal(castWing(left).length,1);
+ assert.equal(castWing(right).length,1);
  advance(b,2);
+ assert.match(northKe5Notices(b).find(n=>n.id===body.id).lines[0],/đến hết trận/);
  const mp=left.mp;
- aim(b,left);executeEnemyTurn(b);
- assert.equal(b.events.filter(e=>e.type==='ability_cast'&&e.sourceId===left.id).length,2);
+ assert.deepEqual(castWing(left),['north5.wing_sweep','north5.wing_shot']);
  assert.equal(left.mp,mp-16);
  assert.equal(left.cooldowns['north5.wing_sweep'],2);
  assert.equal(left.cooldowns['north5.wing_shot'],0);
- aim(b,right);executeEnemyTurn(b);
- assert.equal(b.events.filter(e=>e.type==='ability_cast'&&e.sourceId===right.id).length,1);
- advance(b,3);aim(b,left);executeEnemyTurn(b);
- assert.equal(b.events.filter(e=>e.type==='ability_cast'&&e.sourceId===left.id).length,1);
- hit(b,left,999999,'plain',false,2);
- assert.equal(left.hp,1);
+ assert.equal(castWing(right).length,2);
+ advance(b,3);
+ const beforeShot=left.mp;
+ assert.deepEqual(castWing(left),['north5.wing_shot','north5.wing_strike']);
+ assert.equal(left.mp,beforeShot-12);
+ assert.equal(left.cooldowns['north5.wing_shot'],2);
+ hit(b,right,999999,'plain',false,2);
+ assert.equal(right.hp,1);
+ assert.equal(castWing(right).length,1);
+ assert.match(northKe5Notices(b).find(n=>n.id===right.id).lines[0],/Cánh đã bị phá/);
+ advance(b,4);
+ left.mp=0;
+ assert.deepEqual(castWing(left),['north5.wing_strike','north5.wing_strike']);
+ assert.equal(castWing(right).length,1);
  hit(b,body,999999);
  assert.equal(b.outcome,'victory');
  assert.ok(wings.every(a=>a.hp>0));

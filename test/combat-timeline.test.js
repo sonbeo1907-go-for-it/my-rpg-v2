@@ -61,3 +61,19 @@ test('reaction callouts keep a full 500 ms hold in all speeds and reserve stable
   }
  }
 });
+
+test('shared VFX linger and space their hits at normal speed, without lengthening custom or fast effects',()=>{
+ const events=[cast('slash'),hit('a'),hit('a',1)];
+ const normal=combatTimeline(events,content);
+ const hits=normal.frames.filter(frame=>frame.kind==='hurt');
+ assert.equal(hits[1].at-hits[0].at,115);
+ assert.equal(hits[0].duration,440);
+ assert.equal(normal.frames.find(frame=>frame.kind==='formation').duration,440);
+ assert.ok(normal.duration>=hits[1].at+440);
+ const fast=combatTimeline(events,content,{speed:'fast'}).frames.filter(frame=>frame.kind==='hurt');
+ assert.equal(fast[1].at-fast[0].at,25);
+ assert.equal(fast[0].duration,125);
+ const custom=combatTimeline([cast('cosmic'),hit('a'),hit('a',1)],content).frames.filter(frame=>frame.kind==='hurt');
+ assert.equal(custom[1].at-custom[0].at,85);
+ assert.equal(custom[0].duration,300);
+});
