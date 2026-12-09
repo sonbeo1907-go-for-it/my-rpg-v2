@@ -8,6 +8,8 @@ export const GEAR_NAMES = { t1: 'Trang bị cấp thấp', t2: 'Trang bị cấp
 export const AFFILIATION_LABELS = {
   witch_garden: 'Khu Vườn Phù Thủy',
   lampkeepers: 'Người Giữ Đèn',
+  orphanage: 'Cô nhi viện',
+  moonlight_bloodline: 'Dòng máu Nguyệt Quang',
   keijo_mountains: 'Núi Keijo',
   youkai_hunters: 'Hội Thợ Săn Yêu Quái',
   youkai_hunters_guntai: 'Hội Thợ Săn Yêu Quái / Quân đội Keijo',

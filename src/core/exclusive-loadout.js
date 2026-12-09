@@ -5,11 +5,15 @@ import {equippedExclusive} from './blacksmith-state.js';
 import {effectiveStat} from './combat-math.js';
 import {exclusiveStatModifiers} from './exclusive-hooks.js';
 import {guardianRecipes,mpGearStatBonus} from './guardian-gear.js';
+import {factionGearModifiers} from './faction-gear.js';
 
 export function preparedPartyMaxMp(content,campaign){return campaign.party.filter(Boolean).reduce((sum,id)=>{
  const actor=structuredClone(content.characters[id]);actor.stats.maxMp+=(allocationBonuses(content,campaign.characters[id]).maxMp??0);
- for(const gear of equippedGear(campaign,id))actor.stats.maxMp+=gear.stats.maxMp??0;
+ const gear=equippedGear(campaign,id);
+ actor.stats.maxMp+=gear.reduce((sum,item)=>sum+(item.stats.maxMp??0),0);
+ const factionMp=gear.reduce((sum,{effectId})=>sum+(factionGearModifiers(content.gearEffects[effectId]?.effect,actor.affiliation).maxMp??0),0);
  const exclusive=equippedExclusive(campaign,content,id);if(exclusive){actor.exclusiveGear=exclusive;if(exclusive.statKey==='maxMp')actor.stats.maxMp+=exclusive.statValue;actor.exclusiveModifiers=exclusiveStatModifiers(actor);}
+ actor.stats.maxMp*=1+factionMp;
  return sum+effectiveStat(actor,'maxMp');
 },0);}
 export function applySpecialLoadout(content,campaign,actor){
@@ -18,6 +22,15 @@ export function applySpecialLoadout(content,campaign,actor){
  for(const effect of actor.gearEffects??[]){
   if(groups.has(effect.effectGroup))continue;groups.add(effect.effectGroup);
   const e=effect.effect;
+  if(e.type==='faction_loadout'){
+   actor.factionGearPercentBonuses??={};
+   for(const [key,ratio] of Object.entries(factionGearModifiers(e,actor.affiliation))){
+    const amount=actor.stats[key]*ratio;
+    gearBonus[key]=(gearBonus[key]??0)+amount;
+    actor.factionGearPercentBonuses[key]=(actor.factionGearPercentBonuses[key]??0)+amount;
+   }
+   continue;
+  }
   if(['full_hp_offense','low_hp_offense','moonlit_offense','shielded_offense','soul_creation_guard'].includes(e.type)){actor.gearConditionalBonuses??={};actor.gearConditionalBonuses[effect.effectGroup]=Object.fromEntries(Object.entries(e.modifiers).map(([k,n])=>[k,actor.stats[k]*n]));}
   if(e.type==='moonlit_recovery'){actor.gearConditionalBonuses??={};actor.gearConditionalBonuses[effect.effectGroup]={maxHp:actor.stats.maxHp*e.modifiers.maxHp*(e.activeStatMultiplier-1)};}
   if(['round_team_heal','vital_mp_share','soul_creation_guard','shielded_offense','critical_chance','moonlit_offense','moonlit_vitality','moonlit_recovery','moonlit_protection','moonlit_blessing_damage','soul_creation_mp','soul_spend_damage','paid_mp_damage','skill_shield_boost','skill_heal_boost','defend_mp_share','shield_team_guard','ally_shield_relay','support_cooldown','full_hp_offense','low_hp_offense','single_skill_echo','debuff_skill_echo','healing_team_resonance'].includes(e.type))for(const[key,n]of Object.entries(e.modifiers??{})){const amount=actor.stats[key]*n;gearBonus[key]=(gearBonus[key]??0)+amount;}

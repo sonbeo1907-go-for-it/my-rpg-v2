@@ -1,6 +1,7 @@
 import {gearSupportCooldown} from './guardian-gear.js';
 import {lifeDebt,externalHealingBlocked} from './life-debt.js';
 import {battleMaxMp} from './stat-values.js';
+import {matchingFactionGear} from './faction-gear.js';
 
 import {isAlive} from "./actor-life.js";
 import {activeStatuses} from './status-state.js';
@@ -40,8 +41,21 @@ function restoreTeamHpAtRoundStart(b,io){
  }
 }
 
+function restoreFactionGearMp(b,actor,clock,io){
+ for(const recipe of matchingFactionGear(actor)){
+  const {mpRestore}=recipe.effect;
+  if(mpRestore?.clock!==clock||!ready(b,actor,recipe))continue;
+  if(regain(b,actor,Math.ceil(battleMaxMp(b.content,actor)*mpRestore.ratio),io))activated(b,actor,recipe,io);
+ }
+}
+
+export function gearTurnEnd(b,actor,io){
+ if(!b.outcome)restoreFactionGearMp(b,actor,'turn',io);
+}
+
 export function activateEndRoundGear(b,io){
  const living=b.actors.filter(alive);
+ for(const actor of living)restoreFactionGearMp(b,actor,'round',io);
  // Use lineup order to break ties among eligible wearers.
  for(const actor of [...living].sort((a,z)=>(a.formationSlot??0)-(z.formationSlot??0))){
   const allies=living.filter(ally=>ally.team===actor.team&&ally.id!==actor.id);

@@ -3422,6 +3422,7 @@
   },
   {
     "id": "verena",
+    "affiliation": "orphanage",
     "name": "Verena",
     "title": "Người Giữ Những Bình Minh",
     "element": "fire",
@@ -5451,6 +5452,7 @@
   },
   {
     "id": "shashthi",
+    "affiliation": "moonlight_bloodline",
     "releaseId": 119,
     "name": "Shashthi",
     "title": "Thánh nữ miền tuyết trắng",
@@ -5506,6 +5508,7 @@
   },
   {
     "id": "flynn",
+    "affiliation": "lampkeepers",
     "releaseId": 120,
     "name": "Flynn",
     "title": "Người giữ đèn trăm năm",
@@ -5614,6 +5617,7 @@
   },
   {
     "id": "luna",
+    "affiliation": "moonlight_bloodline",
     "releaseId": 122,
     "name": "Luna",
     "title": "Thiếu nữ Mặt Trăng",

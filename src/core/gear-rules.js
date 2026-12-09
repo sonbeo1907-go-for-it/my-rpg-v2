@@ -1,8 +1,14 @@
 export const BOUNTY_ENCOUNTERS=Object.freeze(["bounty_bell_lock_guardian","bounty_ash_cloaked_swordsman","bounty_salt_marsh_witch","bounty_slag_iron_bull","bounty_black_script_cleric"]);
 import {validGearEffect} from './gear-effect-schema.js';
+import {factionGearMember} from './faction-gear.js';
 export const GEAR_STAT_KEYS=['maxHp','maxMp','attack','magic','defense','resistance','speed'];
-export function gearItemStatBonuses(content,item){
- return item.effectId ? content.gearEffects[item.effectId]?.effect.baseBonuses??{} : item.stats;
+export function gearItemStatBonuses(content,item,affiliation){
+ if(!item.effectId)return item.stats;
+ const effect=content.gearEffects[item.effectId]?.effect;
+ const base=effect?.baseBonuses??{};
+ return factionGearMember(effect,affiliation)
+  ? Object.fromEntries(Object.entries(base).map(([key,value])=>[key,value*effect.memberMultiplier]))
+  : base;
 }
 export const isT4=gear=>['t4_stats','t4_effect'].includes(gear?.typeId);
 export const gearName=(content,gear)=>gear?.effectId?content.gearEffects?.[gear.effectId]?.name:content.gearTypes[gear?.typeId]?.name;

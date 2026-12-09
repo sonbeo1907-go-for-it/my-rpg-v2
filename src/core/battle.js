@@ -60,7 +60,7 @@ import {shieldedDamageBonus} from './exclusive-field.js';
 import {evasionChance,hasTrueStrike} from './evasion.js';
 import {guardianRecipes,gearGuardAfterShield,gearShieldBroken,gearHealingOccurred} from './guardian-gear.js';
 import {exposureStatus} from './weakness.js';
-import {initializeGearEncounter,activateRoundGear,activateEndRoundGear,gearMainTurn,gearGuardReduction,gearIncomingMultiplier,gearOutgoingMultiplier,gearShieldExtra,gearHpLoss,gearAfterDirectHit,gearObserveWeakness,gearBuffApplied,prepareGearHealing,gearSkillHealed,gearAfterAction,gearAfterAttack,gearSwordSoulCreated,gearSupportMultiplier,prepareGearShielding,gearSoulVigil} from './gear-effects.js';
+import {initializeGearEncounter,activateRoundGear,activateEndRoundGear,gearMainTurn,gearTurnEnd,gearGuardReduction,gearIncomingMultiplier,gearOutgoingMultiplier,gearShieldExtra,gearHpLoss,gearAfterDirectHit,gearObserveWeakness,gearBuffApplied,prepareGearHealing,gearSkillHealed,gearAfterAction,gearAfterAttack,gearSwordSoulCreated,gearSupportMultiplier,prepareGearShielding,gearSoulVigil} from './gear-effects.js';
 import { captureExposures, availableExposureStacks, resolveWeakness, reserveExposure, finishExposures } from './weakness.js';
 import {prepareCombatMode,prepareCompanion,roundSummons,expireRoundSummons} from './combat-summons.js';
 import {periodicPotency} from './periodic-damage.js';
@@ -958,6 +958,7 @@ function beginActorTurn(battle,actor,delegating=false) {
 }
 
 function endTurnPassive(battle, actor) {
+  gearTurnEnd(battle,actor,gearIO);
   const passive = actor.passive;
   if (!living(actor) || passive?.type !== "end_turn_mp_regen") return;
   announcePassive(battle,actor);

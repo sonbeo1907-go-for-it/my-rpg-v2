@@ -14,6 +14,9 @@ const EXPECTED={
  rhett_research_facility:['aisha','amaryllis','arden','noelle','rhett'],
  expedition_corps:['anabel','patricia','vilgard','ardelia','belochkin','chen','angelica','melpiphia','hildegard','stella'],
  capital_theater:['robina'],
+ lampkeepers:['elsavetta','flynn','phyllis'],
+ orphanage:['verena'],
+ moonlight_bloodline:['luna','shashthi'],
 };
 const members=faction=>Object.values(content.characters).filter(c=>c.affiliation===faction).map(c=>c.id).sort();
 

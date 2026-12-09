@@ -9,7 +9,7 @@ Chuẩn hóa 04/11/2026. `affiliation` trong `data/characters.json` là **slug �
 - Không dựng ngoại lệ theo tên nhân vật ở engine; affiliation chỉ là nhãn + khóa tìm kiếm, không cấp chỉ số hay mở khóa.
 - Nhân vật chưa xác định phe thì bỏ trống trường, không ghi "Khác" giả.
 
-## Danh sách hiện hành
+## Danh sách ngày 04/11/2026
 
 | Slug | Nhãn | Số | Thành viên |
 | --- | --- | --- | --- |
@@ -34,6 +34,8 @@ Chuẩn hóa 04/11/2026. `affiliation` trong `data/characters.json` là **slug �
 | `northern_forest` | Khu rừng phương Bắc | 1 | Minerva |
 
 98/99 nhân vật đã có phe. Verena chưa xác định gia tộc/phe phái nên để trống theo luật ở trên. Rhett đứng tên "viện" của chính mình cùng Arden và Amaryllis; Fran thuộc Học viện Ma pháp — "Học viện Phép Thuật" là một trong các cách viết cũ đã gộp vào slug `magic_academy`, nhãn hiển thị thống nhất là "Học viện Ma pháp".
+
+Cập nhật 09/12/2026. Verena thuộc Cô nhi viện, Flynn thuộc Người Giữ Đèn, còn Shashthi và Luna thuộc Dòng máu Nguyệt Quang. Phe của cả bốn nhân vật được hiển thị trực tiếp trong hồ sơ.
 
 ## Vì sao có tên "Viện Nghiên Cứu Tự Xưng của Rhett"
 

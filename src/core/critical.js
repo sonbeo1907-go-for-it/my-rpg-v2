@@ -6,6 +6,7 @@ import {damageElements} from './elements.js';
 import {guardianRecipes} from './guardian-gear.js';
 import {isAlive} from './actor-life.js';
 import {lifeDebt} from './life-debt.js';
+import {factionGearCriticalChance} from './faction-gear.js';
 
 export const CRITICAL_MULTIPLIER=1.5;
 export const WEAKNESS_CRITICAL_CHANCE=.15;
@@ -36,7 +37,7 @@ export function criticalDamageMultiplier(actor,content,effect,extraBonus=0){
  }
  return Math.max(1,stackCriticalDamageBonuses(bonuses)-(actor.trialSupport?.critDamage??0));
 }
-const criticalSuppressed=(actor,content)=>activeStatuses(actor??{}).some(status=>content?.statuses?.[status.id]?.suppressCritical);
+const criticalSuppressed=(actor,content)=>factionGearCriticalChance(actor)<=-1||activeStatuses(actor??{}).some(status=>content?.statuses?.[status.id]?.suppressCritical);
 
 export function criticalChance(actor,weakness=false,content,actionBonus=0) {
  if(criticalSuppressed(actor,content))return 0;
@@ -57,7 +58,7 @@ export function criticalChance(actor,weakness=false,content,actionBonus=0) {
  const mode=actor?.combatModes?.[actor.activeMode];
  const modeChance=(actor?.modeAppliedModifiers??mode?.statModifiers)?.criticalChanceBonus??0;
  const gearPenalty=[...guardianRecipes(actor,'crit_tradeoff')].reduce((sum,recipe)=>sum+recipe.effect.critPenalty,0);
- return Math.max(0,Math.min(1,gearChance+exclusiveChance+statusChance+modeChance+actionBonus+(weakness?WEAKNESS_CRITICAL_CHANCE:0)-gearPenalty)-(actor.trialSupport?.critChance??0));
+ return Math.max(0,Math.min(1,gearChance+exclusiveChance+statusChance+modeChance+actionBonus+factionGearCriticalChance(actor)+(weakness?WEAKNESS_CRITICAL_CHANCE:0)-gearPenalty)-(actor.trialSupport?.critChance??0));
 }
 
 function exclusiveCriticalBonuses(battle,actor,context){

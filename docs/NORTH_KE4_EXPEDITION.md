@@ -13,6 +13,20 @@ Thắng KE3 rồi đưa Arthur tới trại Viễn Chinh để clear KE4 lần �
 
 Hồng Tinh yếu Thổ/Ám. Thằn Lằn Vảy Phiến yếu Hỏa/Phong. Thân và đuôi Hỏa Tích yếu Thủy. Song Giác và hộ thú yếu Phong. Đội tỉ thí có Anabel yếu Ám, kị sĩ yếu Thường, cung thủ yếu Hỏa và xạ thủ yếu Thổ.
 
+## Gear IV theo phe
+
+Khi nhận thưởng vượt KE4 lần đầu, Thợ Rèn mở năm công thức đặc biệt. Mỗi món cần 18.000 Coin, 3.200 Vụn Prisma và một Gear III. Hồ sơ đã nhận thưởng KE4 có thể rèn ngay. Ai cũng dùng được chỉ số cơ bản. Phần thưởng theo phe xét nhãn phe chính thức của chính người mặc.
+
+| Gear | Mức thường | Phần thưởng theo phe |
+| --- | --- | --- |
+| Huy Hiệu Người Giữ Đèn | +6 ATK căn bản | Người Giữ Đèn nhận +12 ATK căn bản và +30% ATK |
+| Bí Lục Vườn Phù Thủy | +8 MAG căn bản | Khu Vườn Phù Thủy nhận +16 MAG căn bản, +35% MP tối đa và hồi 10% MP tối đa cuối lượt |
+| Huy Chương Song Binh | +20% ATK/MAG | Kị sĩ đoàn Thủ đô và Sư đoàn Viễn Chinh nhận +40% ATK/MAG và +12% tỷ lệ Bạo Kích |
+| Ấn Gia Huy Valmont | +12 ATK/MAG căn bản | Gia tộc Valmont nhận +30 ATK/MAG căn bản và mất khả năng Bạo Kích, kể cả hiệu ứng bảo đảm |
+| Di Vật Huyết Nguyệt | +10 MAG căn bản | Dòng máu Nguyệt Quang nhận +20 MAG căn bản và hồi 5% MP tối đa cuối vòng |
+
+Bí Lục hồi cho người mặc sau từng lượt chính hoặc Lượt Thêm của họ, kể cả lượt bị Choáng. Di Vật hồi cho người mặc một lần vào cuối vòng chung, sau Vòng Phụ nếu có. Cả hai dùng MP tối đa đang hiệu lực, làm tròn lên và chỉ hồi cho người còn sống. Liên kích và Phản Công không tạo thêm nhịp hồi. Dự báo giữa hành động không phát hồi cuối lượt. Trang bị theo người mặc qua các đợt và mỗi lượt hoặc vòng mới có nhịp hồi riêng.
+
 ## Nhịp cơ chế
 
 - **Hồng Tinh.** Đầu vòng 2 cất cánh, báo đòn diện rộng ở lượt chính vòng 3. Sức bay ở ba giai đoạn bằng 7,5%, 10% và 12,5% HP tối đa. Đòn Nguyệt và sát thương hiệu ứng trừ sức bay gấp đôi. Dùng lượng sát thương giải được sau phòng thủ để vẫn bào sức bay khi đang chạm mốc HP. Khi sức bay về 0, hủy cú bổ nhào và RES nhân 0,5 đến hết hai vòng tiếp theo. Mỗi giai đoạn có một lần bay. Trong lúc chờ hoặc đang bay, boss giữ tối thiểu 1 HP và không vượt mốc giai đoạn. Cú bổ nhào phép Phong 3.600% MAG bỏ qua né, dùng luật khiên và giảm sát thương chung.

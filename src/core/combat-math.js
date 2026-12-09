@@ -11,12 +11,13 @@ export function mpRestoreAmount(effect, maxMp) {
 }
 
 export function baseStatValue(actor,key){
-  return (actor.baseStats?.[key]??actor.stats[key])+(actor.shieldGuardBaseBonuses?.[key]??0)+(actor.lunarBaseBonuses?.[key]??0)+(actor.teamCriticalStage?.baseBonuses?.[key]??0)+(actor.moonlightBaseBonuses?.[key]??0)+(actor.passive?.type==='self_buff_offense'?(actor.passive.baseStatBonuses?.[key]??0):0)+(actor.combatModes?.[actor.activeMode]?.baseStatBonuses?.[key]??0)+activeStatuses({...actor,statuses:actor.statuses??[]}).reduce((sum,s)=>sum+(s.baseStatModifiers?.[key]??0),0);
+  return (actor.baseStats?.[key]??actor.stats[key])-(actor.factionGearPercentBonuses?.[key]??0)+(actor.shieldGuardBaseBonuses?.[key]??0)+(actor.lunarBaseBonuses?.[key]??0)+(actor.teamCriticalStage?.baseBonuses?.[key]??0)+(actor.moonlightBaseBonuses?.[key]??0)+(actor.passive?.type==='self_buff_offense'?(actor.passive.baseStatBonuses?.[key]??0):0)+(actor.combatModes?.[actor.activeMode]?.baseStatBonuses?.[key]??0)+activeStatuses({...actor,statuses:actor.statuses??[]}).reduce((sum,s)=>sum+(s.baseStatModifiers?.[key]??0),0);
 }
 export function defenseAverageBonus(actor, defense=effectiveStat(actor,'defense'), resistance=effectiveStat(actor,'resistance')) {const p=actor.passive;return p?.type==='defense_average_conversion'?Math.min(p.cap,Math.max(0,(defense+resistance)/2)*p.ratio):0;}
 export function effectiveStat(actor, key, temporaryModifier = 0, baseBonus = 0) {
   if(key==='maxHp')return actor.stats.maxHp;
-  let base = Math.max(0,baseStatValue(actor,key)) + baseBonus + conditionalGearBaseBonus(actor,key);
+  // Equipment percent bonuses stay in effective stats, outside base-stat uses such as Crit.
+  let base = Math.max(0,baseStatValue(actor,key)) + (actor.factionGearPercentBonuses?.[key]??0) + baseBonus + conditionalGearBaseBonus(actor,key);
   if (actor.passive?.type === 'stat_conversion' && actor.passive.toStat === key) base += actor.passive.cap===undefined ? (actor.baseStats?.[actor.passive.fromStat] ?? actor.stats[actor.passive.fromStat]) * actor.passive.ratio : Math.min(actor.passive.cap,Math.max(0,baseStatValue(actor,actor.passive.fromStat))*actor.passive.ratio);
   if(actor.passive?.type==='defense_average_conversion'&&actor.passive.toStat===key)base+=defenseAverageBonus(actor);
   if(actor.passive?.type==='mp_stat_conversion'&&actor.passive.toStat===key)base+=mpConversionBonus(actor);

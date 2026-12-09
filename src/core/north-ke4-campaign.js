@@ -92,7 +92,14 @@ export function northernKe4Data(skill, unit, quest) {
     quest('north_ke_04', 'Dưới Vệt Sao Đỏ', 'Arthur cùng nhóm bạn gặp Anabel, Hildegard và Patricia ở trại Viễn Chinh. Khi họ đang bàn cách xuống đèo, một con rồng xé mây lao qua lều. Hạ nó khỏi không trung trước cú bổ nhào. Sát thương hiệu ứng phá thế bay nhanh gấp đôi.',
       9, [['north4_red_comet']], { firstClear: 'north_ke_03' }, {
         ...fixed, requiredPartyIds: ['arthur'], requiredPartyFirstClearOnly: true,
-        firstClearRewards: [{ type: 'character', characterId: 'stella' }],
+        firstClearRewards: [
+          { type: 'character', characterId: 'stella' },
+          { type: 'gear_recipe', recipeId: 'north_lampkeeper_insignia' },
+          { type: 'gear_recipe', recipeId: 'north_witch_grimoire' },
+          { type: 'gear_recipe', recipeId: 'north_knightly_standard' },
+          { type: 'gear_recipe', recipeId: 'north_valmont_signet' },
+          { type: 'gear_recipe', recipeId: 'north_moonblood_relic' },
+        ],
         victoryLog: 'Anabel cho dựng lại lều và mở sổ thảo phạt mới. Năm tuyến đường quanh trại đã có thể đi qua.',
       }),
     hunt(1, 'Ca Gác Trên Sườn Trắng', 'Theo dấu ba tổ Người Giữ Đèn quá giờ trở về. Mỗi đợt đưa nhóm Arthur tới một vọng gác bị vùi trong tuyết.',

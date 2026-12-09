@@ -1531,5 +1531,134 @@
     "requires": {
       "firstClear": "north_ke_03"
     }
+  },
+  {
+    "id": "north_lampkeeper_insignia",
+    "name": "Huy Hiệu Người Giữ Đèn",
+    "description": "ATK căn bản +6. Người Giữ Đèn nhận +12 ATK căn bản và +30% ATK.",
+    "costClass": "special",
+    "effectGroup": "gear_north_lampkeeper_insignia",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "faction_loadout",
+      "affiliations": [
+        "lampkeepers"
+      ],
+      "baseBonuses": {
+        "attack": 6
+      },
+      "memberMultiplier": 2,
+      "memberModifiers": {
+        "attack": 0.3
+      }
+    },
+    "requires": {
+      "firstClear": "north_ke_04"
+    }
+  },
+  {
+    "id": "north_witch_grimoire",
+    "name": "Bí Lục Vườn Phù Thủy",
+    "description": "MAG căn bản +8. Thành viên Khu Vườn Phù Thủy nhận +16 MAG căn bản, +35% MP tối đa và hồi 10% MP tối đa ở cuối mỗi lượt của mình.",
+    "costClass": "special",
+    "effectGroup": "gear_north_witch_grimoire",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "faction_loadout",
+      "affiliations": [
+        "witch_garden"
+      ],
+      "baseBonuses": {
+        "magic": 8
+      },
+      "memberMultiplier": 2,
+      "memberModifiers": {
+        "maxMp": 0.35
+      },
+      "mpRestore": {
+        "clock": "turn",
+        "ratio": 0.1
+      }
+    },
+    "requires": {
+      "firstClear": "north_ke_04"
+    }
+  },
+  {
+    "id": "north_knightly_standard",
+    "name": "Huy Chương Song Binh",
+    "description": "ATK và MAG +20%. Kị sĩ đoàn Thủ đô và Sư đoàn Viễn Chinh nhận +40% ATK/MAG và +12% Tỷ Lệ Bạo Kích.",
+    "costClass": "special",
+    "effectGroup": "gear_north_knightly_standard",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "faction_loadout",
+      "affiliations": [
+        "capital_knights",
+        "expedition_corps"
+      ],
+      "modifiers": {
+        "attack": 0.2,
+        "magic": 0.2
+      },
+      "memberMultiplier": 2,
+      "criticalChance": 0.12
+    },
+    "requires": {
+      "firstClear": "north_ke_04"
+    }
+  },
+  {
+    "id": "north_valmont_signet",
+    "name": "Ấn Gia Huy Valmont",
+    "description": "ATK và MAG căn bản +12. Người nhà Valmont nhận +30 ATK/MAG căn bản, đồng thời mất khả năng Bạo Kích.",
+    "costClass": "special",
+    "effectGroup": "gear_north_valmont_signet",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "faction_loadout",
+      "affiliations": [
+        "house_valmont"
+      ],
+      "baseBonuses": {
+        "attack": 12,
+        "magic": 12
+      },
+      "memberMultiplier": 2.5,
+      "criticalChance": -1
+    },
+    "requires": {
+      "firstClear": "north_ke_04"
+    }
+  },
+  {
+    "id": "north_moonblood_relic",
+    "name": "Di Vật Huyết Nguyệt",
+    "description": "MAG căn bản +10. Người mang Dòng máu Nguyệt Quang nhận +20 MAG căn bản và hồi 5% MP tối đa ở cuối mỗi vòng.",
+    "costClass": "special",
+    "effectGroup": "gear_north_moonblood_relic",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "faction_loadout",
+      "affiliations": [
+        "moonlight_bloodline"
+      ],
+      "baseBonuses": {
+        "magic": 10
+      },
+      "memberMultiplier": 2,
+      "mpRestore": {
+        "clock": "round",
+        "ratio": 0.05
+      }
+    },
+    "requires": {
+      "firstClear": "north_ke_04"
+    }
   }
 ]

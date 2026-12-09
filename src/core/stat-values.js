@@ -44,7 +44,7 @@ export function battleStat(content, actor, key, ignoreConsumables = false, addit
 
 // Prepared stats remain immutable; temporary capacity is derived for every MP consumer.
 export function battleMaxMp(content,actor){
- const prepared=actor.stats.maxMp,base=actor.baseStats?.maxMp??prepared;
+ const prepared=actor.stats.maxMp,base=(actor.baseStats?.maxMp??prepared)-(actor.factionGearPercentBonuses?.maxMp??0);
  return Math.max(0,Math.floor(prepared+base*statusModifier(content,actor,'maxMp')));
 }
 // Cache effective HP capacity for legacy consumers of actor.stats.maxHp. The prepared

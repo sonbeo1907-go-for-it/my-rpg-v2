@@ -112,7 +112,7 @@ export function resolveCharacter(content, campaign, characterId) {
     character.equippedGearIds = gear.map((item) => item.id);
     character.gearBonuses = {};
     for (const item of gear)
-      for (const [key, amount] of Object.entries(gearItemStatBonuses(content,item)))
+      for (const [key, amount] of Object.entries(gearItemStatBonuses(content,item,character.affiliation)))
         character.gearBonuses[key] = (character.gearBonuses[key] ?? 0) + amount;
     for (const [key, amount] of Object.entries(character.gearBonuses))
       character.stats[key] += amount;
