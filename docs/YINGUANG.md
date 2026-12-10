@@ -14,3 +14,5 @@ Yinguang là DPS Vật Lí hệ Ám của Hội Thợ Săn Yêu Quái. Cô dùng
 | Giữ trạng thái | Qua wave hoặc giai đoạn cùng trận giữ thanh MP, Ngân Kiếm và CD. Trận độc lập khởi tạo lại. Dự báo kỹ năng chỉ cập nhật bản sao trận. |
 
 VFX Âm Dương nằm trên thẻ Yinguang. Trảm Thiên chém lớn ở giữa rồi cắt hai bên. Liệt Địa chém nhỏ ở giữa trước, hai nhát lớn hai bên hướng vào trong thành chữ V. Lưỡng Nghi Phân Giới quét chéo hai lần theo hướng ngược nhau. Mỗi lần quét có hai vệt gió và dừng ngắn tại mốc chạm trong trình bày. Tốc độ Nhanh rút ngắn mốc và tùy chọn Giảm chuyển động bỏ phần chuyển động.
+
+Dư Quang khi thoát Ngân Kiếm hiện dấu Âm Dương phía trên đội hình địch. Ba vòng oval xoay và hiện dần từ trong ra ngoài, sau đó lần lượt phóng kiếm xuống theo thứ tự đó. Số sát thương của một đòn Liên kích diện rộng hiện tại mốc vòng ngoài chạm đích.

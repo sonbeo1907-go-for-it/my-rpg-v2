@@ -600,3 +600,99 @@
   .shared-combat-fx.fx-signature :is(.silver-local-cut, .silver-sweep) { opacity: .48; }
   .local-mode-burst[data-mode-style="silver_form"] .silver-taiji { animation: none; }
 }
+
+/* Three descending rings above the formation, rendered as one Liên kích. */
+.shared-combat-fx.fx-signature[data-fx-presentation="yinguang_echo"][data-fx-area="true"] {
+  animation: none;
+}
+.shared-combat-fx.fx-signature[data-fx-presentation="yinguang_echo"] .silver-echo-array {
+  top: 0;
+  width: 100%;
+  height: clamp(225px, 112%, 365px);
+  transform: translate(-50%, -25%);
+  overflow: visible;
+  opacity: 1;
+}
+.silver-echo-seal {
+  opacity: .92;
+  filter: drop-shadow(0 0 8px #b1d4ff9c);
+  animation: silver-echo-seal var(--vfx-duration) ease-out both;
+}
+.silver-echo-orbit, .silver-echo-strikes {
+  animation: silver-echo-gather 105ms var(--echo-gather) ease-out both;
+}
+.silver-echo-orbit {
+  animation: silver-echo-gather 105ms var(--echo-gather) ease-out both,
+    silver-echo-orbit-fade 240ms var(--echo-release) ease-out forwards;
+}
+.silver-echo-track, .silver-echo-stream, .silver-echo-impact {
+  fill: none;
+  stroke: currentColor;
+  vector-effect: non-scaling-stroke;
+}
+.silver-echo-track { stroke-width: 1px; opacity: .45; }
+.silver-echo-stream {
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-dasharray: 15 6 4 7 23 10 5 30;
+  filter: drop-shadow(0 0 5px #9ad8ff);
+  animation: silver-echo-orbit-flow var(--echo-orbit-time) var(--echo-gather) linear both;
+  --echo-drift: -34;
+}
+.silver-echo-stream[data-drift="-1"] { --echo-drift: 34; }
+.silver-echo-drop {
+  animation: silver-echo-drop var(--echo-drop-time) var(--echo-release) cubic-bezier(.44,.02,.65,1) forwards;
+}
+.silver-echo-wake {
+  opacity: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+  animation: silver-echo-wake var(--echo-drop-time) var(--echo-release) ease-in both;
+}
+.silver-echo-impact {
+  stroke-width: 2px;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: silver-echo-impact 225ms var(--echo-impact) ease-out forwards;
+}
+@keyframes silver-echo-seal {
+  0% { opacity: 0; }
+  13%, 76% { opacity: .94; }
+  100% { opacity: 0; }
+}
+@keyframes silver-echo-gather {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes silver-echo-orbit-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes silver-echo-orbit-flow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: var(--echo-drift); }
+}
+@keyframes silver-echo-drop {
+  0% { transform: translateY(0); opacity: 1; }
+  18% { transform: translateY(-8px); }
+  90% { opacity: 1; }
+  100% { transform: translateY(139px); opacity: 0; }
+}
+@keyframes silver-echo-wake {
+  0%, 25% { opacity: 0; }
+  75%, 100% { opacity: .8; }
+}
+@keyframes silver-echo-impact {
+  0% { transform: scale(.82); opacity: .92; }
+  100% { transform: scale(1.04); opacity: 0; }
+}
+@media (max-width: 600px) {
+  .shared-combat-fx.fx-signature[data-fx-presentation="yinguang_echo"] .silver-echo-array {
+    height: clamp(185px, 80%, 300px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shared-combat-fx.fx-signature[data-fx-presentation="yinguang_echo"] .silver-echo-array { opacity: .63; }
+}

@@ -9,6 +9,11 @@ export function iaidoHitDelay(presentation,index,speed='normal',reduced=false){
 }
 export function anabelHitDelay(presentation,speed='normal',reduced=false){return reduced?0:presentation==='anabel_dawn'?(speed==='fast'?100:220):0;}
 const isMoonHit=event=>event.type==='damage'&&!event.periodic&&(event.element==='moon'||event.elements?.includes('moon'))&&(event.amount>0||event.absorbed>0);
+const silverEchoRings=[
+ {gatherAt:45,releaseAt:445,impactAt:595},
+ {gatherAt:155,releaseAt:585,impactAt:735},
+ {gatherAt:265,releaseAt:725,impactAt:875},
+];
 const flynnCast='moonlight_flynn',flynnCommand='moonlight_flynn_command';
 const lunarSkills=new Map([
  ['luna.lament',{presentation:'lunar_petals',area:true,duration:460}],
@@ -34,6 +39,8 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
  const reactionHold=500;
  const scaleBeat=ms=>reduced?0:Math.round(ms*(speed==='fast'?.45:1));
  const flynnBeat=scaleBeat(200),commandBeat=scaleBeat(500);
+ const echoRings=silverEchoRings.map(({gatherAt,releaseAt,impactAt})=>({gatherAt:scaleBeat(gatherAt),releaseAt:scaleBeat(releaseAt),impactAt:scaleBeat(impactAt)}));
+ const echoContact=echoRings.at(-1).impactAt;
  const lead=advance+pauseBeforeImpact,step=reduced?0:speed==='fast'?25:85,duration=reduced?50:speed==='fast'?125:300;
  const sharedDuration=reduced||speed==='fast'?duration:440;
  const sharedStep=reduced||speed==='fast'?step:115;
@@ -59,17 +66,23 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
    actions.set(event.sourceId,action);cursor=start+lead;
    add(event,'source',start,{attack,automatic:action.automatic,label,reaction,reactionKind:reaction?event.kind:undefined,cue});
    const frame=frames.at(-1);
+   const echo=action.presentation==='yinguang_echo';
    if(reaction){
-    frame.duration=reactionIn+reactionHold+reactionOut;
-    frame.reactionMotion={enter:reactionIn,hold:reactionHold,exit:reactionOut};
+    const hold=echo?Math.max(reactionHold,lead+echoContact-reactionIn):reactionHold;
+    frame.duration=reactionIn+hold+reactionOut;
+    frame.reactionMotion={enter:reactionIn,hold,exit:reactionOut};
     const rows=reactionRows.get(event.sourceId)??[];
     const free=rows.findIndex(end=>end<=frame.at);
     frame.reactionRow=free===-1?rows.length:free;
     rows[frame.reactionRow]=frame.at+frame.duration;
     reactionRows.set(event.sourceId,rows);
    }
-   Object.assign(action,{frame,cue,contactAt:Math.max(0,start+lead)});
+   Object.assign(action,{frame,cue,contactAt:start+lead+(echo?echoContact:0)});
    casts.push(action);
+   if(echo){
+    add(event,'signature',start+lead,{presentation:action.presentation,area:true,custom:true,contactDelay:echoContact,echoRings,
+      duration:reduced?150:scaleBeat(1160)});
+   }
    if(!reduced&&['iaido_draw','iaido_eclipse'].includes(action.presentation)){
     const hilt=action.presentation==='iaido_draw';
     add(event,'anticipation',start+lead,{presentation:hilt?'iaido_hilt':'iaido_still',area:!hilt,custom:true,targetId:hilt?event.sourceId:event.targetId});
@@ -98,10 +111,13 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
   let at=Math.max(cursor,action? action.start+lead+(action.presentation?.startsWith('anabel_')?anabelHitDelay(action.presentation,speed,reduced):action.presentation?.startsWith('iaido_')?iaidoHitDelay(action.presentation,event.hitIndex??0,speed,reduced):(event.hitIndex??0)*(action.custom?step:sharedStep)):0);
   const moonHit=isMoonHit(event);
   const lunar=action?.lunar&&event.abilityId===action.abilityId&&!event.periodic&&action.lunar;
-  if(action?.presentation?.startsWith('yinguang_')&&event.abilityId===action.abilityId&&['damage','dodge'].includes(event.type)&&!event.periodic){
+  const silverHit=action?.presentation?.startsWith('yinguang_')&&event.abilityId===action.abilityId&&['damage','dodge'].includes(event.type)&&!event.periodic;
+  if(silverHit&&action.presentation==='yinguang_echo'){
+   at=action.contactAt;
+  }else if(silverHit){
    const hitIndex=event.hitIndex??0;
    const primary=event.targetId===action.targetId;
-   const sweep=['yinguang_dual','yinguang_echo'].includes(action.presentation);
+   const sweep=action.presentation==='yinguang_dual';
    const side=action.targetIds.indexOf(event.targetId)<action.targetIds.indexOf(action.targetId)?'left':'right';
    const contactDelay=sweep?scaleBeat(135):0;
    const beat=sweep?135+hitIndex*345:primary?0:155;

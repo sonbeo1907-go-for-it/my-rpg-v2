@@ -1,11 +1,81 @@
-﻿export function SilverTaiji(){
-  return <svg className="silver-taiji" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+import type {CSSProperties} from 'react';
+
+function TaijiSeal(){
+  return <g>
     <circle cx="50" cy="50" r="46" stroke="#c5d3df" strokeWidth="1" strokeDasharray="44 5 8 5"/>
     <circle cx="50" cy="50" r="39" fill="#eaf8ff"/>
     <path d="M50 11a39 39 0 0 1 0 78 19.5 19.5 0 0 1 0-39 19.5 19.5 0 0 0 0-39Z" fill="#141b27"/>
     <circle cx="50" cy="30.5" r="5.5" fill="#141b27"/>
     <circle cx="50" cy="69.5" r="5.5" fill="#eaf8ff"/>
     <circle cx="50" cy="50" r="39" stroke="#e3f0f6" strokeWidth="1.2"/>
+  </g>;
+}
+
+export function SilverTaiji(){
+  return <svg className="silver-taiji" viewBox="0 0 100 100" fill="none" aria-hidden="true"><TaijiSeal/></svg>;
+}
+
+type EchoRingTiming={gatherAt:number;releaseAt:number;impactAt:number};
+const echoRingShapes=[
+  {rx:142,ry:18,count:7,color:'#effcff',direction:1},
+  {rx:247,ry:30,count:11,color:'#b9dcf5',direction:-1},
+  {rx:362,ry:43,count:15,color:'#cedcf5',direction:1},
+];
+
+const sealX=400,sealY=78;
+
+function orbitPoint(rx:number,ry:number,angle:number){
+  return [sealX+rx*Math.cos(angle),sealY+ry*Math.sin(angle)].map(n=>Number(n.toFixed(2))).join(' ');
+}
+
+export function SilverEchoGlyph({id,rings}:{id:string;rings:EchoRingTiming[]}){
+  const bladeId='silver-echo-blade-'+id.replace(/[^\w-]/g,'_');
+  return <svg className="silver-echo-array" viewBox="0 0 800 330" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id={bladeId} x2="1" y2=".35">
+        <stop stopColor="#7296be"/><stop offset=".47" stopColor="#d5f0ff"/>
+        <stop offset=".57" stopColor="#fbffff"/><stop offset="1" stopColor="#819bb8"/>
+      </linearGradient>
+    </defs>
+    <g className="silver-echo-seal" fill="none">
+      <g transform="translate(292 48) scale(2.16 .60) rotate(90 50 50)"><TaijiSeal/></g>
+    </g>
+    {echoRingShapes.map(({rx,ry,count,color,direction},index)=>{
+      const {gatherAt,releaseAt,impactAt}=rings[index];
+      const airborne=releaseAt>gatherAt;
+      const fallDuration=impactAt-releaseAt;
+      const ringStyle={
+        color,'--echo-gather':gatherAt+'ms','--echo-release':releaseAt+'ms','--echo-impact':impactAt+'ms',
+        '--echo-orbit-time':releaseAt-gatherAt+'ms','--echo-drop-time':fallDuration+'ms',
+      } as CSSProperties;
+      return <g className="silver-echo-ring" data-silver-ring={index+1} key={rx} style={ringStyle}>
+        <g className="silver-echo-orbit">
+          <ellipse className="silver-echo-track" cx={sealX} cy={sealY} rx={rx} ry={ry}/>
+          <ellipse className="silver-echo-stream" cx={sealX} cy={sealY} rx={rx} ry={ry} pathLength={100} data-drift={direction}/>
+        </g>
+        <g className="silver-echo-strikes">
+          {Array.from({length:count},(_,blade)=>{
+            const angle=(blade+.3*(index+1))*2*Math.PI/count;
+            const start=orbitPoint(rx,ry,angle);
+            const end=orbitPoint(rx,ry,angle+direction*(1.32+index*.13));
+            const path='M'+start+' A'+rx+' '+ry+' 0 0 '+(direction>0?1:0)+' '+end;
+            const depth=.79+.21*Math.sin(angle);
+            return <g key={blade} transform={airborne?undefined:'translate('+start+')'}>
+              {airborne&&<animateMotion path={path} begin={gatherAt+'ms'} dur={releaseAt-gatherAt+'ms'} fill="freeze"/>}
+              <g className="silver-echo-drop">
+                <g transform={'scale('+depth+')'}>
+                  <path className="silver-echo-wake" d="M0 20V-66"/>
+                  <path d="M-2.6 1h5.2v30L0 42l-2.6-11Z" fill={'url(#'+bladeId+')'} stroke="currentColor" strokeWidth=".8"/>
+                  <path d="M0-13V0m-7 0h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                  <circle cx="0" cy="-13" r="1.8" fill="currentColor"/>
+                </g>
+              </g>
+            </g>;
+          })}
+        </g>
+        <ellipse className="silver-echo-impact" cx={sealX} cy={sealY+172} rx={rx} ry={ry*.60}/>
+      </g>;
+    })}
   </svg>;
 }
 
@@ -13,8 +83,7 @@ type StrikeProps={id:string;presentation:string;primary:boolean;side:'left'|'rig
 
 export function SilverStrikeGlyph({id,presentation,primary,side,hitIndex}:StrikeProps){
   const paint='silver-strike-'+id.replace(/[^\w-]/g,'_');
-  const finish=presentation==='yinguang_echo';
-  const sweep=presentation==='yinguang_dual'||finish;
+  const sweep=presentation==='yinguang_dual';
   const large=presentation==='yinguang_heaven'?primary:!primary;
   const rotation=primary?-5:presentation==='yinguang_earth'?(side==='left'?-36:36):(side==='left'?30:-30);
   const silver=<linearGradient id={paint} x1="0" x2="0.75" y1="0.75" y2="0.2">

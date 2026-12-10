@@ -137,6 +137,32 @@ test('silver strikes schedule center before paired sides and the twin sweeps ali
   }
 });
 
+test('Silver Echo summons three rings before a single damage cue at the last impact',()=>{
+  const {b,actor}=setup();
+  actor.resourceValues.silver_mp=140;
+  cast(b,cut);
+  actor.resourceValues.silver_blades=1;
+  const events=cast(b,'$attack');
+  const show=options=>combatTimeline(events,b.content,options).frames;
+  const echoFrame=frames=>frames.filter(f=>f.kind==='signature'&&f.presentation==='yinguang_echo');
+  const normal=show({});
+  assert.equal(echoFrame(normal).length,1);
+  const [frame]=echoFrame(normal);
+  assert.ok(frame.area);
+  assert.equal(frame.echoRings.length,3);
+  for(const key of ['gatherAt','releaseAt','impactAt']){
+    const [inside,middle,outside]=frame.echoRings.map(ring=>ring[key]);
+    assert.ok(inside<middle&&middle<outside);
+  }
+  assert.ok(frame.echoRings.at(-1).gatherAt<frame.echoRings[0].releaseAt);
+  const hits=normal.filter(f=>f.kind==='hurt'&&f.abilityId===echo);
+  assert.equal(hits.length,4);
+  assert.ok(hits.every(hit=>hit.at===frame.at+frame.echoRings.at(-1).impactAt));
+  assert.ok(echoFrame(show({speed:'fast'}))[0].contactDelay<frame.contactDelay);
+  const [still]=echoFrame(show({reduced:true}));
+  assert.ok(still.echoRings.every(ring=>ring.gatherAt===0&&ring.impactAt===0));
+});
+
 test('a finishing blow does not fire the silver reaction into an empty field',()=>{
   const {b,actor}=setup();
   actor.resourceValues.silver_mp=140;
