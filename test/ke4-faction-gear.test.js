@@ -89,17 +89,17 @@ test('faction gear applies basic stats to all wearers and the enhanced stats onl
     near(criticalChance(z,false,content)-criticalChance(a,false,content),isKnight?.12:0);
   });
   for(const actorId of ['shashthi','luna','arthur'])compare(actorId,moon,(a,z)=>{
-    assert.equal(battleBaseStat(content,z,'magic')-battleBaseStat(content,a,'magic'),actorId==='arthur'?10:20);
+    assert.equal(battleBaseStat(content,z,'magic')-battleBaseStat(content,a,'magic'),actorId==='arthur'?6:12);
   });
 });
 
-test('Valmont receives +30 ATK/MAG and cannot Crit, while another wearer gets +12 and keeps guaranteed Crits',()=>{
+test('Valmont receives +18 ATK/MAG while other wearers receive +6 and both retain guaranteed Crits',()=>{
   for(const actorId of ['bianca','arthur'])compare(actorId,valmont,(a,z)=>{
     const member=actorId==='bianca';
-    for(const stat of ['attack','magic'])assert.equal(battleBaseStat(content,z,stat)-battleBaseStat(content,a,stat),member?30:12);
-    assert.equal(criticalChance(z,true,content,1),member?0:1);
+    for(const stat of ['attack','magic'])assert.equal(battleBaseStat(content,z,stat)-battleBaseStat(content,a,stat),member?18:6);
+    assert.equal(criticalChance(z,true,content,1),1);
     const result=resolveCritical({content,random:()=>0,actors:[z]},z,{element:'plain'},{},true,false,true);
-    assert.equal(result.critical,!member);
+    assert.equal(result.critical,true);
   });
 });
 

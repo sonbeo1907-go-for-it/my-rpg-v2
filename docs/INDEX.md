@@ -7,6 +7,7 @@
 - [Trấn Shion: Song Kiếm Giao Ước](SHION_SIGNATURE.md)
 
 - [Clara và font số sát thương Nguyệt](CLARA.md)
+- [Yinguang và dạng Ngân Kiếm](YINGUANG.md)
 
 
 - [Trấn Arthur: Ánh Đèn Qua Đêm Dài và trần sát thương Bạo Kích](ARTHUR_LAMPLIGHT.md)

@@ -3,6 +3,11 @@ export function validateSummonDefinition(actor,content,fail) {
  const id=actor.id,own=skill=>actor.abilities?.includes(skill),command=skill=>['$attack','$defend'].includes(skill)||own(skill);
  if (actor.normalAbilities!==undefined && (!Array.isArray(actor.normalAbilities)||!actor.normalAbilities.length||new Set(actor.normalAbilities).size!==actor.normalAbilities.length||actor.normalAbilities.some(skill=>!own(skill)))) fail(id+': invalid normal command set');
  if (actor.preModeAbility!==undefined && (!own(actor.preModeAbility)||content.abilities[actor.preModeAbility]?.target!=='self'||!content.abilities[actor.preModeAbility]?.effects.some(effect=>effect.type==='prepare_mode'))) fail(id+': invalid preparation ability');
+ const passive=actor.passive;
+ if(passive?.type==='team_mp_charge_mode'){
+  const mode=actor.combatModes?.[passive.modeId];
+  if(!actor.resources?.[passive.chargeResource]||mode?.lifetime!=='resource'||mode.resetResourceOnEnter!==passive.chargeResource||mode.resource===passive.chargeResource||mode.initialResource===undefined)fail(id+': invalid MP charge mode');
+ }
  for(const [key,mode] of Object.entries(actor.combatModes??{})) {
   const life=mode.lifetime??'resource';
   if(mode.weaknessMultiplier!==undefined&&(!Number.isFinite(mode.weaknessMultiplier)||mode.weaknessMultiplier<=1.5||mode.weaknessMultiplier>2))fail(id+': invalid mode weakness');
@@ -11,7 +16,16 @@ export function validateSummonDefinition(actor,content,fail) {
   if(mode.bypassEvasion!==undefined&&typeof mode.bypassEvasion!=='boolean')fail(id+': invalid mode true strike');
   if(mode.evasion!==undefined&&!validEvasion(mode.evasion))fail(id+': invalid mode evasion');
   if (!mode.name||!['resource','team_resource','rounds','turns','permanent'].includes(life)||!Array.isArray(mode.allowedAbilities)||!mode.allowedAbilities.length||new Set(mode.allowedAbilities).size!==mode.allowedAbilities.length||mode.allowedAbilities.some(skill=>!command(skill))||!Number.isFinite(mode.exitMpRatio)||mode.exitMpRatio<0||mode.exitMpRatio>1||!mode.baseStatBonuses||Object.entries(mode.baseStatBonuses).some(([stat,n])=>!['attack','magic','defense','resistance','speed'].includes(stat)||!Number.isFinite(n)||n<0)||(mode.background!==undefined&&!/^\/art\/[a-z0-9_-]+\.svg$/.test(mode.background))) fail(id+': invalid combat mode');
-  if (life==='resource'&&(!actor.resources?.[mode.resource]||mode.emptyExit!=='turn_start_or_round_end')) fail(id+': invalid resource mode');
+  if (life==='resource'&&(!actor.resources?.[mode.resource]||!['turn_start_or_round_end','action_end_or_turn_start'].includes(mode.emptyExit))) fail(id+': invalid resource mode');
+  if(mode.initialResource!==undefined&&(life!=='resource'||!Number.isInteger(mode.initialResource)||mode.initialResource<=0||mode.initialResource>actor.resources[mode.resource].max))fail(id+': invalid initial mode resource');
+  if(mode.basicAttack!==undefined){
+   const attack=mode.basicAttack;
+   if(life!=='resource'||!mode.allowedAbilities.includes('$attack')||!attack||!Number.isFinite(attack.multiplier)||attack.multiplier<=0||!Number.isInteger(attack.resourceCost)||attack.resourceCost<=0||attack.resourceCost>actor.resources[mode.resource].max)fail(id+': invalid mode basic attack');
+  }
+  if(mode.resourceEndAbility!==undefined){
+   const pulse=content.abilities[mode.resourceEndAbility];
+   if(life!=='resource'||mode.emptyExit!=='action_end_or_turn_start'||pulse?.activation!=='passive'||pulse.target!=='all_enemies'||pulse.cost||pulse.cooldown||!pulse.effects?.length||pulse.effects.some(e=>e.type!=='damage')||!own(pulse.rankFromAbility)||!mode.allowedAbilities.includes(pulse.rankFromAbility))fail(id+': invalid mode exit attack');
+  }
   if(life==='team_resource'&&(!actor.teamResources?.[mode.resource]||mode.emptyExit!=='action_end_or_turn_start'))fail(id+': invalid shared resource mode');
   if (life==='rounds'&&(!Number.isInteger(mode.durationRounds)||mode.durationRounds<1||mode.durationRounds>20)) fail(id+': invalid timed mode');
   if(mode.durationClock!==undefined&&(life!=='turns'||mode.durationClock!=='main_turn'))fail(id+': invalid mode turn clock');
@@ -30,7 +44,7 @@ export function validateSummonDefinition(actor,content,fail) {
    const ownSupport=support&&pulse.activation!=='passive'&&own(pulse.id)&&mode.allowedAbilities?.includes(pulse.id);
    if(!['rounds','turns'].includes(life)||!(pulse?.activation==='passive'&&(attack||support)||ownSupport))fail(id+': invalid mode pulse');
   }
-  if(mode.statModifiers!==undefined&&(!mode.statModifiers||typeof mode.statModifiers!=='object'||Array.isArray(mode.statModifiers)||Object.entries(mode.statModifiers).some(([key,n])=>!['attack','magic','defense','resistance','speed','criticalChanceBonus'].includes(key)||!Number.isFinite(n)||Math.abs(n)>1)))fail(id+': invalid mode stat modifiers');
+  if(mode.statModifiers!==undefined&&(!mode.statModifiers||typeof mode.statModifiers!=='object'||Array.isArray(mode.statModifiers)||Object.entries(mode.statModifiers).some(([key,n])=>!['attack','magic','defense','resistance','speed','criticalChanceBonus','criticalDamageBonus'].includes(key)||!Number.isFinite(n)||Math.abs(n)>1)))fail(id+': invalid mode stat modifiers');
   if(mode.mpCostReduction!==undefined&&(!Number.isFinite(mode.mpCostReduction)||mode.mpCostReduction<=0||mode.mpCostReduction>=1||!Array.isArray(mode.discountAbilityIds)||!mode.discountAbilityIds.length||mode.discountAbilityIds.some(key=>!mode.allowedAbilities.includes(key)||!content.abilities[key]?.effects.some(e=>e.type==='damage'))))fail(id+': invalid mode MP discount');
   if(mode.reentryCooldownRounds!==undefined&&(!Number.isInteger(mode.reentryCooldownRounds)||mode.reentryCooldownRounds<1||mode.reentryCooldownRounds>20))fail(id+': invalid mode reentry cooldown');
   if(mode.exitCooldown!==undefined){const r=mode.exitCooldown;if(!r||!own(r.abilityId)||!Number.isInteger(r.rounds)||r.rounds<1||r.rounds>20||!content.abilities[r.abilityId]?.effects.some(e=>e.type==='enter_mode'&&e.mode===key))fail(id+': invalid mode exit cooldown');}

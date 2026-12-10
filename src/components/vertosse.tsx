@@ -3,6 +3,7 @@ import type {CSSProperties} from 'react';
 import {useGame} from '../runtime/game-context';
 import {teamResourceState,teamResourceSpent} from '../core/team-resources.js';
 import {CombatPopover} from './combat-popover';
+import {SilverTaiji} from './yinguang-glyph';
 
 export function MasqueradeMask({className=''}:{className?:string}){
  return <svg className={className} viewBox="0 0 64 44" fill="none" aria-hidden="true"><path d="M3 9C15 16 20 4 32 14 44 4 49 16 61 9L55 31C47 41 38 37 32 27 26 37 17 41 9 31Z" fill="currentColor" fillOpacity=".15" stroke="currentColor" strokeWidth="2"/><path d="M11 21Q20 13 27 23 17 30 11 21ZM37 23Q44 13 53 21 47 30 37 23Z" fill="currentColor"/><path d="M32 15V25M7 10L2 2M57 10L62 2M18 9L16 2M46 9L48 2" stroke="currentColor" strokeWidth="1.5"/></svg>;
@@ -21,7 +22,14 @@ export function LocalCombatMode({actor}:{actor:any}){
  const {events}=useGame(),mode=actor.combatModes?.[actor.activeMode],last=events.filter((e:any)=>e.sourceId===actor.id&&e.mode&&actor.combatModes?.[e.mode]?.presentationScope==='actor'&&['mode_enter','mode_exit'].includes(e.type)).at(-1);
  if(mode?.presentationScope==='none')return <span className="local-mode-label">{mode.name} · {mode.summary}</span>;
  if(mode?.presentationScope!=='actor'&&!last)return null;
- return <><div className="local-mode-veil" data-local-mode={mode?.presentationScope==='actor'?actor.activeMode:undefined} aria-hidden="true">{mode?.presentationScope==='actor'&&<><MasqueradeMask/><i/><i/></>}</div>{mode?.presentationScope==='actor'&&<span className="local-mode-label">{mode.name} · {Object.entries(mode.baseStatBonuses??{}).map(([key,n])=>'+'+n+' '+({attack:'ATK',magic:'MAG',defense:'DEF',resistance:'RES',speed:'SPD'} as any)[key]+' căn bản').join(' · ')}</span>}{last&&<div className={'local-mode-burst '+(last.type==='mode_exit'?'leaving':'')} data-local-mode-fx={last.type} key={last.key} aria-hidden="true" style={{'--mode-fx-duration':'700ms'} as CSSProperties}><MasqueradeMask/><span/></div>}</>;
+ const Mark=actor.activeMode==='silver_form'?SilverTaiji:MasqueradeMask;
+ const Burst=last?.mode==='silver_form'?SilverTaiji:MasqueradeMask;
+ const local=mode?.presentationScope==='actor';
+ return <>
+  <div className="local-mode-veil" data-local-mode={local?actor.activeMode:undefined} aria-hidden="true">{local&&<><Mark/><i/><i/></>}</div>
+  {local&&<span className="local-mode-label" title={actor.activeMode==='silver_form'?mode.summary:undefined}>{mode.name}{actor.activeMode!=='silver_form'&&<> · {Object.entries(mode.baseStatBonuses??{}).map(([key,n])=>'+'+n+' '+({attack:'ATK',magic:'MAG',defense:'DEF',resistance:'RES',speed:'SPD'} as any)[key]+' căn bản').join(' · ')}</>}</span>}
+  {last&&<div className={'local-mode-burst '+(last.type==='mode_exit'?'leaving':'')} data-local-mode-fx={last.type} data-mode-style={last.mode} key={last.key} aria-hidden="true" style={{'--mode-fx-duration':'700ms'} as CSSProperties}><Burst/><span/></div>}
+ </>;
 }
 
 export function CartridgeIcon(){return <svg viewBox="0 0 32 48" fill="none" aria-hidden="true"><path d="M8 41V15L12 5Q16-1 20 5L24 15V41Z" fill="currentColor" fillOpacity=".2" stroke="currentColor" strokeWidth="2"/><path d="M8 15H24M7 35H25M6 41H26V46H6Z" stroke="currentColor" strokeWidth="2"/><path d="M12 20V31" stroke="currentColor" strokeWidth="2" opacity=".6"/></svg>}

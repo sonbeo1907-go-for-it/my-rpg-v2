@@ -6364,5 +6364,101 @@
         ]
       }
     }
+  },
+  {
+    "id": "yinguang",
+    "releaseId": 137,
+    "name": "Yinguang",
+    "title": "Ngân Kiếm Trừ Yêu",
+    "affiliation": "youkai_hunters",
+    "tags": [
+      "youkai_hunters"
+    ],
+    "element": "dark",
+    "role": "DPS Vật Lí",
+    "roleGroup": "physical_dps",
+    "basicDamageType": "physical",
+    "description": "Dùng lượng MP cả đội đã tiêu để mở Ngân Kiếm và đổi sang bộ kỹ năng đánh chính và hai bên.",
+    "biography": "Yinguang học kiếm thuật ở phương Đông và gia nhập Hội Thợ Săn Yêu Quái. Cô mang theo thanh kiếm bạc gia truyền mỗi khi lên đường trừ yêu.",
+    "stats": {
+      "maxHp": 170,
+      "maxMp": 80,
+      "attack": 36,
+      "magic": 12,
+      "defense": 20,
+      "resistance": 18,
+      "speed": 18
+    },
+    "abilities": [
+      "yinguang.silver_cut",
+      "yinguang.edge",
+      "yinguang.crescent",
+      "yinguang.heaven_split",
+      "yinguang.earth_split",
+      "yinguang.dual_horizon"
+    ],
+    "normalAbilities": [
+      "yinguang.silver_cut",
+      "yinguang.edge",
+      "yinguang.crescent"
+    ],
+    "resources": {
+      "silver_mp": {
+        "name": "MP đã tiêu",
+        "max": 150
+      },
+      "silver_blades": {
+        "name": "Ngân Kiếm",
+        "max": 10
+      }
+    },
+    "passive": {
+      "type": "team_mp_charge_mode",
+      "name": "Ngân Kiếm Xuất Vỏ",
+      "description": "Khi cả đội đã tiêu tổng cộng 150 MP, Yinguang vào dạng Ngân Kiếm và nhận 10 Ngân Kiếm. Trong dạng này, cô ngừng tích MP.",
+      "chargeResource": "silver_mp",
+      "modeId": "silver_form"
+    },
+    "combatModes": {
+      "silver_form": {
+        "name": "Ngân Kiếm",
+        "summary": "+14 ATK căn bản · +60% ATK · +25% Tỷ lệ Bạo Kích · +35% Sát thương Bạo Kích",
+        "lifetime": "resource",
+        "resource": "silver_blades",
+        "initialResource": 10,
+        "resetResourceOnEnter": "silver_mp",
+        "clearResourceOnExit": "silver_blades",
+        "emptyExit": "action_end_or_turn_start",
+        "resourceEndAbility": "yinguang.silver_echo",
+        "basicAttack": {
+          "multiplier": 1.8,
+          "resourceCost": 1
+        },
+        "baseStatBonuses": {
+          "attack": 14
+        },
+        "statModifiers": {
+          "attack": 0.6,
+          "criticalChanceBonus": 0.25,
+          "criticalDamageBonus": 0.35
+        },
+        "exitMpRatio": 0,
+        "presentationScope": "actor",
+        "allowedAbilities": [
+          "$attack",
+          "yinguang.heaven_split",
+          "yinguang.earth_split",
+          "yinguang.dual_horizon",
+          "$defend"
+        ],
+        "commandAbilities": [
+          "$attack",
+          "yinguang.heaven_split",
+          "yinguang.earth_split",
+          "yinguang.dual_horizon",
+          "$defend"
+        ]
+      }
+    }
   }
 ]

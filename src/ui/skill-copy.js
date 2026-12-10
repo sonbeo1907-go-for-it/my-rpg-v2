@@ -1,3 +1,4 @@
+import {moonlightPulseRank} from '../core/moonlight-revelation.js';
 import {rankedSupportFollowup} from '../core/support-charge.js';
 import {damageMultiplier as linkedDamageMultiplier} from '../core/combat-math.js';
 import {flatMagicSkillTotal,magicalSkillHitCount} from '../core/performance-stage.js';
@@ -348,6 +349,15 @@ export function passivePresentation(actor,content) {
   const facts=[],rules=[];
   let summary='',name=p.name??({damage_reduction:'Bền bỉ',shield_break_heal:'Dư âm thủy hộ'}[p.type]??'Năng lực đặc trưng');
   switch(p.type){
+    case 'team_mp_charge_mode':{
+      const mode=actor.combatModes[p.modeId];
+      const finish=moonlightPulseRank(content,actor,content.abilities[mode.resourceEndAbility]);
+      summary=p.description;
+      facts.push(mode.summary,'Đánh thường trong dạng: '+pct(mode.basicAttack.multiplier)+' ATK, tiêu '+mode.basicAttack.resourceCost+' Ngân Kiếm',
+        'Dùng hết Ngân Kiếm: Liên kích '+pct(linkedDamageMultiplier(finish.effects[0]))+' ATK lên toàn địch rồi thoát dạng.');
+      rules.push('Tính MP thực trả của cả Yinguang và đồng đội. Đủ MP thì vào dạng sau khi kỹ năng xử lý xong.','Liên kích cuối tăng theo Rank của '+content.abilities[finish.rankFromAbility].name+'.');
+      break;
+    }
     case 'starting_resource_skill_chance':summary='Mang ánh sáng vào trận, tiếp sức qua từng nhát kiếm.';facts.push('Bắt đầu trận: '+p.initial+' '+actor.resources[p.resource].name,content.abilities[p.abilityId].name+': có cơ hội thêm '+p.amount+' '+actor.resources[p.resource].name,'Tối đa '+pct(p.cap)+' tại '+p.atStat+' ATK căn bản');rules.push('ATK căn bản gồm phân bổ, trang bị và cộng chỉ số nền; buff ATK% trong trận không tăng tỷ lệ. Không vượt trần tài nguyên. Phòng kế tiếp hoặc chuyển phase không nạp lại Cộng Hưởng.');break;
     case 'defense_average_conversion':summary='Phòng ngự càng vững, đòn đánh càng mạnh.';facts.push('ATK căn bản: '+pct(p.ratio)+' trung bình DEF và RES hiện tại','Tối đa +'+p.cap+' ATK');rules.push('Tính lại theo DEF và RES đang hiệu lực, rồi mới áp buff ATK.');break;
     case 'ally_creation_followup':{const hit=content.abilities[p.followUpAbility].effects[0];summary='Tiếp ứng kỹ năng tạo Hồn Kiếm trực tiếp của đồng đội khác.';facts.push('Liên kích: '+pct(hit.multiplier)+' '+statName(hit.scalingStat??'magic')+' · '+DAMAGE_TYPE_NAMES[hit.damageType]+' '+elementLabel(hit,ELEMENT_NAMES),'Tạo '+p.amount+' Hồn Kiếm · '+(p.perRound??1)+' lần/vòng');rules.push('Nhắm địch còn nhiều HP nhất. Không kích từ bản thân, tăng trưởng tự nhiên hoặc nội tại.');break;}

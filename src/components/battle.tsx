@@ -221,7 +221,13 @@ export function CombatantCard({
           {actor.shieldExpiresAfterRound !== undefined && <small> · đến cuối vòng {actor.shieldExpiresAfterRound}</small>}
         </p>
       )}
-      {Object.entries(actor.resources ?? {}).map(
+      {Object.entries(actor.resources ?? {}).filter(([id]) => {
+        const passive=actor.passive;
+        if(passive?.type!=='team_mp_charge_mode')return true;
+        const mode=actor.combatModes[passive.modeId];
+        const active=actor.activeMode===passive.modeId;
+        return id===passive.chargeResource?!active:id===mode.resource?active:true;
+      }).map(
         ([id, definition]: [string, any]) => (
           <p key={id} className="resource-value">
             {definition.name}: {actor.resourceValues[id]} / {definition.max}

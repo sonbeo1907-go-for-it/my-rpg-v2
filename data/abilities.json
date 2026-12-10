@@ -15894,5 +15894,203 @@
       "damage"
     ],
     "rankable": true
+  },
+  {
+    "id": "yinguang.silver_cut",
+    "name": "Ngân Quang Xuất Kiếm",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "dark",
+        "multiplier": 1.5
+      }
+    ],
+    "skillLineId": "yinguang.silver_cut",
+    "rankable": true,
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "cost": {
+      "mp": 10
+    }
+  },
+  {
+    "id": "yinguang.edge",
+    "name": "Tụ Khí Mài Kiếm",
+    "target": "all_allies",
+    "effects": [
+      {
+        "type": "status",
+        "status": "yinguang_edge",
+        "duration": 4
+      },
+      {
+        "type": "status",
+        "status": "mana_disruption",
+        "charges": 3
+      }
+    ],
+    "skillLineId": "yinguang.edge",
+    "rankable": true,
+    "growthProfile": "stat_buff",
+    "growthGroups": [
+      "stat_buff"
+    ],
+    "cost": {
+      "mp": 25
+    },
+    "cooldown": 3
+  },
+  {
+    "id": "yinguang.crescent",
+    "name": "Bạc Quét Bóng Tà",
+    "target": "all_enemies",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "dark",
+        "multiplier": 2
+      }
+    ],
+    "skillLineId": "yinguang.crescent",
+    "rankable": true,
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "cost": {
+      "mp": 15
+    },
+    "cooldown": 1
+  },
+  {
+    "id": "yinguang.heaven_split",
+    "name": "Ngân Kiếm — Trảm Thiên",
+    "target": "enemy_splash",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "dark",
+        "multiplier": 2.8,
+        "primaryMultiplier": 4.2
+      },
+      {
+        "type": "resource",
+        "resource": "mp",
+        "maxMpRatio": 0.12,
+        "to": "all_allies"
+      }
+    ],
+    "skillLineId": "yinguang.heaven_split",
+    "rankable": true,
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "requiresMode": "silver_form",
+    "cost": {
+      "resource": {
+        "id": "silver_blades",
+        "amount": 2
+      }
+    },
+    "cooldown": 1,
+    "presentation": "yinguang_heaven"
+  },
+  {
+    "id": "yinguang.earth_split",
+    "name": "Ngân Kiếm — Liệt Địa",
+    "target": "enemy_splash",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "dark",
+        "multiplier": 4.2,
+        "primaryMultiplier": 2.8
+      },
+      {
+        "type": "resource",
+        "resource": "mp",
+        "maxMpRatio": 0.12,
+        "to": "all_allies"
+      }
+    ],
+    "skillLineId": "yinguang.earth_split",
+    "rankable": true,
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "requiresMode": "silver_form",
+    "cost": {
+      "resource": {
+        "id": "silver_blades",
+        "amount": 2
+      }
+    },
+    "cooldown": 1,
+    "presentation": "yinguang_earth"
+  },
+  {
+    "id": "yinguang.dual_horizon",
+    "name": "Ngân Kiếm — Lưỡng Nghi Phân Giới",
+    "target": "enemy_splash",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "dark",
+        "multiplier": 2.5,
+        "primaryMultiplier": 4,
+        "hits": 2
+      },
+      {
+        "type": "resource",
+        "resource": "mp",
+        "maxMpRatio": 0.24,
+        "to": "all_allies"
+      }
+    ],
+    "skillLineId": "yinguang.dual_horizon",
+    "rankable": true,
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "requiresMode": "silver_form",
+    "cost": {
+      "resource": {
+        "id": "silver_blades",
+        "amount": 4
+      }
+    },
+    "cooldown": 3,
+    "presentation": "yinguang_dual"
+  },
+  {
+    "id": "yinguang.silver_echo",
+    "name": "Ngân Kiếm — Dư Quang",
+    "activation": "passive",
+    "target": "all_enemies",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "dark",
+        "multiplier": 4.5
+      }
+    ],
+    "rankFromAbility": "yinguang.dual_horizon",
+    "skillLineId": "yinguang.silver_echo",
+    "rankable": false,
+    "growthProfile": "fixed",
+    "fixedReason": "Tăng theo Rank của Ngân Kiếm — Lưỡng Nghi Phân Giới.",
+    "presentation": "yinguang_echo"
   }
 ]

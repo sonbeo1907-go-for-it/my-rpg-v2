@@ -1614,7 +1614,7 @@
   {
     "id": "north_valmont_signet",
     "name": "Ấn Gia Huy Valmont",
-    "description": "ATK và MAG căn bản +12. Người nhà Valmont nhận +30 ATK/MAG căn bản, đồng thời mất khả năng Bạo Kích.",
+    "description": "ATK và MAG căn bản +6. Người nhà Valmont nhận +18 ATK và MAG căn bản.",
     "costClass": "special",
     "effectGroup": "gear_north_valmont_signet",
     "cooldownRounds": 0,
@@ -1625,11 +1625,10 @@
         "house_valmont"
       ],
       "baseBonuses": {
-        "attack": 12,
-        "magic": 12
+        "attack": 6,
+        "magic": 6
       },
-      "memberMultiplier": 2.5,
-      "criticalChance": -1
+      "memberMultiplier": 3
     },
     "requires": {
       "firstClear": "north_ke_04"
@@ -1638,7 +1637,7 @@
   {
     "id": "north_moonblood_relic",
     "name": "Di Vật Huyết Nguyệt",
-    "description": "MAG căn bản +10. Người mang Dòng máu Nguyệt Quang nhận +20 MAG căn bản và hồi 5% MP tối đa ở cuối mỗi vòng.",
+    "description": "MAG căn bản +6. Người mang Dòng máu Nguyệt Quang nhận +12 MAG căn bản và hồi 5% MP tối đa ở cuối mỗi vòng.",
     "costClass": "special",
     "effectGroup": "gear_north_moonblood_relic",
     "cooldownRounds": 0,
@@ -1649,7 +1648,7 @@
         "moonlight_bloodline"
       ],
       "baseBonuses": {
-        "magic": 10
+        "magic": 6
       },
       "memberMultiplier": 2,
       "mpRestore": {

@@ -111,7 +111,7 @@ import { assertQuestUnlocked, assertEncounterParty } from "./quest-catalog.js";
 import { normalizeBlacksmithState } from "./blacksmith-state.js";
 
 import {lifeDebt,payLifeDebt,clearLifeDebt,preferredLifeDebtCost,externalHealingBlocked,mortgageDamageBonus} from './life-debt.js';
-import { checkCombatMode, enterCombatMode, leaveCombatMode, modeAvailability, spendModeTurn } from "./combat-modes.js";
+import { activeCombatMode, checkCombatMode, enterCombatMode, leaveCombatMode, modeAvailability, recordPaidMpForModes, spendModeTurn } from "./combat-modes.js";
 import { copyTurnOrderField, orderActorIds, expireTurnOrderField, applyTurnOrderField, skillBaseStatBonuses } from "./turn-order.js";
 import { mpCost, hpCost, resourceCost, debuffTypeCount, debuffDamageBonus, buffTypeCount, buffDamageBonus, lowHpDamageBonus, targetsAsGroup, paidMpDamageEffect } from "./conditional-combat.js";
 const modeIO = { announce:announcePassive, write, emit:(b,e)=>{emitEvent(b,e);if(['mode_enter','mode_exit'].includes(e.type))syncTeamStatAuras(b);}, restore: gainResource, outcome:checkOutcome, pulse:companionPulse,
@@ -1721,7 +1721,7 @@ function companionPulse(battle,owner,abilityId,name,phase) {
   const source=moonlightAspectAbility(battle,owner,battle.content.abilities[abilityId]);if(!source)return;
  const skill=phase==='entry'||source.activation!=='passive'?resolveRankedAbility(battle.content,owner,source):moonlightPulseRank(battle.content,owner,source),targets=targetsFor(battle,owner,skill);
   if (!targets.length||!reservePvpAutomatic(battle,owner,modeIO)) return;
-  write(battle,name+" "+FOLLOW_UP_LABEL+" "+(phase==="entry"?"mở trận":phase==="start"?"đầu vòng":"cuối vòng")+": "+skill.name+".");
+  write(battle,name+" "+FOLLOW_UP_LABEL+" "+(phase==="entry"?"mở trận":phase==="start"?"đầu vòng":phase==="resource_end"?"khi dùng hết tài nguyên":"cuối vòng")+": "+skill.name+".");
   emitEvent(battle,{type:"reaction",kind:"follow_up",label:name+" · "+FOLLOW_UP_LABEL,sourceId:owner.id,targetId:targets[0].id,targetIds:targets.map(target=>target.id),abilityId,area:true,automaticCast:true});
   const context={...attackContext(battle,owner),pvpRegistered:true,skillId:abilityId,skill,attackBuffs:[],multiplier:1,automatic:true,reaction:true,reactionKind:'follow_up'};
   for(const effect of skill.effects) applyEffect(battle,owner,targets,effect,0,true,context);
@@ -2540,19 +2540,22 @@ function applyEffectBody(
 
 export function basicAbility(actor) {
   const magical = actor.basicDamageType === "magical";
+  const mode=activeCombatMode(actor);
+  const transformed=mode?.basicAttack;
   return {
     id: "$attack",
     name: magical ? "Phép cơ bản" : "Đánh thường",
     target: "enemy",
     presentation: actor.basicPresentation,
-    effects: actor.basicAttack
+    ...(transformed?{cost:{resource:{id:mode.resource,amount:transformed.resourceCost}}}:{}),
+    effects: !transformed&&actor.basicAttack
       ? structuredClone(actor.basicAttack)
       : [
           {
             type: "damage",
             damageType: magical ? "magical" : "physical",
             element: actor.element,
-            multiplier: 1,
+            multiplier: transformed?.multiplier??1,
           },
         ],
   };
@@ -2854,6 +2857,7 @@ function resolveActionBody(
   triggerSupportSkillCounters(battle,actor,skill,actionContext);
   triggerShieldModeRouse(battle,actor,skill,actionContext);
   if(teamCost)triggerSpentResourceFollowups(battle,actor,teamCost);
+  recordPaidMpForModes(battle,actor,totalPaidMp,modeIO);
   spendModeTurn(actor,battle.phase);
   for(const member of battle.actors)checkCombatMode(battle,member,'action_end',modeIO);
   if(supportScopeBefore)battle.supportChargeScope=supportScopeBefore;else delete battle.supportChargeScope;

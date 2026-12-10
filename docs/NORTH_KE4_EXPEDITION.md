@@ -22,8 +22,8 @@ Khi nhận thưởng vượt KE4 lần đầu, Thợ Rèn mở năm công thức
 | Huy Hiệu Người Giữ Đèn | +6 ATK căn bản | Người Giữ Đèn nhận +12 ATK căn bản và +30% ATK |
 | Bí Lục Vườn Phù Thủy | +8 MAG căn bản | Khu Vườn Phù Thủy nhận +16 MAG căn bản, +35% MP tối đa và hồi 10% MP tối đa cuối lượt |
 | Huy Chương Song Binh | +20% ATK/MAG | Kị sĩ đoàn Thủ đô và Sư đoàn Viễn Chinh nhận +40% ATK/MAG và +12% tỷ lệ Bạo Kích |
-| Ấn Gia Huy Valmont | +12 ATK/MAG căn bản | Gia tộc Valmont nhận +30 ATK/MAG căn bản và mất khả năng Bạo Kích, kể cả hiệu ứng bảo đảm |
-| Di Vật Huyết Nguyệt | +10 MAG căn bản | Dòng máu Nguyệt Quang nhận +20 MAG căn bản và hồi 5% MP tối đa cuối vòng |
+| Ấn Gia Huy Valmont | +6 ATK/MAG căn bản | Gia tộc Valmont nhận +18 ATK/MAG căn bản |
+| Di Vật Huyết Nguyệt | +6 MAG căn bản | Dòng máu Nguyệt Quang nhận +12 MAG căn bản và hồi 5% MP tối đa cuối vòng |
 
 Bí Lục hồi cho người mặc sau từng lượt chính hoặc Lượt Thêm của họ, kể cả lượt bị Choáng. Di Vật hồi cho người mặc một lần vào cuối vòng chung, sau Vòng Phụ nếu có. Cả hai dùng MP tối đa đang hiệu lực, làm tròn lên và chỉ hồi cho người còn sống. Liên kích và Phản Công không tạo thêm nhịp hồi. Dự báo giữa hành động không phát hồi cuối lượt. Trang bị theo người mặc qua các đợt và mỗi lượt hoặc vòng mới có nhịp hồi riêng.
 

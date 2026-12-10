@@ -24,7 +24,8 @@ const bestStatCritical=(content,actor,atStat)=>Math.max(criticalAtStat(content,a
 
 export function criticalDamageMultiplier(actor,content,effect,extraBonus=0){
  const bonuses=specialPassives(actor,'critical_damage_bonus').map(p=>p.ratio);
- bonuses.push(extraBonus);
+ const mode=actor?.combatModes?.[actor.activeMode];
+ bonuses.push(extraBonus,(actor?.modeAppliedModifiers??mode?.statModifiers)?.criticalDamageBonus??0);
  bonuses.push(actor?.teamCriticalDamageBonus??0,missingHpCriticalBonus(actor,'damageRatio'),actor?.passive?.type==='critical_breaker'?actor.passive.damageBonus:0);
  if(effect){
   const elements=damageElements(effect);

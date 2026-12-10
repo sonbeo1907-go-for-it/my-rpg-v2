@@ -1,6 +1,6 @@
 // Pure presentation plan. Reads resolved outcomes; never rolls RNG or changes combat.
 export const COMBAT_COLORS={plain:'#e4d5b0',fire:'#ff9861',water:'#69caff',earth:'#c4b17b',wind:'#8ce4bc',thunder:'#d8a3ff',light:'#fff0a3',dark:'#bf91ed',moon:'#d5edff',sword_soul:'#83caff'};
-const custom=skill=>/^(cosmic|academic|hero|nature|edict|iaido|angelica|anabel|moonlight|fairytale)_/.test(skill?.presentation??'');
+const custom=skill=>/^(cosmic|academic|hero|nature|edict|iaido|angelica|anabel|moonlight|fairytale|yinguang)_/.test(skill?.presentation??'');
 // Presentation clocks only: hit feedback and its cut share exactly one timestamp.
 export function iaidoHitDelay(presentation,index,speed='normal',reduced=false){
  if(reduced)return 0;
@@ -52,7 +52,7 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
    const handoff=previous ? previous.contactAt+settle+retreat : 0;
    const start=Math.max(cursor,lastImpact+(lastImpact<0?0:reactionGap),commandStart,handoff);
    const attack=event.attack??skill?.effects?.some(effect=>effect.type==='damage')??true;
-   const action={start,abilityId:event.abilityId,presentation,lunar,custom:Boolean(lunar)||custom({presentation}),targetId:event.targetId,area:skill?.target!=='random_enemies'&&(event.area??(skill?.target?.startsWith('all_')||skill?.target==='enemy_splash')),primary:skill?.effects?.some(effect=>effect.primaryMultiplier!==undefined||effect.to==='primary'),automatic:event.automaticCast};
+   const action={start,abilityId:event.abilityId,presentation,lunar,custom:Boolean(lunar)||custom({presentation}),targetId:event.targetId,targetIds:event.targetIds??[],area:skill?.target!=='random_enemies'&&(event.area??(skill?.target?.startsWith('all_')||skill?.target==='enemy_splash')),primary:skill?.effects?.some(effect=>effect.primaryMultiplier!==undefined||effect.to==='primary'),automatic:event.automaticCast};
    const skillName=skill?.name??(!reaction?event.label:undefined)??(event.abilityId==='$defend'?'Phòng thủ':'Đánh thường');
    const label=reaction?event.label??(event.kind==='counter'?'Phản Công':'Liên kích'):event.label??skillName;
    const cue={sourceId:event.sourceId,label,skillName:reaction?skill?.name:skillName,reaction,automatic:action.automatic};
@@ -98,6 +98,22 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
   let at=Math.max(cursor,action? action.start+lead+(action.presentation?.startsWith('anabel_')?anabelHitDelay(action.presentation,speed,reduced):action.presentation?.startsWith('iaido_')?iaidoHitDelay(action.presentation,event.hitIndex??0,speed,reduced):(event.hitIndex??0)*(action.custom?step:sharedStep)):0);
   const moonHit=isMoonHit(event);
   const lunar=action?.lunar&&event.abilityId===action.abilityId&&!event.periodic&&action.lunar;
+  if(action?.presentation?.startsWith('yinguang_')&&event.abilityId===action.abilityId&&['damage','dodge'].includes(event.type)&&!event.periodic){
+   const hitIndex=event.hitIndex??0;
+   const primary=event.targetId===action.targetId;
+   const sweep=['yinguang_dual','yinguang_echo'].includes(action.presentation);
+   const side=action.targetIds.indexOf(event.targetId)<action.targetIds.indexOf(action.targetId)?'left':'right';
+   const contactDelay=sweep?scaleBeat(135):0;
+   const beat=sweep?135+hitIndex*345:primary?0:155;
+   at=action.start+lead+scaleBeat(beat);
+   action.silverStrikes??=new Set();
+   const key=sweep?(reduced?0:hitIndex):event.targetId;
+   if(!action.silverStrikes.has(key)){
+    action.silverStrikes.add(key);
+    add(event,'signature',at-contactDelay,{presentation:action.presentation,area:sweep,custom:true,primary,side,contactDelay});
+    frames.at(-1).duration=reduced?100:scaleBeat(sweep?440:455);
+   }
+  }
   if(lunar&&event.type==='damage'&&(event.amount>0||event.absorbed>0)){
    const hitIndex=event.hitIndex??0;
    if(lunar.beat)at=Math.max(at,action.start+lead+hitIndex*scaleBeat(lunar.beat));
@@ -153,7 +169,7 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
   if(castContact)action.contactAt=Math.max(action.contactAt,at);
   if(event.type==='damage'||event.type==='dodge')lastImpact=Math.max(lastImpact,at);
   const kind=event.type==='damage'?event.amount>0?'hurt':event.absorbed>0?'block':'zero':event.type;
-  add(event,kind,at,{duration:action?.custom?duration:sharedDuration,custom:(action?.lunar?Boolean(lunar)&&event.type==='damage':action?.custom)&&(action.presentation!==flynnCast||moonHit)&&!event.periodic&&(!event.automatic||lunar||action.presentation?.startsWith('moonlight_')),primary:Boolean(action?.primary&&event.targetId===action.targetId),cue:castContact?action.cue:undefined});
+  add(event,kind,at,{duration:action?.custom?duration:sharedDuration,custom:(action?.lunar?Boolean(lunar)&&event.type==='damage':action?.custom)&&(action.presentation!==flynnCast||moonHit)&&!event.periodic&&(!event.automatic||lunar||/^(moonlight|yinguang)_/.test(action.presentation??'')),primary:Boolean(action?.primary&&event.targetId===action.targetId),cue:castContact?action.cue:undefined});
  }
  // The card completes its advance before contact and stays forward through the last hit.
  for(const action of casts)if(!reduced&&!action.automatic){

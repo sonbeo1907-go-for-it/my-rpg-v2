@@ -78,7 +78,7 @@ export function passiveDescription(actor, content) {
   const passive = actor.passive;
   if(['damage_penetration','element_received_charge','powder_ally_followup','spent_shared_damage','base_speed_physical_guard','altered_defense_damage','vampire_contingency','received_damage_counter','element_ally_charge','spent_team_resource_stat','mp_stat_conversion','formation_stance','mode_support_charge'].includes(passive?.type))return passive.name+': '+passive.description;
   if (!passive) return null;
-  if(['team_damage_guard','critical_breaker','round_attack_growth','element_weakness_critical'].includes(passive.type))return passive.name+': '+passive.description;
+  if(['team_damage_guard','critical_breaker','round_attack_growth','element_weakness_critical','team_mp_charge_mode'].includes(passive.type))return passive.name+': '+passive.description;
   if (['unbuffed_target_damage','agony_revenant','ally_support_followup','kill_mp_discount','target_debuff_damage','end_round_team_mp','shield_break_mp','shielded_damage_bonus','debuff_received_heal','formula_scholar','dot_potency_bonus','attack_status','shield_survival_followup','low_hp_damage','target_buff_damage','ally_skill_counter','enemy_support_counter'].includes(passive.type)) return passive.name+': '+passive.description;
   if (passive.type==='detonation_base_growth') return passive.name+': '+passive.description;
   if (passive.type==='later_target_base_stat') return passive.name+': '+passive.description+' +'+passive.amount+' '+(passive.stat==='magic'?'MAG':'ATK')+'.';

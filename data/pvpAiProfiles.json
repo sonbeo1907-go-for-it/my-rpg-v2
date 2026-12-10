@@ -1977,5 +1977,25 @@
       "ruby.silence": 9,
       "ruby.lexicon": 24
     }
+  },
+  {
+    "id": "yinguang",
+    "role": "physical_dps",
+    "healBelow": 0.45,
+    "reserveMpRatio": 0.1,
+    "setupAbilities": [
+      "yinguang.edge"
+    ],
+    "burstAbilities": [
+      "yinguang.crescent",
+      "yinguang.dual_horizon"
+    ],
+    "skillBias": {
+      "yinguang.edge": 9,
+      "yinguang.crescent": 14,
+      "yinguang.heaven_split": 16,
+      "yinguang.earth_split": 16,
+      "yinguang.dual_horizon": 25
+    }
   }
 ]

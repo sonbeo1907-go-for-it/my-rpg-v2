@@ -16,6 +16,7 @@ export function enterCombatMode(battle,actor,id,io,appliedModifiers,followUpBonu
   if (actor.activeMode || !actor.combatModes?.[id]) throw new Error('Không thể chuyển dạng.');
   const mode=actor.combatModes[id];
   actor.activeMode=id;
+  if(mode.initialResource!==undefined)actor.resourceValues[mode.resource]=mode.initialResource;
   if(mode.resetResourceOnEnter)actor.resourceValues[mode.resetResourceOnEnter]=0;
   if(followUpBonus!==undefined)actor.modeFollowUpBonus=followUpBonus;else delete actor.modeFollowUpBonus;
   if(appliedModifiers)actor.modeAppliedModifiers={...appliedModifiers};else delete actor.modeAppliedModifiers;
@@ -48,15 +49,39 @@ export function leaveCombatMode(battle,actor,reason,io) {
   return true;
 }
 export function isContinuingVictory(battle) { return battle?.outcome==='victory' && battle.continuesOnVictory===true; }
+export function recordPaidMpForModes(battle,actor,paidMp,io) {
+  if(paidMp<=0||battle.outcome&&!isContinuingVictory(battle))return;
+  for(const owner of battle.actors){
+    const passive=owner.passive;
+    if(owner.team!==actor.team||!isAlive(owner)||owner.activeMode||passive?.type!=='team_mp_charge_mode')continue;
+    const resource=passive.chargeResource;
+    const threshold=owner.resources[resource].max;
+    owner.resourceValues[resource]=Math.min(threshold,(owner.resourceValues[resource]??0)+paidMp);
+    if(owner.resourceValues[resource]===threshold){
+      io.announce?.(battle,owner,actor.id);
+      enterCombatMode(battle,owner,passive.modeId,io);
+    }
+  }
+}
 export function checkCombatMode(battle,actor,reason,io) {
   const ended=!isAlive(actor) || (battle.outcome && !isContinuingVictory(battle));
   if (ended) {delete actor.pendingMode;delete actor.companionStates;}
   const mode=activeCombatMode(actor);
   const expired=modeLifetime(mode)==='rounds' ? (reason==='round_end' ? battle.round>=actor.modeExpiresAfterRound : battle.round>actor.modeExpiresAfterRound)
     : modeLifetime(mode)==='turns' ? (actor.modeTurnsRemaining??0)<=0 : false;
-  const empty=modeLifetime(mode)==='team_resource' ? ['turn_start','round_end','action_end'].includes(reason)&&teamResourceValue(battle,actor,mode.resource)<=0 : modeLifetime(mode)==='resource' && (reason==='turn_start'||reason==='round_end') && (actor.resourceValues?.[mode?.resource]??0)<=0;
+  if(actor.modeResourceEnding&&!ended)return false;
+  const personalExit=reason==='turn_start'||reason==='round_end'||
+    (reason==='action_end'&&mode?.emptyExit==='action_end_or_turn_start');
+  const empty=modeLifetime(mode)==='team_resource'
+    ? ['turn_start','round_end','action_end'].includes(reason)&&teamResourceValue(battle,actor,mode.resource)<=0
+    : modeLifetime(mode)==='resource'&&personalExit&&(actor.resourceValues?.[mode?.resource]??0)<=0;
   const bossGone=mode?.exitCondition==='no_boss'&&!battle.actors.some(other=>other.team!==actor.team&&isAlive(other)&&(other.boss||other.bossClass==='super'));
-  const exited=mode && (ended||expired||empty||bossGone) ? leaveCombatMode(battle,actor,reason,io) : false;
+  if(empty&&!ended&&!bossGone&&mode?.resourceEndAbility){
+    actor.modeResourceEnding=true;
+    try{io.pulse(battle,actor,mode.resourceEndAbility,mode.name,'resource_end');}
+    finally{delete actor.modeResourceEnding;}
+  }
+  const exited=mode&&(ended||expired||empty||bossGone)?leaveCombatMode(battle,actor,reason,io):false;
   const p=actor.passive;
   if(!exited&&!actor.activeMode&&!ended&&['turn_start','team_resource_changed'].includes(reason)&&p?.type==='team_resource_mode'&&teamResourceValue(battle,actor,p.resource)>=p.threshold){io.announce?.(battle,actor,actor.id);enterCombatMode(battle,actor,p.modeId,io);return true;}
   return exited;
@@ -74,7 +99,7 @@ export function modeAvailability(actor,skill) {
   const allowed=mode?.commandAbilities??mode?.allowedAbilities;
   if (mode && !allowed.includes(skill.id)) return {ok:false,reason:'Không thể sử dụng khi '+mode.name+' đang hiện diện.'};
   if (!mode && actor.preModeAbility && ![actor.preModeAbility,'$defend'].includes(skill.id)) return {ok:false,reason:'Cần triển khai Thổ Địa Vũ Trang.'};
-  if (!mode && actor.normalAbilities && ![...actor.normalAbilities,'$attack','$defend'].includes(skill.id)) return {ok:false,reason:'Kỹ năng chỉ dùng trong dạng triệu hồi.'};
+  if (!mode && actor.normalAbilities && ![...actor.normalAbilities,'$attack','$defend'].includes(skill.id)) return {ok:false,reason:'Kỹ năng chỉ dùng trong dạng chiến đấu tương ứng.'};
   if (skill.requiresMode && actor.activeMode!==skill.requiresMode) return {ok:false,reason:'Cần '+(actor.combatModes?.[skill.requiresMode]?.name??skill.requiresMode)+'.'};
   if (skill.effects.some(effect=>effect.type==='prepare_mode') && (actor.activeMode||actor.pendingMode)) return {ok:false,reason:actor.pendingMode?'Đang chuẩn bị lên giáp vào đầu vòng sau.':'Đã triển khai giáp.'};
   const summon=skill.effects.find(effect=>effect.type==='summon_companion');

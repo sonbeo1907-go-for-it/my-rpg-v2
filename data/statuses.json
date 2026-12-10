@@ -2534,5 +2534,14 @@
     "modifiers": {
       "resistance": -0.2
     }
+  },
+  {
+    "id": "yinguang_edge",
+    "name": "Tụ Khí Mài Kiếm",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "modifiers": {
+      "attack": 0.3
+    }
   }
 ]
