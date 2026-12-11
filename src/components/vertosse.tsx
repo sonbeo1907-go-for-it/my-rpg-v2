@@ -19,16 +19,20 @@ export function EvidenceBoard({battle,team="party"}:{battle:any;team?:string}){
  </section>;
 }
 export function LocalCombatMode({actor}:{actor:any}){
- const {events}=useGame(),mode=actor.combatModes?.[actor.activeMode],last=events.filter((e:any)=>e.sourceId===actor.id&&e.mode&&actor.combatModes?.[e.mode]?.presentationScope==='actor'&&['mode_enter','mode_exit'].includes(e.type)).at(-1);
+ const {events}=useGame();
+ const last=events.filter((e:any)=>e.sourceId===actor.id&&e.mode&&actor.combatModes?.[e.mode]?.presentationScope==='actor'&&['mode_enter','mode_exit'].includes(e.type)).at(-1);
+ const silverRelease=last?.mode==='silver_form'&&last.type==='mode_exit'&&actor.hp>0&&events.some((e:any)=>e.type==='reaction'&&e.sourceId===actor.id&&e.abilityId==='yinguang.silver_echo');
+ const displayedMode=actor.activeMode??(silverRelease?last.mode:undefined);
+ const mode=actor.combatModes?.[displayedMode];
  if(mode?.presentationScope==='none')return <span className="local-mode-label">{mode.name} · {mode.summary}</span>;
  if(mode?.presentationScope!=='actor'&&!last)return null;
- const Mark=actor.activeMode==='silver_form'?SilverTaiji:MasqueradeMask;
+ const Mark=displayedMode==='silver_form'?SilverTaiji:MasqueradeMask;
  const Burst=last?.mode==='silver_form'?SilverTaiji:MasqueradeMask;
  const local=mode?.presentationScope==='actor';
  return <>
-  <div className="local-mode-veil" data-local-mode={local?actor.activeMode:undefined} aria-hidden="true">{local&&<><Mark/><i/><i/></>}</div>
-  {local&&<span className="local-mode-label" title={actor.activeMode==='silver_form'?mode.summary:undefined}>{mode.name}{actor.activeMode!=='silver_form'&&<> · {Object.entries(mode.baseStatBonuses??{}).map(([key,n])=>'+'+n+' '+({attack:'ATK',magic:'MAG',defense:'DEF',resistance:'RES',speed:'SPD'} as any)[key]+' căn bản').join(' · ')}</>}</span>}
-  {last&&<div className={'local-mode-burst '+(last.type==='mode_exit'?'leaving':'')} data-local-mode-fx={last.type} data-mode-style={last.mode} key={last.key} aria-hidden="true" style={{'--mode-fx-duration':'700ms'} as CSSProperties}><Burst/><span/></div>}
+  <div className={silverRelease?"local-mode-veil silver-release-hold":"local-mode-veil"} data-local-mode={local?displayedMode:undefined} aria-hidden="true">{local&&<><Mark/><i/><i/></>}</div>
+  {local&&<span className={silverRelease?"local-mode-label silver-release-hold":"local-mode-label"} title={displayedMode==='silver_form'?mode.summary:undefined}>{mode.name}{displayedMode!=='silver_form'&&<> · {Object.entries(mode.baseStatBonuses??{}).map(([key,n])=>'+'+n+' '+({attack:'ATK',magic:'MAG',defense:'DEF',resistance:'RES',speed:'SPD'} as any)[key]+' căn bản').join(' · ')}</>}</span>}
+  {last&&!silverRelease&&<div className={'local-mode-burst '+(last.type==='mode_exit'?'leaving':'')} data-local-mode-fx={last.type} data-mode-style={last.mode} key={last.key} aria-hidden="true" style={{'--mode-fx-duration':'700ms'} as CSSProperties}><Burst/><span/></div>}
  </>;
 }
 

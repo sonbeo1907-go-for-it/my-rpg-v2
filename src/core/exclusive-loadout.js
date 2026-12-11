@@ -1,5 +1,6 @@
 import {specialPassives,applyNativeExclusiveUpgrades} from './exclusive-specials.js';
 import {allocationBonuses} from './leveling.js';
+import {enhancementBonuses} from './character-enhancement.js';
 import {equippedGear} from './equipment.js';
 import {equippedExclusive} from './blacksmith-state.js';
 import {effectiveStat} from './combat-math.js';
@@ -8,13 +9,17 @@ import {guardianRecipes,mpGearStatBonus} from './guardian-gear.js';
 import {factionGearModifiers} from './faction-gear.js';
 
 export function preparedPartyMaxMp(content,campaign){return campaign.party.filter(Boolean).reduce((sum,id)=>{
- const actor=structuredClone(content.characters[id]);actor.stats.maxMp+=(allocationBonuses(content,campaign.characters[id]).maxMp??0);
+ const actor=structuredClone(content.characters[id]),state=campaign.characters[id];
+ const enhancement=state.enhancement?enhancementBonuses(state):null;
+ actor.stats.maxMp+=(allocationBonuses(content,state).maxMp??0)+(enhancement?.flat.maxMp??0);
+ if(enhancement)actor.enhancementModifiers=enhancement.percent;
  const gear=equippedGear(campaign,id);
  actor.stats.maxMp+=gear.reduce((sum,item)=>sum+(item.stats.maxMp??0),0);
  const factionMp=gear.reduce((sum,{effectId})=>sum+(factionGearModifiers(content.gearEffects[effectId]?.effect,actor.affiliation).maxMp??0),0);
  const exclusive=equippedExclusive(campaign,content,id);if(exclusive){actor.exclusiveGear=exclusive;if(exclusive.statKey==='maxMp')actor.stats.maxMp+=exclusive.statValue;actor.exclusiveModifiers=exclusiveStatModifiers(actor);}
  actor.stats.maxMp*=1+factionMp;
- return sum+effectiveStat(actor,'maxMp');
+ const maxMp=effectiveStat(actor,'maxMp');
+ return sum+(enhancement?.percent.maxMp?Math.floor(maxMp+1e-9):maxMp);
 },0);}
 export function applySpecialLoadout(content,campaign,actor){
  applyNativeExclusiveUpgrades(actor);

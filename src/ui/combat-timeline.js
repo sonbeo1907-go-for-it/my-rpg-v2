@@ -105,6 +105,11 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
    }
    continue;
   }
+  const exitAction=event.type==='mode_exit'&&event.mode==='silver_form'?actions.get(event.sourceId):null;
+  if(exitAction?.presentation==='yinguang_echo'){
+   add(event,'silver_exit',exitAction.contactAt+scaleBeat(285),{duration:reduced?80:scaleBeat(420)});
+   continue;
+  }
   if(event.type==='passive'||event.type==='skill_base_bonus'||event.type==='mode_exit'||event.type==='agony_enter'||event.type==='agony_return') {const label=event.label??content.characters[event.sourceId]?.passive?.name??'Nội tại',key=event.sourceId+':'+label;if(!passives.has(key)){passives.add(key);add(event,'passive',Math.max(cursor,lastImpact+35),{label,duration:sharedDuration});}continue;}
   if(!['damage','dodge','heal','mp_restore','shield','status','effect_blocked','cleanse','dispel','hp_spent','revive'].includes(event.type))continue;
   const action=actions.get(event.sourceId);

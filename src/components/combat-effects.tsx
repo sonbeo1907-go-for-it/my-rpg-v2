@@ -1,5 +1,5 @@
 "use client";
-import {SilverEchoGlyph,SilverStrikeGlyph} from './yinguang-glyph';
+import {SilverEchoGlyph,SilverStrikeGlyph,SilverTaiji} from './yinguang-glyph';
 import {FairytaleGlyph} from './fairytale-glyph';
 import {FlynnStrikeGlyph,NoelleGearGlyph} from './lunar-strike-glyphs';
 import {LunarCharacterGlyph} from './lunar-character-glyph';
@@ -34,7 +34,7 @@ export function CombatEffects({events,content,sessionId,speed,onCue}:{events:any
   const later=(fn:()=>void,ms:number)=>timers.current.push(setTimeout(()=>{if(generation.current===token)fn();},ms));
   if(plan.frames.length)document.querySelector('.battle-page')?.setAttribute('data-vfx-playing','true');
   for(const frame of plan.frames.slice(0,128))later(()=>{
-   const source=frame.kind==='source'||frame.kind==='passive',card=findCard(source?frame.sourceId:frame.targetId);
+   const source=frame.kind==='source'||frame.kind==='passive'||frame.kind==='silver_exit',card=findCard(source?frame.sourceId:frame.targetId);
    let anchor:HTMLElement|undefined=card;
    if(frame.kind==='formation'||['signature','anticipation'].includes(frame.kind)&&frame.area){
     const team=card?.dataset.team??findCard(frame.sourceId)?.dataset.team;
@@ -63,7 +63,7 @@ export function CombatEffects({events,content,sessionId,speed,onCue}:{events:any
     if(keys){animations.current=animations.current.filter(animation=>animation.playState==='running');animations.current.push(card.animate(keys,{duration}));}
    }
    const item={...frame,anchor,reduced};setVisible(previous=>[...previous,item].slice(-64));
-   later(()=>setVisible(previous=>previous.filter(item=>item.id!==frame.id)),frame.duration);
+   if(frame.kind!=='silver_exit')later(()=>setVisible(previous=>previous.filter(item=>item.id!==frame.id)),frame.duration);
   },frame.at);
   // End-of-cast cleanup is independent of status lifetime and child CSS animations.
   later(()=>{setVisible([]);onCue?.(null);document.querySelector('.battle-page')?.removeAttribute('data-vfx-playing');},plan.duration);
@@ -77,6 +77,10 @@ export function CombatEffects({events,content,sessionId,speed,onCue}:{events:any
    const style={'--reaction-in':`${enter}ms`,'--reaction-hold':`${hold}ms`,'--reaction-out':`${exit}ms`} as React.CSSProperties;
    return createPortal(<div className="combat-local-reaction" aria-hidden="true" data-combat-fx="source" data-local-reaction={frame.label} data-fx-source={frame.sourceId} data-reaction-kind={frame.reactionKind}
      style={{...style,'--reaction-row':frame.reactionRow} as React.CSSProperties}><span>{text}</span></div>,frame.anchor,frame.id);
+  }
+  if(frame.kind==='silver_exit'){
+   return createPortal(<div className="local-mode-burst leaving silver-release-finish" data-silver-exit-play data-mode-style="silver_form" aria-hidden="true"
+     style={{'--mode-fx-duration':frame.duration+'ms'} as React.CSSProperties}><SilverTaiji/></div>,frame.anchor,frame.id);
   }
   const critical=frame.critical&&['hurt','block'].includes(frame.kind);
   const hitGlyph=!cue&&!frame.custom&&!frame.periodic&&!['zero','dodge'].includes(frame.kind);

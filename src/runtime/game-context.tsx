@@ -18,6 +18,7 @@ import {activeChronicleSnapshot,createChronicleBattle,restoreChronicleBattle,sna
 import {changeRevelation} from '../core/moonlight-revelation.js';
 import {upgradeSkill} from '../core/skill-progression.js';
 import {allocatePoints,limitBreak} from '../core/leveling.js';
+import {activateEnhancement,reforgeEnhancement,chooseEnhancement} from '../core/character-enhancement.js';
 import {sweepDungeon as sweepDungeonAction} from '../core/dungeon.js';
 import {enemyTurnAction} from '../ui/combat-presentation.js';
 import {combatFeedbackDuration} from "../ui/combat-timeline.js";
@@ -126,6 +127,9 @@ type GameContextValue = {
   upgradeCharacterSkill:(id:string,line:string,expectedRank:number)=>Promise<boolean>;
   updateAllocations:(id:string,allocations:Record<string,number>)=>Promise<boolean>;
   breakCharacterLimit:(id:string)=>Promise<boolean>;
+  activateCharacterEnhancement:(id:string)=>Promise<boolean>;
+  reforgeCharacterEnhancement:(id:string,lockedSlots:number[])=>Promise<boolean>;
+  chooseCharacterEnhancement:(id:string,accept:boolean)=>Promise<boolean>;
   sweepDungeon:(id:string,difficultyId:string)=>Promise<boolean>;
   sweepResult:any;
   dismissSweepResult:()=>void;
@@ -963,6 +967,9 @@ export function GameProvider({
     upgradeCharacterSkill:(id,line,expectedRank)=>transact(c=>upgradeSkill(c,content,id,line,{battleActive:inAdventure()||Boolean(campaignRef.current.chronicles?.activeSession),expectedRank}),"Đã nâng cấp kỹ năng và lưu tiến trình."),
     updateAllocations:(id,allocations)=>transact(c=>allocatePoints(c,content,id,allocations,{battleActive:inAdventure()||Boolean(campaignRef.current.chronicles?.activeSession)}),"Đã lưu điểm phân bổ."),
     breakCharacterLimit:id=>transact(c=>limitBreak(c,content,id,{battleActive:inAdventure()||Boolean(campaignRef.current.chronicles?.activeSession)}),"Đã Đột Phá giới hạn."),
+    activateCharacterEnhancement:id=>transact(c=>activateEnhancement(c,content,id,{battleActive:inAdventure()}),'Đã kích hoạt Sức Mạnh Tăng Cường.'),
+    reforgeCharacterEnhancement:(id,lockedSlots)=>transact(c=>reforgeEnhancement(c,content,id,lockedSlots,{battleActive:inAdventure()}),'Đã lưu kết quả tái rèn đang chờ.'),
+    chooseCharacterEnhancement:(id,accept)=>transact(c=>chooseEnhancement(c,id,accept,{battleActive:inAdventure()}),accept?'Đã áp dụng chỉ số mới.':'Đã giữ chỉ số hiện tại.'),
     sweepDungeon:async(id,difficultyId)=>{
       let receipt:any=null;
       if(sweepRewardAttempt.current?.campaign!==campaignRef.current)sweepRewardAttempt.current={campaign:campaignRef.current};

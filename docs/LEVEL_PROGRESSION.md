@@ -112,3 +112,17 @@ Cấu hình playtest nằm ở `data/progressionRules.json`, `data/dungeons.json
 Truy Nã: nút Trở về chọn trận giữ cả boss và độ khó đang chơi, không trở về mặc định Lv25.
 
 05/11/2026: Rèn Luyện thêm ba cấp Nhật kí hành trình; sách dùng ngoài trận để cấp EXP cho một người, giá Shop400/2.000/6.000 Coin. Xem [TRAINING_JOURNALS](TRAINING_JOURNALS.md) cho drop, xác nhận/preview và save v7 tương thích.
+
+## Sức Mạnh Tăng Cường
+
+Nhân vật đã sở hữu ở Level 60 có thể kích hoạt bằng 15 Pure Prisma trong tab Cấp độ. Bốn dòng đang dùng có hiệu lực vĩnh viễn cho riêng nhân vật và tách khỏi ô Gear. Mỗi dòng được chọn đều từ các loại còn lại, rồi lấy một số nguyên trong khoảng của dòng.
+
+- HP, MP, ATK, MAG, DEF và RES căn bản dùng cùng khoảng với Trấn Phái.
+- HP và MP tối đa cộng 15–30%. ATK, MAG, DEF và RES theo phần trăm cộng 10–20%. Phần trăm tác động lên chỉ số hiệu dụng và tách khỏi phần căn bản.
+- Ba dòng đặc biệt gồm hồi 3–5% MP tối đa hiện tại, +6–12 điểm phần trăm Tỷ lệ Bạo Kích và +12–24 điểm phần trăm Sát thương Bạo Kích. Bạo Kích đi qua công thức và trần chung.
+
+Hồi MP chạy một lần ở đầu mỗi Lượt Chính của nhân vật sau Độc và trước xét Choáng. Lượt Chính bị Choáng vẫn hồi khi người đó còn sống. Lượt Thêm và phản ứng xen vào không kích. Cộng theo MP tối đa hiện tại, làm tròn lên và chặn ở trần MP. Tính qua các wave và màn nối tiếp như các chỉ số chuẩn bị khác.
+
+Tái rèn không giới hạn số lần. Người chơi chọn khóa 0–2 dòng rồi trả 15/20/25 Pure Prisma. Các dòng khóa giữ nguyên cả loại lẫn giá trị ở đúng vị trí. Loại chỉ số chỉ xuất hiện một lần trong một bộ. Dòng căn bản và phần trăm của cùng chỉ số được phép đi cùng nhau.
+
+Giao dịch lưu chi phí và bộ chỉ số đang chờ trong cùng một lần lưu. Mở lại game tiếp tục chọn giữ bộ cũ hoặc chấp nhận bộ mới. Giữ bộ cũ bỏ kết quả mới và không hoàn chi phí. Chỉ bộ đã xác nhận có hiệu lực. Kích hoạt, tái rèn và chốt kết quả thực hiện ngoài trận/chuyến đi. Hồ sơ cũ tự dùng trạng thái chưa kích hoạt.

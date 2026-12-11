@@ -5,6 +5,7 @@ import {SkillUpgrade} from './skill-upgrade';
 import {skillMasteryClass} from '../core/skill-rules.js';
 import {resolveRankedAbility} from '../core/skill-resolver.js';
 import {CharacterProgression} from "./character-progression";
+import {CharacterEnhancement} from "./character-enhancement";
 import Link from "next/link";
 import {CharacterTabs} from "./wide-tabs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -222,7 +223,7 @@ export function CharacterDetail({ id }: { id: string }) {
         </section>
       </div>
       </section>}
-      {tab==='level'&&<section aria-label="Cấp Độ" className="character-tab-panel"><CharacterProgression id={id}/></section>}
+      {tab==='level'&&<section aria-label="Cấp Độ" className="character-tab-panel"><CharacterProgression id={id}/><CharacterEnhancement key={id} id={id}/></section>}
       {tab==='skills'&&<section aria-label="Kỹ Năng" className="character-tab-panel"><PassiveBody actor={actor} content={content}/><MoonlightRevelation actor={actor}/>
       <div className="section-heading">
         <div>

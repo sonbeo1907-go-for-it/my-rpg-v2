@@ -545,7 +545,8 @@
 }
 
 /* Ngân Kiếm remains local to Yinguang's card; the silver strikes may extend over it. */
-.combatant:has([data-local-mode="silver_form"]) {
+.combatant:has([data-local-mode="silver_form"]:not(.silver-release-hold)),
+.battle-page[data-vfx-playing] .combatant:has(.silver-release-hold[data-local-mode="silver_form"]):not(:has([data-silver-exit-play])) {
   border-color: #c1d3de;
   box-shadow: inset 0 0 26px #87a6bd30, 0 0 10px #d0e0ef3b;
 }
@@ -695,4 +696,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .shared-combat-fx.fx-signature[data-fx-presentation="yinguang_echo"] .silver-echo-array { opacity: .63; }
+}
+
+.battle-page:not([data-vfx-playing]) .silver-release-hold,
+.combatant:has([data-silver-exit-play]) .silver-release-hold,
+.battle-page[data-vfx-playing] .combatant:has(.silver-release-hold):not(:has([data-silver-exit-play])) [data-show-after-silver-exit] {
+  display:none;
 }

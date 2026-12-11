@@ -59,17 +59,17 @@ test('Ngân Kiếm records real MP and enters after the crossing action, with is
   reachTurn(b);
   const below=forecastBattleAction(b,{actorId:y,abilityId:cut,targetId:'enemy_1'});
   assert.equal(getActor(below,y).resourceValues.silver_mp,25+Math.ceil(shieldMp*1.5)+15);
-  actor.resourceValues.silver_mp=140;
+  actor.resourceValues.silver_mp=90;
   const forecast=forecastBattleAction(b,{actorId:y,abilityId:cut,targetId:'enemy_1'});
-  assert.equal(getActor(forecast,y).resourceValues.silver_blades,10);
-  assert.equal(actor.resourceValues.silver_mp,140);
+  assert.equal(getActor(forecast,y).resourceValues.silver_blades,12);
+  assert.equal(actor.resourceValues.silver_mp,90);
   assert.equal(actor.activeMode,undefined);
 
   const events=cast(b,cut);
   assert.equal(damage(events,cut)[0].amount,damage(below.events,cut)[0].amount);
   assert.ok(events.findIndex(e=>e.type==='mode_enter')>events.findIndex(e=>e.type==='damage'));
   assert.equal(actor.activeMode,'silver_form');
-  assert.deepEqual(actor.resourceValues,{silver_mp:0,silver_blades:10});
+  assert.deepEqual(actor.resourceValues,{silver_mp:0,silver_blades:12});
   assert.deepEqual(commandAbilityIds(actor),['$attack',heaven,earth,dual,'$defend']);
   assert.equal(battleBaseStat(b.content,actor,'attack'),before+14);
   near(battleStat(b.content,actor,'attack'),(before+14)*1.90);
@@ -77,12 +77,12 @@ test('Ngân Kiếm records real MP and enters after the crossing action, with is
   near(criticalDamageMultiplier(actor,b.content),1.85);
   cast(b,'elaine.shield',elaine.id,elaine.id);
   assert.equal(actor.resourceValues.silver_mp,0);
-  assert.equal(actor.resourceValues.silver_blades,10);
+  assert.equal(actor.resourceValues.silver_blades,12);
 });
 
 function runMode(rank,basicRank){
   const {b,actor}=setup({rank,basicRank});
-  actor.resourceValues.silver_mp=140;
+  actor.resourceValues.silver_mp=90;
   cast(b,cut);
   actor.mp=0;
   const maxMp=battleMaxMp(b.content,actor);
@@ -90,16 +90,19 @@ function runMode(rank,basicRank){
   assert.deepEqual(first.map(e=>e.targetId),['enemy_0','enemy_1','enemy_2']);
   assert.ok(first[1].amount>first[0].amount);
   assert.equal(actor.mp,Math.ceil(.12*maxMp));
-  assert.equal(actor.resourceValues.silver_blades,8);
+  assert.equal(actor.resourceValues.silver_blades,10);
   const second=damage(cast(b,earth),earth);
   assert.ok(second[1].amount<second[0].amount);
-  assert.equal(actor.resourceValues.silver_blades,6);
+  assert.equal(actor.resourceValues.silver_blades,8);
   const both=damage(cast(b,dual),dual);
   assert.equal(both.length,6);
   assert.equal(both.filter(e=>e.targetId==='enemy_1').length,2);
-  assert.equal(actor.resourceValues.silver_blades,2);
+  assert.equal(actor.resourceValues.silver_blades,4);
   assert.equal(actor.mp,2*Math.ceil(.12*maxMp)+Math.ceil(.24*maxMp));
   const basic=damage(cast(b,'$attack'),'$attack')[0].amount;
+  assert.equal(actor.resourceValues.silver_blades,3);
+  cast(b,'$attack');
+  cast(b,'$attack');
   assert.equal(actor.resourceValues.silver_blades,1);
   const last=cast(b,'$attack');
   assert.equal(last.filter(e=>e.type==='reaction'&&e.abilityId===echo).length,1);
@@ -112,7 +115,8 @@ function runMode(rank,basicRank){
   return {basic,final:damage(last,echo)[0].amount};
 }
 
-test('alternate set spends 10 silver blades through real rounds and both rank links apply',()=>{
+test('alternate set spends 12 silver blades through real rounds and both rank links apply',()=>{
+  assert.equal(content.abilities[dual].cooldown,2);
   const low=runMode(1,1);
   const high=runMode(5,5);
   assert.ok(high.basic>low.basic*1.40);
@@ -121,7 +125,7 @@ test('alternate set spends 10 silver blades through real rounds and both rank li
 
 test('silver strikes schedule center before paired sides and the twin sweeps align with both hits',()=>{
   const {b,actor}=setup();
-  actor.resourceValues.silver_mp=140;
+  actor.resourceValues.silver_mp=90;
   cast(b,cut);
   const first=combatTimeline(cast(b,heaven),b.content).frames.filter(f=>f.kind==='signature');
   assert.equal(first.length,3);
@@ -139,7 +143,7 @@ test('silver strikes schedule center before paired sides and the twin sweeps ali
 
 test('Silver Echo summons three rings before a single damage cue at the last impact',()=>{
   const {b,actor}=setup();
-  actor.resourceValues.silver_mp=140;
+  actor.resourceValues.silver_mp=90;
   cast(b,cut);
   actor.resourceValues.silver_blades=1;
   const events=cast(b,'$attack');
@@ -158,6 +162,8 @@ test('Silver Echo summons three rings before a single damage cue at the last imp
   const hits=normal.filter(f=>f.kind==='hurt'&&f.abilityId===echo);
   assert.equal(hits.length,4);
   assert.ok(hits.every(hit=>hit.at===frame.at+frame.echoRings.at(-1).impactAt));
+  const modeExit=normal.find(item=>item.kind==='silver_exit');
+  assert.ok(modeExit&&modeExit.at>=frame.at+frame.duration);
   assert.ok(echoFrame(show({speed:'fast'}))[0].contactDelay<frame.contactDelay);
   const [still]=echoFrame(show({reduced:true}));
   assert.ok(still.echoRings.every(ring=>ring.gatherAt===0&&ring.impactAt===0));
@@ -165,7 +171,7 @@ test('Silver Echo summons three rings before a single damage cue at the last imp
 
 test('a finishing blow does not fire the silver reaction into an empty field',()=>{
   const {b,actor}=setup();
-  actor.resourceValues.silver_mp=140;
+  actor.resourceValues.silver_mp=90;
   cast(b,cut);
   reachTurn(b);
   actor.resourceValues.silver_blades=1;

@@ -25,7 +25,7 @@ const bestStatCritical=(content,actor,atStat)=>Math.max(criticalAtStat(content,a
 export function criticalDamageMultiplier(actor,content,effect,extraBonus=0){
  const bonuses=specialPassives(actor,'critical_damage_bonus').map(p=>p.ratio);
  const mode=actor?.combatModes?.[actor.activeMode];
- bonuses.push(extraBonus,(actor?.modeAppliedModifiers??mode?.statModifiers)?.criticalDamageBonus??0);
+ bonuses.push(actor?.enhancementEffects?.crit_damage??0,extraBonus,(actor?.modeAppliedModifiers??mode?.statModifiers)?.criticalDamageBonus??0);
  bonuses.push(actor?.teamCriticalDamageBonus??0,missingHpCriticalBonus(actor,'damageRatio'),actor?.passive?.type==='critical_breaker'?actor.passive.damageBonus:0);
  if(effect){
   const elements=damageElements(effect);
@@ -59,7 +59,7 @@ export function criticalChance(actor,weakness=false,content,actionBonus=0) {
  const mode=actor?.combatModes?.[actor.activeMode];
  const modeChance=(actor?.modeAppliedModifiers??mode?.statModifiers)?.criticalChanceBonus??0;
  const gearPenalty=[...guardianRecipes(actor,'crit_tradeoff')].reduce((sum,recipe)=>sum+recipe.effect.critPenalty,0);
- return Math.max(0,Math.min(1,gearChance+exclusiveChance+statusChance+modeChance+actionBonus+factionGearCriticalChance(actor)+(weakness?WEAKNESS_CRITICAL_CHANCE:0)-gearPenalty)-(actor.trialSupport?.critChance??0));
+ return Math.max(0,Math.min(1,gearChance+exclusiveChance+statusChance+modeChance+(actor?.enhancementEffects?.crit_chance??0)+actionBonus+factionGearCriticalChance(actor)+(weakness?WEAKNESS_CRITICAL_CHANCE:0)-gearPenalty)-(actor.trialSupport?.critChance??0));
 }
 
 function exclusiveCriticalBonuses(battle,actor,context){

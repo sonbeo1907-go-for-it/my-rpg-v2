@@ -861,6 +861,9 @@ function beginActorTurn(battle,actor,delegating=false) {
     reduceCooldowns(battle,sourceId,actor,amount);
   }
   supportTurnStart(battle,actor,{announce:announcePassive,restore:gainResource,maxMp:battleMaxMp});
+  if(battle.phase==='main'&&living(actor)&&actor.enhancementEffects?.mp_regen){
+    gainResource(battle,actor,'mp',Math.ceil(battleMaxMp(battle.content,actor)*actor.enhancementEffects.mp_regen));
+  }
   gearMainTurn(battle,actor,gearIO);
   const passive = actor.passive;
   if (passive?.type === 'turn_start_highest_hp_debuff') {

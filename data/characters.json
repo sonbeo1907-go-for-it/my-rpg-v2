@@ -6405,17 +6405,17 @@
     "resources": {
       "silver_mp": {
         "name": "MP đã tiêu",
-        "max": 150
+        "max": 100
       },
       "silver_blades": {
         "name": "Ngân Kiếm",
-        "max": 10
+        "max": 12
       }
     },
     "passive": {
       "type": "team_mp_charge_mode",
       "name": "Ngân Kiếm Xuất Vỏ",
-      "description": "Khi cả đội đã tiêu tổng cộng 150 MP, Yinguang vào dạng Ngân Kiếm và nhận 10 Ngân Kiếm. Trong dạng này, cô ngừng tích MP.",
+      "description": "Khi cả đội đã tiêu tổng cộng 100 MP, Yinguang vào dạng Ngân Kiếm và nhận 12 Ngân Kiếm. Trong dạng này, cô ngừng tích MP.",
       "chargeResource": "silver_mp",
       "modeId": "silver_form"
     },
@@ -6425,7 +6425,7 @@
         "summary": "+14 ATK căn bản · +60% ATK · +25% Tỷ lệ Bạo Kích · +35% Sát thương Bạo Kích",
         "lifetime": "resource",
         "resource": "silver_blades",
-        "initialResource": 10,
+        "initialResource": 12,
         "resetResourceOnEnter": "silver_mp",
         "clearResourceOnExit": "silver_blades",
         "emptyExit": "action_end_or_turn_start",

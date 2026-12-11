@@ -1,3 +1,4 @@
+import {normalizeEnhancement} from './character-enhancement.js';
 import {normalizeSkillRanks,skillRules} from './skill-rules.js';
 import {validateEnemyScalingRules} from './enemy-scaling.js';
 // Character progression is flat base growth; equipment and percentage buffs apply afterwards.
@@ -20,6 +21,8 @@ export function normalizeLevelState(content,state,{legacy=false}={}){
  for(const [key,count]of Object.entries(allocations))if(!ALLOCATION_STATS.includes(key)||!whole(count)||count>allocationLimit(content,level,key))throw Error('Điểm phân bổ vượt giới hạn.');
  const result={level,xp,allocations:{...allocations},limitBreakRank:rank,skillRanks:normalizeSkillRanks(state.skillRanks,level,skillRules(content)),upgradeIds:[...(state.upgradeIds??[])]};
  if(unspentPoints(content,result)<0||level===levelRules(content).maxLevel&&xp!==0||level<levelRules(content).maxLevel&&(xp>xpRequired(content,level)||level<levelCap(result,content)&&xp===xpRequired(content,level)))throw Error('EXP hoặc số điểm phân bổ không hợp lệ.');
+ const enhancement=normalizeEnhancement(content,level,state.enhancement);
+ if(enhancement)result.enhancement=enhancement;
  return result;
 }
 export function allocationBonuses(content,state){return Object.fromEntries(Object.entries(state.allocations??{}).filter(([,n])=>n>0).map(([key,n])=>[key,n*levelRules(content).allocations[key].gain]));}

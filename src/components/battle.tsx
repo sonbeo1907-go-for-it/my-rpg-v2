@@ -229,7 +229,7 @@ export function CombatantCard({
         return id===passive.chargeResource?!active:id===mode.resource?active:true;
       }).map(
         ([id, definition]: [string, any]) => (
-          <p key={id} className="resource-value">
+          <p key={id} className="resource-value" data-show-after-silver-exit={id==='silver_mp'?true:undefined}>
             {definition.name}: {actor.resourceValues[id]} / {definition.max}
           </p>
         ),

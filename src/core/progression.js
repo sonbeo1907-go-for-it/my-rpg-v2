@@ -1,3 +1,4 @@
+import {enhancementBonuses} from './character-enhancement.js';
 import {normalizeGodLedger} from './imprisoned-rewards.js';
 import {normalizeBestiary,legacyBestiary} from './bestiary.js';
 import {preparedMpDiscount} from './merchant-support.js';
@@ -105,6 +106,12 @@ export function resolveCharacter(content, campaign, characterId) {
   character.storySkillRankCaps=storySkillRankFloors(content,state);
   for(const[line,rank]of Object.entries(character.storySkillRankCaps))character.skillRanks[line]=Math.max(character.skillRanks[line]??1,rank);
   character.level=state.level;character.levelCap=levelCap(state,content);character.xp=state.xp;character.limitBreakRank=state.limitBreakRank;
+  const enhancement=state.enhancement?enhancementBonuses(state):null;
+  if(enhancement){
+    for(const [key,value] of Object.entries(enhancement.flat))character.stats[key]+=value;
+    character.enhancementModifiers=enhancement.percent;
+    character.enhancementEffects=enhancement.special;
+  }
   character.levelBonuses=allocationBonuses(content,state);
   for(const[key,n]of Object.entries(character.levelBonuses))character.stats[key]+=n;
   const gear = equippedGear(campaign, characterId);
@@ -135,10 +142,13 @@ export function resolveCharacter(content, campaign, characterId) {
   if(campaign.party.includes(characterId))character.teamAuraModifiers=preparedTeamAuras(content,campaign);
   const conditionalStats=character.gearConditionalBonuses?['attack','magic']:[];
   const nativeStats=['mp_stat_conversion','defense_average_conversion'].includes(character.passive?.type)?[character.passive.toStat]:character.passive?.type==='formation_stance'?Object.keys(character.passive[(character.formationSlot%2===0?'odd':'even')].modifiers):[];
-  if (conditionalStats.length || nativeStats.length || ["stat_boost","stat_conversion"].includes(character.passive?.type) || character.exclusiveModifiers || character.exclusiveTeamModifiers || Object.keys(character.teamAuraModifiers??{}).length || character.passive?.baseStatBonuses) {
+  const enhancedStats=Object.keys(enhancement?.percent??{});
+  if (enhancedStats.length || conditionalStats.length || nativeStats.length || ["stat_boost","stat_conversion"].includes(character.passive?.type) || character.exclusiveModifiers || character.exclusiveTeamModifiers || Object.keys(character.teamAuraModifiers??{}).length || character.passive?.baseStatBonuses) {
     character.baseStats = structuredClone(character.stats);
-    for (const key of new Set([...conditionalStats,...nativeStats,...Object.keys(character.teamAuraModifiers??{}),...Object.keys(character.passive?.baseStatBonuses??{}),...Object.keys(character.passive?.type === "stat_boost" ? character.passive.modifiers : {}), ...Object.keys(character.exclusiveModifiers ?? {}), ...Object.keys(character.exclusiveTeamModifiers ?? {}), ...(character.passive?.type === "stat_conversion" ? [character.passive.toStat] : [])]))
+    for (const key of new Set([...enhancedStats,...conditionalStats,...nativeStats,...Object.keys(character.teamAuraModifiers??{}),...Object.keys(character.passive?.baseStatBonuses??{}),...Object.keys(character.passive?.type === "stat_boost" ? character.passive.modifiers : {}), ...Object.keys(character.exclusiveModifiers ?? {}), ...Object.keys(character.exclusiveTeamModifiers ?? {}), ...(character.passive?.type === "stat_conversion" ? [character.passive.toStat] : [])]))
       character.stats[key] = effectiveStat(character, key);
+    if(enhancement?.percent.maxMp)character.stats.maxMp=Math.floor(character.stats.maxMp+1e-9);
+    if(enhancement?.percent.maxHp)character.stats.maxHp=Math.floor(character.stats.maxHp*(1+enhancement.percent.maxHp)+1e-9);
   }
   return character;
 }
@@ -355,6 +365,7 @@ export function deserializeCampaign(raw, content) {
       )
         throw new Error(`Nâng cấp ${upgradeId} không hợp lệ.`);
     }
+    if(saved.enhancement!==undefined&&!result.unlockedCharacterIds.includes(id))throw Error('Sức Mạnh Tăng Cường yêu cầu sở hữu nhân vật.');
     result.characters[id] = normalizeLevelState(content,{...saved,upgradeIds:[...new Set(saved.upgradeIds)]},{legacy:input.levelProgressionVersion!==1});
   }
   result.homeScene=normalizeHomeScene(input.homeScene);
