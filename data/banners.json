@@ -2,7 +2,21 @@
   {
     "id": "standard",
     "name": "Banner Standard",
-    "description": "Dùng Prisma để nhận trang bị chỉ số cấp I–IV hoặc nhân vật.",
+    "description": "Dùng Prisma để nhận trang bị chỉ số cấp I–IV hoặc nhân vật trong pool Standard.",
+    "standardDrawPool": [
+      "garrek",
+      "elaine",
+      "dain",
+      "rowan",
+      "freya",
+      "galliard",
+      "armie",
+      "fran",
+      "benard",
+      "lanceveil",
+      "iwayn",
+      "percival"
+    ],
     "gearWeight": 985,
     "characterWeight": 15,
     "pity": {"characterAt": 100},

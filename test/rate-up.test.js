@@ -32,7 +32,7 @@ test('conditional probabilities partition 25%, 12.5%, 12.5%, 50% exactly and off
  const b=first('2026-11-05');let tally={};for(let i=0;i<8000;i++){const id=drawBannerCharacter(b,(i+.5)/8000);tally[id]=(tally[id]??0)+1;}
  assert.deepEqual(b.featured.map(id=>tally[id]),[2000,1000,1000]);assert.ok(Math.abs(b.characterPool.reduce((sum,id)=>sum+characterDrawChance(b,id),0)-1)<1e-12);
  assert.deepEqual([0,.25,.375].map(n=>drawBannerCharacter(b,n)),b.featured);assert.ok(!b.featured.includes(drawBannerCharacter(b,.5)));
- assert.ok(characterDrawChance(b,'astoria')>0);assert.equal(characterDrawChance(c.banners.standard,'dain'),1/c.banners.standard.characterPool.length);
+ assert.ok(characterDrawChance(b,'astoria')>0);assert.equal(characterDrawChance(c.banners.standard,'dain'),1/c.banners.standard.standardDrawPool.length);assert.equal(characterDrawChance(c.banners.standard,'flynn'),0);
 });
 test('Sunday banners share the same pity and gear pulls do not change it',()=>{
  const now=day('2026-11-08'),b=schedule(now).banners,s=createGameSave(c);

@@ -53,21 +53,27 @@ export function rotationSchedule(content,now=new Date()){
  }
  const value={banners:active,queue:[...queue]};cache.set(content,{day,value:structuredClone(value)});return value;
 }
-export function activeRecruitmentBanners(content,now=new Date()){return [...rotationSchedule(content,now).banners,content.banners.standard];}
+const drawPool = banner => banner.featured ? banner.characterPool : (banner.standardDrawPool ?? banner.characterPool);
+export function standardRecruitmentBanner(content) {
+ const base = content.banners.standard;
+ return {...base,characterPool:drawPool(base)};
+}
+export function activeRecruitmentBanners(content,now=new Date()){return [...rotationSchedule(content,now).banners,standardRecruitmentBanner(content)];}
 export function resolveRecruitmentBanner(content,id,now=new Date()){
  const fixed=Object.hasOwn(content.banners,id)?content.banners[id]:null;
- if(fixed)return fixed;
+ if(fixed)return id==="standard"?standardRecruitmentBanner(content):fixed;
  return rotationSchedule(content,now).banners.find(b=>b.id===id)??null;
 }
 export function characterDrawChance(banner,id){
- if(!banner.characterPool.includes(id))return 0;
- if(!banner.featured)return 1/banner.characterPool.length;
+ const pool=drawPool(banner);
+ if(!pool.includes(id))return 0;
+ if(!banner.featured)return 1/pool.length;
  const index=banner.featured.indexOf(id);return index===0?.25:index>0?.125:.5/(banner.characterPool.length-3);
 }
 // One independent uniform roll conditional on a character: 25 / 12.5 / 12.5 / 50.
 export function drawBannerCharacter(banner,value){
  if(!Number.isFinite(value)||value<0||value>=1)throw Error('Nguồn ngẫu nhiên không hợp lệ.');
- if(!banner.featured)return banner.characterPool[Math.floor(value*banner.characterPool.length)];
+ if(!banner.featured){const pool=drawPool(banner);return pool[Math.floor(value*pool.length)];}
  if(value<.25)return banner.featured[0];if(value<.375)return banner.featured[1];if(value<.5)return banner.featured[2];
  const off= banner.characterPool.filter(id=>!banner.featured.includes(id));return off[Math.floor((value-.5)*2*off.length)];
 }

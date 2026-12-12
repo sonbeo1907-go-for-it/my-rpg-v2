@@ -128,7 +128,7 @@ export function RecruitmentPage() {
   const requested = params.get("banner");
   const banner = banners.find((b:any)=>b.id===bannerId)
     ?? banners.find((b:any)=>requested==="characters" ? Boolean(b.featured) : b.id===requested)
-    ?? content.banners.standard;
+    ?? banners.at(-1);
   const currency = summonCurrency(banner);
   const costKind = currency === "crimsonPrisma" ? "crimson" : "prisma";
   const actionLabel = banner.featured ? "Chiêu mộ" : "Quay Standard";

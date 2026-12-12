@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/load-content.mjs';
 import { createGameSave, encodeGameSave, decodeGameSave } from '../src/core/game-save.js';
 import { pullGacha, recruitCharacter, claimBattleReward } from '../src/core/economy.js';
+import { standardRecruitmentBanner, drawBannerCharacter } from '../src/core/rate-up.js';
 import { bannerRates, highestSummonRarity } from '../src/core/summon-presentation.js';
 
 const content = await loadContent();
@@ -83,7 +84,7 @@ test('save import/export preserves pity and last rewards; older saves start with
 });
 
 test('Standard draws Garrek and Elaine, guarantees an official on pull 100 and persists separate pity', () => {
-  const standard = content.banners.standard;
+  const standard = standardRecruitmentBanner(content);
   for (const id of ['garrek','elaine']) {
     assert.ok(standard.characterPool.includes(id));
     assert.ok(!banner.characterPool.includes(id));
@@ -107,4 +108,21 @@ test('Standard draws Garrek and Elaine, guarantees an official on pull 100 and p
     assert.equal(natural.results[0].guaranteed,false);
     assert.equal(natural.campaign.gacha.pity.standard,0);
   }
+});
+
+test('Standard checks only the curated roster while retaining legacy receipts and ticket access', () => {
+  const standard = standardRecruitmentBanner(content);
+  assert.ok(standard.characterPool.length<banner.characterPool.length);
+  assert.ok(standard.characterPool.every(id=>drawBannerCharacter(standard,(standard.characterPool.indexOf(id)+.5)/standard.characterPool.length)===id));
+  for(const id of ['flynn','luna','bianca']) {
+    assert.ok(banner.characterPool.includes(id));
+    assert.ok(!standard.characterPool.includes(id));
+  }
+  const previous=structuredClone(content);
+  delete previous.banners.standard.standardDrawPool;
+  const previousPool=previous.banners.standard.characterPool;
+  const fromOldPool=pullGacha(funded(),previous,'standard',1,sequence([.99,(previousPool.indexOf('flynn')+.5)/previousPool.length]));
+  assert.equal(restore(fromOldPool.campaign).gacha.lastSummon.results[0].characterId,'flynn');
+  const ticket=funded();ticket.recruitmentTickets=1;
+  assert.ok(recruitCharacter(ticket,content,'standard','flynn').unlockedCharacterIds.includes('flynn'));
 });

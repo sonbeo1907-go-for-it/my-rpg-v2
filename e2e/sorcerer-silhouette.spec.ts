@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {loadContent} from '../scripts/load-content.mjs';
 import {createGameSave,encodeGameSave} from '../src/core/game-save.js';
 import {pullGacha} from '../src/core/economy.js';
+import {rotationSchedule} from '../src/core/rate-up.js';
 import {ROLE_GROUPS} from '../src/core/content.js';
 const content:any=await loadContent();
 
@@ -10,11 +11,13 @@ for(const count of [1,10] as const){
   const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
   // Every supported role must have real artwork; this catches the missing sorcerer asset.
   for(const role of Object.keys(ROLE_GROUPS))expect((await request.get(`/art/silhouette-${role}.svg`)).ok()).toBe(true);
-  let save=createGameSave(content);save.prisma=20;
-  const pool=content.banners.standard.characterPool;
-  const choose=(id:string)=>(pool.indexOf(id)+.5)/pool.length;
-  const values=count===1?[.99,choose('monica')]:[.99,choose('monica'),.99,choose('freya'),...Array.from({length:8},()=>[0,.5,0]).flat()];let index=0;
-  save=pullGacha(save,content,'standard',count,()=>values[index++]).campaign;
+  let save=createGameSave(content);save.crimsonPrisma=20;
+  const date=new Date("2026-12-12T12:00:00+07:00");
+  const banner=rotationSchedule(content,date).banners[0];
+  const off= banner.characterPool.filter((id:string)=>!banner.featured.includes(id));
+  const choose=(id:string)=>{const index=banner.featured.indexOf(id);return index>=0?[.1,.3,.4][index]:.5+(off.indexOf(id)+.5)/(2*off.length);};
+  const values=[0,choose("monica"),...(count===10?[0,choose("freya"),...Array.from({length:8},()=>[.5,0]).flat()]:[])];
+  let index=0;save=pullGacha(save,content,banner.id,count,()=>values[index++],date).campaign;
   await page.addInitScript(raw=>{if(!localStorage.getItem('northern-prisma.campaign.v6'))localStorage.setItem('northern-prisma.campaign.v6',raw);sessionStorage.setItem('northern-prisma.entered','1');localStorage.setItem('northern-prisma.settings.v1',JSON.stringify({musicEnabled:false}));},encodeGameSave(save,content));
   await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/recruitment/reveal');
   await expect(page.locator('.reveal-card')).toHaveAttribute('data-reveal-phase','front');await expect(page.locator('.cardback-center [data-role-icon=sorcerer]')).toHaveCount(1);

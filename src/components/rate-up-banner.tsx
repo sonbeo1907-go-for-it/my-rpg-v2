@@ -2,13 +2,13 @@
 import Link from 'next/link';
 import {useEffect,useState,type CSSProperties} from 'react';
 import {useGame} from '../runtime/game-context';
-import {activeRecruitmentBanners,rotationSchedule} from '../core/rate-up.js';
+import {activeRecruitmentBanners,rotationSchedule,standardRecruitmentBanner} from '../core/rate-up.js';
 import {nextDungeonReset} from '../core/dungeon-rules.js';
 
 export function useRecruitmentSchedule(){
  const {content}=useGame();const [now,setNow]=useState<Date|null>(null);
  useEffect(()=>{let timer:ReturnType<typeof setTimeout>;const update=()=>{const date=new Date();setNow(date);clearTimeout(timer);timer=setTimeout(update,Math.max(10,nextDungeonReset(date).getTime()-date.getTime()+20));};update();window.addEventListener('focus',update);const visible=()=>{if(!document.hidden)update();};document.addEventListener('visibilitychange',visible);return()=>{clearTimeout(timer);window.removeEventListener('focus',update);document.removeEventListener('visibilitychange',visible);};},[]);
- return {now,banners:now?activeRecruitmentBanners(content,now):[content.banners.standard]};
+ return {now,banners:now?activeRecruitmentBanners(content,now):[standardRecruitmentBanner(content)]};
 }
 export const bannerStyle=(banner:any)=>({'--banner-accent':banner.accent??'#b8aed6'} as CSSProperties);
 export function bannerWindow(banner:any){const format=(date:number)=>new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit'}).format(new Date(date));return banner.endsAt?`${format(banner.startsAt)} – ${format(banner.endsAt-1)} · Giờ Việt Nam`:null;}

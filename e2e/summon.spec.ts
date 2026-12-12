@@ -229,7 +229,7 @@ test("Standard displays characters and gear together in one ten-pull", async ({
 });
 
 test("Standard guarantees a character on its own 100th draw and handles a starter duplicate", async ({page}) => {
-  const pool=content.banners.standard.characterPool;
+  const pool=content.banners.standard.standardDrawPool;
   await setup(page,99,[(pool.indexOf("elaine")+.5)/pool.length],true);
   await expect(page.locator(".pity-panel")).toContainText("99/100");
   await page.getByRole("button",{name:/Quay Standard 1 lần/}).click();

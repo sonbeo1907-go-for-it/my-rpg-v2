@@ -185,6 +185,8 @@ test('economy content validation catches invalid prices, pools, weights and gear
     value => { value.economy.default.maxGearSlots = 2; },
     value => { value.banners.standard.characterPool.push('unknown'); },
     value => { value.banners.standard.characterPool.push('filler_mage_fire'); },
+    value => { value.banners.standard.standardDrawPool = []; },
+    value => { value.banners.standard.standardDrawPool.push('unknown'); },
     value => { value.banners.standard.gearWeight = -90; },
     value => { value.banners.standard.gearRates[0].typeId = 'missing'; },
     value => { value.gearTypes.t3_dual.statCount = 8; },

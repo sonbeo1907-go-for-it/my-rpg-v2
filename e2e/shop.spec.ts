@@ -62,6 +62,11 @@ test("Shop is accessible from tavern/header, currencies have distinct colors and
   await expect(page.locator(".recruitment-status details").first()).toContainText(
     "Trang bị cấp thấp · 28,5%",
   );
+  await page.getByText("Pool Standard · 12 nhân vật",{exact:true}).click();
+  const standardPool=page.locator(".banner-pool");
+  await expect(standardPool).toContainText("Garrek");
+  await expect(standardPool).toContainText("Elaine");
+  await expect(standardPool).not.toContainText("Flynn");
   await page.screenshot({
     path: "test-results/visual-prisma-recruitment.png",
     fullPage: true,

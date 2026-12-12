@@ -73,6 +73,9 @@ export function validateEconomyContent(content) {
     if (!Array.isArray(banner.characterPool) || !banner.characterPool.length
       || new Set(banner.characterPool).size !== banner.characterPool.length
       || banner.characterPool.some(id => !Object.hasOwn(content.characters, id) || content.characters[id]?.filler || content.characters[id]?.developerOnly || content.characters[id]?.recruitmentOnly || (banner.id!=='standard' && rules.starterCharacters?.includes(id)))) errors.push(`banners: invalid characterPool ${banner.id}`);
+    if (banner.id==="standard" && (!Array.isArray(banner.standardDrawPool) || !banner.standardDrawPool.length
+      || new Set(banner.standardDrawPool).size !== banner.standardDrawPool.length
+      || !Array.isArray(banner.characterPool) || banner.standardDrawPool.some(id=>!banner.characterPool.includes(id)))) errors.push("banners: invalid Standard draw pool");
     if (!Array.isArray(banner.gearRates) || !banner.gearRates.length
       || new Set(banner.gearRates.map(item => item.typeId)).size !== banner.gearRates.length
       || banner.gearRates.some(item => !Object.hasOwn(content.gearTypes, item.typeId) || (item.typeId.startsWith('t4_') && !(recruiting && item.typeId==='t4_stats')) || !positiveInt(item.weight))

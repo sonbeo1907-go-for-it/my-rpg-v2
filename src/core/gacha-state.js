@@ -33,6 +33,7 @@ export function normalizeGachaState(input, campaign, content) {
         const {duplicateShards,fillerDuplicateShards}=content.economy.default;
         // Receipts from the previous release may show the old amount for a filler.
         const validShards=result.duplicate ? result.shards===duplicateShards || filler && result.shards===fillerDuplicateShards : result.shards===0;
+        // Honor receipts from before the Standard draw pool was narrowed.
         const inPool = banner.characterPool.includes(result.characterId) &&
           (!batch.rateUp || !content.economy.default.starterCharacters.includes(result.characterId));
         if (!(inPool || filler && batch.rateUp && !result.guaranteed) || !campaign.unlockedCharacterIds.includes(result.characterId) || typeof result.duplicate !== 'boolean' || typeof result.slotUnlocked !== 'boolean' || typeof result.guaranteed !== 'boolean'
