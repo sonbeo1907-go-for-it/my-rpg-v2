@@ -7,6 +7,7 @@ import {
   pullGacha,
   convertCoinsToPrisma,
   economyRules,
+  summonCurrency,
 } from "../core/economy.js";
 import {characterDrawChance,rateUpPityKey} from "../core/rate-up.js";
 import {useRecruitmentSchedule,FactionArtwork,bannerWindow,bannerStyle} from "./rate-up-banner";
@@ -19,6 +20,8 @@ import {
 import { rarityStyle } from "./summon-cards";
 import { PrismaCrystal } from "./prisma-crystal";
 import { Icon, PageHeader, Modal, CurrencyAmount, fmt } from "./ui";
+
+const oddsFormat = new Intl.NumberFormat("vi-VN",{maximumFractionDigits:3});
 
 function RecruitmentInfo({ banner }: { banner: any }) {
   const { content, campaign } = useGame();
@@ -34,28 +37,28 @@ function RecruitmentInfo({ banner }: { banner: any }) {
           <span className="eyebrow">NHỮNG DẤU ẤN TRÊN HÀNH TRÌNH</span>
           <h2>Nhật ký Chiêu Mộ</h2>
         </div>
-        <Link className="button" href="/shop">
+        <Link className="button" href={banner.featured ? "/shop?tab=core" : "/shop"}>
           <Icon name="shop" />
-          Mở Shop
+          Đến Tiệm
         </Link>
       </div>
       <div className="recruitment-status-grid">
         <div className="summon-wallets">
-          <CurrencyAmount kind="coin" amount={campaign.coins} />
           <CurrencyAmount kind="prisma" amount={campaign.prisma} />
+          <CurrencyAmount kind="crimson" amount={campaign.crimsonPrisma} />
         </div>
-        <p>{fmt(campaign.gacha.totalPulls)} lượt đã chiêu mộ</p><div className="recruitment-mileage"><strong>Vé Chiêu Mộ · {(campaign.gacha.rateUpMileage??0)%300}/300</strong><progress aria-label="Tiến độ nhận Vé Chiêu Mộ" max={300} value={(campaign.gacha.rateUpMileage??0)%300}/><CurrencyAmount kind="recruitment_ticket" amount={campaign.recruitmentTickets??0}/><small>Cứ 300 lượt ở các banner tăng cơ hội nhận 1 vé chọn đồng đội tại Shop. Cộng dồn qua mọi đợt, không đặt lại khi ra nhân vật; banner thường không tính. Chỉ tính lượt quay từ bản cập nhật Thông Thạo.</small></div>
+        <p>{fmt(campaign.gacha.totalPulls)} lượt đã quay</p><div className="recruitment-mileage"><strong>Vé Chiêu Mộ · {(campaign.gacha.rateUpMileage??0)%300}/300</strong><progress aria-label="Tiến độ nhận Vé Chiêu Mộ" max={300} value={(campaign.gacha.rateUpMileage??0)%300}/><CurrencyAmount kind="recruitment_ticket" amount={campaign.recruitmentTickets??0}/><small>Cứ 300 lượt ở các banner nhân vật nhận 1 vé chọn đồng đội tại Tiệm. Tiến độ cộng dồn qua các đợt.</small></div>
         {threshold && (
           <div className="pity-panel">
             <div>
-              <span>Bảo hiểm nhân vật</span>
+              <span>Bảo hiểm nhân vật chính thức</span>
               <strong>
                 {pity}/{threshold}
               </strong>
             </div>
             <progress max={threshold} value={pity} />
-            <p>Còn tối đa {threshold - pity} lượt đến nhân vật tiếp theo.</p>
-            <small>Đặt lại khi ra nhân vật, kể cả bản trùng.{banner.featured?" Mỗi banner có bộ đếm riêng. Hết đợt, pity về 0 và không chuyển sang banner khác.":" Bộ đếm riêng của Chiêu Mộ thường."}</small>
+            <p>Còn tối đa {threshold - pity} lượt để nhận một nhân vật chính thức.</p>
+            <small>Dùng chung giữa các banner Nhân vật. Đặt lại khi ra nhân vật chính thức, kể cả bản trùng.</small>
           </div>
         )}
         {batch && (
@@ -67,40 +70,31 @@ function RecruitmentInfo({ banner }: { banner: any }) {
           </Link>
         )}
         <details>
-          <summary>Tỷ lệ & đồng đội</summary>
-          <p>
-            Tỷ lệ cơ bản: {fmt(rates.low * 100)}% cấp thấp ·{" "}
-            {fmt(rates.mid * 100)}% cấp trung · {fmt(rates.high * 100)}% cấp cao
-            · {fmt(rates.character * 100)}% nhân vật.
-          </p>
-          <p>
-            Tỷ lệ chưa gồm pity. Quay 10 xét tuần tự từng lượt; bảo đảm nhân vật
-            ở lượt thứ {threshold}, reset ngay khi có nhân vật.
-          </p>
-          {banner.gearRates.map((rate: any) => (
-            <p key={rate.typeId}>
-              {(GEAR_NAMES as any)[rate.typeId]}:{" "}
-              {fmt(rates.byType[rate.typeId] * 100)}% mỗi lượt.
-            </p>
+          <summary>Tỷ lệ nhận thưởng</summary>
+          {banner.featured ? (
+            <>
+              <p>{fmt(rates.filler * 100)}% nhân vật phổ thông · {fmt(rates.character * 100)}% nhân vật chính thức trước bảo hiểm.</p>
+              <table className="rateup-odds">
+                <caption>Tỷ lệ theo đợt đang chọn</caption>
+                <thead><tr><th>Nhân vật</th><th>Trong nhóm chính thức</th><th>Mỗi lượt cơ bản</th></tr></thead>
+                <tbody>
+                  {banner.featured.map((id: string) => {
+                    const chance = characterDrawChance(banner, id);
+                    return <tr key={id}><td>{content.characters[id].name}</td><td>{fmt(chance * 100)}%</td><td>{oddsFormat.format(chance * rates.character * 100)}%</td></tr>;
+                  })}
+                  <tr><td>Nhân vật chính thức khác</td><td>50%</td><td>{oddsFormat.format(rates.character * 50)}%</td></tr>
+                </tbody>
+              </table>
+              <p>Bản trùng cho {rules.fillerDuplicateShards} Pure Prisma nếu là nhân vật phổ thông, hoặc {rules.duplicateShards} nếu là nhân vật chính thức. Cả hai mở thêm ô trang bị, tối đa 6 ô.</p>
+              {[{name:"Nhân vật chính thức", ids:banner.characterPool},{name:"Nhân vật phổ thông",ids:banner.fillerPool}].map(pool=>(
+                <details key={pool.name}><summary>{pool.name} · {pool.ids.length}</summary><div className="banner-pool">
+                  {pool.ids.map((id: string) => <span key={id}>{content.characters[id].name} · {campaign.unlockedCharacterIds.includes(id) ? gearSlotCapacity(campaign, content, id)+"/6 ô" : "Chưa sở hữu"}</span>)}
+                </div></details>
+              ))}
+            </>
+          ) : banner.gearRates.map((rate: {typeId: string}) => (
+            <p key={rate.typeId}>{(GEAR_NAMES as Record<string,string>)[rate.typeId]} · {oddsFormat.format(rates.byType[rate.typeId] * 100)}%</p>
           ))}
-          {banner.featured?<><p>Khi ra nhân vật: 50% thuộc nhóm tăng cơ hội, 50% thuộc các nhân vật còn lại. Chưa có bảo hiểm thắng tăng cơ hội sau khi lệch.</p><table className="rateup-odds"><caption>Tỷ lệ theo đợt đang chọn</caption><thead><tr><th>Nhân vật</th><th>Khi ra nhân vật</th><th>Mỗi lượt cơ bản</th></tr></thead><tbody>{banner.featured.map((id:string)=><tr key={id}><td>{content.characters[id].name}</td><td>{fmt(characterDrawChance(banner,id)*100)}%</td><td>{new Intl.NumberFormat('vi-VN',{maximumFractionDigits:3}).format(characterDrawChance(banner,id)*rates.character*100)}%</td></tr>)}<tr><td>Các nhân vật còn lại</td><td>50%</td><td>{new Intl.NumberFormat('vi-VN',{maximumFractionDigits:3}).format(rates.character*50)}%</td></tr></tbody></table><p>Nhân vật chính thuộc phe; hai phụ có 50% khả năng một người đến từ phe khác. Mọi nhân vật được tăng cơ hội đều vào hàng đợi chống lặp 15 người. Hàng đợi tính theo lượt xuất hiện, không phải số ngày.</p></>:<p>Mỗi nhân vật trong danh sách: {new Intl.NumberFormat('vi-VN',{maximumFractionDigits:4}).format(rates.character/banner.characterPool.length*100)}% mỗi lượt cơ bản.</p>}
-          <p>
-            Bản trùng mở thêm một ô trang bị đến 6 và nhận{" "}
-            <strong className="pure-prisma-text">
-              {rules.duplicateShards} Pure Prisma
-            </strong>
-            . Chiêu mộ bằng Vé Chiêu Mộ tại Shop không thay đổi pity quay.
-          </p>
-          <details><summary>Danh sách {banner.characterPool.length} nhân vật</summary><div className="banner-pool">
-            {banner.characterPool.map((id: string) => (
-              <span key={id}>
-                {content.characters[id].name} ·{" "}
-                {campaign.unlockedCharacterIds.includes(id)
-                  ? `${gearSlotCapacity(campaign, content, id)}/6 ô`
-                  : "Chưa sở hữu"}
-              </span>
-            ))}
-          </div></details>
         </details>
       </div>
     </section>
@@ -108,7 +102,7 @@ function RecruitmentInfo({ banner }: { banner: any }) {
 }
 
 export function RecruitmentPage() {
-  const { content, campaign, transact, busy } = useGame();
+  const { content, campaign, transact, busy, notify } = useGame();
   const router = useRouter();
   const {banners,now}=useRecruitmentSchedule();
   const params=useSearchParams();
@@ -123,7 +117,13 @@ export function RecruitmentPage() {
   const inFlight = useRef(false);
   const skipped = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const banner = banners.find((b:any)=>b.id===bannerId)??banners.find((b:any)=>b.id===params.get("banner"))??banners[0];
+  const requested = params.get("banner");
+  const banner = banners.find((b:any)=>b.id===bannerId)
+    ?? banners.find((b:any)=>requested==="characters" ? Boolean(b.featured) : b.id===requested)
+    ?? content.banners.standard;
+  const currency = summonCurrency(banner);
+  const costKind = currency === "crimsonPrisma" ? "crimson" : "prisma";
+  const actionLabel = banner.featured ? "Chiêu mộ" : "Quay trang bị";
   useEffect(()=>{setConversion(null);},[banner.id]);
   const rules = economyRules(content);
   useEffect(() => {
@@ -145,7 +145,11 @@ export function RecruitmentPage() {
     if (inFlight.current) return;
     if(convertMissing&&conversion?.bannerId!==banner.id){setConversion(null);return;}
     const price = count === 10 ? rules.tenPullCost : rules.singlePullCost;
-    const missing = Math.max(0, price - campaign.prisma);
+    const missing = Math.max(0, price - campaign[currency]);
+    if (missing && banner.featured) {
+      notify("Còn thiếu " + fmt(missing) + " Crimson Prisma. Có thể nhận từ Ủy Thác Hằng Ngày và Thảo Phạt.");
+      return;
+    }
     if (missing && !convertMissing) {
       setConversion({ count, missing, cost: missing * rules.prismaCoinCost, bannerId:banner.id });
       return;
@@ -153,7 +157,7 @@ export function RecruitmentPage() {
     inFlight.current = true;
     let outcome: any;
     const ok = await transact((current) => {
-      const shortfall = Math.max(0, price - current.prisma);
+      const shortfall = Math.max(0, price - current[currency]);
       if (shortfall && convertMissing && shortfall > (conversion?.missing ?? 0))
         throw new Error("Số Prisma cần đổi đã thay đổi. Hãy xác nhận lại.");
       const funded =
@@ -181,7 +185,7 @@ export function RecruitmentPage() {
     >
       <PageHeader
         title="Tiếng gọi Prisma"
-        subtitle="Nơi những con đường chưa gặp nhau cùng hội tụ"
+        subtitle="Chọn banner nhân vật hoặc trang bị"
       />
       {awakening ? (
         <section
@@ -217,12 +221,12 @@ export function RecruitmentPage() {
             <section className={"summon-stage"+(banner.featured?" rateup-stage":"")} style={bannerStyle(banner)} data-active-banner={banner.id}>
               {banner.featured?<FactionArtwork banner={banner}/>:<div className="scene-background summon-background" /> }
               <div className="summon-stage-content">
-                {banner.featured?<><span className="rateup-period">{bannerWindow(banner)} · Kết thúc 23:59</span><h2>{banner.title}</h2><p>{banner.description}</p><div className="rateup-featured" aria-label="Nhân vật được tăng cơ hội">{banner.featured.map((id:string,i:number)=><Link key={id} href={'/characters/'+id}><small>{i===0?'Nhân vật chính':'Đồng hành'}</small><strong>{content.characters[id].name}</strong><b>{i===0?'25%':'12,5%'} khi ra nhân vật</b></Link>)}</div></>:<><h2>Ai đang chờ<br/>bước cùng ngươi?</h2><p>Arthur… giữa những ngả đường định mệnh,<br/>một linh hồn khác đang nghe thấy lời gọi.</p><div className="summon-caption"><Icon/><span>{banner.name}<small>{banner.description}</small></span></div></>}
+                {banner.featured?<><span className="rateup-period">{bannerWindow(banner)} · Kết thúc 23:59</span><h2>{banner.title}</h2><p>{banner.description}</p><div className="rateup-featured" aria-label="Nhân vật được tăng cơ hội">{banner.featured.map((id:string,i:number)=><Link key={id} href={'/characters/'+id}><small>{i===0?'Nhân vật chính':'Đồng hành'}</small><strong>{content.characters[id].name}</strong><b>{i===0?'25%':'12,5%'} trong nhóm chính thức</b></Link>)}</div></>:<><h2>{banner.name}</h2><p>{banner.description}</p></>}
                 <div className="summon-actions">
                   <button disabled={busy||!now} onClick={() => summon(1)}>
-                    <span>Chiêu mộ 1 lần</span>
+                    <span>{actionLabel} 1 lần</span>
                     <CurrencyAmount
-                      kind="prisma"
+                      kind={costKind}
                       amount={rules.singlePullCost}
                     />
                   </button>
@@ -231,15 +235,15 @@ export function RecruitmentPage() {
                     disabled={busy||!now}
                     onClick={() => summon(10)}
                   >
-                    <span>Chiêu mộ 10 lần</span>
-                    <CurrencyAmount kind="prisma" amount={rules.tenPullCost} />
+                    <span>{actionLabel} 10 lần</span>
+                    <CurrencyAmount kind={costKind} amount={rules.tenPullCost} />
                   </button>
                 </div>
-                {banner.featured&&<p className="rateup-terms">Điều khoản: Mỗi banner có pity riêng, kể cả hai banner Chủ Nhật. Hết thời hạn banner, pity đặt lại về 0; không chuyển hoặc cộng dồn sang banner khác. Lượt 50 bảo đảm nhân vật, không bảo đảm nhân vật tăng cơ hội.</p>}
+                {banner.featured&&<p className="rateup-terms">Sau {banner.pity.characterAt - 1} lượt chưa có nhân vật chính thức, lượt kế tiếp bảo đảm một nhân vật chính thức. Tiến độ bảo hiểm chuyển sang đợt sau.</p>}
               </div>
             </section>
             <aside className="banner-sidebar">
-              <h2>Chọn lời mời</h2>
+              <h2>Chọn banner</h2>
               {banners.map((item: any) => (
                 <button
                   className={`banner-card ${item.id === banner.id ? "selected" : ""}`}
@@ -250,7 +254,7 @@ export function RecruitmentPage() {
                 >
                   <FactionArtwork banner={item} compact/>
                   <strong>{item.name}</strong>
-                  <small>{item.featured?'Tăng cơ hội · '+bannerWindow(item):'Chiêu Mộ thường'}</small>
+                  <small>{item.featured?'Tăng cơ hội · '+bannerWindow(item):'Dùng Prisma'}</small>
                 </button>
               ))}
             </aside>
@@ -260,7 +264,7 @@ export function RecruitmentPage() {
       )}
       {conversion && (
         <Modal
-          title="Chuyển đổi Prisma để chiêu mộ?"
+          title="Đổi Prisma để quay trang bị?"
           onClose={() => setConversion(null)}
           footer={
             <>
@@ -270,7 +274,7 @@ export function RecruitmentPage() {
                 disabled={busy || campaign.coins < conversion.cost}
                 onClick={() => summon(conversion.count, true)}
               >
-                Đổi & Chiêu mộ {conversion.count} lần
+                Đổi và quay {conversion.count} lần
               </button>
             </>
           }
@@ -278,7 +282,7 @@ export function RecruitmentPage() {
           <p>
             Bạn còn thiếu{" "}
             <strong className="prisma-text">{conversion.missing} Prisma</strong>{" "}
-            cho {conversion.count} lượt chiêu mộ.
+            cho {conversion.count} lượt quay trang bị.
           </p>
           <div className="conversion-quote">
             <CurrencyAmount kind="coin" amount={conversion.cost} />
@@ -287,7 +291,7 @@ export function RecruitmentPage() {
           </div>
           <p>
             Tỷ lệ: {rules.prismaCoinCost} Coin = 1 Prisma. Chỉ đổi số còn thiếu
-            và dùng ngay cho lượt chiêu mộ này.
+            và dùng ngay cho lượt quay này.
           </p>
           <p>
             Coin hiện có: <strong>{fmt(campaign.coins)}</strong>.

@@ -1,4 +1,5 @@
 "use client";
+import { getContent } from "./content";
 import {northernArtNotice} from "../core/north-combat.js";
 import {battleDiscoveries,mergeBestiary} from "../core/bestiary.js";
 import {createTrainingBattle} from '../core/training-ground.js';
@@ -42,6 +43,7 @@ import {
   planAutoBattleTurn,
 } from "../core/battle.js";
 import {prepareVictoryReward,victoryRewardText} from '../core/quest-rewards.js';
+import {prepareCrimsonFarmRoll} from '../core/crimson-farm.js';
 import { claimBattleReward, victoryCoinReward } from "../core/economy.js";
 import { seededRandom } from "../core/random.js";
 import {needsDailyVisit,visitDailyCommissions,claimDailyCommissions} from "../core/daily-commissions.js";
@@ -154,16 +156,10 @@ export const useGame = () => {
 };
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function GameProvider({
-  content: initialContent,
-  children,
-}: {
-  content: any;
-  children: ReactNode;
-}) {
-  // This catalog is static for the app session. RSC query navigation may deliver
-  // a new object for the same data; it must not reset profiles or scene audio.
-  const content = useRef(initialContent).current;
+// Share the static catalog across routes without serializing it in each exported page.
+const content = getContent();
+
+export function GameProvider({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [campaign, setCampaign] = useState<any>(null);
   const [dailyNow,setDailyNow]=useState(()=>Date.now());
@@ -600,12 +596,16 @@ export function GameProvider({
       const currentBattle = runtime.current;
       const beforeRewards=campaignRef.current;
       // Compute rewards on a shallow transaction copy; live claimed flags move only after disk commit.
-      if(!currentBattle.dungeon)prepareVictoryReward(currentBattle,content,currentBattle.rewardRandom??Math.random,campaignRef.current);
+      const now = new Date();
+      if (!currentBattle.dungeon) {
+        prepareVictoryReward(currentBattle,content,currentBattle.rewardRandom??Math.random,campaignRef.current);
+        prepareCrimsonFarmRoll(beforeRewards,currentBattle,content.encounters[currentBattle.encounterId],now);
+      }
       const claimBattle = { ...currentBattle };
       const claimRun = run ? { ...run, battle: claimBattle } : null;
       const next = currentBattle.dungeon
         ? claimDungeonReward(campaignRef.current, claimRun, content)
-        : claimBattleReward(campaignRef.current, claimBattle, content);
+        : claimBattleReward(campaignRef.current, claimBattle, content, undefined, now);
       await persist(next);
       currentBattle.victoryReward=claimBattle.victoryReward;
       currentBattle.rewardClaimed = claimBattle.rewardClaimed;

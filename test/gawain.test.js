@@ -1,3 +1,4 @@
+import {pullOfficial} from './summon-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/load-content.mjs';
@@ -5,7 +6,6 @@ import { createCampaign, resolveCharacter, serializeCampaign, deserializeCampaig
 import { createBattle, getActor, activeActor, executeAction, executeEnemyTurn, abilityAvailability } from '../src/core/battle.js';
 import { effectiveStat } from '../src/core/combat-math.js';
 import { equipGear } from '../src/core/equipment.js';
-import { pullGacha } from '../src/core/economy.js';
 import { validateContent } from '../src/core/content.js';
 import { skillScaling, skillPreviewOptions, passiveDescription } from '../src/ui/skill-presentation.js';
 
@@ -168,10 +168,8 @@ test('old saves gain a locked Gawain and recruitment uses the shared banner flow
   let campaign = deserializeCampaign(serializeCampaign(old), content);
   assert.equal(campaign.unlockedCharacterIds.includes('gawain'), false);
   assert.deepEqual(campaign.characters.gawain, { level: 1, xp: 0, allocations: {}, limitBreakRank: 0, skillRanks: {}, upgradeIds: [] });
-  campaign.coins = 100; campaign.prisma = 10;
-  const pool = content.banners.standard.characterPool;
-  const draws = [.985, (pool.indexOf('gawain') + .5) / pool.length];
-  campaign = pullGacha(campaign, content, 'standard', 1, () => draws.shift()).campaign;
+  campaign.crimsonPrisma = 10;
+  campaign = pullOfficial(campaign, content, 'gawain').campaign;
   assert.equal(campaign.unlockedCharacterIds.includes('gawain'), true);
   assert.equal(serializeCampaign(campaign).includes('storm_cloud'), false);
 });

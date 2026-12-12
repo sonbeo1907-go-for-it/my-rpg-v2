@@ -7,7 +7,8 @@ const pick=(items,random)=>items[Math.floor(random()*items.length)];
 const hash=text=>{let n=2166136261;for(const char of text)n=Math.imul(n^char.charCodeAt(0),16777619);return n>>>0;};
 const atDay=day=>Date.parse(day+'T00:00:00Z');
 const dayText=ms=>new Date(ms).toISOString().slice(0,10);
-export const rateUpPityKey=banner=>banner.pityKey??banner.id;
+export const CHARACTER_PITY_KEY = 'character';
+export const rateUpPityKey=banner=>banner.featured?CHARACTER_PITY_KEY:banner.id;
 export function rateUpGroups(content){return content.banners.standard.rateUpRotation?.groups??[];}
 export function inRateUpGroup(actor,group){return Boolean(actor&&(group.tag?actor.tags?.includes(group.tag):group.affiliations?.includes(actor.affiliation)));}
 
@@ -20,6 +21,12 @@ export function rotationSchedule(content,now=new Date()){
  let memo=cache.get(content);if(memo?.day===day)return structuredClone(memo.value);
  const random=seededRandom(hash(cfg.seed+':'+cfg.version)),queue=[];
  const pinned=cfg.roster.filter(id=>base.characterPool.includes(id));
+ const fillerPool=Object.values(content.characters).filter(actor=>actor.filler).map(actor=>actor.id);
+ const characterRules=base.characterBanner;
+ const characterBanner={
+  ...base, gearWeight:0, gearRates:[], characterWeight:characterRules.officialWeight,
+  fillerWeight:characterRules.fillerWeight, fillerPool, pity:{characterAt:characterRules.pityAt},
+ };
  let active=[];
  for(let week=epoch;week<=target;week+=7*DAY){
   let firstGroup=null;
@@ -38,7 +45,7 @@ export function rotationSchedule(content,now=new Date()){
     featured.push(pick(random()<.5&&outside.length?outside:own,random));
     queue.push(...featured);queue.splice(0,Math.max(0,queue.length-cfg.queueLimit));
     const end=start+period.length*DAY;
-    current.push({...base,id:'rateup_'+dayText(start)+'_'+slot,baseBannerId:base.id,pityKey:'rateup_'+dayText(start)+'_'+slot,groupId:group.id,name:group.name,title:group.title,description:group.description,art:group.art,accent:group.accent,featured,startDate:dayText(start),endDate:dayText(end),startsAt:start-OFFSET,endsAt:end-OFFSET,scheduleVersion:cfg.version});
+    current.push({...characterBanner,id:'rateup_'+dayText(start)+'_'+slot,baseBannerId:base.id,pityKey:CHARACTER_PITY_KEY,groupId:group.id,name:group.name,title:group.title,description:group.description,art:group.art,accent:group.accent,featured,startDate:dayText(start),endDate:dayText(end),startsAt:start-OFFSET,endsAt:end-OFFSET,scheduleVersion:cfg.version});
    }
    if(target>=start&&target<start+period.length*DAY)active=current;
   }
@@ -85,6 +92,14 @@ export function rateUpPeriod(id){
  const weekday=new Date(start).getUTCDay(),slot=Number(id.at(-1));if(![0,1,4].includes(weekday)||(weekday!==0&&slot!==0))return null;
  return {startsAt:start-OFFSET,endsAt:start+(weekday===0?1:3)*DAY-OFFSET};
 }
-export function pruneRateUpPity(pity,now=new Date()){
- return Object.fromEntries(Object.entries(pity).filter(([id])=>id!=='rate_up'&&(!id.startsWith('rateup_')||(rateUpPeriod(id)?.endsAt??0)>now.getTime())));
+export function mergeRateUpPity(pity) {
+ const next={...pity};
+ let progress=next[CHARACTER_PITY_KEY];
+ for(const [id,count] of Object.entries(pity)){
+  if(id!=='rate_up'&&!rateUpPeriod(id)) continue;
+  if(pity[CHARACTER_PITY_KEY]===undefined) progress=Math.max(progress??0,count);
+  delete next[id];
+ }
+ if(progress!==undefined) next[CHARACTER_PITY_KEY]=progress;
+ return next;
 }

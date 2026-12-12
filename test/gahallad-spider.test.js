@@ -1,3 +1,4 @@
+import {pullOfficial} from './summon-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/load-content.mjs';
@@ -5,7 +6,6 @@ import { createCampaign, resolveCharacter, serializeCampaign, deserializeCampaig
 import { createBattle, getActor, executeAction, executeEnemyTurn } from '../src/core/battle.js';
 import { effectiveStat } from '../src/core/combat-math.js';
 import { validateContent } from '../src/core/content.js';
-import { pullGacha } from '../src/core/economy.js';
 import { skillScaling, passiveDescription } from '../src/ui/skill-presentation.js';
 import { activeStatuses } from '../src/core/status-state.js';
 
@@ -135,12 +135,8 @@ test('Gahallad is locked in old saves, recruitable and uses the normal duplicate
   let campaign = deserializeCampaign(serializeCampaign(old), content);
   assert.deepEqual(campaign.characters.gahallad, { level: 1, xp: 0, allocations: {}, limitBreakRank: 0, skillRanks: {}, upgradeIds: [] });
   assert.equal(campaign.unlockedCharacterIds.includes('gahallad'), false);
-  campaign.coins = 200; campaign.prisma = 10;
-  const pool = content.banners.standard.characterPool;
-  for (let i = 0; i < 2; i++) {
-    const draws = [.985, (pool.indexOf('gahallad') + .5) / pool.length];
-    campaign = pullGacha(campaign, content, 'standard', 1, () => draws.shift()).campaign;
-  }
+  campaign.crimsonPrisma = 10;
+  for (let i = 0; i < 2; i++) campaign = pullOfficial(campaign, content, 'gahallad').campaign;
   const restored = deserializeCampaign(serializeCampaign(campaign), content);
   assert.ok(restored.unlockedCharacterIds.includes('gahallad'));
   assert.equal(restored.extraGearSlots.gahallad, 1);

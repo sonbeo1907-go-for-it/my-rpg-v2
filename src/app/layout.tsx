@@ -4,7 +4,6 @@ import { GameProvider } from "@/runtime/game-context";
 import { SettingsProvider } from "@/runtime/settings-context";
 import { ControllerLayer } from "@/components/settings";
 import { GameShell } from "@/components/ui";
-import { getContent } from "@/runtime/content";
 import "@fontsource-variable/noto-serif";
 import "./globals.css";
 import "./bestiary.css";
@@ -49,7 +48,7 @@ export default function RootLayout({
     <html lang="vi">
       <body>
         <Suspense fallback={<div className="loading">Đang mở hành trình…</div>}>
-          <GameProvider content={getContent()}>
+          <GameProvider>
             <SettingsProvider>
               <GameShell>
                 <Suspense

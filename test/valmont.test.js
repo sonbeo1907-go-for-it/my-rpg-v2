@@ -1,3 +1,4 @@
+import {pullOfficial} from './summon-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/load-content.mjs';
@@ -6,7 +7,6 @@ import { createBattle, getActor, executeAction, basicAbility, abilityAvailabilit
 import { effectiveStat } from '../src/core/combat-math.js';
 import { validateContent } from '../src/core/content.js';
 import { equipGear } from '../src/core/equipment.js';
-import { pullGacha } from '../src/core/economy.js';
 import { skillScaling, passiveDescription } from '../src/ui/skill-presentation.js';
 
 const content = await loadContent();
@@ -259,10 +259,9 @@ test('older saves gain locked Valmont, every new character is recruitable and re
     let campaign = deserializeCampaign(serializeCampaign(old), content);
     assert.deepEqual(campaign.characters[id], { level: 1, xp: 0, allocations: {}, limitBreakRank: 0, skillRanks: {}, upgradeIds: [] });
     assert.equal(campaign.unlockedCharacterIds.includes(id), false);
-    const pool = content.banners.standard.characterPool;
-    const draws = [.985, (pool.indexOf(id) + .5) / pool.length];
-    campaign.coins = 100; campaign.prisma = 10;
-    campaign = pullGacha(campaign, content, 'standard', 1, () => draws.shift()).campaign;
+
+    campaign.coins = 100; campaign.crimsonPrisma = 10;
+    campaign = pullOfficial(campaign, content, id).campaign;
     assert.equal(campaign.unlockedCharacterIds.includes(id), true);
     assert.equal(serializeCampaign(campaign).includes('teamBonuses'), false);
   }

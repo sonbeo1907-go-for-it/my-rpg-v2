@@ -14,6 +14,7 @@ import chronicleEvents from '../../data/chronicleEvents.json';
 import { assembleContent } from "../core/content.js";
 import progressionRules from "../../data/progressionRules.json";
 import characters from "../../data/characters.json";
+import fillerCharacters from "../../data/fillerCharacters.json";
 import abilities from "../../data/abilities.json";
 import statuses from "../../data/statuses.json";
 import upgrades from "../../data/upgrades.json";
@@ -35,7 +36,7 @@ export function getContent(): any {
     moonlightBlessings,trials,chronicles,chronicleEvents,pvpRules,pvpAiProfiles,
     tournaments,tournamentTeams,tournamentBuilds,tournamentScenes,tournamentRewards,
     progressionRules,
-    characters,
+    characters, fillerCharacters,
     abilities:[...northAbilities, ...abilities,...eastBossAbilities,...eastSuperAbilities],
     statuses:[...statuses,...northStatuses,...eastSuperStatuses],
     upgrades,

@@ -1,10 +1,12 @@
 import {grantTrialMilestones} from './unrecorded-rewards.js';
 import {settleTrialReward} from './unrecorded-trials.js';
-import {pruneRateUpPity,resolveRecruitmentBanner,rateUpPityKey,drawBannerCharacter,rateUpSnapshot,validateRateUpContent} from './rate-up.js';
+import {mergeRateUpPity,resolveRecruitmentBanner,rateUpPityKey,drawBannerCharacter,rateUpSnapshot,validateRateUpContent} from './rate-up.js';
 import {grantPartyXp} from './leveling.js';
 import {questExperience} from './quest-difficulty.js';
 import {FIRST_CLEAR_CURRENCIES} from './first-clear-labels.js';
-import {validT4Gear,gearRecipeUnlocked} from './gear-rules.js';
+import {validT4Gear,gearRecipeUnlocked,GEAR_STAT_KEYS,t4Stats} from './gear-rules.js';
+import {settleCrimsonFarm} from './crimson-farm.js';
+import {validatePrismaCoreShop} from './prisma-core.js';
 import {prepareVictoryReward} from './quest-rewards.js';
 import {recordDailyClear} from './daily-commissions.js';
 import { grantQuestExclusive,grantPartyQuestExclusives } from './exclusive-rewards.js';
@@ -39,9 +41,10 @@ export function validateEconomyContent(content) {
   const errors = validateRateUpContent(content);
   const rules = content.economy?.default;
   if (!rules || !content.banners || !content.gearTypes) return ['Missing economy, banners or gearTypes'];
-  for (const key of ['victoryCoins', 'bossVictoryCoins', 'superVictoryCoins', 'legacyVictoryCoins', 'prismaCoinCost', 'singlePullCost', 'tenPullCost', 'duplicateShards', 'recruitTicketCost', 'rateUpTicketEvery']) {
+  for (const key of ['victoryCoins', 'bossVictoryCoins', 'superVictoryCoins', 'legacyVictoryCoins', 'prismaCoinCost', 'singlePullCost', 'tenPullCost', 'duplicateShards', 'fillerDuplicateShards', 'recruitTicketCost', 'rateUpTicketEvery']) {
     if (!positiveInt(rules[key])) errors.push(`economy: invalid ${key}`);
   }
+  errors.push(...validatePrismaCoreShop(rules.prismaCoreShop));
   if(!Number.isFinite(rules.coinRewardChance)||rules.coinRewardChance<=0||rules.coinRewardChance>=1||!positiveInt(rules.normalFragmentReward)||!positiveInt(rules.bossFragmentReward))errors.push('economy: invalid Quest reward split');
   for (const encounter of Object.values(content.encounters)) if (!['normal', 'boss', 'super'].includes(encounterTier(encounter))) errors.push(`encounters: invalid rewardTier ${encounter.id}`);
   const br=rules.bountyBlueprintRewards;
@@ -59,14 +62,21 @@ export function validateEconomyContent(content) {
     if (!positiveInt(type.points) || !positiveInt(type.statCount) || type.statCount > (rules.gearStats?.length ?? 0)) errors.push(`gearTypes: invalid ${type.id}`);
   }
   for (const banner of Object.values(content.banners)) {
-    if (!positiveInt(banner.gearWeight) || !positiveInt(banner.characterWeight)) errors.push(`banners: invalid weights ${banner.id}`);
+    const recruiting = banner.characterBanner;
+    if (recruiting) {
+      if (!positiveInt(banner.gearWeight) || banner.characterWeight !== 0 || banner.pity !== undefined ||
+          !positiveInt(recruiting.officialWeight) || !positiveInt(recruiting.fillerWeight) ||
+          !positiveInt(recruiting.pityAt) || recruiting.pityAt < 2 ||
+          !Object.values(content.characters).some(actor=>actor.filler)) errors.push("banners: invalid split banner " + banner.id);
+    } else if (!positiveInt(banner.gearWeight) || !positiveInt(banner.characterWeight)) errors.push("banners: invalid weights " + banner.id);
     if (banner.pity !== undefined && (!banner.pity || !positiveInt(banner.pity.characterAt) || banner.pity.characterAt < 2)) errors.push(`banners: invalid pity ${banner.id}`);
     if (!Array.isArray(banner.characterPool) || !banner.characterPool.length
       || new Set(banner.characterPool).size !== banner.characterPool.length
-      || banner.characterPool.some(id => !Object.hasOwn(content.characters, id) || content.characters[id]?.developerOnly || content.characters[id]?.recruitmentOnly || rules.starterCharacters?.includes(id))) errors.push(`banners: invalid characterPool ${banner.id}`);
+      || banner.characterPool.some(id => !Object.hasOwn(content.characters, id) || content.characters[id]?.filler || content.characters[id]?.developerOnly || content.characters[id]?.recruitmentOnly || rules.starterCharacters?.includes(id))) errors.push(`banners: invalid characterPool ${banner.id}`);
     if (!Array.isArray(banner.gearRates) || !banner.gearRates.length
       || new Set(banner.gearRates.map(item => item.typeId)).size !== banner.gearRates.length
-      || banner.gearRates.some(item => !Object.hasOwn(content.gearTypes, item.typeId) || item.typeId.startsWith('t4_') || !positiveInt(item.weight))) errors.push(`banners: invalid gearRates ${banner.id}`);
+      || banner.gearRates.some(item => !Object.hasOwn(content.gearTypes, item.typeId) || (item.typeId.startsWith('t4_') && !(recruiting && item.typeId==='t4_stats')) || !positiveInt(item.weight))
+      || recruiting && banner.gearRates.reduce((sum, item)=>sum+item.weight,0)!==banner.gearWeight) errors.push(`banners: invalid gearRates ${banner.id}`);
   }
   return errors;
 }
@@ -94,12 +104,13 @@ export function grantCharacterCopy(campaign, content, characterId) {
   if (!Object.hasOwn(content.characters, characterId)) throw new Error('Nhân vật thưởng không hợp lệ.');
   const rules = economyRules(content);
   const duplicate = ownsCharacter(campaign, characterId);
+  const shards = duplicate ? (content.characters[characterId].filler ? rules.fillerDuplicateShards : rules.duplicateShards) : 0;
   let slotUnlocked = false;
   if (duplicate) {
-    campaign.recruitmentShards = checkedAdd(campaign.recruitmentShards, rules.duplicateShards);
+    campaign.recruitmentShards = checkedAdd(campaign.recruitmentShards, shards);
     slotUnlocked = unlockDuplicateSlot(campaign, content, characterId);
   } else unlockCharacter(campaign, content, characterId);
-  return { characterId, duplicate, shards: duplicate ? rules.duplicateShards : 0, slotUnlocked, gearSlots: gearSlotCapacity(campaign, content, characterId) };
+  return { characterId, duplicate, shards, slotUnlocked, gearSlots: gearSlotCapacity(campaign, content, characterId) };
 }
 
 // A failed persistence callback leaves both campaign and claim unchanged for a retry.
@@ -119,7 +130,9 @@ export function claimBattleReward(campaign, battle, content, persist = () => {},
   const settlement=battle.trial?settleTrialReward(campaign,battle,now):null;
   if(settlement?.duplicate){battle.rewardClaimed=true;battle.victoryReward=Object.freeze({});return campaign;}
   const next=structuredClone(settlement?.campaign??campaign);
-  const reward=settlement?.reward??prepareVictoryReward(battle,content,battle.rewardRandom??Math.random,campaign);
+  const baseReward=settlement?.reward??prepareVictoryReward(battle,content,battle.rewardRandom??Math.random,campaign);
+  const crimsonDrop=settleCrimsonFarm(next,battle,encounter,now);
+  const reward=crimsonDrop?{...baseReward,crimsonPrisma:crimsonDrop}:baseReward;
   for(const[field,n]of Object.entries(reward)) next[field]=checkedAdd(next[field]??0,n);
   next.victories = checkedAdd(next.victories, 1);
   if(encounter?.id==='alice_superboss'&&encounter.superLevels&&next.chronicles?.aliceFirstEncounterCleared&&!next.chronicles.aliceDifficultyClears.includes(battle.enemyLevel))next.chronicles.aliceDifficultyClears.push(battle.enemyLevel);
@@ -167,7 +180,7 @@ export function claimBattleReward(campaign, battle, content, persist = () => {},
   const xpAwards=amount?grantPartyXp(next,content,recipients,amount):[];
   for(const recipe of Object.values(content.gearEffects))if(!gearRecipeUnlocked(campaign,recipe)&&gearRecipeUnlocked(next,recipe)&&!granted.some(r=>r.type==='gear_recipe'&&r.recipeId===recipe.id))granted.push({type:'gear_recipe',recipeId:recipe.id});
   persist(next);
-  if(settlement)battle.victoryReward=Object.freeze(reward);
+  battle.victoryReward=Object.freeze(reward);
   battle.xpAwards=xpAwards;
   battle.rewardClaimed = true;
   battle.firstClearRewards = granted;
@@ -189,6 +202,25 @@ function weighted(items, random) {
   return items.at(-1);
 }
 
+export const summonCurrency = banner => banner.featured ? "crimsonPrisma" : "prisma";
+
+function drawStatGear(content, banner, id, random) {
+  const type = content.gearTypes[weighted(banner.gearRates, random).typeId];
+  const pick = items => items[Math.floor(roll(random) * items.length)];
+  if (type.id === "t4_stats") {
+    const primaryStat = pick(GEAR_STAT_KEYS);
+    const secondaryStat = pick(GEAR_STAT_KEYS);
+    return {id, typeId:type.id, primaryStat, secondaryStat, stats:t4Stats(content, primaryStat, secondaryStat)};
+  }
+  const pool = [...economyRules(content).gearStats];
+  const stats = {};
+  for (let slot = 0; slot < type.statCount; slot += 1) {
+    const [definition] = pool.splice(Math.floor(roll(random) * pool.length), 1);
+    stats[definition.stat] = definition.scale * type.points;
+  }
+  return {id, typeId:type.id, stats};
+}
+
 // Pure transaction: persist the complete result before replacing live campaign state.
 export function pullGacha(campaign, content, bannerId, count, random = Math.random, now = new Date()) {
   const banner = resolveRecruitmentBanner(content,bannerId,now);
@@ -196,34 +228,31 @@ export function pullGacha(campaign, content, bannerId, count, random = Math.rand
   const pityKey=rateUpPityKey(banner);
   const rules = economyRules(content);
   const cost = count === 10 ? rules.tenPullCost : rules.singlePullCost;
-  if (!Number.isSafeInteger(campaign.prisma) || campaign.prisma < cost) throw new Error('Không đủ Prisma.');
+  const currency = summonCurrency(banner);
+  if (!Number.isSafeInteger(campaign[currency]) || campaign[currency] < cost) {
+    throw Error(currency === "crimsonPrisma" ? "Không đủ Crimson Prisma." : "Không đủ Prisma.");
+  }
   const next = structuredClone(campaign);
-  next.prisma -= cost;
-  next.gacha.pity = pruneRateUpPity(next.gacha.pity??{},now);
+  next[currency] -= cost;
+  next.gacha.pity = mergeRateUpPity(next.gacha.pity??{});
   const pityCount = next.gacha.pity[pityKey] ?? 0;
   if (!Number.isSafeInteger(pityCount) || pityCount < 0 || (banner.pity && pityCount >= banner.pity.characterAt)) throw new Error('Bộ đếm pity không hợp lệ.');
   const results = [];
   for (let index = 0; index < count; index += 1) {
     next.gacha.totalPulls = checkedAdd(next.gacha.totalPulls, 1);
-    const guaranteed = Boolean(banner.pity && (next.gacha.pity[pityKey] ?? 0) >= banner.pity.characterAt - 1);
-    const character = guaranteed || roll(random) >= banner.gearWeight / (banner.gearWeight + banner.characterWeight);
-    if (character) {
-      const characterId = drawBannerCharacter(banner,roll(random));
-      results.push({ kind: 'character', ...grantCharacterCopy(next, content, characterId), guaranteed });
-      if (banner.pity) next.gacha.pity[pityKey] = 0;
-    } else {
-      const type = content.gearTypes[weighted(banner.gearRates, random).typeId];
-      const pool = [...rules.gearStats];
-      const stats = {};
-      for (let slot = 0; slot < type.statCount; slot += 1) {
-        const [definition] = pool.splice(Math.floor(roll(random) * pool.length), 1);
-        stats[definition.stat] = definition.scale * type.points;
-      }
-      const gear = { id: `gear_${next.gacha.totalPulls}`, typeId: type.id, stats };
+    if (!banner.featured) {
+      const gear = drawStatGear(content, banner, "gear_" + next.gacha.totalPulls, random);
       next.gear.push(gear);
-      results.push({ kind: 'gear', gear: structuredClone(gear) });
-      if (banner.pity) next.gacha.pity[pityKey] = (next.gacha.pity[pityKey] ?? 0) + 1;
+      results.push({kind:"gear", gear:structuredClone(gear)});
+      continue;
     }
+    const misses = next.gacha.pity[pityKey] ?? 0;
+    const guaranteed = misses === banner.pity.characterAt - 1;
+    const official = guaranteed || roll(random) < banner.characterWeight / (banner.characterWeight + banner.fillerWeight);
+    const value = roll(random);
+    const characterId = official ? drawBannerCharacter(banner, value) : banner.fillerPool[Math.floor(value * banner.fillerPool.length)];
+    results.push({kind:"character", ...grantCharacterCopy(next, content, characterId), guaranteed, ...(!official ? {filler:true} : {})});
+    next.gacha.pity[pityKey] = official ? 0 : misses + 1;
   }
   if(banner.featured){const before=next.gacha.rateUpMileage??0;if(!Number.isSafeInteger(before)||before<0)throw Error('Tiến độ Vé Chiêu Mộ không hợp lệ.');const after=checkedAdd(before,count),earned=Math.floor(after/rules.rateUpTicketEvery)-Math.floor(before/rules.rateUpTicketEvery);next.gacha.rateUpMileage=after;next.recruitmentTickets=checkedAdd(next.recruitmentTickets??0,earned);}
   next.gacha.lastSummon = { id: `summon_${next.gacha.totalPulls}`, bannerId:banner.baseBannerId??bannerId, ...(banner.featured?{rateUp:rateUpSnapshot(banner),ticketReward:Math.floor(next.gacha.rateUpMileage/rules.rateUpTicketEvery)-Math.floor((next.gacha.rateUpMileage-count)/rules.rateUpTicketEvery)}:{}), results: structuredClone(results) };

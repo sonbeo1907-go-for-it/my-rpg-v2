@@ -16,4 +16,4 @@ export function prepareVictoryReward(battle,content,random=battle.rewardRandom??
  const factor=questRewardMultiplier(content,encounter,battle.questDifficulty);reward=Object.fromEntries(Object.entries(reward).map(([k,n])=>[k,k==='blueprints'?n:Math.round(n*factor)]));
  battle.victoryReward=Object.freeze(reward);return battle.victoryReward;
 }
-export function victoryRewardText(reward){if(reward?.recruitmentShards)return `${reward.coins??0} Coin · ${reward.recruitmentShards} Pure Prisma`;return reward?.blueprints?`${reward.blueprints} Bản Thiết Kế`:reward?.prismaFragments?`${reward.prismaFragments} Vụn Prisma`:`${reward?.coins??0} Coin`;}
+export function victoryRewardText(reward){if(reward?.crimsonPrisma){const {crimsonPrisma,...base}=reward;return victoryRewardText(base)+' · '+crimsonPrisma+' Crimson Prisma';}if(reward?.recruitmentShards)return `${reward.coins??0} Coin · ${reward.recruitmentShards} Pure Prisma`;return reward?.blueprints?`${reward.blueprints} Bản Thiết Kế`:reward?.prismaFragments?`${reward.prismaFragments} Vụn Prisma`:`${reward?.coins??0} Coin`;}

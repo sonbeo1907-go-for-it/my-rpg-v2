@@ -1,5 +1,6 @@
 "use client";
 import {HonorShop} from './arena-honor';
+import {PrismaCoreShop} from './prisma-core-shop';
 import {ProgressionShop} from "./progression-shop";
 import {BlueprintShop} from './blueprint-shop';
 import {OriginalPrismaExchange} from './original-prisma-exchange';
@@ -39,7 +40,8 @@ const keeperGreetings = [
 export function ShopPage() {
   const { content, campaign, transact, busy } = useGame();
   const params=useSearchParams();
-  const tab=['honor','blueprints','recruitment'].includes(params.get('tab')??'')?params.get('tab'):'prisma';
+  const requestedTab = params.get('tab');
+  const tab = requestedTab==='crimson'?'core': ['honor','blueprints','recruitment','core'].includes(requestedTab??'')?requestedTab:'prisma';
   const rules = economyRules(content);
   const [quantity, setQuantity] = useState("1");
   const [confirm, setConfirm] = useState<any>(null);
@@ -88,14 +90,14 @@ export function ShopPage() {
     pending.current = false;
   }
   return (
-    <main className="page shop-page">
+    <main className={"page shop-page"+(tab==="core"?" shop-page--core":"")}>
       <MerchantScene art="/art/shop-witch.svg" name="Phù thủy giữ tiệm" badge="CA TRỰC CHƯA KẾT THÚC" lines={keeperGreetings}>
           <PageHeader
             title="Tiệm Prisma"
             subtitle="Ánh đèn còn sáng. Người bán thì sắp ngủ."
           />
-          <nav className="shop-tabs" aria-label="Các mục Shop">{[{id:'prisma',name:'Đổi thông thường',icon:'prism'},{id:'honor',name:'Đổi danh dự',icon:'shield'},{id:'blueprints',name:'Công thức Trấn Phái',icon:'scroll'},{id:'recruitment',name:'Chiêu Mộ',icon:'party'}].map(t=><Link key={t.id} href={t.id==='prisma'?'/shop':'/shop?tab='+t.id} className={tab===t.id?'selected':''} aria-current={tab===t.id?'page':undefined}><Icon name={t.icon}/>{t.name}</Link>)}</nav>
-          {tab === "honor" ? <HonorShop/> : tab === "blueprints" ? <BlueprintShop/> : tab === "prisma" ? (
+          <nav className="shop-tabs" aria-label="Các mục Shop">{[{id:'prisma',name:'Đổi thông thường',icon:'prism'},{id:'honor',name:'Đổi danh dự',icon:'shield'},{id:'blueprints',name:'Công thức Trấn Phái',icon:'scroll'},{id:'recruitment',name:'Chiêu Mộ',icon:'party'},{id:'core',name:'Prisma Core',icon:'prism'}].map(t=><Link key={t.id} href={t.id==='prisma'?'/shop':'/shop?tab='+t.id} className={tab===t.id?'selected':''} aria-current={tab===t.id?'page':undefined}><Icon name={t.icon}/>{t.name}</Link>)}</nav>
+          {tab === "honor" ? <HonorShop/> : tab === "blueprints" ? <BlueprintShop/> : tab === "core" ? <PrismaCoreShop/> : tab === "prisma" ? (
             <>
             <section className="panel prisma-exchange">
               <div className="shop-prisma-art" aria-hidden="true">
@@ -105,7 +107,7 @@ export function ShopPage() {
               <div>
                 <span className="eyebrow">NHỮNG MẢNH SÁNG DẪN ĐƯỜNG</span>
                 <h2>Chuyển đổi Prisma</h2>
-                <p>Mỗi Prisma mở ra một lần chiêu mộ trong Tiếng gọi Prisma.</p>
+                <p>Dùng Prisma để quay Banner Trang bị.</p>
                 <div className="exchange-rate">
                   <CurrencyAmount kind="coin" amount={rules.prismaCoinCost} />
                   <span>→</span>

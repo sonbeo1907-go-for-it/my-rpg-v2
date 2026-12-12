@@ -13,6 +13,20 @@
     "singlePullCost": 1,
     "tenPullCost": 10,
     "duplicateShards": 10,
+    "fillerDuplicateShards": 1,
+    "prismaCoreShop": {
+      "packs": [
+        {"id":"core_1","priceVnd":10000,"cores":1,"bonus":0},
+        {"id":"core_5","priceVnd":50000,"cores":5,"bonus":1},
+        {"id":"core_10","priceVnd":100000,"cores":10,"bonus":3}
+      ],
+      "pass": {"id":"core_monthly","priceVnd":110000,"days":30,"dailyCores":1},
+      "exchange": {
+        "crimsonPrisma":{"cores":1,"amount":1},
+        "recruitmentShards":{"cores":1,"amount":5},
+        "originalPrisma":{"cores":2,"amount":1}
+      }
+    },
     "baseGearSlots": 3,
     "maxGearSlots": 6,
     "gearStats": [

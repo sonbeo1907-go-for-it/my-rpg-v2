@@ -1,9 +1,10 @@
 import {dungeonDay} from './dungeon-rules.js';
+import {claimCorePassDay,corePassView} from './prisma-core.js';
 export const DAILY_TASKS=[
  {id:'login',name:'Đăng nhập vào game',counter:'loggedIn',target:1,reward:{prisma:1}},
  {id:'quest_1',name:'Hoàn thành 1 quest Thảo phạt',counter:'questClears',target:1,reward:{coins:1000}},
  {id:'quest_3',name:'Hoàn thành 3 quest Thảo phạt',counter:'questClears',target:3,reward:{coins:1500}},
- {id:'quest_5',name:'Hoàn thành 5 quest Thảo phạt',counter:'questClears',target:5,reward:{coins:2000}},
+ {id:'quest_5',name:'Hoàn thành 5 quest Thảo phạt',counter:'questClears',target:5,reward:{coins:2000,crimsonPrisma:1}},
  {id:'dungeon',name:'Hoàn thành 1 lượt thám hiểm',counter:'dungeonClears',target:1,reward:{recruitmentShards:3}},
  {id:'training',name:'Hoàn thành 1 Rèn Luyện hoặc Phá Giới',counter:'trainingClears',target:1,reward:{sweepTickets:2}},
 ];
@@ -36,8 +37,8 @@ export function normalizeDailyCommissions(input){
  return {...state,claimedMilestones:[...claimedMilestones],legacyMilestoneClaims:[...legacyMilestoneClaims]};
 }
 function dayState(campaign,now){const s=normalizeDailyCommissions(campaign.dailyCommissions),today=dungeonDay(now);return !s.day||today>s.day?{...emptyDailyCommissions(),day:today}:s;}
-export function needsDailyVisit(campaign,now=new Date()){return !dayState(campaign,now).loggedIn;}
-export function visitDailyCommissions(campaign,now=new Date()){const next=structuredClone(campaign);next.dailyCommissions=dayState(campaign,now);next.dailyCommissions.loggedIn=true;return next;}
+export function needsDailyVisit(campaign,now=new Date()){return !dayState(campaign,now).loggedIn || corePassView(campaign,now)?.canClaim===true;}
+export function visitDailyCommissions(campaign,now=new Date()){const next=structuredClone(campaign);next.dailyCommissions=dayState(campaign,now);next.dailyCommissions.loggedIn=true;claimCorePassDay(next,now);return next;}
 export function recordDailyClear(campaign,kind,now=new Date()){
  const s=dayState(campaign,now);s.loggedIn=true;
  if(kind==='quest')s.questClears=Math.min(5,s.questClears+1);else if(kind==='dungeon')s.dungeonClears=1;else if(kind==='training'){s.trainingClears=1;s.dungeonClears=1;}else throw Error('Loại tiến độ ngày không hợp lệ.');campaign.dailyCommissions=s;

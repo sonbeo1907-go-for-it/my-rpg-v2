@@ -53,9 +53,9 @@ export function characterCatalog(content, campaign, filters = {}, ownedOnly = fa
       && (!role || actor.roleGroup === role || actor.secondaryRoleGroups?.includes(role))
       && text(`${actor.name} ${actor.title} ${actor.role} ${actor.affiliation ?? ''} ${affiliationLabel(actor.affiliation)}`).includes(text(q));
   }).map(actor => resolveCharacter(content, campaign, actor.id)).sort((a, b) => {
-    const value=actor=>sort==='name'?actor.name:sort==='level'?actor.level:sort==='releaseId'?actor.releaseId:actor.stats[sort]??0;
+    const value=actor=>sort==='name'?actor.name:sort==='level'?actor.level:sort==='releaseId'?(actor.releaseOrder??actor.releaseId):actor.stats[sort]??0;
     const result = compare(value(a),value(b));
-    return result * (direction === 'desc' ? -1 : 1) || a.id.localeCompare(b.id);
+    return result * (direction === 'desc' ? -1 : 1) || (sort==='releaseId' ? (a.releaseId-b.releaseId)*(direction==='desc'?-1:1) : a.id.localeCompare(b.id));
   });
 }
 export function gearCatalog(content, campaign, filters = {}) {

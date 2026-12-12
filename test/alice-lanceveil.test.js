@@ -1,9 +1,9 @@
+import {pullOfficial} from './summon-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/load-content.mjs';
 import { createCampaign, serializeCampaign, deserializeCampaign, resolveCharacter } from '../src/core/progression.js';
 import { createBattle, getActor, activeActor, executeAction, executeEnemyTurn } from '../src/core/battle.js';
-import { pullGacha } from '../src/core/economy.js';
 import { skillScaling } from '../src/ui/skill-presentation.js';
 
 const content = await loadContent();
@@ -114,10 +114,8 @@ test('Lanceveil starts locked, is recruitable and round-trips through old saves 
   assert.deepEqual(restored.party, old.party);
   assert.deepEqual(restored.characters.lanceveil, { level: 1, xp: 0, allocations: {}, limitBreakRank: 0, skillRanks: {}, upgradeIds: [] });
   assert.equal(restored.unlockedCharacterIds.includes('lanceveil'), false);
-  restored.coins = 100; restored.prisma = 10;
-  const pool = content.banners.standard.characterPool;
-  const values = [.985, (pool.indexOf('lanceveil') + .5) / pool.length];
-  const result = pullGacha(restored, content, 'standard', 1, () => values.shift());
+  restored.crimsonPrisma = 10;
+  const result = pullOfficial(restored, content, 'lanceveil');
   assert.ok(result.campaign.unlockedCharacterIds.includes('lanceveil'));
   assert.ok(deserializeCampaign(serializeCampaign(result.campaign), content).unlockedCharacterIds.includes('lanceveil'));
 });

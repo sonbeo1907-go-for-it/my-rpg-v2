@@ -1,12 +1,14 @@
 [
   {
     "id": "standard",
-    "name": "Tiếng gọi Prisma",
-    "description": "Những đồng đội mới đang chờ trên hành trình phía bắc.",
-    "gearWeight": 985,
-    "characterWeight": 15,
-    "pity": {
-      "characterAt": 50
+    "name": "Banner Trang bị",
+    "description": "Dùng Prisma để nhận trang bị chỉ số từ cấp I đến IV.",
+    "gearWeight": 1000,
+    "characterWeight": 0,
+    "characterBanner": {
+      "officialWeight": 30,
+      "fillerWeight": 970,
+      "pityAt": 100
     },
     "characterPool": [
       "dain",
@@ -149,6 +151,10 @@
       {
         "typeId": "t3_dual",
         "weight": 37
+      },
+      {
+        "typeId": "t4_stats",
+        "weight": 15
       }
     ],
     "rateUpRotation": {

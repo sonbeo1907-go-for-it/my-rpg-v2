@@ -245,12 +245,12 @@ export function CurrencyAmount({
   amount,
   label = true,
 }: {
-  kind: "honor" | "recruitment_ticket" | "coin" | "prisma" | "pure" | "original" | "fragments" | "ticket" | "breakthrough" | "blueprint" | "xp_book_green" | "xp_book_blue" | "xp_book_purple";
+  kind: "honor" | "recruitment_ticket" | "coin" | "prisma" | "crimson" | "core" | "pure" | "original" | "fragments" | "ticket" | "breakthrough" | "blueprint" | "xp_book_green" | "xp_book_blue" | "xp_book_purple";
   amount: number;
   label?: boolean;
 }) {
   const name =
-    EXPERIENCE_BOOK_KINDS.includes(kind) ? EXPERIENCE_BOOK_NAMES[EXPERIENCE_BOOK_KINDS.indexOf(kind)] : kind === "honor" ? "Danh Dự" : kind === "recruitment_ticket" ? "Vé Chiêu Mộ" : kind === "blueprint" ? "Bản Thiết Kế" : kind === "ticket" ? "Thẻ Quét" : kind === "breakthrough" ? "Tinh Thạch Phá Giới" : kind === "coin" ? "Coin" : kind === "pure" ? "Pure Prisma" : kind === "original" ? "Original Prisma" : kind === "fragments" ? "Vụn Prisma" : "Prisma";
+    EXPERIENCE_BOOK_KINDS.includes(kind) ? EXPERIENCE_BOOK_NAMES[EXPERIENCE_BOOK_KINDS.indexOf(kind)] : kind === "honor" ? "Danh Dự" : kind === "recruitment_ticket" ? "Vé Chiêu Mộ" : kind === "blueprint" ? "Bản Thiết Kế" : kind === "ticket" ? "Thẻ Quét" : kind === "breakthrough" ? "Tinh Thạch Phá Giới" : kind === "coin" ? "Coin" : kind === "core" ? "Prisma Core" : kind === "crimson" ? "Crimson Prisma" : kind === "pure" ? "Pure Prisma" : kind === "original" ? "Original Prisma" : kind === "fragments" ? "Vụn Prisma" : "Prisma";
   return (
     <span
       className={`currency-amount currency-${kind}`}

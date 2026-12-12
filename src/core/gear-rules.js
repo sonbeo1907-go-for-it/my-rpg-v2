@@ -16,7 +16,7 @@ export function t4Stats(content,primary,secondary){
   const result={};for(const[key,points]of[[primary,5],[secondary,3]]){const scale=content.economy.default.gearStats.find(s=>s.stat===key)?.scale;if(!scale)throw Error('Dòng chỉ số không hợp lệ.');result[key]=(result[key]??0)+points*scale;}return result;
 }
 export function validT4Gear(gear,content){
-  if(!/^rune_[1-9]\d*$/.test(gear.id))return false;
+  if(!/^rune_[1-9]\d*$/.test(gear.id)&&!(gear.typeId==='t4_stats'&&/^gear_[1-9]\d*$/.test(gear.id)))return false;
   if(gear.typeId==='t4_effect')return typeof gear.effectId==='string'&&Object.hasOwn(content.gearEffects??{},gear.effectId)&&Object.keys(gear.stats).length===0&&gear.primaryStat===undefined&&gear.secondaryStat===undefined;
   if(gear.effectId!==undefined||!GEAR_STAT_KEYS.includes(gear.primaryStat)||!GEAR_STAT_KEYS.includes(gear.secondaryStat))return false;
   const expected=t4Stats(content,gear.primaryStat,gear.secondaryStat);

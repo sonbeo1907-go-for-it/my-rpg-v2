@@ -1,0 +1,354 @@
+[
+  {
+    "id": "village_guard",
+    "name": "Lính gác cổng làng",
+    "roleGroup": "tank",
+    "firstId": 1001,
+    "releaseOrder": 1,
+    "elements": [
+      "plain",
+      "fire",
+      "water",
+      "earth",
+      "wind",
+      "thunder",
+      "light",
+      "dark"
+    ],
+    "stats": {
+      "maxHp": 170,
+      "maxMp": 75,
+      "attack": 23,
+      "magic": 8,
+      "defense": 25,
+      "resistance": 18,
+      "speed": 15
+    },
+    "skills": [
+      {
+        "name": "Đâm giáo",
+        "target": "enemy",
+        "type": "physical",
+        "multiplier": 1.2,
+        "mp": 5,
+        "cooldown": 0
+      },
+      {
+        "name": "Dựng khiên",
+        "target": "self",
+        "type": "shield",
+        "multiplier": 1.4,
+        "mp": 8,
+        "cooldown": 2
+      }
+    ]
+  },
+  {
+    "id": "hunter",
+    "name": "Thợ Săn",
+    "roleGroup": "physical_dps",
+    "firstId": 1009,
+    "releaseOrder": 1,
+    "elements": [
+      "plain",
+      "fire",
+      "water",
+      "earth",
+      "wind",
+      "thunder",
+      "light",
+      "dark"
+    ],
+    "stats": {
+      "maxHp": 145,
+      "maxMp": 75,
+      "attack": 28,
+      "magic": 8,
+      "defense": 16,
+      "resistance": 16,
+      "speed": 21
+    },
+    "skills": [
+      {
+        "name": "Bắn chính xác",
+        "target": "enemy",
+        "type": "physical",
+        "multiplier": 1.6,
+        "mp": 8,
+        "cooldown": 0
+      },
+      {
+        "name": "Loạt tên",
+        "target": "all_enemies",
+        "type": "physical",
+        "multiplier": 0.85,
+        "mp": 13,
+        "cooldown": 2
+      }
+    ]
+  },
+  {
+    "id": "armored_knight",
+    "name": "Kị sĩ giáp trụ",
+    "roleGroup": "fighter",
+    "firstId": 1017,
+    "releaseOrder": 1,
+    "elements": [
+      "plain",
+      "fire",
+      "water",
+      "earth",
+      "wind",
+      "thunder",
+      "light",
+      "dark"
+    ],
+    "stats": {
+      "maxHp": 185,
+      "maxMp": 70,
+      "attack": 25,
+      "magic": 7,
+      "defense": 24,
+      "resistance": 19,
+      "speed": 14
+    },
+    "skills": [
+      {
+        "name": "Vung kiếm",
+        "target": "enemy",
+        "type": "physical",
+        "multiplier": 1.4,
+        "mp": 7,
+        "cooldown": 0
+      },
+      {
+        "name": "Giương khiên",
+        "target": "all_allies",
+        "type": "shield",
+        "multiplier": 0.8,
+        "mp": 13,
+        "cooldown": 2
+      }
+    ]
+  },
+  {
+    "id": "priest",
+    "name": "Tu sĩ",
+    "roleGroup": "defensive_support",
+    "firstId": 1025,
+    "releaseOrder": 1,
+    "elements": [
+      "plain",
+      "fire",
+      "water",
+      "earth",
+      "wind",
+      "thunder",
+      "light",
+      "dark"
+    ],
+    "stats": {
+      "maxHp": 140,
+      "maxMp": 110,
+      "attack": 9,
+      "magic": 25,
+      "defense": 16,
+      "resistance": 22,
+      "speed": 18
+    },
+    "skills": [
+      {
+        "name": "Lời cầu nguyện",
+        "target": "ally",
+        "type": "heal",
+        "multiplier": 1.3,
+        "mp": 8,
+        "cooldown": 0
+      },
+      {
+        "name": "Ban phúc",
+        "target": "all_allies",
+        "type": "heal",
+        "multiplier": 0.7,
+        "mp": 15,
+        "cooldown": 2
+      }
+    ]
+  },
+  {
+    "id": "mage",
+    "name": "Pháp sư",
+    "roleGroup": "magical_dps",
+    "firstId": 1033,
+    "releaseOrder": 1,
+    "elements": [
+      "plain",
+      "fire",
+      "water",
+      "earth",
+      "wind",
+      "thunder",
+      "light",
+      "dark"
+    ],
+    "stats": {
+      "maxHp": 130,
+      "maxMp": 115,
+      "attack": 8,
+      "magic": 29,
+      "defense": 13,
+      "resistance": 21,
+      "speed": 17
+    },
+    "skills": [
+      {
+        "name": "Ma đạn",
+        "target": "enemy",
+        "type": "magical",
+        "multiplier": 1.6,
+        "mp": 8,
+        "cooldown": 0
+      },
+      {
+        "name": "Pháp trận",
+        "target": "all_enemies",
+        "type": "magical",
+        "multiplier": 0.95,
+        "mp": 15,
+        "cooldown": 2
+      }
+    ]
+  },
+  {
+    "id": "warrior",
+    "name": "Chiến binh",
+    "roleGroup": "fighter",
+    "firstId": 1041,
+    "releaseOrder": 1,
+    "elements": [
+      "plain",
+      "fire",
+      "water",
+      "earth",
+      "wind",
+      "thunder",
+      "light",
+      "dark"
+    ],
+    "stats": {
+      "maxHp": 170,
+      "maxMp": 75,
+      "attack": 27,
+      "magic": 8,
+      "defense": 22,
+      "resistance": 17,
+      "speed": 16
+    },
+    "skills": [
+      {
+        "name": "Bổ rìu",
+        "target": "enemy",
+        "type": "physical",
+        "multiplier": 1.6,
+        "mp": 8,
+        "cooldown": 0
+      },
+      {
+        "name": "Đỡ đòn",
+        "target": "self",
+        "type": "shield",
+        "multiplier": 1.5,
+        "mp": 10,
+        "cooldown": 2
+      }
+    ]
+  },
+  {
+    "id": "rogue",
+    "name": "Đạo tặc",
+    "roleGroup": "physical_dps",
+    "firstId": 1049,
+    "releaseOrder": 1,
+    "elements": [
+      "plain",
+      "fire",
+      "water",
+      "earth",
+      "wind",
+      "thunder",
+      "light",
+      "dark"
+    ],
+    "stats": {
+      "maxHp": 125,
+      "maxMp": 80,
+      "attack": 29,
+      "magic": 8,
+      "defense": 14,
+      "resistance": 15,
+      "speed": 24
+    },
+    "skills": [
+      {
+        "name": "Đâm lén",
+        "target": "enemy",
+        "type": "physical",
+        "multiplier": 1.5,
+        "mp": 6,
+        "cooldown": 0
+      },
+      {
+        "name": "Dao găm tỏa",
+        "target": "all_enemies",
+        "type": "physical",
+        "multiplier": 0.8,
+        "mp": 12,
+        "cooldown": 2
+      }
+    ]
+  },
+  {
+    "id": "apothecary",
+    "name": "Dược sư",
+    "roleGroup": "defensive_support",
+    "firstId": 1057,
+    "releaseOrder": 1,
+    "elements": [
+      "plain",
+      "fire",
+      "water",
+      "earth",
+      "wind",
+      "thunder",
+      "light",
+      "dark"
+    ],
+    "stats": {
+      "maxHp": 150,
+      "maxMp": 100,
+      "attack": 8,
+      "magic": 24,
+      "defense": 17,
+      "resistance": 22,
+      "speed": 19
+    },
+    "skills": [
+      {
+        "name": "Thuốc hồi sức",
+        "target": "ally",
+        "type": "heal",
+        "multiplier": 1.4,
+        "mp": 8,
+        "cooldown": 0
+      },
+      {
+        "name": "Phun dược",
+        "target": "all_enemies",
+        "type": "magical",
+        "multiplier": 0.9,
+        "mp": 12,
+        "cooldown": 2
+      }
+    ]
+  }
+]

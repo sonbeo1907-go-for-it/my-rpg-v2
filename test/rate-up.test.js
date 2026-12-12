@@ -34,26 +34,36 @@ test('conditional probabilities partition 25%, 12.5%, 12.5%, 50% exactly and off
  assert.deepEqual([0,.25,.375].map(n=>drawBannerCharacter(b,n)),b.featured);assert.ok(!b.featured.includes(drawBannerCharacter(b,.5)));
  assert.ok(characterDrawChance(b,'astoria')>0);assert.equal(characterDrawChance(c.banners.standard,'dain'),1/c.banners.standard.characterPool.length);
 });
-test('each Sunday banner has its own pity and cannot borrow from its neighbor or standard',()=>{
- const now=day('2026-11-08'),b=schedule(now).banners;let s=createGameSave(c);s.prisma=100;s.gacha.totalPulls=49;s.gacha.pity={[b[0].id]:49,standard:7};
- const out=pullGacha(s,c,b[1].id,1,()=>0,now);assert.equal(out.results[0].kind,'gear');assert.equal(out.campaign.gacha.pity[b[1].id],1);assert.equal(out.campaign.gacha.pity[b[0].id],49);assert.equal(out.campaign.gacha.pity.standard,7);
- const hit=pullGacha(out.campaign,c,b[0].id,1,()=>0,now);assert.equal(hit.results[0].guaranteed,true);assert.equal(hit.campaign.gacha.pity[b[0].id],0);assert.equal(hit.campaign.gacha.pity[b[1].id],1);
+test('Sunday banners share the same pity and gear pulls do not change it',()=>{
+ const now=day('2026-11-08'),b=schedule(now).banners,s=createGameSave(c);
+ s.prisma=1;s.crimsonPrisma=3;s.gacha.totalPulls=98;s.gacha.pity={character:98,standard:7};
+ const out=pullGacha(s,c,b[1].id,1,()=>.9,now);
+ assert.equal(out.results[0].filler,true);assert.equal(out.campaign.gacha.pity.character,99);
+ const gear=pullGacha(out.campaign,c,'standard',1,()=>0,now);
+ assert.equal(gear.campaign.gacha.pity.character,99);assert.equal(gear.campaign.gacha.pity.standard,7);
+ const hit=pullGacha(gear.campaign,c,b[0].id,1,()=>0,now);
+ assert.equal(hit.results[0].guaranteed,true);assert.equal(hit.results[0].characterId,b[0].featured[0]);
+ assert.equal(hit.campaign.gacha.pity.character,0);
  assert.deepEqual(decodeGameSave(encodeGameSave(hit.campaign,c),c).gacha.lastSummon.rateUp,hit.campaign.gacha.lastSummon.rateUp);
 });
-test('expired pity is discarded on the next transaction; new banner starts at zero',()=>{
- const s=createGameSave(c),old=first('2026-11-02'),current=first('2026-11-05');s.prisma=20;s.gacha.totalPulls=49;s.gacha.pity={[old.id]:49};const out=pullGacha(s,c,current.id,1,()=>0,day('2026-11-05'));
- assert.equal(out.results[0].kind,'gear');assert.equal(out.campaign.gacha.pity[old.id],undefined);assert.equal(out.campaign.gacha.pity[current.id],1);
+test('legacy banner progress migrates once without summing; pity crosses banner expiry and save reload',()=>{
+ const s=createGameSave(c),old=first('2026-11-02'),current=first('2026-11-05');
+ const sunday=schedule(day('2026-11-08')).banners[0];
+ s.crimsonPrisma=20;s.gacha.totalPulls=100;s.gacha.pity={[old.id]:99,[sunday.id]:10};
+ const loaded=decodeGameSave(encodeGameSave(s,c),c);
+ assert.deepEqual(loaded.gacha.pity,{character:99});
+ const out=pullGacha(loaded,c,current.id,1,()=>0,day('2026-11-05'));
+ assert.equal(out.results[0].guaranteed,true);assert.deepEqual(out.campaign.gacha.pity,{character:0});
 });
 test('old saves without rate-up still load and expired banners cannot debit wallet or RNG',()=>{
- const s=createGameSave(c);s.prisma=100;assert.deepEqual(decodeGameSave(encodeGameSave(s,c),c).gacha,s.gacha);
- assert.throws(()=>pullGacha(s,c,first('2026-11-02').id,10,()=>{throw Error('RNG must not run');},day('2026-11-05')),/đã thay đổi/);assert.equal(s.prisma,100);assert.equal(s.gacha.totalPulls,0);
+ const s=createGameSave(c);s.crimsonPrisma=100;assert.deepEqual(decodeGameSave(encodeGameSave(s,c),c).gacha,s.gacha);
+ assert.throws(()=>pullGacha(s,c,first('2026-11-02').id,10,()=>{throw Error('RNG must not run');},day('2026-11-05')),/đã thay đổi/);assert.equal(s.crimsonPrisma,100);assert.equal(s.gacha.totalPulls,0);
  assert.equal(resolveRecruitmentBanner(c,'rateup_fake',day('2026-11-05')),null);
 });
 test('ten pulls settle pity sequentially and historical rate-up survives a calendar change',()=>{
- const now=day('2026-11-05'),b=first('2026-11-05'),s=createGameSave(c);s.prisma=20;s.gacha.totalPulls=48;s.gacha.pity={[b.id]:48};let values=[0,0,0,0, .25, ...Array.from({length:8},()=>[0,0,0]).flat()];
- // First gear uses outcome/type/stat; next guaranteed character uses a single conditional roll.
- values=[0,0,0,.25,...Array.from({length:8},()=>[0,0,0]).flat()];const out=pullGacha(s,c,b.id,10,()=>{assert.ok(values.length);return values.shift();},now);
- assert.equal(out.results[1].characterId,b.featured[1]);assert.equal(out.campaign.gacha.pity[b.id],8);assert.equal(out.campaign.prisma,10);
+ const now=day('2026-11-05'),b=first('2026-11-05'),s=createGameSave(c);s.crimsonPrisma=20;s.gacha.totalPulls=98;s.gacha.pity={character:98};
+ const values=[.9,0,.25,...Array.from({length:8},()=>[.9,0]).flat()];const out=pullGacha(s,c,b.id,10,()=>{assert.ok(values.length);return values.shift();},now);
+ assert.equal(out.results[1].characterId,b.featured[1]);assert.equal(out.campaign.gacha.pity.character,8);assert.equal(out.campaign.crimsonPrisma,10);
  assert.deepEqual(decodeGameSave(encodeGameSave(out.campaign,c),c).gacha.lastSummon,out.campaign.gacha.lastSummon);
  assert.ok(validateRateUpSnapshot(out.campaign.gacha.lastSummon.rateUp,c.banners.standard));const bad=structuredClone(out.campaign);bad.gacha.lastSummon.rateUp.featured[0]='unknown_character';assert.throws(()=>encodeGameSave(bad,c),/lịch sử|Lịch sử/);
 });

@@ -609,7 +609,48 @@ export function validateContent(content) {
   return errors;
 }
 
-export function assembleContent(collections) {
+function expandFillerCharacters(professions) {
+  const characters = [];
+  const abilities = [];
+  for (const profession of professions) {
+    for (const [index, element] of profession.elements.entries()) {
+      const id = "filler_" + profession.id + "_" + element;
+      const skillIds = [];
+      for (const [skillIndex, skill] of profession.skills.entries()) {
+        const skillId = id + ".skill_" + (skillIndex + 1);
+        const damage = ["physical", "magical"].includes(skill.type);
+        const effect = damage ? { type: "damage", damageType: skill.type, element } :
+          skill.type === "shield" ? { type: "shield", scalingStat: "defense" } : { type: "heal" };
+        const group = damage ? "damage" : skill.type;
+        abilities.push({
+          id: skillId, skillLineId: skillId, name: skill.name,
+          description: damage ? "Gây sát thương hệ " + ELEMENT_NAMES[element] + "." :
+            skill.type === "shield" ? "Tạo Khiên dựa trên DEF." : "Hồi HP dựa trên MAG.",
+          target: skill.target, cost: { mp: skill.mp }, cooldown: skill.cooldown,
+          effects: [{ ...effect, multiplier: skill.multiplier }],
+          rankable: true, growthProfile: group, growthGroups: [group],
+        });
+        skillIds.push(skillId);
+      }
+      characters.push({
+        id, name: profession.name + " · " + ELEMENT_NAMES[element], title: profession.name,
+        description: ROLE_GROUPS[profession.roleGroup] + " hệ " + ELEMENT_NAMES[element] + ".",
+        element, role: ROLE_GROUPS[profession.roleGroup], roleGroup: profession.roleGroup,
+        releaseId: profession.firstId + index, releaseOrder: profession.releaseOrder, filler: true,
+        stats: { ...profession.stats }, abilities: skillIds,
+        basicDamageType: ["magical_dps", "defensive_support"].includes(profession.roleGroup) ? "magical" : "physical",
+      });
+    }
+  }
+  return { characters, abilities };
+}
+
+/** @param {{ [collection: string]: any[] }} input */
+export function assembleContent({ fillerCharacters = [], ...collections }) {
+  const filler = expandFillerCharacters(fillerCharacters);
+  for (const collection of ["characters", "abilities"]) {
+    if (filler[collection].length) collections[collection] = [...collections[collection], ...filler[collection]];
+  }
   const content = {};
   for (const [name, items] of Object.entries(collections)) {
     const ids = new Set();
@@ -624,4 +665,4 @@ export function assembleContent(collections) {
   return content;
 }
 
-export const COLLECTIONS = ['moonlightBlessings','trials', 'characters', 'abilities', 'statuses', 'upgrades', 'enemies', 'encounters', 'economy', 'gearTypes', 'banners', 'music', 'dungeons', 'blacksmith', 'exclusiveGear', 'items', 'travelerStories', 'gearEffects', 'progressionRules', 'chronicles', 'chronicleEvents', 'pvpRules', 'pvpAiProfiles', ...TOURNAMENT_COLLECTIONS];
+export const COLLECTIONS = ['moonlightBlessings','trials', 'characters', 'fillerCharacters', 'abilities', 'statuses', 'upgrades', 'enemies', 'encounters', 'economy', 'gearTypes', 'banners', 'music', 'dungeons', 'blacksmith', 'exclusiveGear', 'items', 'travelerStories', 'gearEffects', 'progressionRules', 'chronicles', 'chronicleEvents', 'pvpRules', 'pvpAiProfiles', ...TOURNAMENT_COLLECTIONS];

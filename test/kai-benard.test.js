@@ -1,9 +1,10 @@
+import {pullOfficial} from './summon-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/load-content.mjs';
 import { createCampaign, serializeCampaign, deserializeCampaign, resolveCharacter } from '../src/core/progression.js';
 import { createBattle, getActor, activeActor, executeAction } from '../src/core/battle.js';
-import { claimBattleReward, pullGacha } from '../src/core/economy.js';
+import { claimBattleReward } from '../src/core/economy.js';
 import { equipGear } from '../src/core/equipment.js';
 import { validateContent } from '../src/core/content.js';
 import { skillScaling, passiveDescription } from '../src/ui/skill-presentation.js';
@@ -161,13 +162,12 @@ test('Benard speed from gear and buffs increases each physical hit and basic att
   assert.match(skillScaling(content.abilities['benard.twin_blades'], preview, content).join('\n'), /2 hit × \(70% ATK \+ 50% SPD\)/);
 });
 
-test('poison never triggers Aurora and Benard is obtainable in the normal banner', () => {
+test('poison never triggers Aurora and Benard is obtainable in a character banner', () => {
   const battle = setup(['kai', 'aurora']); use(battle, 'kai', 'kai.poison', 'enemy_0');
   assert.equal(getActor(battle, 'aurora').resourceValues.thunder_charge, 0);
   assert.equal(battle.events.some(event => event.sourceId === 'aurora'), false);
-  const campaign = createCampaign(content); campaign.coins = 100; campaign.prisma = 1;
-  let draw = 0; const index = content.banners.standard.characterPool.indexOf('benard');
-  const result = pullGacha(campaign, content, 'standard', 1, () => draw++ === 0 ? .985 : (index + .5) / content.banners.standard.characterPool.length);
+  const campaign = createCampaign(content); campaign.coins = 100; campaign.crimsonPrisma = 1;
+  const result = pullOfficial(campaign, content, 'benard');
   assert.ok(result.campaign.unlockedCharacterIds.includes('benard'));
 });
 

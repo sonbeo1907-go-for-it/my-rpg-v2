@@ -1,3 +1,4 @@
+import {pullOfficial,characterBanner,summonDate} from './summon-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/load-content.mjs';
@@ -10,7 +11,7 @@ import { pullGacha, claimBattleReward, recruitCharacter } from '../src/core/econ
 
 const content = await loadContent();
 const sequence = values => { let index = 0; return () => { assert.ok(index < values.length, 'unexpected RNG call'); return values[index++]; }; };
-const funded = (coins = 1000) => Object.assign(createCampaign(content), { coins, prisma: Math.floor(coins / 100) });
+const funded = (coins = 1000) => Object.assign(createCampaign(content), { coins, prisma: Math.floor(coins / 100), crimsonPrisma: Math.floor(coins / 100) });
 const restore = campaign => deserializeCampaign(serializeCampaign(campaign), content);
 
 test('v3 starts with exactly six owned heroes; locked characters cannot enter a party or battle', () => {
@@ -47,7 +48,7 @@ test('v1 migration grants old victory coins once, locks non-starters, preserves 
 });
 
 test('save v3 validates balances, ownership, gear rolls and unique instance IDs without leaking battle state', () => {
-  const good = pullGacha(funded(), content, 'standard', 1, sequence([0, .99, 0, 0])).campaign;
+  const good = pullGacha(funded(), content, 'standard', 1, sequence([.95, 0, 0])).campaign;
   assert.deepEqual(good.gear[0].stats, { maxHp: 10, maxMp: 4 });
   good.battle = { hp: 5 };
   assert.equal('battle' in JSON.parse(serializeCampaign(good)), false);
@@ -99,39 +100,37 @@ test('a failed reward save leaves the reward claim retryable and overflow never 
   assert.equal(full.victories, 0);
 });
 
-test('98.5/1.5 boundary and uniform character pool unlock the first and last characters; duplicates give shards', () => {
+test('the 3% official boundary unlocks official heroes using only Crimson Prisma', () => {
   const original = funded();
-  const first = pullGacha(original, content, 'standard', 1, sequence([.985, 0]));
-  assert.equal(first.results[0].characterId, 'dain');
-  assert.equal(first.results[0].duplicate, false);
-  assert.equal(ownsCharacter(first.campaign, 'dain'), true);
-  assert.equal(ownsCharacter(original, 'dain'), false);
-  assert.equal(first.campaign.coins, 1000); assert.equal(first.campaign.prisma, 9);
-  const duplicate = pullGacha(first.campaign, content, 'standard', 1, sequence([.999, 0]));
-  assert.equal(duplicate.campaign.recruitmentShards, 10);
-  assert.equal(duplicate.campaign.unlockedCharacterIds.length, 7);
-  assert.equal(duplicate.results[0].duplicate, true);
-  const last = pullGacha(original, content, 'standard', 1, sequence([.999, .999]));
-  assert.equal(last.results[0].characterId, content.banners.standard.characterPool.at(-1));
-  assert.deepEqual(restore(duplicate.campaign), duplicate.campaign);
-  assert.equal(pullGacha(original, content, 'standard', 1, sequence([.949999, 0, 0])).results[0].kind, 'gear');
+  const banner = characterBanner(content);
+  const first = pullGacha(original, content, banner.id, 1, sequence([.029999, 0]), summonDate);
+  assert.equal(first.results[0].characterId, banner.featured[0]);
+  assert.equal(first.campaign.crimsonPrisma, 9);
+  assert.equal(first.campaign.prisma, 10);
+  assert.equal(ownsCharacter(original, banner.featured[0]), false);
+  const filler = pullGacha(original, content, banner.id, 1, sequence([.03, .999]), summonDate);
+  assert.equal(filler.results[0].characterId, banner.fillerPool.at(-1));
+  assert.equal(filler.results[0].filler, true);
+  assert.deepEqual(restore(filler.campaign).gacha.lastSummon, filler.campaign.gacha.lastSummon);
+  assert.throws(()=>pullGacha({...original,crimsonPrisma:0},content,banner.id,1,()=>0,summonDate), /Crimson Prisma/);
 });
 
 test('gear tier boundaries, HP/MP conversion and distinct random stats match data', () => {
   for (const [roll, typeId, stats] of [
     [0, 't1', { maxHp: 5 }],
-    [299.999 / 985, 't1', { maxHp: 5 }],
-    [300 / 985, 't2', { maxHp: 15 }],
-    [800 / 985, 't3_focused', { maxHp: 25 }],
-    [948 / 985, 't3_dual', { maxHp: 10, maxMp: 4 }]
+    [299.999 / 1000, 't1', { maxHp: 5 }],
+    [300 / 1000, 't2', { maxHp: 15 }],
+    [800 / 1000, 't3_focused', { maxHp: 25 }],
+    [948 / 1000, 't3_dual', { maxHp: 10, maxMp: 4 }],
+    [.985, 't4_stats', { maxHp: 40 }]
   ]) {
-    const values = typeId === 't3_dual' ? [0, roll, 0, 0] : [0, roll, 0];
+    const values = ['t3_dual','t4_stats'].includes(typeId) ? [roll, 0, 0] : [roll, 0];
     const outcome = pullGacha(funded(), content, 'standard', 1, sequence(values));
     assert.equal(outcome.results[0].gear.typeId, typeId);
     assert.deepEqual(outcome.results[0].gear.stats, stats);
     assert.deepEqual(restore(outcome.campaign), outcome.campaign);
   }
-  const speed = pullGacha(funded(), content, 'standard', 1, sequence([0, .91, .999]));
+  const speed = pullGacha(funded(), content, 'standard', 1, sequence([.91, .999]));
   assert.deepEqual(speed.campaign.gear[0].stats, { speed: 5 });
 });
 
@@ -150,12 +149,12 @@ test('ten pulls are independent, can contain only gear, and allocate unique IDs 
 });
 
 test('duplicates within a ten-pull batch become shards and can redeem exactly one locked character', () => {
-  const outcome = pullGacha(funded(), content, 'standard', 10, sequence(Array.from({ length: 10 }, () => [.985, 0]).flat()));
+  const outcome = pullOfficial(funded(), content, 'dain', 10);
   assert.equal(outcome.results.filter(item => !item.duplicate).length, 1);
   assert.equal(outcome.campaign.recruitmentShards, 90);
-  outcome.campaign.prisma = 3;
+  outcome.campaign.crimsonPrisma = 3;
   let last = outcome.campaign;
-  for (let i = 0; i < 3; i++) last = pullGacha(last, content, 'standard', 1, sequence([.985, 0])).campaign;
+  for (let i = 0; i < 3; i++) last = pullOfficial(last, content, 'dain').campaign;
   last.recruitmentTickets=1;
   const redeemed = recruitCharacter(last, content, 'standard', 'lisbeth');
   assert.equal(redeemed.recruitmentShards, 120);
@@ -175,7 +174,7 @@ test('insufficient funds, invalid commands or broken RNG never modify the origin
   assert.equal(calls, 0);
   for (const count of [0, 2, -1, '10']) assert.throws(() => pullGacha(campaign, content, 'standard', count));
   assert.throws(() => pullGacha(campaign, content, 'missing', 1));
-  assert.throws(() => pullGacha(campaign, content, 'standard', 1, sequence([0, NaN])));
+  assert.throws(() => pullGacha(campaign, content, 'standard', 1, sequence([0, NaN]) /* tier succeeds; stat fails */));
   assert.equal(serializeCampaign(campaign), before);
 });
 

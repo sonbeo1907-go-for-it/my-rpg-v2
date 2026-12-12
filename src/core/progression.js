@@ -19,6 +19,8 @@ import {normalizeTrainingCharges} from './training-charges.js';
 import {exclusiveStatModifiers} from './exclusive-hooks.js';
 import {emptyShopDaily,normalizeShopDaily} from './shop-daily.js';
 import {emptyDailyCommissions,normalizeDailyCommissions} from './daily-commissions.js';
+import {emptyCrimsonFarm,normalizeCrimsonFarm} from './crimson-farm.js';
+import {emptyCoreCommerce,normalizeCoreCommerce} from './prisma-core.js';
 import { isValidParty } from "./party.js";
 import { effectiveStat } from "./combat-math.js";
 import { teamBonusesFor } from "./team-bonuses.js";
@@ -55,6 +57,10 @@ export function createCampaign(content) {
     unlockedCharacterIds: [...economyRules(content).starterCharacters],
     coins: 0,
     prisma: 0,
+    crimsonPrisma: 0,
+    prismaCore: 0,
+    coreCommerce: emptyCoreCommerce(),
+    crimsonFarm: emptyCrimsonFarm(),
     recruitmentShards: 0,
     gear: [],
     equipment: {},
@@ -185,6 +191,10 @@ export function serializeCampaign(campaign) {
     unlockedCharacterIds,
     coins,
     prisma,
+    crimsonPrisma: campaign.crimsonPrisma ?? 0,
+    prismaCore: campaign.prismaCore ?? 0,
+    coreCommerce: normalizeCoreCommerce(campaign.coreCommerce),
+    crimsonFarm: normalizeCrimsonFarm(campaign.crimsonFarm),
     recruitmentShards,
     gear,
     gacha,
@@ -240,6 +250,8 @@ export function deserializeCampaign(raw, content) {
   for(const[id,list]of Object.entries(cleared)){if(!content.dungeons[id]||!Array.isArray(list)||new Set(list).size!==list.length||list.some(key=>!content.dungeons[id].difficulties.some(d=>d.id===key&&d.enabled)))throw Error("Mức hầm ngục đã vượt không hợp lệ.");}result.dungeonClearedDifficulties=structuredClone(cleared);
   result.illusion = normalizeIllusionState(input.illusion);
   result.dailyCommissions = normalizeDailyCommissions(input.dailyCommissions);
+  result.crimsonFarm = normalizeCrimsonFarm(input.crimsonFarm);
+  result.coreCommerce = normalizeCoreCommerce(input.coreCommerce);
   result.shopDaily = normalizeShopDaily(input.shopDaily);
   result.dungeonDaily = normalizeDungeonDaily(input.dungeonDaily, content);
   result.party = [...input.party];
@@ -278,6 +290,12 @@ export function deserializeCampaign(raw, content) {
     if (!Number.isSafeInteger(prisma) || prisma < 0)
       throw new Error("Số dư Prisma không hợp lệ.");
     result.prisma = prisma;
+    const crimson = input.crimsonPrisma === undefined ? 0 : input.crimsonPrisma;
+    if (!Number.isSafeInteger(crimson) || crimson < 0) throw Error('Số dư Crimson Prisma không hợp lệ.');
+    result.crimsonPrisma = crimson;
+    const cores = input.prismaCore === undefined ? 0 : input.prismaCore;
+    if (!Number.isSafeInteger(cores) || cores < 0) throw Error('Số dư Prisma Core không hợp lệ.');
+    result.prismaCore = cores;
     if (
       !Number.isSafeInteger(input.gacha?.totalPulls) ||
       input.gacha.totalPulls < 0

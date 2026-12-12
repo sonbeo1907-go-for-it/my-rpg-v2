@@ -1,13 +1,17 @@
 import { test, expect, type Page } from "@playwright/test";
 import { loadContent } from "../scripts/load-content.mjs";
 import { createGameSave, encodeGameSave } from "../src/core/game-save.js";
+import { rotationSchedule } from "../src/core/rate-up.js";
 import { pullGacha } from "../src/core/economy.js";
 const content: any = await loadContent();
+const now = new Date("2026-12-10T05:00:00Z");
+const characterBanner = rotationSchedule(content,now).banners[0];
 async function setup(page: Page, streak = 0, random: number[] = [0]) {
   const save = createGameSave(content);
-  save.coins = 5000; save.prisma = 20;
+  save.coins = 5000; save.prisma = 20; save.crimsonPrisma=20;
   save.gacha.totalPulls = streak;
-  save.gacha.pity.standard = streak;
+  if(streak) save.gacha.pity.character = streak;
+  await page.clock.setFixedTime(now);
   await page.addInitScript(
     ({ raw, values }) => {
       if (!localStorage.getItem("northern-prisma.campaign.v4"))
@@ -18,7 +22,7 @@ async function setup(page: Page, streak = 0, random: number[] = [0]) {
     },
     { raw: encodeGameSave(save, content), values: random },
   );
-  await page.goto("/recruitment?banner=standard");
+  await page.goto("/recruitment?banner="+(streak?characterBanner.id:"standard"));
 }
 const saved = (page: Page) =>
   page.evaluate(() =>
@@ -29,12 +33,13 @@ for (const [rate, rarity, type] of [
   [0, "low", "t1"],
   [0.4, "mid", "t2"],
   [0.9, "high", "t3_focused"],
+  [0.99, "high", "t4_stats"],
 ] as const) {
-  test(`crystal ${rarity} matches gear tier, skip and reload keep saved rewards`, async ({
+  test(`crystal ${rarity} matches ${type}, skip and reload keep saved rewards`, async ({
     page,
   }) => {
     await setup(page, 0, [rate]);
-    await page.getByRole("button", { name: /Chiêu mộ 1 lần/ }).click();
+    await page.getByRole("button", { name: /Quay trang bị 1 lần/ }).click();
     await expect(page.locator(".stone-awakening")).toHaveAttribute(
       "data-rarity",
       rarity,
@@ -52,22 +57,22 @@ for (const [rate, rarity, type] of [
   });
 }
 
-test("ten pulls use highest rarity, force the 50th character and never grant rewards again on replay", async ({
+test("ten pulls use highest rarity, force the 100th official character and never grant rewards again on replay", async ({
   page,
 }) => {
-  await setup(page, 45);
+  await setup(page, 95, [.9]);
   await page.getByRole("button", { name: /Chiêu mộ 10 lần/ }).click();
   await expect(page.locator(".stone-awakening")).toHaveAttribute(
     "data-rarity",
     "character",
   );
   const before = await saved(page);
-  expect(before.coins).toBe(5000); expect(before.prisma).toBe(10);
-  expect(before.gacha.pity.standard).toBe(5);
+  expect(before.coins).toBe(5000); expect(before.prisma).toBe(20); expect(before.crimsonPrisma).toBe(10);
+  expect(before.gacha.pity.character).toBe(5);
   expect(before.gacha.lastSummon.results[4].guaranteed).toBe(true);
   await page.getByRole("button", { name: "Bỏ qua → Kết quả" }).click();
   await expect(page.locator(".summon-result")).toHaveCount(10);
-  await expect(page.locator(".summon-new")).toHaveCount(1);
+  await expect(page.locator(".summon-new")).toHaveCount(2);
   await expect(page.locator(".pity-badge")).toHaveCount(1);
   await page.screenshot({
     path: "test-results/visual-summon-results.png",
@@ -75,7 +80,7 @@ test("ten pulls use highest rarity, force the 50th character and never grant rew
     animations: "disabled",
   });
   await page.locator(".summon-result").nth(4).click();
-  await expect(page.getByRole("dialog")).toContainText("Dain");
+  await expect(page.getByRole("dialog")).toContainText(content.characters[before.gacha.lastSummon.results[4].characterId].name);
   await page.getByRole("button", { name: "Đóng", exact: true }).last().click();
   await page.getByRole("link", { name: "Xem lại reveal" }).click();
   await expect(page.locator(".reveal-card")).toHaveAttribute(
@@ -116,7 +121,7 @@ test("ten pulls use highest rarity, force the 50th character and never grant rew
 test("automatic reveal opens from bottom to top with a detailed character role back", async ({
   page,
 }) => {
-  await setup(page, 49);
+  await setup(page, 99);
   await page.getByRole("button", { name: /Chiêu mộ 1 lần/ }).click();
   await expect(page.locator(".stone-awakening")).toHaveAttribute(
     "data-rarity",
@@ -163,7 +168,7 @@ test("automatic reveal opens from bottom to top with a detailed character role b
     .click();
   await expect(page.locator(".summon-result")).toHaveCount(1);
   const before = await saved(page);
-  expect(before.gacha.pity.standard).toBe(0);
+  expect(before.gacha.pity.character).toBe(0);
   await page.goto("/recruitment/results?draw=summon_1");
   await expect(page.locator(".empty-state")).toBeVisible();
   expect(await saved(page)).toEqual(before);
@@ -179,7 +184,7 @@ test("reduced motion skips long animations and reveal routes tolerate a missing 
     page.getByRole("heading", { name: "Dấu ấn chưa xuất hiện" }),
   ).toBeVisible();
   await page.goto("/recruitment?banner=standard");
-  await page.getByRole("button", { name: /Chiêu mộ 1 lần/ }).click();
+  await page.getByRole("button", { name: /Quay trang bị 1 lần/ }).click();
   await expect(page).toHaveURL(/recruitment\/reveal/);
   await expect(page.locator(".reveal-card")).toHaveAttribute(
     "data-reveal-phase",
@@ -189,7 +194,7 @@ test("reduced motion skips long animations and reveal routes tolerate a missing 
   await expect(page.locator(".summon-result")).toHaveCount(1);
 });
 
-test("mixed rarity results display colored gear and role silhouettes in ten vertical panels", async ({
+test("mixed gear rarities display in ten vertical panels", async ({
   page,
 }) => {
   let save = createGameSave(content);
@@ -215,7 +220,7 @@ test("mixed rarity results display colored gear and role silhouettes in ten vert
   );
   await page.goto("/recruitment/results");
   await expect(page.locator(".summon-result")).toHaveCount(10);
-  for (const rarity of ["low", "mid", "high", "character"])
+  for (const rarity of ["low", "mid", "high"])
     await expect(
       page.locator(`.summon-result .summon-card-front.${rarity}`).first(),
     ).toBeVisible();

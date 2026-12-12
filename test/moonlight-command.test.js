@@ -1,3 +1,4 @@
+import {pullOfficial} from './summon-fixtures.js';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';import {pullGacha} from '../src/core/economy.js';
 import {createGameSave,encodeGameSave,decodeGameSave} from '../src/core/game-save.js';
@@ -56,7 +57,7 @@ test('enemy can command its own blessing and guardian, without spending the play
 });
 
 test('official recruitment can obtain Noelle and save her without developer flags or extra grants',()=>{
- const s=createGameSave(c);s.prisma=1;let rolls=0;const result=pullGacha(s,c,'standard',1,()=>rolls++===0?.999999:(c.banners.standard.characterPool.indexOf('noelle')+.5)/c.banners.standard.characterPool.length,new Date('2026-11-20T05:00:00Z')).campaign;assert.ok(result.unlockedCharacterIds.includes('noelle'));assert.equal(result.prisma,0);assert.deepEqual(decodeGameSave(encodeGameSave(result,c),c),result);
+ const s=createGameSave(c);s.crimsonPrisma=1;const result=pullOfficial(s,c,'noelle').campaign;assert.ok(result.unlockedCharacterIds.includes('noelle'));assert.equal(result.crimsonPrisma,0);assert.deepEqual(decodeGameSave(encodeGameSave(result,c),c),result);
 });
 test('missing or mismatched command ID is safely rejected',()=>{
  const b=setup();activate(b);assert.equal(canCommandMoonlight(b,getActor(b,'iris')),false);assert.equal(canCommandMoonlight(b,getActor(b,'iris'),'bountiful_seed'),false);

@@ -11,7 +11,11 @@ test('bundle rejects empty, overstock, unknown items, fractional amounts, locked
  const s=createGameSave(c);s.xpBooksGreen=3;for(const q of [{},{xp_book_green:0},{xp_book_green:4},{xp_book_green:-1},{xp_book_green:1.5},{coin:1}])assert.throws(()=>previewBookBundle(s,c,'arthur',q));
  assert.throws(()=>useBookBundle(s,c,'arthur',{xp_book_green:1},{battleActive:true}));s.chronicles.activeSession={};assert.throws(()=>useBookBundle(s,c,'arthur',{xp_book_green:1}));s.chronicles.activeSession=null;s.characters.arthur={...s.characters.arthur,level:60,limitBreakRank:4,xp:0};assert.throws(()=>useBookBundle(s,c,'arthur',{xp_book_green:1}));assert.equal(s.xpBooksGreen,3);
 });
-test('all active banners use 1.5% characters and 18.5% T3, while conditional featured odds and pity stay unchanged',()=>{
- for(const b of activeRecruitmentBanners(c,new Date('2026-11-08T05:00:00Z'))){const rates=bannerRates(b);for(const [key,n]of Object.entries({low:.3,mid:.5,high:.185,character:.015}))assert.ok(Math.abs(rates[key]-n)<1e-12);assert.equal(b.pity.characterAt,50);if(b.featured)assert.deepEqual(b.featured.map(id=>characterDrawChance(b,id)),[.25,.125,.125]);}
+test('gear retains the old tier weights and character banners use the separate official/filler rates',()=>{
+ for(const b of activeRecruitmentBanners(c,new Date('2026-11-08T05:00:00Z'))){
+  const rates=bannerRates(b);
+  if(b.featured){assert.equal(rates.character,.03);assert.equal(rates.filler,.97);assert.equal(b.pity.characterAt,100);assert.deepEqual(b.featured.map(id=>characterDrawChance(b,id)),[.25,.125,.125]);}
+  else {assert.deepEqual(rates.byType,{t1:.3,t2:.5,t3_focused:.148,t3_dual:.037,t4_stats:.015});assert.equal(rates.character,0);assert.equal(b.pity,undefined);}
+ }
  assert.deepEqual(c.dungeons.gold_mine.difficulties.map(d=>d.reward.coins),[3000,6000,9000]);assert.deepEqual(c.dungeons.dangerous.difficulties.map(d=>d.reward.recruitmentShards),[3,6,10]);assert.equal(c.dungeons.breakthrough_trial.dailyLimit,3);
 });

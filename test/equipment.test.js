@@ -1,3 +1,4 @@
+import {pullOfficial} from './summon-fixtures.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/load-content.mjs';
@@ -154,10 +155,8 @@ test('three default slots sum all gear before passives; own moves free source an
 });
 
 test('three duplicates unlock slots 4/5/6, later duplicates only grant shards, and six pieces stack once', () => {
-  const original = setup(); original.coins = 1000; original.prisma = 10;
-  let draw=0;
-  const index=content.banners.standard.characterPool.indexOf('lisbeth');
-  const outcome = pullGacha(original, content, 'standard', 10, () => draw++ % 2 === 0 ? .999 : (index+.5)/content.banners.standard.characterPool.length);
+  const original = setup(); original.crimsonPrisma = 10;
+  const outcome = pullOfficial(original, content, 'lisbeth', 10);
   assert.deepEqual(outcome.results.map(result => result.gearSlots), [4, 5, 6, 6, 6, 6, 6, 6, 6, 6]);
   assert.deepEqual(outcome.results.map(result => result.slotUnlocked), [true, true, true, false, false, false, false, false, false, false]);
   assert.equal(outcome.campaign.recruitmentShards, 100);
@@ -180,9 +179,8 @@ test('three duplicates unlock slots 4/5/6, later duplicates only grant shards, a
 });
 
 test('new recruits start at three slots and duplicate expansion is limited to the duplicated hero within a batch', () => {
-  const campaign = setup(); campaign.coins = 1000; campaign.prisma = 10;
-  let cursor = 0;
-  const outcome = pullGacha(campaign, content, 'standard', 10, () => cursor++ % 2 === 0 ? .985 : 0);
+  const campaign = setup(); campaign.crimsonPrisma = 10;
+  const outcome = pullOfficial(campaign, content, 'dain', 10);
   assert.deepEqual(outcome.results.slice(0, 4).map(item => item.gearSlots), [3, 4, 5, 6]);
   assert.equal(outcome.results[0].slotUnlocked, false);
   assert.deepEqual(outcome.campaign.extraGearSlots, { dain: 3 });

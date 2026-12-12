@@ -4,7 +4,7 @@ import {useState} from 'react';
 import {useGame} from '../runtime/game-context';
 import {dailyCommissionView} from '../core/daily-commissions.js';
 import {CurrencyAmount,Icon,Modal} from './ui';
-const kinds:any={coins:'coin',prisma:'prisma',recruitmentShards:'pure',originalPrisma:'original',sweepTickets:'ticket'};
+const kinds:any={coins:'coin',prisma:'prisma',crimsonPrisma:'crimson',recruitmentShards:'pure',originalPrisma:'original',sweepTickets:'ticket'};
 function Reward({reward}:{reward:any}){return <span className="daily-reward">{Object.entries(reward).map(([key,value])=><CurrencyAmount key={key} kind={kinds[key]} amount={value as number}/>)}</span>;}
 export function DailyCommissions(){
  const {campaign,busy,dailyNow,claimCommissions,refreshCommissions}=useGame();
