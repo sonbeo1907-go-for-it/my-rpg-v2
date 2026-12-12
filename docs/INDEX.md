@@ -4,7 +4,7 @@
 
 # Mục lục tài liệu
 
-- [Banner Trang bị, Banner Nhân vật và Crimson Prisma](CRIMSON_PRISMA.md)
+- [Banner Standard, rate-up và Crimson Prisma](CRIMSON_PRISMA.md)
 - [Tiệm, thẻ tháng và tỷ lệ đổi Prisma Core](PRISMA_CORE.md)
 
 - [Trấn Shion: Song Kiếm Giao Ước](SHION_SIGNATURE.md)

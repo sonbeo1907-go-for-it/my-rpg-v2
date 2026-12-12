@@ -54,13 +54,13 @@ test("Shop is accessible from tavern/header, currencies have distinct colors and
   await expect(page.locator(".recruitment-status")).toContainText(
     "17 lượt đã quay",
   );
-  await expect(page.locator(".recruitment-status .pity-panel")).toHaveCount(0);
+  await expect(page.locator(".recruitment-status .pity-panel")).toContainText("17/100");
   await expect(
     page.getByRole("heading", { name: "Đổi mảnh chiêu mộ" }),
   ).toHaveCount(0);
   await page.locator(".recruitment-status summary").first().click();
   await expect(page.locator(".recruitment-status details").first()).toContainText(
-    "Trang bị cấp thấp · 30%",
+    "Trang bị cấp thấp · 28,5%",
   );
   await page.screenshot({
     path: "test-results/visual-prisma-recruitment.png",
@@ -150,12 +150,12 @@ test("a summon shortfall confirms only missing Prisma; cancel is free and conver
   await seed(page, { coins: 6000, prisma: 3, recruitmentShards: 0 });
   await page.goto("/recruitment");
   const before = await saved(page);
-  await page.getByRole("button", { name: /Quay trang bị 10 lần/ }).click();
+  await page.getByRole("button", { name: /Quay Standard 10 lần/ }).click();
   await expect(page.getByRole("dialog")).toContainText("7 Prisma");
   await expect(page.getByRole("dialog")).toContainText("4.200");
   await page.getByRole("button", { name: "Hủy", exact: true }).click();
   expect(await saved(page)).toEqual(before);
-  await page.getByRole("button", { name: /Quay trang bị 10 lần/ }).click();
+  await page.getByRole("button", { name: /Quay Standard 10 lần/ }).click();
   await page
     .getByRole("button", { name: "Đổi và quay 10 lần", exact: true })
     .click();
@@ -177,7 +177,7 @@ test("insufficient Coin and a failed save cannot partially convert currency or g
   await seed(page, { coins: 599, prisma: 0, recruitmentShards: 0 });
   await page.goto("/recruitment");
   const before = await saved(page);
-  await page.getByRole("button", { name: /Quay trang bị 1 lần/ }).click();
+  await page.getByRole("button", { name: /Quay Standard 1 lần/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Cần thêm 1 Coin");
   await expect(
     page.getByRole("button", { name: "Đổi và quay 1 lần", exact: true }),
@@ -202,7 +202,7 @@ test("insufficient Coin and a failed save cannot partially convert currency or g
       return original.call(this, key, value);
     };
   });
-  await page.getByRole("button", { name: /Quay trang bị 1 lần/ }).click();
+  await page.getByRole("button", { name: /Quay Standard 1 lần/ }).click();
   await page
     .getByRole("button", { name: "Đổi và quay 1 lần", exact: true })
     .click();

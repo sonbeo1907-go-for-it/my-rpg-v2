@@ -6,11 +6,11 @@ import { pullGacha } from "../src/core/economy.js";
 const content: any = await loadContent();
 const now = new Date("2026-12-10T05:00:00Z");
 const characterBanner = rotationSchedule(content,now).banners[0];
-async function setup(page: Page, streak = 0, random: number[] = [0]) {
+async function setup(page: Page, streak = 0, random: number[] = [0], standard = false) {
   const save = createGameSave(content);
   save.coins = 5000; save.prisma = 20; save.crimsonPrisma=20;
   save.gacha.totalPulls = streak;
-  if(streak) save.gacha.pity.character = streak;
+  if (streak) save.gacha.pity[standard?"standard":"character"] = streak;
   await page.clock.setFixedTime(now);
   await page.addInitScript(
     ({ raw, values }) => {
@@ -22,7 +22,7 @@ async function setup(page: Page, streak = 0, random: number[] = [0]) {
     },
     { raw: encodeGameSave(save, content), values: random },
   );
-  await page.goto("/recruitment?banner="+(streak?characterBanner.id:"standard"));
+  await page.goto("/recruitment?banner="+(streak&&!standard?characterBanner.id:"standard"));
 }
 const saved = (page: Page) =>
   page.evaluate(() =>
@@ -33,13 +33,13 @@ for (const [rate, rarity, type] of [
   [0, "low", "t1"],
   [0.4, "mid", "t2"],
   [0.9, "high", "t3_focused"],
-  [0.99, "high", "t4_stats"],
+  [0.98, "high", "t4_stats"],
 ] as const) {
   test(`crystal ${rarity} matches ${type}, skip and reload keep saved rewards`, async ({
     page,
   }) => {
     await setup(page, 0, [rate]);
-    await page.getByRole("button", { name: /Quay trang bị 1 lần/ }).click();
+    await page.getByRole("button", { name: /Quay Standard 1 lần/ }).click();
     await expect(page.locator(".stone-awakening")).toHaveAttribute(
       "data-rarity",
       rarity,
@@ -184,7 +184,7 @@ test("reduced motion skips long animations and reveal routes tolerate a missing 
     page.getByRole("heading", { name: "Dấu ấn chưa xuất hiện" }),
   ).toBeVisible();
   await page.goto("/recruitment?banner=standard");
-  await page.getByRole("button", { name: /Quay trang bị 1 lần/ }).click();
+  await page.getByRole("button", { name: /Quay Standard 1 lần/ }).click();
   await expect(page).toHaveURL(/recruitment\/reveal/);
   await expect(page.locator(".reveal-card")).toHaveAttribute(
     "data-reveal-phase",
@@ -194,15 +194,12 @@ test("reduced motion skips long animations and reveal routes tolerate a missing 
   await expect(page.locator(".summon-result")).toHaveCount(1);
 });
 
-test("mixed gear rarities display in ten vertical panels", async ({
+test("Standard displays characters and gear together in one ten-pull", async ({
   page,
 }) => {
   let save = createGameSave(content);
   save.coins = 5000; save.prisma = 20;
-  const values = [
-    0, 0, 0, 0, 0.4, 0.2, 0, 0.9, 0.3, 0.99, 0, 0, 0.99, 0.3, 0.6, 0.99, 0.5,
-    0.99, 0.6, 0, 0.4, 0.4, 0, 0.9, 0.7, 0.99, 0.99,
-  ];
+  const values = [0,0, .4,.2, .9,.3, .98,0,0, .99,0, .6,.99, .5,.99, .6,0, .4,.4, .9,.7];
   let index = 0;
   save = pullGacha(
     save,
@@ -220,7 +217,7 @@ test("mixed gear rarities display in ten vertical panels", async ({
   );
   await page.goto("/recruitment/results");
   await expect(page.locator(".summon-result")).toHaveCount(10);
-  for (const rarity of ["low", "mid", "high"])
+  for (const rarity of ["low", "mid", "high", "character"])
     await expect(
       page.locator(`.summon-result .summon-card-front.${rarity}`).first(),
     ).toBeVisible();
@@ -229,4 +226,18 @@ test("mixed gear rarities display in ten vertical panels", async ({
     fullPage: true,
     animations: "disabled",
   });
+});
+
+test("Standard guarantees a character on its own 100th draw and handles a starter duplicate", async ({page}) => {
+  const pool=content.banners.standard.characterPool;
+  await setup(page,99,[(pool.indexOf("elaine")+.5)/pool.length],true);
+  await expect(page.locator(".pity-panel")).toContainText("99/100");
+  await page.getByRole("button",{name:/Quay Standard 1 lần/}).click();
+  await page.getByRole("button",{name:"Bỏ qua → Kết quả"}).click();
+  await expect(page.locator(".summon-result")).toContainText("Elaine");
+  await expect(page.locator(".pity-badge")).toBeVisible();
+  const save=await saved(page);
+  expect(save.gacha.pity.standard).toBe(0);
+  expect(save.gacha.pity.character).toBeUndefined();
+  expect(save.extraGearSlots.elaine).toBe(1);
 });

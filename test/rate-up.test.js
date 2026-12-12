@@ -40,7 +40,7 @@ test('Sunday banners share the same pity and gear pulls do not change it',()=>{
  const out=pullGacha(s,c,b[1].id,1,()=>.9,now);
  assert.equal(out.results[0].filler,true);assert.equal(out.campaign.gacha.pity.character,99);
  const gear=pullGacha(out.campaign,c,'standard',1,()=>0,now);
- assert.equal(gear.campaign.gacha.pity.character,99);assert.equal(gear.campaign.gacha.pity.standard,7);
+ assert.equal(gear.campaign.gacha.pity.character,99);assert.equal(gear.campaign.gacha.pity.standard,8);
  const hit=pullGacha(gear.campaign,c,b[0].id,1,()=>0,now);
  assert.equal(hit.results[0].guaranteed,true);assert.equal(hit.results[0].characterId,b[0].featured[0]);
  assert.equal(hit.campaign.gacha.pity.character,0);

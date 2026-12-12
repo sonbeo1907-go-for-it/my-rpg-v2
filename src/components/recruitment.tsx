@@ -47,7 +47,7 @@ function RecruitmentInfo({ banner }: { banner: any }) {
           <CurrencyAmount kind="prisma" amount={campaign.prisma} />
           <CurrencyAmount kind="crimson" amount={campaign.crimsonPrisma} />
         </div>
-        <p>{fmt(campaign.gacha.totalPulls)} lượt đã quay</p><div className="recruitment-mileage"><strong>Vé Chiêu Mộ · {(campaign.gacha.rateUpMileage??0)%300}/300</strong><progress aria-label="Tiến độ nhận Vé Chiêu Mộ" max={300} value={(campaign.gacha.rateUpMileage??0)%300}/><CurrencyAmount kind="recruitment_ticket" amount={campaign.recruitmentTickets??0}/><small>Cứ 300 lượt ở các banner nhân vật nhận 1 vé chọn đồng đội tại Tiệm. Tiến độ cộng dồn qua các đợt.</small></div>
+        <p>{fmt(campaign.gacha.totalPulls)} lượt đã quay</p><div className="recruitment-mileage"><strong>Vé Chiêu Mộ · {(campaign.gacha.rateUpMileage??0)%300}/300</strong><progress aria-label="Tiến độ nhận Vé Chiêu Mộ" max={300} value={(campaign.gacha.rateUpMileage??0)%300}/><CurrencyAmount kind="recruitment_ticket" amount={campaign.recruitmentTickets??0}/><small>Cứ 300 lượt ở các banner rate-up nhận 1 vé chọn đồng đội tại Tiệm. Tiến độ cộng dồn qua các đợt.</small></div>
         {threshold && (
           <div className="pity-panel">
             <div>
@@ -58,7 +58,7 @@ function RecruitmentInfo({ banner }: { banner: any }) {
             </div>
             <progress max={threshold} value={pity} />
             <p>Còn tối đa {threshold - pity} lượt để nhận một nhân vật chính thức.</p>
-            <small>Dùng chung giữa các banner Nhân vật. Đặt lại khi ra nhân vật chính thức, kể cả bản trùng.</small>
+            <small>{banner.featured ? "Dùng chung giữa các banner rate-up." : "Bộ đếm riêng của Standard."} Đặt lại khi ra nhân vật chính thức, kể cả bản trùng.</small>
           </div>
         )}
         {batch && (
@@ -92,9 +92,17 @@ function RecruitmentInfo({ banner }: { banner: any }) {
                 </div></details>
               ))}
             </>
-          ) : banner.gearRates.map((rate: {typeId: string}) => (
-            <p key={rate.typeId}>{(GEAR_NAMES as Record<string,string>)[rate.typeId]} · {oddsFormat.format(rates.byType[rate.typeId] * 100)}%</p>
-          ))}
+          ) : (
+            <>
+              <p>{oddsFormat.format(rates.character * 100)}% nhân vật chính thức. Các nhân vật trong pool có cơ hội ngang nhau.</p>
+              {banner.gearRates.map((rate: {typeId: string}) => (
+                <p key={rate.typeId}>{(GEAR_NAMES as Record<string,string>)[rate.typeId]} · {oddsFormat.format(rates.byType[rate.typeId] * 100)}%</p>
+              ))}
+              <details><summary>Pool Standard · {banner.characterPool.length} nhân vật</summary><div className="banner-pool">
+                {banner.characterPool.map((id: string) => <span key={id}>{content.characters[id].name}</span>)}
+              </div></details>
+            </>
+          )}
         </details>
       </div>
     </section>
@@ -123,7 +131,7 @@ export function RecruitmentPage() {
     ?? content.banners.standard;
   const currency = summonCurrency(banner);
   const costKind = currency === "crimsonPrisma" ? "crimson" : "prisma";
-  const actionLabel = banner.featured ? "Chiêu mộ" : "Quay trang bị";
+  const actionLabel = banner.featured ? "Chiêu mộ" : "Quay Standard";
   useEffect(()=>{setConversion(null);},[banner.id]);
   const rules = economyRules(content);
   useEffect(() => {
@@ -185,7 +193,7 @@ export function RecruitmentPage() {
     >
       <PageHeader
         title="Tiếng gọi Prisma"
-        subtitle="Chọn banner nhân vật hoặc trang bị"
+        subtitle="Chọn banner Standard hoặc rate-up"
       />
       {awakening ? (
         <section
@@ -264,7 +272,7 @@ export function RecruitmentPage() {
       )}
       {conversion && (
         <Modal
-          title="Đổi Prisma để quay trang bị?"
+          title="Đổi Prisma để quay Standard?"
           onClose={() => setConversion(null)}
           footer={
             <>
@@ -282,7 +290,7 @@ export function RecruitmentPage() {
           <p>
             Bạn còn thiếu{" "}
             <strong className="prisma-text">{conversion.missing} Prisma</strong>{" "}
-            cho {conversion.count} lượt quay trang bị.
+            cho {conversion.count} lượt quay Standard.
           </p>
           <div className="conversion-quote">
             <CurrencyAmount kind="coin" amount={conversion.cost} />

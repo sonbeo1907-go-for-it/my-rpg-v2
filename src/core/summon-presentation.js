@@ -10,6 +10,6 @@ export function highestSummonRarity(results) { return results.reduce((best, item
 export function bannerRates(banner) {
   const total = banner.gearWeight + banner.characterWeight + (banner.fillerWeight ?? 0);
   const gearTotal = banner.gearRates.reduce((sum, rate) => sum + rate.weight, 0);
-  const byType = Object.fromEntries(banner.gearRates.map(rate => [rate.typeId, banner.gearWeight / total * rate.weight / gearTotal]));
+  const byType = Object.fromEntries(banner.gearRates.map(rate => [rate.typeId, banner.gearWeight * rate.weight / (total * gearTotal)]));
   return { low:byType.t1 ?? 0, mid:byType.t2 ?? 0, high:(byType.t3_focused ?? 0) + (byType.t3_dual ?? 0), character:banner.characterWeight / total, filler:(banner.fillerWeight ?? 0) / total, byType };
 }

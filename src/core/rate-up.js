@@ -25,6 +25,7 @@ export function rotationSchedule(content,now=new Date()){
  const characterRules=base.characterBanner;
  const characterBanner={
   ...base, gearWeight:0, gearRates:[], characterWeight:characterRules.officialWeight,
+  characterPool:base.characterPool.filter(id=>!content.economy.default.starterCharacters.includes(id)),
   fillerWeight:characterRules.fillerWeight, fillerPool, pity:{characterAt:characterRules.pityAt},
  };
  let active=[];
@@ -77,10 +78,12 @@ export function validateRateUpSnapshot(value,banner){
 }
 export function validateRateUpContent(content){
  const b=content.banners?.standard,cfg=b?.rateUpRotation;if(!cfg)return [];
+ const starters=content.economy?.default?.starterCharacters??[];
+ const eligible=id=>b.characterPool.includes(id)&&!starters.includes(id);
  const errors=[],fail=message=>errors.push('rate-up: '+message);
  if(cfg.version!==1||cfg.queueLimit!==15||typeof cfg.seed!=='string'||!cfg.seed||!Number.isFinite(atDay(cfg.epoch))||new Date(atDay(cfg.epoch)).getUTCDay()!==1)fail('invalid calendar');
- if(!Array.isArray(cfg.roster)||new Set(cfg.roster).size!==cfg.roster.length||cfg.roster.length<24||cfg.roster.some(id=>!b.characterPool.includes(id)))fail('invalid pinned roster');
- if(cfg.rosterAdditions!==undefined&&(!Array.isArray(cfg.rosterAdditions)||new Set(cfg.rosterAdditions.map(a=>a.id)).size!==cfg.rosterAdditions.length||cfg.rosterAdditions.some(a=>cfg.roster.includes(a.id)||!b.characterPool.includes(a.id)||!Number.isFinite(atDay(a.from))||dayText(atDay(a.from))!==a.from)))fail('invalid roster additions');
+ if(!Array.isArray(cfg.roster)||new Set(cfg.roster).size!==cfg.roster.length||cfg.roster.length<24||cfg.roster.some(id=>!eligible(id)))fail('invalid pinned roster');
+ if(cfg.rosterAdditions!==undefined&&(!Array.isArray(cfg.rosterAdditions)||new Set(cfg.rosterAdditions.map(a=>a.id)).size!==cfg.rosterAdditions.length||cfg.rosterAdditions.some(a=>cfg.roster.includes(a.id)||!eligible(a.id)||!Number.isFinite(atDay(a.from))||dayText(atDay(a.from))!==a.from)))fail('invalid roster additions');
  if(!Array.isArray(cfg.groups)||cfg.groups.length!==5||new Set(cfg.groups.map(g=>g.id)).size!==cfg.groups.length)fail('invalid groups');
  for(const g of cfg.groups??[]){if(!/^[a-z_]+$/.test(g.id)||!g.name||!g.title||!g.description||!/^\/art\/rateup-[a-z]+\.svg$/.test(g.art)||!/^#[a-fA-F0-9]{6}$/.test(g.accent)||Boolean(g.tag)===Boolean(g.affiliations)||(cfg.roster?.filter(id=>inRateUpGroup(content.characters[id],g)).length??0)<3)fail('invalid group '+g.id);}
  return errors;

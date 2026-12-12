@@ -84,7 +84,7 @@ test('Crimson migration retains existing wallet and legacy history; Coin still f
 test('a summoned T4 can be reforged while the previously revealed roll remains readable', () => {
   const original = createGameSave(content);
   original.prisma=1; original.coins=100000; original.prismaFragments=10000;
-  const values = [.999,0,0];
+  const values = [.98,0,0];
   const pulled = pullGacha(original,content,'standard',1,()=>values.shift()).campaign;
   assert.equal(pulled.gear[0].typeId,'t4_stats');
   assert.equal(pulled.gear[0].secondaryStat,'maxHp');

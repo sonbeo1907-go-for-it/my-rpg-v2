@@ -64,7 +64,7 @@ export function validateEconomyContent(content) {
   for (const banner of Object.values(content.banners)) {
     const recruiting = banner.characterBanner;
     if (recruiting) {
-      if (!positiveInt(banner.gearWeight) || banner.characterWeight !== 0 || banner.pity !== undefined ||
+      if (!positiveInt(banner.gearWeight) || !positiveInt(banner.characterWeight) || !banner.pity ||
           !positiveInt(recruiting.officialWeight) || !positiveInt(recruiting.fillerWeight) ||
           !positiveInt(recruiting.pityAt) || recruiting.pityAt < 2 ||
           !Object.values(content.characters).some(actor=>actor.filler)) errors.push("banners: invalid split banner " + banner.id);
@@ -72,7 +72,7 @@ export function validateEconomyContent(content) {
     if (banner.pity !== undefined && (!banner.pity || !positiveInt(banner.pity.characterAt) || banner.pity.characterAt < 2)) errors.push(`banners: invalid pity ${banner.id}`);
     if (!Array.isArray(banner.characterPool) || !banner.characterPool.length
       || new Set(banner.characterPool).size !== banner.characterPool.length
-      || banner.characterPool.some(id => !Object.hasOwn(content.characters, id) || content.characters[id]?.filler || content.characters[id]?.developerOnly || content.characters[id]?.recruitmentOnly || rules.starterCharacters?.includes(id))) errors.push(`banners: invalid characterPool ${banner.id}`);
+      || banner.characterPool.some(id => !Object.hasOwn(content.characters, id) || content.characters[id]?.filler || content.characters[id]?.developerOnly || content.characters[id]?.recruitmentOnly || (banner.id!=='standard' && rules.starterCharacters?.includes(id)))) errors.push(`banners: invalid characterPool ${banner.id}`);
     if (!Array.isArray(banner.gearRates) || !banner.gearRates.length
       || new Set(banner.gearRates.map(item => item.typeId)).size !== banner.gearRates.length
       || banner.gearRates.some(item => !Object.hasOwn(content.gearTypes, item.typeId) || (item.typeId.startsWith('t4_') && !(recruiting && item.typeId==='t4_stats')) || !positiveInt(item.weight))
@@ -193,8 +193,7 @@ function roll(random) {
   return value;
 }
 
-function weighted(items, random) {
-  let cursor = roll(random) * items.reduce((sum, item) => sum + item.weight, 0);
+function weighted(items, cursor) {
   for (const item of items) {
     cursor -= item.weight;
     if (cursor < 0) return item;
@@ -204,8 +203,8 @@ function weighted(items, random) {
 
 export const summonCurrency = banner => banner.featured ? "crimsonPrisma" : "prisma";
 
-function drawStatGear(content, banner, id, random) {
-  const type = content.gearTypes[weighted(banner.gearRates, random).typeId];
+function drawStatGear(content, banner, id, outcome, random) {
+  const type = content.gearTypes[weighted(banner.gearRates, outcome).typeId];
   const pick = items => items[Math.floor(roll(random) * items.length)];
   if (type.id === "t4_stats") {
     const primaryStat = pick(GEAR_STAT_KEYS);
@@ -240,19 +239,22 @@ export function pullGacha(campaign, content, bannerId, count, random = Math.rand
   const results = [];
   for (let index = 0; index < count; index += 1) {
     next.gacha.totalPulls = checkedAdd(next.gacha.totalPulls, 1);
-    if (!banner.featured) {
-      const gear = drawStatGear(content, banner, "gear_" + next.gacha.totalPulls, random);
+    const misses = next.gacha.pity[pityKey] ?? 0;
+    const guaranteed = Boolean(banner.pity && misses === banner.pity.characterAt - 1);
+    const outcome = guaranteed ? 0 : roll(random);
+    const filler = Boolean(banner.featured && !guaranteed && outcome >= banner.characterWeight / (banner.characterWeight + banner.fillerWeight));
+    const gearWeight = outcome * (banner.gearWeight + banner.characterWeight);
+    const gearDraw = !banner.featured && !guaranteed && gearWeight < banner.gearWeight;
+    if (gearDraw) {
+      const gear = drawStatGear(content, banner, "gear_" + next.gacha.totalPulls, gearWeight, random);
       next.gear.push(gear);
       results.push({kind:"gear", gear:structuredClone(gear)});
-      continue;
+    } else {
+      const value = roll(random);
+      const characterId = filler ? banner.fillerPool[Math.floor(value * banner.fillerPool.length)] : drawBannerCharacter(banner, value);
+      results.push({kind:"character", ...grantCharacterCopy(next, content, characterId), guaranteed, ...(filler ? {filler:true} : {})});
     }
-    const misses = next.gacha.pity[pityKey] ?? 0;
-    const guaranteed = misses === banner.pity.characterAt - 1;
-    const official = guaranteed || roll(random) < banner.characterWeight / (banner.characterWeight + banner.fillerWeight);
-    const value = roll(random);
-    const characterId = official ? drawBannerCharacter(banner, value) : banner.fillerPool[Math.floor(value * banner.fillerPool.length)];
-    results.push({kind:"character", ...grantCharacterCopy(next, content, characterId), guaranteed, ...(!official ? {filler:true} : {})});
-    next.gacha.pity[pityKey] = official ? 0 : misses + 1;
+    if (banner.pity) next.gacha.pity[pityKey] = gearDraw || filler ? misses + 1 : 0;
   }
   if(banner.featured){const before=next.gacha.rateUpMileage??0;if(!Number.isSafeInteger(before)||before<0)throw Error('Tiến độ Vé Chiêu Mộ không hợp lệ.');const after=checkedAdd(before,count),earned=Math.floor(after/rules.rateUpTicketEvery)-Math.floor(before/rules.rateUpTicketEvery);next.gacha.rateUpMileage=after;next.recruitmentTickets=checkedAdd(next.recruitmentTickets??0,earned);}
   next.gacha.lastSummon = { id: `summon_${next.gacha.totalPulls}`, bannerId:banner.baseBannerId??bannerId, ...(banner.featured?{rateUp:rateUpSnapshot(banner),ticketReward:Math.floor(next.gacha.rateUpMileage/rules.rateUpTicketEvery)-Math.floor((next.gacha.rateUpMileage-count)/rules.rateUpTicketEvery)}:{}), results: structuredClone(results) };

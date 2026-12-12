@@ -8,7 +8,7 @@ export function normalizeGachaState(input, campaign, content) {
   if (!pity || typeof pity !== 'object' || Array.isArray(pity)) throw new Error('Bộ đếm pity không hợp lệ.');
   for (const [id, count] of Object.entries(pity)) {
     const rateUp = rateUpPeriod(id);
-    const legacy = id === 'rate_up' || id === 'standard';
+    const legacy = id === 'rate_up';
     const threshold = legacy ? 50 : rateUp || id===CHARACTER_PITY_KEY ? content.banners.standard.characterBanner.pityAt : content.banners[id]?.pity?.characterAt;
     if (!threshold || !Number.isSafeInteger(count) || count < 0 || count >= threshold || count > input.totalPulls) throw new Error('Bộ đếm pity không hợp lệ.');
   }
@@ -33,7 +33,9 @@ export function normalizeGachaState(input, campaign, content) {
         const {duplicateShards,fillerDuplicateShards}=content.economy.default;
         // Receipts from the previous release may show the old amount for a filler.
         const validShards=result.duplicate ? result.shards===duplicateShards || filler && result.shards===fillerDuplicateShards : result.shards===0;
-        if (!(banner.characterPool.includes(result.characterId) || filler && batch.rateUp && !result.guaranteed) || !campaign.unlockedCharacterIds.includes(result.characterId) || typeof result.duplicate !== 'boolean' || typeof result.slotUnlocked !== 'boolean' || typeof result.guaranteed !== 'boolean'
+        const inPool = banner.characterPool.includes(result.characterId) &&
+          (!batch.rateUp || !content.economy.default.starterCharacters.includes(result.characterId));
+        if (!(inPool || filler && batch.rateUp && !result.guaranteed) || !campaign.unlockedCharacterIds.includes(result.characterId) || typeof result.duplicate !== 'boolean' || typeof result.slotUnlocked !== 'boolean' || typeof result.guaranteed !== 'boolean'
           || !validShards || !Number.isInteger(result.gearSlots) || result.gearSlots < content.economy.default.baseGearSlots || result.gearSlots > content.economy.default.maxGearSlots) throw new Error('Nhân vật trong kết quả chiêu mộ không hợp lệ.');
         return { kind: 'character', characterId: result.characterId, duplicate: result.duplicate, shards: result.shards, slotUnlocked: result.slotUnlocked, gearSlots: result.gearSlots, guaranteed: result.guaranteed, ...(filler ? {filler:true} : {}) };
       }

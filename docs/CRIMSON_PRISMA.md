@@ -1,10 +1,10 @@
-# Banner Trang bị và Banner Nhân vật
+# Banner Standard và Banner Nhân vật
 
-## Banner Trang bị
+## Banner Standard
 
-Dùng Prisma. Tỷ lệ mỗi món là 30% T1, 50% T2, 14,8% T3 chuyên biệt, 3,7% T3 đa dụng và 1,5% T4 chỉ số. T4 chọn độc lập dòng chính +5 và dòng phụ +3 từ nhóm bảy chỉ số. Hai dòng có thể trùng, theo luật rèn hiện có. Gear trong kết quả quay vẫn xem lại được sau khi tái rèn hoặc rã.
+Dùng Prisma để quay trang bị và nhân vật chính thức, gồm Garrek và Elaine. Tỷ lệ cơ bản là 28,5% T1, 50% T2, 14,8% T3 chuyên biệt, 3,7% T3 đa dụng, 1,5% T4 chỉ số và 1,5% nhân vật. Các nhân vật Standard có cơ hội ngang nhau. T4 chọn độc lập dòng chính +5 và dòng phụ +3 từ nhóm bảy chỉ số. Hai dòng có thể trùng. Gear trong kết quả quay vẫn xem lại được sau khi tái rèn hoặc rã.
 
-Đổi Coin sang Prisma giữ tỷ lệ 600:1. Prisma chỉ dùng cho Banner Trang bị trong hệ thống gacha mới. Lịch sử chiêu mộ cũ và bộ đếm cũ được đọc từ save, nhưng Banner Trang bị không chạy bảo hiểm nhân vật.
+Đổi Coin sang Prisma giữ tỷ lệ 600:1. Standard có bộ đếm riêng. Sau 99 lượt liên tiếp ra Gear, lượt 100 bảo đảm nhân vật, kể cả bản trùng. Save cũ giữ lại bộ đếm Standard đã lưu.
 
 ## Banner Nhân vật
 

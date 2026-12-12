@@ -1,10 +1,11 @@
 [
   {
     "id": "standard",
-    "name": "Banner Trang bị",
-    "description": "Dùng Prisma để nhận trang bị chỉ số từ cấp I đến IV.",
-    "gearWeight": 1000,
-    "characterWeight": 0,
+    "name": "Banner Standard",
+    "description": "Dùng Prisma để nhận trang bị chỉ số cấp I–IV hoặc nhân vật.",
+    "gearWeight": 985,
+    "characterWeight": 15,
+    "pity": {"characterAt": 100},
     "characterBanner": {
       "officialWeight": 30,
       "fillerWeight": 970,
@@ -133,12 +134,14 @@
       "benedict",
       "skadi",
       "ruby",
-      "yinguang"
+      "yinguang",
+      "garrek",
+      "elaine"
     ],
     "gearRates": [
       {
         "typeId": "t1",
-        "weight": 300
+        "weight": 285
       },
       {
         "typeId": "t2",

@@ -118,11 +118,11 @@ test('the 3% official boundary unlocks official heroes using only Crimson Prisma
 test('gear tier boundaries, HP/MP conversion and distinct random stats match data', () => {
   for (const [roll, typeId, stats] of [
     [0, 't1', { maxHp: 5 }],
-    [299.999 / 1000, 't1', { maxHp: 5 }],
-    [300 / 1000, 't2', { maxHp: 15 }],
-    [800 / 1000, 't3_focused', { maxHp: 25 }],
-    [948 / 1000, 't3_dual', { maxHp: 10, maxMp: 4 }],
-    [.985, 't4_stats', { maxHp: 40 }]
+    [284.999 / 1000, 't1', { maxHp: 5 }],
+    [285 / 1000, 't2', { maxHp: 15 }],
+    [785 / 1000, 't3_focused', { maxHp: 25 }],
+    [933 / 1000, 't3_dual', { maxHp: 10, maxMp: 4 }],
+    [.97, 't4_stats', { maxHp: 40 }]
   ]) {
     const values = ['t3_dual','t4_stats'].includes(typeId) ? [roll, 0, 0] : [roll, 0];
     const outcome = pullGacha(funded(), content, 'standard', 1, sequence(values));
@@ -184,7 +184,7 @@ test('economy content validation catches invalid prices, pools, weights and gear
     value => { value.economy.default.baseGearSlots = 0; },
     value => { value.economy.default.maxGearSlots = 2; },
     value => { value.banners.standard.characterPool.push('unknown'); },
-    value => { value.banners.standard.characterPool.push('arthur'); },
+    value => { value.banners.standard.characterPool.push('filler_mage_fire'); },
     value => { value.banners.standard.gearWeight = -90; },
     value => { value.banners.standard.gearRates[0].typeId = 'missing'; },
     value => { value.gearTypes.t3_dual.statCount = 8; },

@@ -107,7 +107,7 @@ export function ShopPage() {
               <div>
                 <span className="eyebrow">NHỮNG MẢNH SÁNG DẪN ĐƯỜNG</span>
                 <h2>Chuyển đổi Prisma</h2>
-                <p>Dùng Prisma để quay Banner Trang bị.</p>
+                <p>Dùng Prisma để quay trang bị và nhân vật trong Banner Standard.</p>
                 <div className="exchange-rate">
                   <CurrencyAmount kind="coin" amount={rules.prismaCoinCost} />
                   <span>→</span>
