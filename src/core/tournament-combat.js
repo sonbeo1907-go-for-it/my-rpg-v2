@@ -1,7 +1,8 @@
 import {recordBattleDiscovery} from './bestiary.js';
 import {checkpointAcademySpecial,academySpecialAvailable} from './academy-special.js';
 import {createBattle,executeAction,executeEnemyTurn,activeActor} from './battle.js';
-import {createGameSave} from './game-save.js';
+import {withPresets} from './game-save.js';
+import {createCampaign} from './progression.js';
 import {seededRandom} from './random.js';
 import {characterSkillIds} from './skill-rules.js';
 import {snapshotChronicleBattle,restoreChronicleBattle} from './chronicle-combat.js';
@@ -10,7 +11,7 @@ function seedNumber(text){let n=2166136261;for(const c of text)n=Math.imul(n^c.c
 export function tournamentContent(content,run){const extra=run.snapshot.specialKits??{};return {...content,...run.snapshot.kits,...Object.fromEntries(Object.entries(extra).map(([key,rows])=>[key,{...content[key],...run.snapshot.kits[key],...rows}])),characters:{...content.characters,...run.snapshot.kits.characters}};}
 export function tournamentLoanCampaign(content,run,teamId){
  if(teamId===run.snapshot.definition.playerTeamId&&run.registration?.mode==='account'){const copy=structuredClone(run.snapshot.accountCampaign);copy.party=run.lineup.map(id=>run.snapshot.teams[teamId].members.find(m=>m.id===id).identity.characterId);copy.partyPresets[0].slots=[...copy.party];return copy;}
- const team=run.snapshot.teams[teamId],campaign=createGameSave(content),members=team.controller==='player'?run.lineup.map(id=>team.members.find(m=>m.id===id)):team.members;
+ const team=run.snapshot.teams[teamId],campaign=withPresets(createCampaign(content)),members=team.controller==='player'?run.lineup.map(id=>team.members.find(m=>m.id===id)):team.members;
  campaign.party=members.map(m=>run.snapshot.builds[m.buildId].templateCharacterId);campaign.partyPresets[0].slots=[...campaign.party];campaign.unlockedCharacterIds=[...new Set([...campaign.unlockedCharacterIds,...team.members.map(m=>run.snapshot.builds[m.buildId].templateCharacterId)])];
  for(const m of team.members){const b=run.snapshot.builds[m.buildId],id=b.templateCharacterId;Object.assign(campaign.characters[id],{level:b.level,limitBreakRank:b.limitBreakRank,allocations:structuredClone(b.allocations),upgradeIds:[],skillRanks:{basic:b.basicRank}});
   for(const key of characterSkillIds(content,campaign.characters[id],id)){const a=content.abilities[key];if(a.rankable!==false&&a.growthProfile!=='fixed'&&a.activation!=='passive')campaign.characters[id].skillRanks[a.skillLineId??a.id]=b.skillRank;}

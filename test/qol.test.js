@@ -15,7 +15,7 @@ test('Standard adds a 1.5% character lane and rate-up uses the separate official
  for(const b of activeRecruitmentBanners(c,new Date('2026-11-08T05:00:00Z'))){
   const rates=bannerRates(b);
   if(b.featured){assert.equal(rates.character,.03);assert.equal(rates.filler,.97);assert.equal(b.pity.characterAt,100);assert.deepEqual(b.featured.map(id=>characterDrawChance(b,id)),[.25,.125,.125]);}
-  else {assert.deepEqual(rates.byType,{t1:.285,t2:.5,t3_focused:.148,t3_dual:.037,t4_stats:.015});assert.equal(rates.character,.015);assert.equal(b.pity.characterAt,100);}
+  else {assert.deepEqual(rates.byType,{t1:.235,t2:.5,t3_focused:.148,t3_dual:.037,t4_stats:.015});assert.equal(rates.character,.015);assert.equal(b.pity.characterAt,100);}
  }
  assert.deepEqual(c.dungeons.gold_mine.difficulties.map(d=>d.reward.coins),[3000,6000,9000]);assert.deepEqual(c.dungeons.dangerous.difficulties.map(d=>d.reward.recruitmentShards),[3,6,10]);assert.equal(c.dungeons.breakthrough_trial.dailyLimit,3);
 });

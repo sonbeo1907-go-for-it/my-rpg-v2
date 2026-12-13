@@ -4,7 +4,7 @@ import {loadContent} from '../scripts/load-content.mjs';
 import {createGameSave,decodeGameSave,encodeGameSave} from '../src/core/game-save.js';
 import {claimDailyCommissions,needsDailyVisit,visitDailyCommissions} from '../src/core/daily-commissions.js';
 import {corePassView,exchangePrismaCore} from '../src/core/prisma-core.js';
-import {settleVerifiedCoreOrder} from '../src/core/prisma-core-orders.js';
+import {settleDeveloperCoreOrder,settleVerifiedCoreOrder} from '../src/core/prisma-core-orders.js';
 import {pullGacha} from '../src/core/economy.js';
 import {characterBanner,summonDate} from './summon-fixtures.js';
 
@@ -23,6 +23,20 @@ test('settles promotional Core packs once and rejects incorrect prices',()=>{
   assert.equal(settleVerifiedCoreOrder(credited,content,purchase,first),credited);
   assert.throws(()=>settleVerifiedCoreOrder(account,content,{...purchase,priceVnd:1},first),/số tiền/);
   assert.equal(settleVerifiedCoreOrder(credited,content,receipt('pack_one','core_1',10000),first).prismaCore,7);
+});
+
+test('local test purchase grants promotional Core and starts the normal monthly pass', () => {
+  const initial = createGameSave(content);
+  initial.coins = 100;
+  const pack = settleDeveloperCoreOrder(initial, content, 'core_10', first);
+  assert.equal(pack.prismaCore, 13);
+  assert.equal(pack.coins, 100);
+  assert.match(pack.coreCommerce.orderIds[0], /^dev_/);
+  const pass = restore(settleDeveloperCoreOrder(pack, content, 'core_monthly', first));
+  assert.equal(pass.prismaCore, 14);
+  assert.equal(corePassView(pass, first).remainingDays, 30);
+  assert.throws(() => settleDeveloperCoreOrder(pass, content, 'core_monthly', first), /hiệu lực/);
+  assert.throws(() => settleDeveloperCoreOrder(initial, content, 'missing', first), /không hợp lệ/);
 });
 
 test('converts Core at the specified ratios in whole units and refuses insufficient balances',()=>{

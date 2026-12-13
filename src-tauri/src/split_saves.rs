@@ -112,6 +112,7 @@ fn section_for(key: &str) -> &'static str {
         | "unrecordedLedger" | "imprisonedLedger" | "bestiary" => "progression",
         "chronicles" | "tournaments" | "illusion" => "sessions",
         "version"
+        | "save_id"
         | "levelProgressionVersion"
         | "coins"
         | "prisma"
@@ -407,15 +408,31 @@ fn write_with_hook(
         load(dir, id, false)?
     };
     let generation = old.manifest.generation.checked_add(1).ok_or_else(invalid)?;
+    let old_sections = partition(&old.text)?;
+    let new_sections = partition(text)?;
+    let old_id = old_sections["account"].get("save_id");
+    let new_id = new_sections["account"].get("save_id");
+    if old_id.is_some() && old_id != new_id {
+        return Err("Mã save đã thay đổi.".into());
+    }
     // A no-op must not discard a useful previous backup or rewrite large objects.
-    if legacy.is_none() && partition(&old.text)? == partition(text)? {
+    if legacy.is_none() && old_sections == new_sections {
         return Ok(());
     }
     let mut m = prepare(dir, id, generation, text, false, false)?;
     m.legacy_hash = old.manifest.legacy_hash.clone();
     hook("objects")?;
     // Physically independent backup objects: corruption in a shared unchanged file cannot break both copies.
-    let mut backup = prepare(dir, id, old.manifest.generation, &old.text, true, true)?;
+    let backup_text = match (old_id, new_id) {
+        (None, Some(save_id)) => {
+            let mut data: Value = serde_json::from_str(old.text.trim_start_matches('\u{feff}'))
+                .map_err(error)?;
+            data["save_id"] = save_id.clone();
+            data.to_string()
+        }
+        _ => old.text,
+    };
+    let mut backup = prepare(dir, id, old.manifest.generation, &backup_text, true, true)?;
     backup.legacy_hash = old.manifest.legacy_hash.clone();
     hook("backup_objects")?;
     if revision(dir) != pointer_revision {
@@ -499,6 +516,27 @@ mod tests {
     fn value(s: &str) -> Value {
         serde_json::from_str(s.trim_start_matches('\u{feff}')).unwrap()
     }
+    #[test]
+    fn migration_keeps_save_identity_in_the_backup_and_later_writes() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("savedata1");
+        let old = sample(100);
+        create(&dir, 1, &old).unwrap();
+
+        let mut updated = value(&sample(200));
+        let id = json!("00000000-0000-4000-8000-000000000001");
+        updated["save_id"] = id.clone();
+        write(&dir, 1, &updated.to_string(), None).unwrap();
+        assert_eq!(value(&load(&dir, 1, false).unwrap().text)["save_id"], id);
+        let backup = value(&load(&dir, 1, true).unwrap().text);
+        assert_eq!(backup["save_id"], id);
+        assert_eq!(backup["coins"], 100);
+        assert!(write(&dir, 1, &old, None).is_err());
+
+        restore(&dir, 1).unwrap();
+        assert_eq!(value(&load(&dir, 1, false).unwrap().text), backup);
+    }
+
     #[test]
     fn imprisoned_ledger_round_trip_only_changes_progression() {
         let tmp = tempfile::tempdir().unwrap();

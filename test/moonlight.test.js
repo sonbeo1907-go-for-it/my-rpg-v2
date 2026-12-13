@@ -19,7 +19,7 @@ test('Noelle ships in gacha with stable stats; Shashthi and Bianca grant seed ac
  assert.deepEqual(c.characters.noelle.stats,{maxHp:200,maxMp:100,attack:35,magic:5,defense:24,resistance:24,speed:20});assert.equal(c.characters.noelle.releaseId,117);
  assert.ok(c.banners.standard.characterPool.includes('noelle'));assert.ok(!c.characters.noelle.developerOnly);
  assert.deepEqual(Object.values(c.characters).filter(a=>a.moonlightBlessings?.includes('bountiful_seed')).map(a=>a.id),['shashthi','bianca']);
- assert.deepEqual(validateMoonlight(c),[]);assert.deepEqual(decodeGameSave(encodeGameSave(save(),c),c),save());
+ assert.deepEqual(validateMoonlight(c),[]);const initial=save();assert.deepEqual(decodeGameSave(encodeGameSave(initial,c),c),initial);
 });
 test('activation waits until every hit and reaction resolves, then atomically consumes both slots',()=>{
  const cc=structuredClone(c);cc.characters.elaine.basicAttack=[{type:'damage',damageType:'magical',element:'water',multiplier:1,hits:2}];const b=fresh(cc);

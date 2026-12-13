@@ -113,6 +113,12 @@ export function createProfileStore({ content, storage, nativeInvoke = null }) {
     }
     return replace(entry);
   }
+  async function read(id) {
+    const entry = native
+      ? await nativeInvoke("read_profile", { id })
+      : webEntry(id).entry;
+    return replace(entry);
+  }
   return {
     native,
     get directory() { return directory; },
@@ -143,14 +149,20 @@ export function createProfileStore({ content, storage, nativeInvoke = null }) {
     },
     create,
     async load(id) {
-      const entry = native
-        ? await nativeInvoke("read_profile", { id })
-        : webEntry(id).entry;
-      return replace(entry);
+      const entry = await read(id);
+      if (entry.campaign && !JSON.parse(entry.text.replace(/^\uFEFF/, "")).save_id) {
+        return this.save(id, entry.campaign);
+      }
+      return entry;
+    },
+    async developerAccess(id, saveId) {
+      if (!native || !entries.some(entry => entry.id === id && entry.campaign?.save_id === saveId)) return false;
+      return (await nativeInvoke("developer_access", { id, saveId })) === true;
     },
     async save(id, campaign) {
       const known = entries.find((e) => e.id === id);
       if (!known || known.error) throw new Error("Hồ sơ chưa sẵn sàng để lưu.");
+      if (campaign.save_id !== known.campaign.save_id) throw new Error("Mã save đã thay đổi.");
       const text = encodeGameSave(campaign, content);
       let saved;
       if (native)
@@ -166,10 +178,11 @@ export function createProfileStore({ content, storage, nativeInvoke = null }) {
             "Save đã thay đổi ở cửa sổ khác. Hãy chọn lại hồ sơ.",
           );
         decodeGameSave(entry.text, content);
+        const previous = JSON.parse(entry.text.replace(/^\uFEFF/, ""));
         saved = {
           ...entry,
           text,
-          backup: entry.text,
+          backup: previous.save_id ? entry.text : JSON.stringify({ ...previous, save_id: campaign.save_id }),
           revision: stamp(text),
           updatedAt: Date.now(),
         };
@@ -192,7 +205,7 @@ export function createProfileStore({ content, storage, nativeInvoke = null }) {
     },
     async restore(id) {
       // Re-read and validate the backup before requesting any disk replacement.
-      const loaded = await this.load(id);
+      const loaded = await read(id);
       if (!loaded.recoverable) throw new Error("Không có bản sao lưu hợp lệ.");
       let restored;
       if (native)

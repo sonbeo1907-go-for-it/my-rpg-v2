@@ -8,11 +8,23 @@ const presetId = index => `party-${index + 1}`;
 export function withPresets(campaign) {
   return { ...campaign, activePartyPresetId: 'party-1', partyPresets: Array.from({ length: 5 }, (_, index) => ({ id: presetId(index), name: `Đội ${index + 1}`, slots: index === 0 ? partySlots(campaign.party) : null })) };
 }
-export function createGameSave(content) { return withPresets(createCampaign(content)); }
+function saveIdentity(value) {
+  if (value === undefined) return crypto.randomUUID();
+  if (typeof value !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value)) {
+    throw new Error('Mã save không hợp lệ.');
+  }
+  return value;
+}
+export function createGameSave(content) {
+  return withPresets({ ...createCampaign(content), save_id: saveIdentity() });
+}
 export function decodeGameSave(text, content) {
   if (typeof text !== 'string' || new TextEncoder().encode(text).length > MAX_SAVE_FILE_BYTES) throw new Error('File save không hợp lệ hoặc vượt 10 MB.');
   const input = JSON.parse(text.replace(/^\uFEFF/, ''));
-  if (![4, 5, 6, GAME_SAVE_VERSION].includes(input?.version)) return withPresets(parseSaveImport(text, content));
+  const id = saveIdentity(input?.save_id);
+  if (![4, 5, 6, GAME_SAVE_VERSION].includes(input?.version)) {
+    return withPresets({ ...parseSaveImport(text, content), save_id: id });
+  }
   if (input.version >= 5 && ['prismaFragments','originalPrisma','exclusiveGear','equippedExclusiveGear','pendingReforge','blacksmithRevision'].some(key=>!Object.hasOwn(input,key))) throw new Error('Save thiếu dữ liệu Thợ Rèn.');
   if(input.version===7&&(input.levelProgressionVersion!==1||['limitBreakStones','sweepTickets','trainingCharges','dungeonClearedDifficulties'].some(k=>!Object.hasOwn(input,k))))throw Error('Save v7 thiếu tiến trình Level.');
   if (input.version >= 6 && !Object.hasOwn(input,'illusion')) throw new Error('Save v6 thiếu dữ liệu Ảo Ảnh.');
@@ -26,10 +38,10 @@ export function decodeGameSave(text, content) {
   }
   const active = presets.find(preset => preset.id === input.activePartyPresetId);
   if (!active?.slots || JSON.stringify(partySlots(base.party)) !== JSON.stringify(active.slots)) throw new Error('Đội đang dùng không khớp đội hình đã lưu.');
-  return { ...base, activePartyPresetId: active.id, partyPresets: structuredClone(presets) };
+  return { ...base, save_id: id, activePartyPresetId: active.id, partyPresets: structuredClone(presets) };
 }
 export function encodeGameSave(campaign, content) {
-  const data = { ...JSON.parse(serializeCampaign(campaign)), version: GAME_SAVE_VERSION, activePartyPresetId: campaign.activePartyPresetId, partyPresets: campaign.partyPresets };
+  const data = { ...JSON.parse(serializeCampaign(campaign)), version: GAME_SAVE_VERSION, save_id: saveIdentity(campaign.save_id), activePartyPresetId: campaign.activePartyPresetId, partyPresets: campaign.partyPresets };
   const text = JSON.stringify(data, null, 2);
   decodeGameSave(text, content);
   return text;

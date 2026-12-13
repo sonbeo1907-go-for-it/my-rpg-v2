@@ -48,7 +48,7 @@ test('v1 migration grants old victory coins once, locks non-starters, preserves 
 });
 
 test('save v3 validates balances, ownership, gear rolls and unique instance IDs without leaking battle state', () => {
-  const good = pullGacha(funded(), content, 'standard', 1, sequence([.95, 0, 0])).campaign;
+  const good = pullGacha(funded(), content, 'standard', 1, sequence([.9, 0, 0])).campaign;
   assert.deepEqual(good.gear[0].stats, { maxHp: 10, maxMp: 4 });
   good.battle = { hp: 5 };
   assert.equal('battle' in JSON.parse(serializeCampaign(good)), false);
@@ -118,11 +118,11 @@ test('the 3% official boundary unlocks official heroes using only Crimson Prisma
 test('gear tier boundaries, HP/MP conversion and distinct random stats match data', () => {
   for (const [roll, typeId, stats] of [
     [0, 't1', { maxHp: 5 }],
-    [284.999 / 1000, 't1', { maxHp: 5 }],
-    [285 / 1000, 't2', { maxHp: 15 }],
-    [785 / 1000, 't3_focused', { maxHp: 25 }],
-    [933 / 1000, 't3_dual', { maxHp: 10, maxMp: 4 }],
-    [.97, 't4_stats', { maxHp: 40 }]
+    [234.999 / 1000, 't1', { maxHp: 5 }],
+    [235 / 1000, 't2', { maxHp: 15 }],
+    [735 / 1000, 't3_focused', { maxHp: 25 }],
+    [883 / 1000, 't3_dual', { maxHp: 10, maxMp: 4 }],
+    [.925, 't4_stats', { maxHp: 40 }]
   ]) {
     const values = ['t3_dual','t4_stats'].includes(typeId) ? [roll, 0, 0] : [roll, 0];
     const outcome = pullGacha(funded(), content, 'standard', 1, sequence(values));
@@ -130,7 +130,7 @@ test('gear tier boundaries, HP/MP conversion and distinct random stats match dat
     assert.deepEqual(outcome.results[0].gear.stats, stats);
     assert.deepEqual(restore(outcome.campaign), outcome.campaign);
   }
-  const speed = pullGacha(funded(), content, 'standard', 1, sequence([.91, .999]));
+  const speed = pullGacha(funded(), content, 'standard', 1, sequence([.86, .999]));
   assert.deepEqual(speed.campaign.gear[0].stats, { speed: 5 });
 });
 

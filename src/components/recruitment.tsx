@@ -94,12 +94,15 @@ function RecruitmentInfo({ banner }: { banner: any }) {
             </>
           ) : (
             <>
-              <p>{oddsFormat.format(rates.character * 100)}% nhân vật chính thức. Các nhân vật trong pool có cơ hội ngang nhau.</p>
+              <p>{oddsFormat.format(rates.character * 100)}% nhân vật chính thức · {oddsFormat.format(rates.filler * 100)}% nhân vật phổ thông trước bảo hiểm.</p>
               {banner.gearRates.map((rate: {typeId: string}) => (
                 <p key={rate.typeId}>{(GEAR_NAMES as Record<string,string>)[rate.typeId]} · {oddsFormat.format(rates.byType[rate.typeId] * 100)}%</p>
               ))}
               <details><summary>Pool Standard · {banner.characterPool.length} nhân vật</summary><div className="banner-pool">
                 {banner.characterPool.map((id: string) => <span key={id}>{content.characters[id].name}</span>)}
+              </div></details>
+              <details><summary>Nhân vật phổ thông · {banner.fillerPool.length}</summary><div className="banner-pool">
+                {banner.fillerPool.map((id: string) => <span key={id}>{content.characters[id].name}</span>)}
               </div></details>
             </>
           )}

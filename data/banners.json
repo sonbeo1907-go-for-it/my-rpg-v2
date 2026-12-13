@@ -17,7 +17,8 @@
       "iwayn",
       "percival"
     ],
-    "gearWeight": 985,
+    "gearWeight": 935,
+    "fillerWeight": 50,
     "characterWeight": 15,
     "pity": {"characterAt": 100},
     "characterBanner": {
@@ -155,7 +156,7 @@
     "gearRates": [
       {
         "typeId": "t1",
-        "weight": 285
+        "weight": 235
       },
       {
         "typeId": "t2",

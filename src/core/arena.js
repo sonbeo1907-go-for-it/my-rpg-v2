@@ -4,7 +4,8 @@ import {validateContent} from './content.js';
 import {characterSkillIds,skillRankCap} from './skill-rules.js';
 import {allocationLimit} from './leveling.js';
 import {createBattle} from './battle.js';
-import {createGameSave} from './game-save.js';
+import {withPresets} from './game-save.js';
+import {createCampaign} from './progression.js';
 import {seededRandom} from './random.js';
 export const ARENA_TEAMS=[
  {id:'mirror',name:'Ảnh gương',description:'Đối thủ sao chép đội hình và trang bị hiện tại của bạn.'},
@@ -14,7 +15,7 @@ export const ARENA_TEAMS=[
  {id:'academy',name:'Buổi thực hành học viện',party:['monica','lumine','freya','victorina'],description:'Phối hợp phép thuật, kiếm thuật và kiểm soát nhịp chiến đấu.'}
 ];
 export function normalizedArenaCampaign(content,source,party,rules){
- const c=createGameSave(content);c.party=[...party];c.partyPresets[0].slots=[...party];c.unlockedCharacterIds=[...new Set([...c.unlockedCharacterIds,...party.filter(Boolean)])];
+ const c=withPresets(createCampaign(content));c.party=[...party];c.partyPresets[0].slots=[...party];c.unlockedCharacterIds=[...new Set([...c.unlockedCharacterIds,...party.filter(Boolean)])];
  for(const id of party.filter(Boolean)){
   const level=rules.normalization.level,state=c.characters[id],def=content.characters[id];
   Object.assign(state,{level,limitBreakRank:level>40?3:level>30?2:level>20?1:0,upgradeIds:rules.normalization.storyUpgrades?Object.values(content.upgrades).filter(u=>u.characterId===id).map(u=>u.id):[]});
@@ -45,7 +46,7 @@ export function createArenaBattle(content,campaign,teamId='mirror',seed=1,option
  const player=match?normalizedArenaCampaign(scoped.content,campaign,campaign.party,scoped.rules):structuredClone(campaign);
  let opponent=match?normalizedArenaCampaign(scoped.content,campaign,opponentParty,scoped.rules):structuredClone(campaign);
  if(!match&&team.party){
-  opponent=createGameSave(scoped.content);opponent.party=[...team.party];opponent.unlockedCharacterIds=[...new Set([...opponent.unlockedCharacterIds,...team.party])];
+  opponent=withPresets(createCampaign(scoped.content));opponent.party=[...team.party];opponent.unlockedCharacterIds=[...new Set([...opponent.unlockedCharacterIds,...team.party])];
   const level=Math.max(1,Math.round(campaign.party.filter(Boolean).reduce((n,id)=>n+campaign.characters[id].level,0)/campaign.party.filter(Boolean).length));
   for(const id of team.party)Object.assign(opponent.characters[id],{level,limitBreakRank:level>40?3:level>30?2:level>20?1:0});
  }

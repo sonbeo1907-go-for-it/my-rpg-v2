@@ -1,3 +1,4 @@
+mod developer;
 mod saves;
 
 use saves::{ProfileMeta, SaveEntry, SaveStore};
@@ -24,6 +25,12 @@ fn list_profiles(store: State<Store>) -> Result<Vec<SaveEntry>, String> {
 #[tauri::command]
 fn read_profile(store: State<Store>, id: u32) -> Result<SaveEntry, String> {
     store.lock().map_err(|e| e.to_string())?.read(id)
+}
+#[tauri::command]
+fn developer_access(store: State<Store>, id: u32, save_id: String) -> bool {
+    let Ok(store) = store.lock() else { return false };
+    let Ok(entry) = store.read(id) else { return false };
+    developer::access(std::env::var_os("PRISMA_DEVELOPER_FILE").as_deref(), entry.text.as_deref(), &save_id)
 }
 #[tauri::command]
 fn create_profile(
@@ -97,6 +104,7 @@ pub fn run() {
             save_directory,
             list_profiles,
             read_profile,
+            developer_access,
             create_profile,
             write_profile,
             rename_profile,

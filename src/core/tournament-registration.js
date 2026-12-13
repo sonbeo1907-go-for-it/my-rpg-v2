@@ -1,13 +1,13 @@
 import {normalizeLevelState} from './leveling.js';
-import {createGameSave} from './game-save.js';
-import {resolveCharacter} from './progression.js';
+import {withPresets} from './game-save.js';
+import {createCampaign,resolveCharacter} from './progression.js';
 export function tournamentRegistrationFlags(state){return {customTeamName:Boolean(state?.firstClear),customRoster:Boolean(state?.firstClear),accountBuild:Boolean(state?.firstClear)};}
 export function prepareTournamentRegistration(campaign,content,definition,{teamName,roster}={}){
  if(teamName===undefined&&roster===undefined)return null;
  if(!campaign.tournaments?.firstClear)throw Error('Hãy vô địch giải lần đầu để tự đăng ký đội.');
  if(typeof teamName!=='string'||teamName.trim().length<1||teamName.trim().length>40||/[\x00-\x1f\x7f]/.test(teamName))throw Error('Tên đội cần từ 1 đến 40 ký tự và không có ký tự điều khiển.');
  if(!Array.isArray(roster)||roster.length!==6||new Set(roster).size!==6||roster.some(id=>!content.characters[id]||!campaign.unlockedCharacterIds.includes(id)||content.characters[id].developerOnly))throw Error('Hãy chọn sáu nhân vật khác nhau đã sở hữu.');
- const loadout=createGameSave(content);
+ const loadout=withPresets(createCampaign(content));
  loadout.unlockedCharacterIds=[...new Set([...loadout.unlockedCharacterIds,...roster])];loadout.storyFlags=[...campaign.storyFlags];
  for(const id of roster)loadout.characters[id]=structuredClone(campaign.characters[id]);
  for(const key of ['equipment','extraGearSlots','equippedExclusiveGear'])loadout[key]=Object.fromEntries(roster.filter(id=>Object.hasOwn(campaign[key]??{},id)).map(id=>[id,structuredClone(campaign[key][id])]));

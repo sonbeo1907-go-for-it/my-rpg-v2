@@ -10,7 +10,7 @@ import { SwitchProfileButton } from "./profiles";
 import { BrandLogo } from "./brand-logo";
 
 function SettingsDialog() {
-  const { audio, entered, openSaveDirectory } = useGame();
+  const { audio, entered, campaign, openSaveDirectory } = useGame();
   const { preferences, update, open, setOpen, connection, storageError } =
     useSettings();
   const [tab, setTab] = useState("audio");
@@ -200,6 +200,7 @@ function SettingsDialog() {
           </fieldset>
         </section>
       )}
+      {entered && <p>Mã save <code>{campaign.save_id}</code></p>}
       <div className="profile-dialog-actions">
         <button onClick={openSaveDirectory}>
           <Icon name="folder" /> Mở thư mục lưu dữ liệu game

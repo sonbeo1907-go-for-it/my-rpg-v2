@@ -4,6 +4,7 @@ import {dungeonDay} from './dungeon-rules.js';
 const DAY=86400000, OFFSET=7*3600000;
 const cache=new WeakMap();
 const pick=(items,random)=>items[Math.floor(random()*items.length)];
+const fillerRoster = content => Object.values(content.characters).filter(actor => actor.filler).map(actor => actor.id);
 const hash=text=>{let n=2166136261;for(const char of text)n=Math.imul(n^char.charCodeAt(0),16777619);return n>>>0;};
 const atDay=day=>Date.parse(day+'T00:00:00Z');
 const dayText=ms=>new Date(ms).toISOString().slice(0,10);
@@ -21,12 +22,11 @@ export function rotationSchedule(content,now=new Date()){
  let memo=cache.get(content);if(memo?.day===day)return structuredClone(memo.value);
  const random=seededRandom(hash(cfg.seed+':'+cfg.version)),queue=[];
  const pinned=cfg.roster.filter(id=>base.characterPool.includes(id));
- const fillerPool=Object.values(content.characters).filter(actor=>actor.filler).map(actor=>actor.id);
  const characterRules=base.characterBanner;
  const characterBanner={
   ...base, gearWeight:0, gearRates:[], characterWeight:characterRules.officialWeight,
   characterPool:base.characterPool.filter(id=>!content.economy.default.starterCharacters.includes(id)),
-  fillerWeight:characterRules.fillerWeight, fillerPool, pity:{characterAt:characterRules.pityAt},
+  fillerWeight:characterRules.fillerWeight, fillerPool:fillerRoster(content), pity:{characterAt:characterRules.pityAt},
  };
  let active=[];
  for(let week=epoch;week<=target;week+=7*DAY){
@@ -56,7 +56,7 @@ export function rotationSchedule(content,now=new Date()){
 const drawPool = banner => banner.featured ? banner.characterPool : (banner.standardDrawPool ?? banner.characterPool);
 export function standardRecruitmentBanner(content) {
  const base = content.banners.standard;
- return {...base,characterPool:drawPool(base)};
+ return {...base,characterPool:drawPool(base),fillerPool:fillerRoster(content)};
 }
 export function activeRecruitmentBanners(content,now=new Date()){return [...rotationSchedule(content,now).banners,standardRecruitmentBanner(content)];}
 export function resolveRecruitmentBanner(content,id,now=new Date()){

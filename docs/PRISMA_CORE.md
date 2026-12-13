@@ -1,6 +1,6 @@
 # Prisma Core
 
-Tiệm hiển thị danh mục gói và tỷ lệ đổi. Thanh toán thật chưa kết nối. Bản thử dùng biên nhận giả lập để kiểm tra cấp Core, thẻ tháng và lưu số dư.
+Tiệm hiển thị danh mục gói và tỷ lệ đổi. Thanh toán thật chưa kết nối. Hồ sơ được cấp quyền nhà phát triển có thể nhận thử gói Core và thẻ tháng trong Tiệm.
 
 | Gói | Giá | Nhận |
 | --- | ---: | --- |
@@ -18,6 +18,20 @@ Mức tặng của hai gói nhiều Core là cấu hình đề xuất. Thẻ th�
 | 2 Prisma Core | 1 Original Prisma |
 
 Đổi Original Prisma theo lô 2 Core để số dư Original vẫn là số nguyên. Mỗi giao dịch đổi ghi cả hai số dư cùng lúc.
+
+## Mua thử trên desktop
+
+Mỗi hồ sơ có một `save_id` riêng, hiển thị ở **Settings → Mã save**. Khi mở hồ sơ cũ, game ghi mã này vào save và giữ mã khi khôi phục bản sao lưu.
+
+Tạo một tệp JSON trên máy và thêm các mã được cấp quyền vào danh sách `save_ids`.
+
+```json
+{
+  "save_ids": ["00000000-0000-4000-8000-000000000001"]
+}
+```
+
+Đặt biến môi trường người dùng `PRISMA_DEVELOPER_FILE` thành đường dẫn tuyệt đối tới tệp JSON, rồi khởi động lại game. Thay mã ví dụ bằng mã hiển thị trong Settings. Trong tab Prisma Core, nút **Nhận thử** sẽ xuất hiện cho hồ sơ được cấp quyền. Bản desktop đọc lại tệp khi người chơi mua. Có thể thu hồi quyền bằng cách xóa mã khỏi danh sách.
 
 ## Kết nối thanh toán thật
 

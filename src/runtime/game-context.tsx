@@ -27,6 +27,7 @@ import {turnOrderEntries} from "../core/turn-delegation.js";
 import {
   createContext,
   useContext,
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -34,6 +35,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { createGameSave } from "../core/game-save.js";
+import { settleDeveloperCoreOrder } from "../core/prisma-core-orders.js";
 import {
   createBattle,
   activeActor,
@@ -110,6 +112,8 @@ type GameContextValue = {
   activeProfile: any;
   profileError: string;
   desktop: boolean;
+  checkDeveloperAccess: (id: number, saveId: string) => Promise<boolean>;
+  buyDeveloperCoreOffer: (offerId: string, id: number, saveId: string) => Promise<boolean>;
   saveDirectory: string;
   refreshProfiles: () => Promise<void>;
   enterProfile: (id: number) => Promise<boolean>;
@@ -175,6 +179,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const store = useRef<ReturnType<typeof createProfileStore> | null>(null);
   const initializing = useRef<Promise<any> | null>(null);
   const activeProfileId = useRef<number | null>(null);
+  const checkDeveloperAccess = useCallback(async (id: number, saveId: string) => {
+    if (activeProfileId.current !== id) return false;
+    try {
+      return await store.current?.developerAccess(id, saveId) ?? false;
+    } catch {
+      return false;
+    }
+  }, []);
   const saveLock = useRef(false);
   const [profiles, setProfiles] = useState<any[]>([]);
   const [profileError, setProfileError] = useState("");
@@ -441,6 +453,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
               ) ?? repository.entries.find((p: any) => !p.error);
           }
         } catch {}
+        if(chosen){
+          const loadedProfile = await repository.load(chosen.id);
+          chosen = loadedProfile.error ? null : loadedProfile;
+          syncProfiles();
+        }
         if(chosen?.campaign?.arenaProgress?.pending)chosen=await recoverCompetition(chosen);
         let loaded = chosen?.campaign ?? createGameSave(content);
         if(chosen && needsDailyVisit(loaded)){
@@ -503,7 +520,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     setBusy(true);
     try {
       if(campaignRef.current?.arenaProgress?.pending)throw Error('Hãy hoàn tất trận Đấu Trường trước khi thay đổi hồ sơ.');
-      const next = operation(campaignRef.current);
+      const next = await operation(campaignRef.current);
       assertFortressLoadoutUnchanged(campaignRef.current,next,content);
       await persist(next);
       campaignRef.current = next;
@@ -986,6 +1003,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
     activeProfile,
     profileError,
     desktop,
+    checkDeveloperAccess,
+    buyDeveloperCoreOffer(offerId, id, saveId) {
+      return transact(async current => {
+        if (activeProfileId.current !== id || current.save_id !== saveId ||
+            !await store.current?.developerAccess(id, saveId)) {
+          throw new Error("Hồ sơ này chưa được cấp quyền mua thử.");
+        }
+        return settleDeveloperCoreOrder(current, content, offerId);
+      }, "Đã nhận gói mua thử miễn phí.");
+    },
     async refreshProfiles() {
       await profileAction(async () => {
         if (!store.current) throw new Error("Kho lưu dữ liệu chưa sẵn sàng.");

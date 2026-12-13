@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CORE_EXCHANGE_CURRENCIES, corePassView, exchangePrismaCore, prismaCoreExchangeQuote } from "../core/prisma-core.js";
 import { useGame } from "../runtime/game-context";
 import { PrismaCrystal } from "./prisma-crystal";
@@ -15,7 +15,7 @@ const currencies = {
 type Currency = keyof typeof currencies;
 type Pack = { id: string; cores: number; bonus: number; priceVnd: number };
 
-function PackDisplay({ pack }: { pack: Pack }) {
+function PackDisplay({ pack, purchase }: { pack: Pack; purchase?: React.ReactNode }) {
   const displayCount = pack.cores === 1 ? 1 : pack.cores <= 5 ? 3 : 5;
   return (
     <li className="core-pack" data-gems={displayCount}>
@@ -32,13 +32,28 @@ function PackDisplay({ pack }: { pack: Pack }) {
         <h3>{pack.cores} Prisma Core</h3>
         <strong className="core-pack-price">{fmt(pack.priceVnd)} ₫</strong>
         {pack.bonus > 0 && <span className="core-pack-bonus">Tặng {pack.bonus} Core</span>}
+        {purchase}
       </div>
     </li>
   );
 }
 
 export function PrismaCoreShop() {
-  const { content, campaign, busy, transact, dailyNow } = useGame();
+  const { content, campaign, busy, transact, dailyNow, desktop, activeProfile,
+    checkDeveloperAccess, buyDeveloperCoreOffer } = useGame();
+  const profileId = activeProfile?.id;
+  const saveId = campaign.save_id;
+  const [authorizedSave, setAuthorizedSave] = useState<string | null>(null);
+  const profileKey = profileId == null ? null : profileId + ":" + saveId;
+  const developer = Boolean(desktop && profileKey && authorizedSave === profileKey);
+  useEffect(() => {
+    if (!desktop || !profileKey) return;
+    let active = true;
+    void checkDeveloperAccess(profileId, saveId).then(allowed => {
+      if (active) setAuthorizedSave(allowed ? profileKey : null);
+    });
+    return () => { active = false; };
+  }, [desktop, profileId, profileKey, saveId, checkDeveloperAccess]);
   const { packs, pass, exchange } = content.economy.default.prismaCoreShop;
   const monthly = corePassView(campaign, new Date(dailyNow));
   const [currency, setCurrency] = useState<Currency>("crimsonPrisma");
@@ -66,7 +81,7 @@ export function PrismaCoreShop() {
         <header className="core-offers-heading">
           <div>
             <h2 id="core-offers-title">Mua Prisma Core</h2>
-            <p>Chưa mở thanh toán</p>
+            <p>{developer ? "Chế độ nhà phát triển · Mua thử miễn phí" : "Chưa mở thanh toán"}</p>
           </div>
           <div className="core-wallet">
             <span>Số dư</span>
@@ -74,7 +89,11 @@ export function PrismaCoreShop() {
           </div>
         </header>
         <ul className="core-shelf" aria-label="Gói Prisma Core">
-          {packs.map((pack: Pack) => <PackDisplay key={pack.id} pack={pack} />)}
+          {packs.map((pack: Pack) => <PackDisplay key={pack.id} pack={pack} purchase={developer && (
+            <button type="button" disabled={busy} onClick={() => void buyDeveloperCoreOffer(pack.id, profileId, saveId)}>
+              Nhận thử {pack.cores + pack.bonus} Core
+            </button>
+          )} />)}
         </ul>
         <article className="core-pass">
           <div className="core-pass-art" aria-hidden="true">
@@ -86,6 +105,9 @@ export function PrismaCoreShop() {
             {monthly?.active && (
               <p className="core-pass-progress" role="status">Đã nhận {monthly.claimedDays}/{monthly.days} ngày · Còn {monthly.remainingDays} ngày</p>
             )}
+            {developer && <button type="button" disabled={busy || monthly?.active} onClick={() => void buyDeveloperCoreOffer(pass.id, profileId, saveId)}>
+              Nhận thử thẻ tháng
+            </button>}
           </div>
           <strong className="core-pass-price">{fmt(pass.priceVnd)} ₫</strong>
         </article>

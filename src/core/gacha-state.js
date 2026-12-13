@@ -36,7 +36,7 @@ export function normalizeGachaState(input, campaign, content) {
         // Honor receipts from before the Standard draw pool was narrowed.
         const inPool = banner.characterPool.includes(result.characterId) &&
           (!batch.rateUp || !content.economy.default.starterCharacters.includes(result.characterId));
-        if (!(inPool || filler && batch.rateUp && !result.guaranteed) || !campaign.unlockedCharacterIds.includes(result.characterId) || typeof result.duplicate !== 'boolean' || typeof result.slotUnlocked !== 'boolean' || typeof result.guaranteed !== 'boolean'
+        if (!(inPool || filler && banner.characterBanner && !result.guaranteed) || !campaign.unlockedCharacterIds.includes(result.characterId) || typeof result.duplicate !== 'boolean' || typeof result.slotUnlocked !== 'boolean' || typeof result.guaranteed !== 'boolean'
           || !validShards || !Number.isInteger(result.gearSlots) || result.gearSlots < content.economy.default.baseGearSlots || result.gearSlots > content.economy.default.maxGearSlots) throw new Error('Nhân vật trong kết quả chiêu mộ không hợp lệ.');
         return { kind: 'character', characterId: result.characterId, duplicate: result.duplicate, shards: result.shards, slotUnlocked: result.slotUnlocked, gearSlots: result.gearSlots, guaranteed: result.guaranteed, ...(filler ? {filler:true} : {}) };
       }

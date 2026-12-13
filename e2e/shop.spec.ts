@@ -21,6 +21,57 @@ async function seed(
     encodeGameSave(save, content),
   );
 }
+test("desktop dev shop grants a test pack and checks permission again at checkout", async ({ page }) => {
+  const save = createGameSave(content);
+  save.coins = 42;
+  await page.addInitScript(raw => {
+    sessionStorage.setItem("northern-prisma.entered", "1");
+    sessionStorage.setItem("northern-prisma.active-profile", "1");
+    if (!localStorage.getItem("test.dev-save")) localStorage.setItem("test.dev-save", raw);
+    let revision = 0;
+    const entry = () => ({
+      id: 1, username: "Arthur", text: localStorage.getItem("test.dev-save"),
+      revision: String(revision), updatedAt: 1,
+    });
+    Object.assign(window, {
+      isTauri: true,
+      __TAURI_INTERNALS__: {
+        invoke: async (command: string, args: { id: number; saveId: string; text: string }) => {
+          if (command === "save_directory") return "C:/Test/NorthernPrisma/saves";
+          if (command === "list_profiles") return [entry()];
+          if (command === "read_profile") return entry();
+          if (command === "write_profile") {
+            revision++;
+            localStorage.setItem("test.dev-save", args.text);
+            return entry();
+          }
+          if (command === "developer_access") {
+            return localStorage.getItem("test.dev-revoked") !== "1" &&
+              args.id === 1 && args.saveId === JSON.parse(entry().text!).save_id;
+          }
+          throw new Error("Unexpected command " + command);
+        },
+      },
+    });
+  }, encodeGameSave(save, content));
+  await page.goto("/shop?tab=core");
+  await page.getByRole("button", { name: "Nhận thử 13 Core" }).click();
+  await expect(page.locator(".core-wallet")).toContainText("13");
+  await page.getByRole("button", { name: "Nhận thử thẻ tháng" }).click();
+  await expect(page.locator(".core-wallet")).toContainText("14");
+  await expect(page.getByRole("button", { name: "Nhận thử thẻ tháng" })).toBeDisabled();
+  await page.evaluate(() => localStorage.setItem("test.dev-revoked", "1"));
+  await page.getByRole("button", { name: "Nhận thử 1 Core", exact: true }).click();
+  await expect(page.getByText("Hồ sơ này chưa được cấp quyền mua thử.")).toBeVisible();
+  const updated = await page.evaluate(() => JSON.parse(localStorage.getItem("test.dev-save")!));
+  expect(updated.coins).toBe(42);
+  expect(updated.prismaCore).toBe(14);
+  expect(updated.save_id).toBe(save.save_id);
+  await page.reload();
+  await expect(page.locator(".core-wallet")).toContainText("14");
+  await expect(page.getByRole("button", { name: /Nhận thử/ })).toHaveCount(0);
+});
+
 const saved = (page: Page) =>
   page.evaluate(() =>
     JSON.parse(JSON.parse(localStorage.getItem("northern-prisma.profiles.v1")!).entries[0].text),
@@ -60,10 +111,13 @@ test("Shop is accessible from tavern/header, currencies have distinct colors and
   ).toHaveCount(0);
   await page.locator(".recruitment-status summary").first().click();
   await expect(page.locator(".recruitment-status details").first()).toContainText(
-    "Trang bị cấp thấp · 28,5%",
+    "Trang bị cấp thấp · 23,5%",
   );
   await page.getByText("Pool Standard · 12 nhân vật",{exact:true}).click();
-  const standardPool=page.locator(".banner-pool");
+  const standardPool=page.locator("details").filter({hasText:"Pool Standard · 12 nhân vật"}).last().locator(".banner-pool");
+  await expect(page.locator(".recruitment-status details").first()).toContainText("5% nhân vật phổ thông");
+  await page.getByText(/^Nhân vật phổ thông · \d+/).click();
+  await expect(page.locator(".banner-pool:visible")).toHaveCount(2);
   await expect(standardPool).toContainText("Garrek");
   await expect(standardPool).toContainText("Elaine");
   await expect(standardPool).not.toContainText("Flynn");

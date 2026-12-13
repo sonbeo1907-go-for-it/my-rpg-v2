@@ -1,11 +1,11 @@
-import {createGameSave} from './game-save.js';
+import {withPresets} from './game-save.js';
 import {normalizedArenaCampaign} from './arena.js';
 import {arenaRules,rankedOwnedCount} from './arena-progression.js';
 import {preparePvpContent} from './pvp-rules.js';
 import {createBattle} from './battle.js';
 import {seededRandom} from './random.js';
 import {arenaIdentity} from './arena-identity.js';
-import {resolveCharacter} from './progression.js';
+import {createCampaign,resolveCharacter} from './progression.js';
 import {allocationLimit,allocationSpent} from './leveling.js';
 import {t4Stats,GEAR_STAT_KEYS} from './gear-rules.js';
 import {exclusiveRollRange} from './blacksmith-rules.js';
@@ -42,7 +42,7 @@ function statScore(stats,weights){return GEAR_STAT_KEYS.reduce((n,k)=>n+(stats[k
 export function buildRankedOpponent(content,party,tierId,seed=1,enemyParty=[]){
  const tier=arenaRules(content).tiers.find(t=>t.id===tierId);if(!tier||party.length!==4||new Set(party).size!==4||party.some(id=>!content.characters[id]||content.characters[id].developerOnly))throw Error('Đội Đấu Hạng không hợp lệ.');
  const random=seededRandom(seed),pick=(a,b)=>a+Math.floor(random()*(b-a+1));
- let c=arenaParty(createGameSave(content),party);c.unlockedCharacterIds=[...new Set([...c.unlockedCharacterIds,...party])];
+ let c=arenaParty(withPresets(createCampaign(content)),party);c.unlockedCharacterIds=[...new Set([...c.unlockedCharacterIds,...party])];
  for(const id of party){
   const level=pick(tier.levelMin,tier.levelMax),rank=pick(tier.skillMin,tier.skillMax),one={normalization:{level,skillRank:Math.min(rank,level>=40?5:level>=30?4:level>=20?3:2),storyUpgrades:['gold','diamond','prisma'].includes(tierId)}};
   const normalized=normalizedArenaCampaign(content,c,[id,null,null,null],one);c.characters[id]=normalized.characters[id];c.storyFlags=[...new Set([...c.storyFlags,...normalized.storyFlags])];

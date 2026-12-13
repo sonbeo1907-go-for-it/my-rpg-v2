@@ -73,7 +73,7 @@ export function validateEconomyContent(content) {
     if (!Array.isArray(banner.characterPool) || !banner.characterPool.length
       || new Set(banner.characterPool).size !== banner.characterPool.length
       || banner.characterPool.some(id => !Object.hasOwn(content.characters, id) || content.characters[id]?.filler || content.characters[id]?.developerOnly || content.characters[id]?.recruitmentOnly || (banner.id!=='standard' && rules.starterCharacters?.includes(id)))) errors.push(`banners: invalid characterPool ${banner.id}`);
-    if (banner.id==="standard" && (!Array.isArray(banner.standardDrawPool) || !banner.standardDrawPool.length
+    if (banner.id==="standard" && (!positiveInt(banner.fillerWeight) || !Array.isArray(banner.standardDrawPool) || !banner.standardDrawPool.length
       || new Set(banner.standardDrawPool).size !== banner.standardDrawPool.length
       || !Array.isArray(banner.characterPool) || banner.standardDrawPool.some(id=>!banner.characterPool.includes(id)))) errors.push("banners: invalid Standard draw pool");
     if (!Array.isArray(banner.gearRates) || !banner.gearRates.length
@@ -240,16 +240,20 @@ export function pullGacha(campaign, content, bannerId, count, random = Math.rand
   const pityCount = next.gacha.pity[pityKey] ?? 0;
   if (!Number.isSafeInteger(pityCount) || pityCount < 0 || (banner.pity && pityCount >= banner.pity.characterAt)) throw new Error('Bộ đếm pity không hợp lệ.');
   const results = [];
+  const fillerWeight = banner.fillerWeight ?? 0;
+  const totalWeight = banner.gearWeight + banner.characterWeight + fillerWeight;
   for (let index = 0; index < count; index += 1) {
     next.gacha.totalPulls = checkedAdd(next.gacha.totalPulls, 1);
     const misses = next.gacha.pity[pityKey] ?? 0;
     const guaranteed = Boolean(banner.pity && misses === banner.pity.characterAt - 1);
     const outcome = guaranteed ? 0 : roll(random);
-    const filler = Boolean(banner.featured && !guaranteed && outcome >= banner.characterWeight / (banner.characterWeight + banner.fillerWeight));
-    const gearWeight = outcome * (banner.gearWeight + banner.characterWeight);
-    const gearDraw = !banner.featured && !guaranteed && gearWeight < banner.gearWeight;
+    const weight = outcome * totalWeight;
+    const gearDraw = !guaranteed && weight < banner.gearWeight;
+    const filler = !guaranteed && fillerWeight > 0 && (banner.featured
+      ? weight >= banner.characterWeight
+      : !gearDraw && weight < banner.gearWeight + fillerWeight);
     if (gearDraw) {
-      const gear = drawStatGear(content, banner, "gear_" + next.gacha.totalPulls, gearWeight, random);
+      const gear = drawStatGear(content, banner, "gear_" + next.gacha.totalPulls, weight, random);
       next.gear.push(gear);
       results.push({kind:"gear", gear:structuredClone(gear)});
     } else {

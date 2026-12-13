@@ -32,8 +32,8 @@ const saved = (page: Page) =>
 for (const [rate, rarity, type] of [
   [0, "low", "t1"],
   [0.4, "mid", "t2"],
-  [0.9, "high", "t3_focused"],
-  [0.98, "high", "t4_stats"],
+  [0.85, "high", "t3_focused"],
+  [0.925, "high", "t4_stats"],
 ] as const) {
   test(`crystal ${rarity} matches ${type}, skip and reload keep saved rewards`, async ({
     page,
@@ -199,7 +199,7 @@ test("Standard displays characters and gear together in one ten-pull", async ({
 }) => {
   let save = createGameSave(content);
   save.coins = 5000; save.prisma = 20;
-  const values = [0,0, .4,.2, .9,.3, .98,0,0, .99,0, .6,.99, .5,.99, .6,0, .4,.4, .9,.7];
+  const values = [0,0, .4,.2, .85,.3, .925,0,0, .99,0, .6,.99, .5,.99, .6,0, .4,.4, .85,.7];
   let index = 0;
   save = pullGacha(
     save,

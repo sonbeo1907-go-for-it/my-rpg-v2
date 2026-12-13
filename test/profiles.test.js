@@ -50,6 +50,28 @@ test("profiles migrate existing JSON once, preserve legacy data, and isolate pro
   await reopened.initialize();
   assert.equal(reopened.entries[0].campaign.coins, 42);
 });
+test("old saves receive one durable identity, including when restoring their migration backup", async () => {
+  const disk = storage();
+  const legacy = JSON.parse(encodeGameSave(createGameSave(content), content));
+  delete legacy.save_id;
+  disk.setItem(PROFILES_KEY, JSON.stringify({
+    version: 1,
+    entries: [{ id: 7, username: "Arthur", text: JSON.stringify(legacy), backup: null, revision: "old" }],
+  }));
+  const store = createProfileStore({ content, storage: disk });
+  await store.initialize();
+  const migrated = await store.load(7);
+  const id = migrated.campaign.save_id;
+  assert.equal(JSON.parse(migrated.text).save_id, id);
+  assert.equal(JSON.parse(migrated.backup).save_id, id);
+  assert.equal(await store.developerAccess(7, id), false);
+  assert.notEqual((await store.create("Iris")).campaign.save_id, id);
+  await assert.rejects(store.save(7, { ...migrated.campaign, save_id: crypto.randomUUID() }), /Mã save/);
+  const reopened = createProfileStore({ content, storage: disk });
+  await reopened.initialize();
+  assert.equal((await reopened.load(7)).campaign.save_id, id);
+  assert.equal((await reopened.restore(7)).campaign.save_id, id);
+});
 test("failed writes never publish new progress; stale writers cannot overwrite another window", async () => {
   const disk = storage(),
     a = createProfileStore({ content, storage: disk });
