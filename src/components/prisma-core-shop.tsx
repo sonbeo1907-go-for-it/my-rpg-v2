@@ -39,7 +39,7 @@ function PackDisplay({ pack, purchase }: { pack: Pack; purchase?: React.ReactNod
 }
 
 export function PrismaCoreShop() {
-  const { content, campaign, busy, transact, dailyNow, desktop, activeProfile,
+  const { content, campaign, busy, dailyNow, desktop, activeProfile,
     checkDeveloperAccess, buyDeveloperCoreOffer } = useGame();
   const profileId = activeProfile?.id;
   const saveId = campaign.save_id;
@@ -54,8 +54,54 @@ export function PrismaCoreShop() {
     });
     return () => { active = false; };
   }, [desktop, profileId, profileKey, saveId, checkDeveloperAccess]);
-  const { packs, pass, exchange } = content.economy.default.prismaCoreShop;
+  const { packs, pass } = content.economy.default.prismaCoreShop;
   const monthly = corePassView(campaign, new Date(dailyNow));
+  return (
+    <section className="core-offers" aria-labelledby="core-offers-title">
+      <header className="core-offers-heading">
+        <div>
+          <h2 id="core-offers-title">Mua Prisma Core</h2>
+          <p>{developer ? "Chế độ nhà phát triển · Mua thử miễn phí" : "Chưa mở thanh toán"}</p>
+        </div>
+        <div className="core-wallet">
+          <span>Số dư</span>
+          <CurrencyAmount kind="core" amount={campaign.prismaCore} />
+          <Link href="/shop#core-exchange">Đổi Core →</Link>
+        </div>
+      </header>
+      <article className="core-pass">
+        <div className="core-pass-art" aria-hidden="true">
+          <div className="core-pass-stamp"><ResourceIcon kind="core" /></div>
+        </div>
+        <div className="core-pass-copy">
+          <h3>Thẻ tháng Prisma Core</h3>
+          <p>{pass.dailyCores} Prisma Core mỗi ngày đăng nhập trong {pass.days} ngày.</p>
+          {monthly?.active && (
+            <div className="core-pass-progress">
+              <progress aria-label="Tiến độ nhận thưởng Thẻ tháng" value={monthly.claimedDays} max={monthly.days}/>
+              <small>Đã nhận {monthly.claimedDays}/{monthly.days} ngày · Còn {monthly.remainingDays} ngày</small>
+            </div>
+          )}
+          {developer && <button type="button" disabled={busy || monthly?.active} onClick={() => void buyDeveloperCoreOffer(pass.id, profileId, saveId)}>
+            Nhận thử thẻ tháng
+          </button>}
+        </div>
+        <strong className="core-pass-price">{fmt(pass.priceVnd)} ₫</strong>
+      </article>
+      <ul className="core-shelf" aria-label="Gói Prisma Core">
+        {packs.map((pack: Pack) => <PackDisplay key={pack.id} pack={pack} purchase={developer && (
+          <button type="button" disabled={busy} onClick={() => void buyDeveloperCoreOffer(pack.id, profileId, saveId)}>
+            Nhận thử {pack.cores + pack.bonus} Core
+          </button>
+        )} />)}
+      </ul>
+    </section>
+  );
+}
+
+export function PrismaCoreExchange() {
+  const { content, campaign, busy, transact } = useGame();
+  const { exchange } = content.economy.default.prismaCoreShop;
   const [currency, setCurrency] = useState<Currency>("crimsonPrisma");
   const [units, setUnits] = useState("1");
   const [confirm, setConfirm] = useState<{ currency: Currency; quantity: number } | null>(null);
@@ -77,46 +123,13 @@ export function PrismaCoreShop() {
 
   return (
     <>
-      <section className="core-offers" aria-labelledby="core-offers-title">
-        <header className="core-offers-heading">
-          <div>
-            <h2 id="core-offers-title">Mua Prisma Core</h2>
-            <p>{developer ? "Chế độ nhà phát triển · Mua thử miễn phí" : "Chưa mở thanh toán"}</p>
-          </div>
-          <div className="core-wallet">
-            <span>Số dư</span>
-            <CurrencyAmount kind="core" amount={campaign.prismaCore} />
-          </div>
-        </header>
-        <ul className="core-shelf" aria-label="Gói Prisma Core">
-          {packs.map((pack: Pack) => <PackDisplay key={pack.id} pack={pack} purchase={developer && (
-            <button type="button" disabled={busy} onClick={() => void buyDeveloperCoreOffer(pack.id, profileId, saveId)}>
-              Nhận thử {pack.cores + pack.bonus} Core
-            </button>
-          )} />)}
-        </ul>
-        <article className="core-pass">
-          <div className="core-pass-art" aria-hidden="true">
-            <div className="core-pass-stamp"><ResourceIcon kind="core" /></div>
-          </div>
-          <div className="core-pass-copy">
-            <h3>Thẻ tháng</h3>
-            <p>{pass.dailyCores} Prisma Core mỗi ngày đăng nhập trong {pass.days} ngày.</p>
-            {monthly?.active && (
-              <p className="core-pass-progress" role="status">Đã nhận {monthly.claimedDays}/{monthly.days} ngày · Còn {monthly.remainingDays} ngày</p>
-            )}
-            {developer && <button type="button" disabled={busy || monthly?.active} onClick={() => void buyDeveloperCoreOffer(pass.id, profileId, saveId)}>
-              Nhận thử thẻ tháng
-            </button>}
-          </div>
-          <strong className="core-pass-price">{fmt(pass.priceVnd)} ₫</strong>
-        </article>
-      </section>
-
-      <section className="core-exchange" aria-labelledby="core-exchange-title">
+      <section id="core-exchange" className="core-exchange" aria-labelledby="core-exchange-title">
         <div className="core-exchange-heading">
           <h2 id="core-exchange-title">Quầy đổi Prisma Core</h2>
-          <Link href="/recruitment?banner=characters">Xem banner nhân vật →</Link>
+          <div className="core-exchange-wallet">
+            <CurrencyAmount kind="core" amount={campaign.prismaCore} />
+            <Link href="/shop?tab=core">Xem gói Core →</Link>
+          </div>
         </div>
         <form onSubmit={event => { event.preventDefault(); if (quote?.canExchange) setConfirm({currency, quantity}); }}>
           <fieldset className="core-exchange-choices">
@@ -152,6 +165,7 @@ export function PrismaCoreShop() {
           </div>
           {quote && quote.cost > campaign.prismaCore && <p className="core-exchange-warning">Còn thiếu {fmt(quote.cost - campaign.prismaCore)} Prisma Core.</p>}
         </form>
+        <Link className="core-exchange-banner-link" href="/recruitment?banner=characters">Xem banner nhân vật →</Link>
       </section>
 
       {confirm && confirmation && (

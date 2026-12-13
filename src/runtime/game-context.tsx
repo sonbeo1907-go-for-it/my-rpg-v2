@@ -69,7 +69,9 @@ import {createStoryRun,advanceStoryWave,isFinalStoryWave} from '../core/story-wa
 const isFinalRun=(run:any)=>run.kind==='story'?isFinalStoryWave(run):isFinalDungeonWave(run);
 const advanceRun=(content:any,run:any)=>run.kind==='story'?advanceStoryWave(content,run):advanceDungeonWave(content,run);
 import { battlePresentation, isContinuingVictory } from "../core/combat-modes.js";
+type DailyCoreReward = { saveId: string; amount: number; claimedDays: number; days: number };
 type GameContextValue = {
+  dailyCoreReward: DailyCoreReward | null;
   abandonBattle:()=>Promise<boolean>;
   startTraining:(config:any)=>boolean;
   finishTraining:()=>void;
@@ -220,7 +222,29 @@ export function GameProvider({ children }: { children: ReactNode }) {
     typeId: string;
     difficultyId: string;
   } | null>(null);
-  const [notice, notify] = useState("");
+  const [notice, setNotice] = useState("");
+  const noticeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const notify = useCallback((message: string) => {
+    if (noticeTimeout.current) clearTimeout(noticeTimeout.current);
+    setNotice(message);
+    noticeTimeout.current = message ? setTimeout(() => setNotice(""), 3500) : null;
+  }, []);
+  useEffect(() => () => { if (noticeTimeout.current) clearTimeout(noticeTimeout.current); }, []);
+
+  const [dailyCoreReward, setDailyCoreReward] = useState<DailyCoreReward | null>(null);
+  useEffect(() => {
+    if (!dailyCoreReward) return;
+    const timer = setTimeout(() => setDailyCoreReward(null), 4500);
+    return () => clearTimeout(timer);
+  }, [dailyCoreReward]);
+
+  function announceDailyCoreReward(before: any, after: any) {
+    const previous = before?.coreCommerce?.pass;
+    const pass = after.coreCommerce?.pass;
+    if (previous && pass?.orderId === previous.orderId && pass.claimedDays > previous.claimedDays) {
+      setDailyCoreReward({ saveId: after.save_id, amount: pass.dailyCores, claimedDays: pass.claimedDays, days: pass.days });
+    }
+  }
   const [battleUI, setBattleUI] = useState({
     allyId: "",
     enemyId: "",
@@ -238,8 +262,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const persist = async (next: any) => {
     if (!store.current || activeProfileId.current === null)
       throw new Error("Hãy chọn hồ sơ trước khi lưu.");
+    const previous = campaignRef.current;
     const bestiary=mergeBestiary(next.bestiary,discoveries.current,content);
     const saved = await store.current.save(activeProfileId.current, {...next,bestiary});
+    announceDailyCoreReward(previous, saved.campaign);
     // Publish discovery only after the profile write commits successfully.
     next.bestiary=bestiary;
     setActiveProfile(saved);
@@ -461,7 +487,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
         if(chosen?.campaign?.arenaProgress?.pending)chosen=await recoverCompetition(chosen);
         let loaded = chosen?.campaign ?? createGameSave(content);
         if(chosen && needsDailyVisit(loaded)){
-          try{chosen=await repository.save(chosen.id,visitDailyCommissions(loaded));loaded=chosen.campaign;syncProfiles();}
+          try {
+            chosen = await repository.save(chosen.id, visitDailyCommissions(loaded));
+            if (alive) announceDailyCoreReward(loaded, chosen.campaign);
+            loaded = chosen.campaign;
+            syncProfiles();
+          }
           catch(error){dailyAttempt.current=chosen.id+":"+dungeonDay();notify("Chưa ghi nhận được đăng nhập ngày: "+(error as Error).message);}
         }
         if(!alive)return;
@@ -929,6 +960,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }
   function activate(profile: any) {
     clearRuntime();
+    setDailyCoreReward(null);
     discoveries.current=[];discoveryAttempt.current="";
     activeProfileId.current = profile.id;
     campaignRef.current = profile.campaign;
@@ -1032,6 +1064,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         const recovered=await recoverCompetition(selected);
         const saved = await store.current.save(id, needsDailyVisit(recovered.campaign)?visitDailyCommissions(recovered.campaign):recovered.campaign);
         activate(saved);
+        announceDailyCoreReward(recovered.campaign, saved.campaign);
         return true;
       }),
     createProfile: (username) =>
@@ -1066,6 +1099,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (!canLeave()) return false;
       clearRuntime();
       setEntered(false);
+      setDailyCoreReward(null);
       setActiveProfile(null);
       activeProfileId.current = null;
       try {
@@ -1107,6 +1141,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       return ok;
     },
     notice,
+    dailyCoreReward,
     audio,
     battleUI,
     updateBattleUI: (changes) =>

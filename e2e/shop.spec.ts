@@ -100,6 +100,11 @@ test("Shop is accessible from tavern/header, currencies have distinct colors and
     );
   expect(new Set(colors).size).toBe(3);
   await page.goto("/recruitment?banner=standard");
+  const standardBanner = page.locator(".recruitment-stage.standard-stage");
+  await expect(standardBanner.getByRole("heading", {name:"Chiêu Mộ Cơ Bản"})).toBeVisible();
+  await expect(standardBanner.locator(".faction-artwork")).toBeVisible();
+  await expect(standardBanner.locator(".standard-rewards")).toContainText("93,5%");
+  await standardBanner.screenshot({path:"test-results/prisma-standard-desktop.png"});
   await expect(page.locator(".banner-sidebar")).not.toContainText("Bảo hiểm");
   await expect(page.locator(".banner-sidebar .currency-amount")).toHaveCount(0);
   await expect(page.locator(".recruitment-status")).toContainText(
@@ -113,8 +118,8 @@ test("Shop is accessible from tavern/header, currencies have distinct colors and
   await expect(page.locator(".recruitment-status details").first()).toContainText(
     "Trang bị cấp thấp · 23,5%",
   );
-  await page.getByText("Pool Standard · 12 nhân vật",{exact:true}).click();
-  const standardPool=page.locator("details").filter({hasText:"Pool Standard · 12 nhân vật"}).last().locator(".banner-pool");
+  await page.getByText("Nhân vật chính thức · 12 nhân vật",{exact:true}).click();
+  const standardPool=page.locator("details").filter({hasText:"Nhân vật chính thức · 12 nhân vật"}).last().locator(".banner-pool");
   await expect(page.locator(".recruitment-status details").first()).toContainText("5% nhân vật phổ thông");
   await page.getByText(/^Nhân vật phổ thông · \d+/).click();
   await expect(page.locator(".banner-pool:visible")).toHaveCount(2);
@@ -209,12 +214,12 @@ test("a summon shortfall confirms only missing Prisma; cancel is free and conver
   await seed(page, { coins: 6000, prisma: 3, recruitmentShards: 0 });
   await page.goto("/recruitment");
   const before = await saved(page);
-  await page.getByRole("button", { name: /Quay Standard 10 lần/ }).click();
+  await page.getByRole("button", { name: /Chiêu mộ 10 lần/ }).click();
   await expect(page.getByRole("dialog")).toContainText("7 Prisma");
   await expect(page.getByRole("dialog")).toContainText("4.200");
   await page.getByRole("button", { name: "Hủy", exact: true }).click();
   expect(await saved(page)).toEqual(before);
-  await page.getByRole("button", { name: /Quay Standard 10 lần/ }).click();
+  await page.getByRole("button", { name: /Chiêu mộ 10 lần/ }).click();
   await page
     .getByRole("button", { name: "Đổi và quay 10 lần", exact: true })
     .click();
@@ -236,7 +241,7 @@ test("insufficient Coin and a failed save cannot partially convert currency or g
   await seed(page, { coins: 599, prisma: 0, recruitmentShards: 0 });
   await page.goto("/recruitment");
   const before = await saved(page);
-  await page.getByRole("button", { name: /Quay Standard 1 lần/ }).click();
+  await page.getByRole("button", { name: /Chiêu mộ 1 lần/ }).click();
   await expect(page.getByRole("dialog")).toContainText("Cần thêm 1 Coin");
   await expect(
     page.getByRole("button", { name: "Đổi và quay 1 lần", exact: true }),
@@ -261,7 +266,7 @@ test("insufficient Coin and a failed save cannot partially convert currency or g
       return original.call(this, key, value);
     };
   });
-  await page.getByRole("button", { name: /Quay Standard 1 lần/ }).click();
+  await page.getByRole("button", { name: /Chiêu mộ 1 lần/ }).click();
   await page
     .getByRole("button", { name: "Đổi và quay 1 lần", exact: true })
     .click();
@@ -279,19 +284,34 @@ test("Prisma Core shows packs, the monthly pass and a saved whole-unit exchange"
   await expect(page.locator(".core-offers")).toContainText("110.000");
   await expect(page.locator(".core-offers")).toContainText("Chưa mở thanh toán");
   await expect(page.locator(".core-offers [data-currency=core]")).toContainText("3");
+  await expect(page.locator(".core-exchange")).toHaveCount(0);
+  const tabs = page.locator(".shop-tabs a");
+  const tabWidths = async () => tabs.evaluateAll(links => links.map(link => link.getBoundingClientRect().width));
+  const coreWidths = await tabWidths();
+  expect(Math.max(...coreWidths) - Math.min(...coreWidths)).toBeLessThan(1);
+  const pass = page.locator(".core-pass");
+  expect((await pass.boundingBox())!.height).toBeGreaterThan(150);
+  await page.screenshot({path:"test-results/prisma-core-shop-desktop.png"});
+  await page.getByRole("link", {name:"Đổi Core →"}).click();
+  await expect(page).toHaveURL(/\/shop#core-exchange$/);
+  await expect(page.locator(".shop-tabs [aria-current=page]")).toHaveText("Đổi thông thường");
+  expect(await tabWidths()).toEqual(coreWidths);
   await page.getByRole("radio",{name:"Original Prisma"}).check();
   await page.getByRole("button",{name:"Đổi Prisma Core",exact:true}).click();
   await expect(page.getByRole("dialog").locator('[data-currency=core]')).toHaveAttribute("aria-label","2 Prisma Core");
   await page.getByRole("button",{name:"Xác nhận đổi",exact:true}).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator(".notice")).toHaveText("Đã đổi Prisma Core.");
+  await expect(page.locator(".notice")).toHaveCount(0,{timeout:6000});
   await page.reload();
-  await expect(page.locator(".core-offers [data-currency=core]")).toContainText("1");
+  await expect(page.locator(".core-exchange [data-currency=core]")).toContainText("1");
   expect((await saved(page)).originalPrisma).toBe(1);
-  await page.screenshot({path:"test-results/prisma-core-shop-desktop.png",fullPage:true});
   for (const width of [768,390,320]) {
     await page.setViewportSize({width,height:844});
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-    if (width===390) await page.screenshot({path:"test-results/prisma-core-shop-mobile.png",fullPage:true});
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), "Overflow at " + width + " px").toBe(true);
+    const widths = await tabWidths();
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+    if (width===390) await page.locator(".core-exchange").screenshot({path:"test-results/prisma-core-exchange-mobile.png"});
   }
   await page.getByRole("link",{name:"Xem banner nhân vật →"}).click();
   await expect(page.locator(".rateup-stage")).toBeVisible();
@@ -309,7 +329,13 @@ test("an active monthly pass pays once when the player returns on the next Vietn
   await page.goto("/shop?tab=core");
   await expect(page.locator(".core-offers [data-currency=core]")).toContainText("2");
   await expect(page.locator(".core-offers")).toContainText("Đã nhận 2/30 ngày");
+  const reward = page.getByRole("status", {name:"Thưởng đăng nhập Thẻ tháng"});
+  await expect(reward).toContainText("+1 Prisma Core");
+  await expect(reward).toContainText("Đã nhận 2/30 ngày");
+  await reward.screenshot({path:"test-results/prisma-core-login.png"});
+  await expect(reward).toHaveCount(0,{timeout:6500});
   await page.reload();
+  await expect(reward).toHaveCount(0);
   await expect(page.locator(".core-offers [data-currency=core]")).toContainText("2");
   expect((await saved(page)).prismaCore).toBe(2);
 });

@@ -1,6 +1,6 @@
 "use client";
 import {HonorShop} from './arena-honor';
-import {PrismaCoreShop} from './prisma-core-shop';
+import {PrismaCoreExchange,PrismaCoreShop} from './prisma-core-shop';
 import {ProgressionShop} from "./progression-shop";
 import {BlueprintShop} from './blueprint-shop';
 import {OriginalPrismaExchange} from './original-prisma-exchange';
@@ -107,7 +107,7 @@ export function ShopPage() {
               <div>
                 <span className="eyebrow">NHỮNG MẢNH SÁNG DẪN ĐƯỜNG</span>
                 <h2>Chuyển đổi Prisma</h2>
-                <p>Dùng Prisma để quay trang bị và nhân vật trong Banner Standard.</p>
+                <p>Dùng Prisma để quay trang bị và nhân vật trong Chiêu Mộ Cơ Bản.</p>
                 <div className="exchange-rate">
                   <CurrencyAmount kind="coin" amount={rules.prismaCoinCost} />
                   <span>→</span>
@@ -164,6 +164,7 @@ export function ShopPage() {
                 </button>
               </div>
             </section>
+            <PrismaCoreExchange/>
             <ProgressionShop/>
             <ProgressionShop books/>
             <OriginalPrismaExchange/>

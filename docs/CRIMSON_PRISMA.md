@@ -1,10 +1,10 @@
-# Banner Standard và Banner Nhân vật
+# Chiêu Mộ Cơ Bản và Banner Nhân vật
 
-## Banner Standard
+## Chiêu Mộ Cơ Bản
 
-Dùng Prisma để quay trang bị và nhóm nhân vật Standard được chọn theo bộ kỹ năng hiện tại. Pool gồm Garrek, Elaine, Dain, Rowan, Freya, Galliard, Armie, Fran, Benard, Lanceveil, Iwayn và Percival. Tỷ lệ cơ bản là 23,5% T1, 50% T2, 14,8% T3 chuyên biệt, 3,7% T3 đa dụng, 1,5% T4 chỉ số, 5% nhân vật phổ thông và 1,5% nhân vật chính thức. Mỗi nhân vật có cơ hội ngang nhau trong nhóm của mình. Bản trùng phổ thông cho 1 Pure Prisma và mở thêm một ô nếu còn ô khóa. T4 chọn độc lập dòng chính +5 và dòng phụ +3 từ nhóm bảy chỉ số. Hai dòng có thể trùng. Gear trong kết quả quay vẫn xem lại được sau khi tái rèn hoặc rã.
+Dùng Prisma để quay trang bị và nhóm nhân vật Chiêu Mộ Cơ Bản được chọn theo bộ kỹ năng hiện tại. Pool gồm Garrek, Elaine, Dain, Rowan, Freya, Galliard, Armie, Fran, Benard, Lanceveil, Iwayn và Percival. Tỷ lệ cơ bản là 23,5% T1, 50% T2, 14,8% T3 chuyên biệt, 3,7% T3 đa dụng, 1,5% T4 chỉ số, 5% nhân vật phổ thông và 1,5% nhân vật chính thức. Mỗi nhân vật có cơ hội ngang nhau trong nhóm của mình. Bản trùng phổ thông cho 1 Pure Prisma và mở thêm một ô nếu còn ô khóa. T4 chọn độc lập dòng chính +5 và dòng phụ +3 từ nhóm bảy chỉ số. Hai dòng có thể trùng. Gear trong kết quả quay vẫn xem lại được sau khi tái rèn hoặc rã.
 
-Đổi Coin sang Prisma giữ tỷ lệ 600:1. Standard có bộ đếm riêng. Sau 99 lượt liên tiếp ra Gear hoặc nhân vật phổ thông, lượt 100 bảo đảm nhân vật chính thức, kể cả bản trùng. Save cũ giữ lại bộ đếm Standard đã lưu và kết quả quay từ pool cũ. Pool quay Standard được khai báo riêng với danh sách nhân vật của rate-up và Tiệm Vé Chiêu Mộ.
+Đổi Coin sang Prisma giữ tỷ lệ 600:1. Chiêu Mộ Cơ Bản có bộ đếm riêng. Sau 99 lượt liên tiếp ra Gear hoặc nhân vật phổ thông, lượt 100 bảo đảm nhân vật chính thức, kể cả bản trùng. Save cũ giữ lại bộ đếm Chiêu Mộ Cơ Bản đã lưu và kết quả quay từ pool cũ. Danh sách nhân vật Chiêu Mộ Cơ Bản được khai báo riêng với danh sách nhân vật của rate-up và Tiệm Vé Chiêu Mộ.
 
 ## Banner Nhân vật
 

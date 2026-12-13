@@ -12,6 +12,7 @@ import { gearRarity, EQUIPMENT_RARITIES } from "../ui/equipment-presentation.js"
 import {PrismaSparkles} from "./prisma-sparkles";
 import { Equipped } from "./equipped";
 import { BrandLogo } from "./brand-logo";
+import { PrismaCrystal } from "./prisma-crystal";
 import { CombatPopover } from "./combat-popover";
 
 export const fmt = (value: number) =>
@@ -745,6 +746,7 @@ export function GameShell({ children }: { children: ReactNode }) {
     entered,
     campaign,
     notice,
+    dailyCoreReward,
     audio,
     toggleAudio,
     setVolume,
@@ -828,9 +830,21 @@ export function GameShell({ children }: { children: ReactNode }) {
         )}
       </div>
       {notice && (
-        <div className="notice" role="status" aria-live="polite">
+        <div className="notice" role="status">
           {notice}
         </div>
+      )}
+      {entered && dailyCoreReward && dailyCoreReward.saveId === campaign.save_id && (
+        <aside className="core-login-reward" role="status" aria-label="Thưởng đăng nhập Thẻ tháng">
+          <div className="core-login-jewel" aria-hidden="true">
+            <PrismaCrystal className="core-login-crystal" isolated />
+          </div>
+          <div>
+            <span>Thưởng đăng nhập Thẻ tháng</span>
+            <strong>+{fmt(dailyCoreReward.amount)} Prisma Core</strong>
+            <small>Đã nhận {dailyCoreReward.claimedDays}/{dailyCoreReward.days} ngày</small>
+          </div>
+        </aside>
       )}
     </>
   );

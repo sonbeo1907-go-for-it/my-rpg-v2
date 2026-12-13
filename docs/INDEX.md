@@ -4,7 +4,7 @@
 
 # Mục lục tài liệu
 
-- [Banner Standard, rate-up và Crimson Prisma](CRIMSON_PRISMA.md)
+- [Chiêu Mộ Cơ Bản, rate-up và Crimson Prisma](CRIMSON_PRISMA.md)
 - [Tiệm, thẻ tháng và tỷ lệ đổi Prisma Core](PRISMA_CORE.md)
 
 - [Trấn Shion: Song Kiếm Giao Ước](SHION_SIGNATURE.md)

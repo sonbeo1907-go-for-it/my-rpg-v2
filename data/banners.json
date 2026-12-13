@@ -1,8 +1,8 @@
 [
   {
     "id": "standard",
-    "name": "Banner Standard",
-    "description": "Dùng Prisma để nhận trang bị chỉ số cấp I–IV hoặc nhân vật trong pool Standard.",
+    "name": "Chiêu Mộ Cơ Bản",
+    "description": "Dùng Prisma để nhận trang bị chỉ số hoặc chiêu mộ đồng đội.",
     "standardDrawPool": [
       "garrek",
       "elaine",

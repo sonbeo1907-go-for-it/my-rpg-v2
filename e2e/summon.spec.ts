@@ -39,7 +39,7 @@ for (const [rate, rarity, type] of [
     page,
   }) => {
     await setup(page, 0, [rate]);
-    await page.getByRole("button", { name: /Quay Standard 1 lần/ }).click();
+    await page.getByRole("button", { name: /Chiêu mộ 1 lần/ }).click();
     await expect(page.locator(".stone-awakening")).toHaveAttribute(
       "data-rarity",
       rarity,
@@ -184,7 +184,7 @@ test("reduced motion skips long animations and reveal routes tolerate a missing 
     page.getByRole("heading", { name: "Dấu ấn chưa xuất hiện" }),
   ).toBeVisible();
   await page.goto("/recruitment?banner=standard");
-  await page.getByRole("button", { name: /Quay Standard 1 lần/ }).click();
+  await page.getByRole("button", { name: /Chiêu mộ 1 lần/ }).click();
   await expect(page).toHaveURL(/recruitment\/reveal/);
   await expect(page.locator(".reveal-card")).toHaveAttribute(
     "data-reveal-phase",
@@ -232,7 +232,7 @@ test("Standard guarantees a character on its own 100th draw and handles a starte
   const pool=content.banners.standard.standardDrawPool;
   await setup(page,99,[(pool.indexOf("elaine")+.5)/pool.length],true);
   await expect(page.locator(".pity-panel")).toContainText("99/100");
-  await page.getByRole("button",{name:/Quay Standard 1 lần/}).click();
+  await page.getByRole("button",{name:/Chiêu mộ 1 lần/}).click();
   await page.getByRole("button",{name:"Bỏ qua → Kết quả"}).click();
   await expect(page.locator(".summon-result")).toContainText("Elaine");
   await expect(page.locator(".pity-badge")).toBeVisible();

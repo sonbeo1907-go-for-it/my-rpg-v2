@@ -37,7 +37,7 @@ function RecruitmentInfo({ banner }: { banner: any }) {
           <span className="eyebrow">NHỮNG DẤU ẤN TRÊN HÀNH TRÌNH</span>
           <h2>Nhật ký Chiêu Mộ</h2>
         </div>
-        <Link className="button" href={banner.featured ? "/shop?tab=core" : "/shop"}>
+        <Link className="button" href={banner.featured ? "/shop#core-exchange" : "/shop"}>
           <Icon name="shop" />
           Đến Tiệm
         </Link>
@@ -58,7 +58,7 @@ function RecruitmentInfo({ banner }: { banner: any }) {
             </div>
             <progress max={threshold} value={pity} />
             <p>Còn tối đa {threshold - pity} lượt để nhận một nhân vật chính thức.</p>
-            <small>{banner.featured ? "Dùng chung giữa các banner rate-up." : "Bộ đếm riêng của Standard."} Đặt lại khi ra nhân vật chính thức, kể cả bản trùng.</small>
+            <small>{banner.featured ? "Dùng chung giữa các banner rate-up." : "Chiêu Mộ Cơ Bản có bộ đếm riêng."} Đặt lại khi ra nhân vật chính thức, kể cả bản trùng.</small>
           </div>
         )}
         {batch && (
@@ -98,7 +98,7 @@ function RecruitmentInfo({ banner }: { banner: any }) {
               {banner.gearRates.map((rate: {typeId: string}) => (
                 <p key={rate.typeId}>{(GEAR_NAMES as Record<string,string>)[rate.typeId]} · {oddsFormat.format(rates.byType[rate.typeId] * 100)}%</p>
               ))}
-              <details><summary>Pool Standard · {banner.characterPool.length} nhân vật</summary><div className="banner-pool">
+              <details><summary>Nhân vật chính thức · {banner.characterPool.length} nhân vật</summary><div className="banner-pool">
                 {banner.characterPool.map((id: string) => <span key={id}>{content.characters[id].name}</span>)}
               </div></details>
               <details><summary>Nhân vật phổ thông · {banner.fillerPool.length}</summary><div className="banner-pool">
@@ -113,12 +113,13 @@ function RecruitmentInfo({ banner }: { banner: any }) {
 }
 
 export function RecruitmentPage() {
-  const { content, campaign, transact, busy, notify } = useGame();
+  const { content, campaign, transact, busy } = useGame();
   const router = useRouter();
   const {banners,now}=useRecruitmentSchedule();
   const params=useSearchParams();
   const [bannerId, setBannerId] = useState("");
   const [awakening, setAwakening] = useState<any>(null);
+  const [shortfall, setShortfall] = useState<{ bannerId: string; cost: number } | null>(null);
   const [conversion, setConversion] = useState<{
     count: 1 | 10;
     missing: number;
@@ -134,8 +135,11 @@ export function RecruitmentPage() {
     ?? banners.at(-1);
   const currency = summonCurrency(banner);
   const costKind = currency === "crimsonPrisma" ? "crimson" : "prisma";
-  const actionLabel = banner.featured ? "Chiêu mộ" : "Quay Standard";
-  useEffect(()=>{setConversion(null);},[banner.id]);
+  useEffect(()=>{setConversion(null);setShortfall(null);},[banner.id]);
+  const missingCrimson = shortfall && shortfall.bannerId === banner.id
+    ? Math.max(0, shortfall.cost - campaign.crimsonPrisma)
+    : 0;
+  const odds = bannerRates(banner);
   const rules = economyRules(content);
   useEffect(() => {
     if (!awakening) return;
@@ -158,7 +162,7 @@ export function RecruitmentPage() {
     const price = count === 10 ? rules.tenPullCost : rules.singlePullCost;
     const missing = Math.max(0, price - campaign[currency]);
     if (missing && banner.featured) {
-      notify("Còn thiếu " + fmt(missing) + " Crimson Prisma. Có thể nhận từ Ủy Thác Hằng Ngày và Thảo Phạt.");
+      setShortfall({ bannerId: banner.id, cost: price });
       return;
     }
     if (missing && !convertMissing) {
@@ -196,7 +200,7 @@ export function RecruitmentPage() {
     >
       <PageHeader
         title="Tiếng gọi Prisma"
-        subtitle="Chọn banner Standard hoặc rate-up"
+        subtitle="Chọn Chiêu Mộ Cơ Bản hoặc một đợt tăng cơ hội"
       />
       {awakening ? (
         <section
@@ -229,13 +233,39 @@ export function RecruitmentPage() {
       ) : (
         <>
           <div className={"summon-layout rateup-layout"}>
-            <section className={"summon-stage"+(banner.featured?" rateup-stage":"")} style={bannerStyle(banner)} data-active-banner={banner.id}>
-              {banner.featured?<FactionArtwork banner={banner}/>:<div className="scene-background summon-background" /> }
+            <section className={"summon-stage recruitment-stage "+(banner.featured?"rateup-stage":"standard-stage")} style={bannerStyle(banner)} data-active-banner={banner.id}>
+              <FactionArtwork banner={banner}/>
               <div className="summon-stage-content">
-                {banner.featured?<><span className="rateup-period">{bannerWindow(banner)} · Kết thúc 23:59</span><h2>{banner.title}</h2><p>{banner.description}</p><div className="rateup-featured" aria-label="Nhân vật được tăng cơ hội">{banner.featured.map((id:string,i:number)=><Link key={id} href={'/characters/'+id}><small>{i===0?'Nhân vật chính':'Đồng hành'}</small><strong>{content.characters[id].name}</strong><b>{i===0?'25%':'12,5%'} trong nhóm chính thức</b></Link>)}</div></>:<><h2>{banner.name}</h2><p>{banner.description}</p></>}
+                <span className="rateup-period">{banner.featured ? bannerWindow(banner) + " · Kết thúc 23:59" : "Luôn mở"}</span>
+                <h2>{banner.title ?? banner.name}</h2>
+                <p>{banner.description}</p>
+                {banner.featured ? (
+                  <div className="rateup-featured" aria-label="Nhân vật được tăng cơ hội">
+                    {banner.featured.map((id: string, index: number) => (
+                      <Link key={id} href={"/characters/"+id}>
+                        <small>{index===0 ? "Nhân vật chính" : "Đồng hành"}</small>
+                        <strong>{content.characters[id].name}</strong>
+                        <b>{index===0 ? "25%" : "12,5%"} trong nhóm chính thức</b>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <dl className="rateup-featured standard-rewards" aria-label={`Phần thưởng ${banner.name}`}>
+                    {[
+                      { name: "Trang bị chỉ số", probability: 1 - odds.character - odds.filler, icon: "shield" },
+                      { name: "Nhân vật phổ thông", probability: odds.filler, icon: "party" },
+                      { name: "Nhân vật chính thức", probability: odds.character, icon: "prism" },
+                    ].map(reward => (
+                      <div key={reward.name}>
+                        <dt><Icon name={reward.icon} />{reward.name}</dt>
+                        <dd>{oddsFormat.format(reward.probability * 100)}%</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
                 <div className="summon-actions">
                   <button disabled={busy||!now} onClick={() => summon(1)}>
-                    <span>{actionLabel} 1 lần</span>
+                    <span>Chiêu mộ 1 lần</span>
                     <CurrencyAmount
                       kind={costKind}
                       amount={rules.singlePullCost}
@@ -246,11 +276,19 @@ export function RecruitmentPage() {
                     disabled={busy||!now}
                     onClick={() => summon(10)}
                   >
-                    <span>{actionLabel} 10 lần</span>
+                    <span>Chiêu mộ 10 lần</span>
                     <CurrencyAmount kind={costKind} amount={rules.tenPullCost} />
                   </button>
                 </div>
-                {banner.featured&&<p className="rateup-terms">Sau {banner.pity.characterAt - 1} lượt chưa có nhân vật chính thức, lượt kế tiếp bảo đảm một nhân vật chính thức. Tiến độ bảo hiểm chuyển sang đợt sau.</p>}
+                {missingCrimson > 0 ? (
+                  <p className="rateup-terms summon-shortfall" role="status">
+                    Còn thiếu {fmt(missingCrimson)} Crimson Prisma. Nhận từ Ủy Thác Hằng Ngày, Thảo Phạt hoặc <Link href="/shop#core-exchange">đổi tại Tiệm</Link>.
+                  </p>
+                ) : (
+                  <p className="rateup-terms">
+                    Sau {banner.pity.characterAt - 1} lượt chưa có nhân vật chính thức, lượt kế tiếp bảo đảm một nhân vật chính thức. {banner.featured ? "Tiến độ bảo hiểm chuyển sang đợt sau." : "Chiêu Mộ Cơ Bản có bảo hiểm riêng."}
+                  </p>
+                )}
               </div>
             </section>
             <aside className="banner-sidebar">
@@ -275,7 +313,7 @@ export function RecruitmentPage() {
       )}
       {conversion && (
         <Modal
-          title="Đổi Prisma để quay Standard?"
+          title="Đổi Prisma để chiêu mộ?"
           onClose={() => setConversion(null)}
           footer={
             <>
@@ -293,7 +331,7 @@ export function RecruitmentPage() {
           <p>
             Bạn còn thiếu{" "}
             <strong className="prisma-text">{conversion.missing} Prisma</strong>{" "}
-            cho {conversion.count} lượt quay Standard.
+            cho {conversion.count} lượt Chiêu Mộ Cơ Bản.
           </p>
           <div className="conversion-quote">
             <CurrencyAmount kind="coin" amount={conversion.cost} />
