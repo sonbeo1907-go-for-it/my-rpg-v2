@@ -5,7 +5,7 @@ import { loadContent } from '../scripts/load-content.mjs';
 import { createGameSave, encodeGameSave, decodeGameSave } from '../src/core/game-save.js';
 import { pullGacha, recruitCharacter, claimBattleReward } from '../src/core/economy.js';
 import { standardRecruitmentBanner, drawBannerCharacter } from '../src/core/rate-up.js';
-import { bannerRates, highestSummonRarity } from '../src/core/summon-presentation.js';
+import { bannerRates, highestSummonRarity, SUMMON_RARITIES } from '../src/core/summon-presentation.js';
 
 const content = await loadContent();
 const banner = characterBanner(content);
@@ -115,6 +115,8 @@ test('Standard fillers survive save reload, grant one Pure on duplicate and coun
   initial.gacha.pity.standard = 97;
   const first = pullGacha(initial, content, 'standard', 1, sequence([.935, 0]));
   assert.equal(first.results[0].filler, true);
+  assert.equal(SUMMON_RARITIES.filler.color, SUMMON_RARITIES.high.color);
+  assert.equal(highestSummonRarity([{ kind: 'gear', gear: { typeId: 't1' } }, first.results[0]]), 'filler');
   assert.equal(first.results[0].guaranteed, false);
   assert.equal(first.campaign.gacha.pity.standard, 98);
   assert.deepEqual(restore(first.campaign), first.campaign);

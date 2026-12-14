@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CORE_EXCHANGE_CURRENCIES, corePassView, exchangePrismaCore, prismaCoreExchangeQuote } from "../core/prisma-core.js";
+import { CORE_EXCHANGE_CURRENCIES, corePassView, exchangePrismaCore } from "../core/prisma-core.js";
 import { useGame } from "../runtime/game-context";
 import { PrismaCrystal } from "./prisma-crystal";
-import { CurrencyAmount, Modal, ResourceIcon, fmt } from "./ui";
+import { ShopExchange } from "./shop-exchange";
+import { CurrencyAmount, ResourceIcon, fmt } from "./ui";
 
 const currencies = {
   crimsonPrisma: { kind: "crimson", name: "Crimson Prisma" },
@@ -102,83 +103,38 @@ export function PrismaCoreShop() {
 export function PrismaCoreExchange() {
   const { content, campaign, busy, transact } = useGame();
   const { exchange } = content.economy.default.prismaCoreShop;
-  const [currency, setCurrency] = useState<Currency>("crimsonPrisma");
-  const [units, setUnits] = useState("1");
-  const [confirm, setConfirm] = useState<{ currency: Currency; quantity: number } | null>(null);
-  const quantity = Number(units);
-  const rate = exchange[currency];
-  const valid = Number.isSafeInteger(quantity) && quantity > 0 &&
-    Number.isSafeInteger(quantity * rate.cores) && Number.isSafeInteger(quantity * rate.amount);
-  const quote = valid ? prismaCoreExchangeQuote(campaign, content, currency, quantity) : null;
-  const confirmation = confirm && prismaCoreExchangeQuote(campaign, content, confirm.currency, confirm.quantity);
-
-  async function redeem() {
-    if (!confirm) return;
-    const saved = await transact(
-      current => exchangePrismaCore(current, content, confirm.currency, confirm.quantity),
-      "Đã đổi Prisma Core.",
-    );
-    if (saved) setConfirm(null);
-  }
-
   return (
-    <>
-      <section id="core-exchange" className="core-exchange" aria-labelledby="core-exchange-title">
-        <div className="core-exchange-heading">
-          <h2 id="core-exchange-title">Quầy đổi Prisma Core</h2>
-          <div className="core-exchange-wallet">
-            <CurrencyAmount kind="core" amount={campaign.prismaCore} />
-            <Link href="/shop?tab=core">Xem gói Core →</Link>
-          </div>
+    <section id="core-exchange" className="core-exchange" aria-labelledby="core-exchange-title">
+      <div className="core-exchange-heading">
+        <h2 id="core-exchange-title">Quầy đổi Prisma Core</h2>
+        <div className="core-exchange-wallet">
+          <CurrencyAmount kind="core" amount={campaign.prismaCore} />
+          <Link href="/shop?tab=core">Xem gói Core →</Link>
         </div>
-        <form onSubmit={event => { event.preventDefault(); if (quote?.canExchange) setConfirm({currency, quantity}); }}>
-          <fieldset className="core-exchange-choices">
-            <legend>Nhận tài nguyên</legend>
-            <div className="core-exchange-items">
-              {(CORE_EXCHANGE_CURRENCIES as Currency[]).map(id => (
-                <label className="core-exchange-item" key={id}>
-                  <input
-                    type="radio"
-                    name="core-currency"
-                    value={id}
-                    checked={currency===id}
-                    onChange={() => setCurrency(id)}
-                    aria-label={currencies[id].name}
-                  />
-                  <span className="core-exchange-icon"><ResourceIcon kind={currencies[id].kind} /></span>
-                  <strong>{currencies[id].name}</strong>
-                  <span className="core-exchange-rate">{exchange[id].cores} Core → {exchange[id].amount}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <div className="core-exchange-order">
-            <label className="core-exchange-quantity">
-              Số lượt đổi
-              <input type="number" min="1" step="1" inputMode="numeric" value={units} onChange={event => setUnits(event.target.value)} />
-            </label>
-            <div className="core-exchange-total">
-              <span>Nhận</span>
-              {quote && <CurrencyAmount kind={currencies[currency].kind} amount={quote.amount} />}
-            </div>
-            <button className="gold" type="submit" disabled={busy || !quote?.canExchange}>Đổi Prisma Core</button>
-          </div>
-          {quote && quote.cost > campaign.prismaCore && <p className="core-exchange-warning">Còn thiếu {fmt(quote.cost - campaign.prismaCore)} Prisma Core.</p>}
-        </form>
-        <Link className="core-exchange-banner-link" href="/recruitment?banner=characters">Xem banner nhân vật →</Link>
-      </section>
-
-      {confirm && confirmation && (
-        <Modal title="Xác nhận đổi Prisma Core" onClose={() => setConfirm(null)} footer={
-          <>
-            <button onClick={() => setConfirm(null)}>Hủy</button>
-            <button className="gold" disabled={busy || !confirmation.canExchange} onClick={redeem}>Xác nhận đổi</button>
-          </>
-        }>
-          <p>Dùng <CurrencyAmount kind="core" amount={confirmation.cost} /> để nhận <CurrencyAmount kind={currencies[confirm.currency].kind} amount={confirmation.amount} />.</p>
-        </Modal>
-      )}
-    </>
+      </div>
+      <div className="core-exchange-items">
+        {(CORE_EXCHANGE_CURRENCIES as Currency[]).map(currency => {
+          const { kind, name } = currencies[currency];
+          const rate = exchange[currency];
+          return (
+            <article key={currency} className="core-exchange-item" data-exchange-kind={kind}>
+              <h3>{name}</h3>
+              <div className="exchange-rate">
+                <CurrencyAmount kind="core" amount={rate.cores} /><span>→</span>
+                <CurrencyAmount kind={kind} amount={rate.amount} label={false} />
+              </div>
+              <ShopExchange label="Đổi" accessibleLabel={"Đổi "+name} title={"Xác nhận đổi "+name}
+                sourceKind="core" sourceBalance={campaign.prismaCore} unitCost={rate.cores}
+                targetKind={kind} targetBalance={campaign[currency]} unitReward={rate.amount} busy={busy}
+                onExchange={quantity => transact(
+                  current => exchangePrismaCore(current, content, currency, quantity),
+                  "Đã đổi Prisma Core.",
+                )} />
+            </article>
+          );
+        })}
+      </div>
+      <Link className="core-exchange-banner-link" href="/recruitment?banner=characters">Xem banner nhân vật →</Link>
+    </section>
   );
 }
-

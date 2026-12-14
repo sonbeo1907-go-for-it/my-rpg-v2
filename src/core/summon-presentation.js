@@ -1,5 +1,5 @@
 export const SUMMON_RARITIES = {
-  filler: { rank: 1, name: 'Nhân vật phổ thông', color: '#76e69a' },
+  filler: { rank: 3, name: 'Nhân vật phổ thông', color: '#bd8bff' },
   low: { rank: 1, name: 'Cấp thấp', color: '#76e69a' },
   mid: { rank: 2, name: 'Cấp trung', color: '#65baff' },
   high: { rank: 3, name: 'Cấp cao', color: '#bd8bff' },

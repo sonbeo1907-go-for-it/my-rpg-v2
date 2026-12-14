@@ -29,7 +29,6 @@ export function TitlePage() {
   );
 }
 const menu = [
-  {href:"/bestiary",name:"Bách Khoa Quái Vật",sub:"Ghi chép những kẻ thù đã gặp",icon:"book",side:"left"},
   {
     href: "/quests",
     name: "Quest",
@@ -102,61 +101,67 @@ export function HomePage() {
     <main className="home-screen" data-home-scene={scene.id}>
       <div className="scene-background home-scene-background" style={{backgroundImage:`url(${scene.art})`}} />
       <div className="home-shade" />
-      <button
-        className="home-profile"
-        aria-label="Hồ sơ người chơi"
-        disabled={busy}
-        onClick={() => setProfileMenu(true)}
-      >
-        <div className="profile-seal">
-          <Icon name="shield" />
-        </div>
-        <div>
-          <span className="eyebrow">LỮ KHÁCH PHƯƠNG BẮC</span>
-          <h1 className={'name-frame '+(campaign.imprisonedLedger?.selectedFrame?'name-frame-'+campaign.imprisonedLedger.selectedFrame:'')}>{activeProfile?.username ?? "Người lữ hành"}</h1>
-          <p>
-            {preset.name} <span>·</span> {campaign.victories} chiến thắng
-          </p>
-        </div>
-      </button>
-      <DailyCommissions />
-      {!battle&&campaign.tournaments?.activeRun&&(campaign.tournaments.activeRun.battleCheckpoint||campaign.tournaments.activeRun.specialEncounter?.checkpoint)&&<Link className="continue-battle button gold" href="/chronicles/academy">Tiếp tục trận tự thí →</Link>}
-      <nav className="home-nav home-nav-left" aria-label="Chuẩn bị hành trình">
-        {menu
-          .filter((item) => item.side === "left")
-          .map((item) => (
-            <Link className="home-menu-link" href={item.href} key={item.href}>
-              <Icon name={item.icon} />
-              <span>
-                {item.name}
-                <small>{item.sub}</small>
-              </span>
-            </Link>
-          ))}
-      </nav>
-      <nav className="home-nav home-nav-right" aria-label="Tiếp tục hành trình">
-        {menu
-          .filter((item) => item.side === "right")
-          .map((item) => (
-            <Link className="home-menu-link" href={item.href} key={item.href}>
-              <Icon name={item.icon} />
-              <span>
-                {item.name}
-                <small>{item.sub}</small>
-              </span>
-            </Link>
-          ))}
-      </nav>
-      <div className="home-caption">
-        <span>{scene.name}</span>
-        <p>{scene.caption}</p>
+      <header className="home-toolbar">
+        <button
+          className="home-profile"
+          aria-label="Hồ sơ người chơi"
+          disabled={busy}
+          onClick={() => setProfileMenu(true)}
+        >
+          <div className="profile-seal">
+            <Icon name="shield" />
+          </div>
+          <div className="home-profile-details">
+            <span className="eyebrow">LỮ KHÁCH PHƯƠNG BẮC</span>
+            <h1 className={'name-frame '+(campaign.imprisonedLedger?.selectedFrame?'name-frame-'+campaign.imprisonedLedger.selectedFrame:'')}>{activeProfile?.username ?? "Người lữ hành"}</h1>
+            <p>
+              {preset.name} <span>·</span> {fmt(campaign.victories)} chiến thắng
+            </p>
+          </div>
+        </button>
+        <DailyCommissions />
+      </header>
+      <div className="home-content">
+        {!battle&&campaign.tournaments?.activeRun&&(campaign.tournaments.activeRun.battleCheckpoint||campaign.tournaments.activeRun.specialEncounter?.checkpoint)&&<Link className="continue-battle button gold" href="/chronicles/academy">Tiếp tục trận tự thí →</Link>}
+        {battle && (
+          <Link className="continue-battle button gold" href="/battle">
+            {battle.outcome ? "Xem kết quả trận" : "Tiếp tục trận đang chơi"} →
+          </Link>
+        )}
+        <nav className="home-nav home-nav-left" aria-label="Chuẩn bị hành trình">
+          {menu
+            .filter((item) => item.side === "left")
+            .map((item) => (
+              <Link className="home-menu-link" href={item.href} key={item.href}>
+                <Icon name={item.icon} />
+                <span>
+                  {item.name}
+                  <small>{item.sub}</small>
+                </span>
+              </Link>
+            ))}
+        </nav>
+        <nav className="home-nav home-nav-right" aria-label="Tiếp tục hành trình">
+          {menu
+            .filter((item) => item.side === "right")
+            .map((item) => (
+              <Link className="home-menu-link" href={item.href} key={item.href}>
+                <Icon name={item.icon} />
+                <span>
+                  {item.name}
+                  <small>{item.sub}</small>
+                </span>
+              </Link>
+            ))}
+        </nav>
       </div>
-      {battle && (
-        <Link className="continue-battle button gold" href="/battle">
-          {battle.outcome ? "Xem kết quả trận" : "Tiếp tục trận đang chơi"} →
-        </Link>
-      )}
-      <TavernRecruitment />
+      <footer className="home-footer">
+        <TavernRecruitment />
+        <div className="home-caption">
+          <span>{scene.name}</span>
+          <p>{scene.caption}</p>
+        </div>
+      </footer>
       {profileMenu&&<Modal title="Hồ sơ người chơi" onClose={()=>setProfileMenu(false)}><div className="stack-actions"><button onClick={()=>{setProfileMenu(false);setFramePicker(true);}}>Đổi khung tên</button><button onClick={()=>{setProfileMenu(false);setScenePicker(true);}}>Đổi cảnh nền và nhạc</button><button onClick={()=>{setProfileMenu(false);setRenaming(true);}}>Đổi tên người chơi</button><SwitchProfileButton className="button" onLeave={()=>setProfileMenu(false)}/></div></Modal>}
       {framePicker&&<NameFrameDialog onClose={()=>setFramePicker(false)}/>}
       {scenePicker&&<HomeSceneDialog onClose={()=>setScenePicker(false)}/>}

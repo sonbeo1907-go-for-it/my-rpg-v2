@@ -789,7 +789,7 @@ export function GameShell({ children }: { children: ReactNode }) {
   return (
     <>
       <div
-        className={`app-frame ${path === "/" || path === "/home" ? "immersive" : ""}`}
+        className={`app-frame ${path === "/home" ? "immersive home-frame" : path === "/" ? "immersive" : ""}`}
       >
         {path !== "/" && (
           <div className="utility-bar">

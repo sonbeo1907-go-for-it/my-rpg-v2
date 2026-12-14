@@ -30,7 +30,7 @@ fn read_profile(store: State<Store>, id: u32) -> Result<SaveEntry, String> {
 fn developer_access(store: State<Store>, id: u32, save_id: String) -> bool {
     let Ok(store) = store.lock() else { return false };
     let Ok(entry) = store.read(id) else { return false };
-    developer::access(std::env::var_os("PRISMA_DEVELOPER_FILE").as_deref(), entry.text.as_deref(), &save_id)
+    developer::access(developer::config_location().as_deref(), entry.text.as_deref(), &save_id)
 }
 #[tauri::command]
 fn create_profile(

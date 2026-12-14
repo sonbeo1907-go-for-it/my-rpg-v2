@@ -189,22 +189,6 @@
   gap: 0.6rem;
   margin-top: 1.5rem;
 }
-button.home-profile {
-  text-align: left;
-  border: 1px solid transparent;
-  background: transparent;
-  padding: 0.5rem;
-  max-width: 55%;
-  color: inherit;
-}
-button.home-profile:hover,
-button.home-profile:focus-visible {
-  border-color: #d5b77b;
-  background: #0b1a2288;
-}
-button.home-profile h1 {
-  overflow-wrap: anywhere;
-}
 button.home-title-link {
   background: #0c1822bb;
   border: 1px solid #b69b665e;
@@ -264,9 +248,6 @@ button.home-title-link {
   .profile-card-content strong {
     font-size: 1rem;
   }
-  button.home-profile {
-    max-width: 94%;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .profile-card {
@@ -295,7 +276,6 @@ button.home-title-link {
 
 .profile-save-location{display:block;color:#a1b3bc;font-size:.7rem;overflow-wrap:anywhere;line-height:1.6;margin-top:1rem}
 .profile-title-screen .tavern-background { transform: none; }
-.home-scene-background{background-size:cover;background-position:center;transform:none!important}
 .home-scene-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0 8px}
 .home-scene-option{display:flex;flex-direction:column;align-items:stretch;padding:0 0 16px;text-align:left;overflow:hidden;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--text);box-shadow:none;min-width:0}
 .home-scene-option[aria-pressed=true]{border-color:var(--gold);outline:1px solid var(--gold);outline-offset:2px}

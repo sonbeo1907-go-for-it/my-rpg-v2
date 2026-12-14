@@ -17,7 +17,7 @@ Mức tặng của hai gói nhiều Core là cấu hình đề xuất. Thẻ th�
 | 1 Prisma Core | 5 Pure Prisma |
 | 2 Prisma Core | 1 Original Prisma |
 
-Quầy đổi Prisma Core nằm ở tab **Đổi thông thường**. Tab **Prisma Core** hiển thị các gói và Thẻ tháng. Khi game đã lưu thưởng đăng nhập Thẻ tháng, tinh thể Core xuất hiện cùng số Core vừa nhận và tiến độ của thẻ. Đổi Original Prisma theo lô 2 Core để số dư Original vẫn là số nguyên. Mỗi giao dịch đổi ghi cả hai số dư cùng lúc.
+Quầy đổi Prisma Core nằm ở tab **Đổi thông thường**. Tab **Prisma Core** hiển thị các gói và Thẻ tháng. Khi game đã lưu thưởng đăng nhập Thẻ tháng, tinh thể Core xuất hiện cùng số Core vừa nhận và tiến độ của thẻ. Ba ô đổi Crimson, Pure và Original đều mở hộp thoại chọn số lượng, xem tổng chi phí và xác nhận. Mỗi lượt đổi Original từ Core dùng 2 Core. Đổi Original từ Pure vẫn có hạn mức 3 lượt mỗi ngày, tính theo số viên nhận. Mỗi giao dịch đổi ghi cả hai số dư cùng lúc.
 
 ## Mua thử trên desktop
 
@@ -31,7 +31,7 @@ Tạo một tệp JSON trên máy và thêm các mã được cấp quyền vào
 }
 ```
 
-Đặt biến môi trường người dùng `PRISMA_DEVELOPER_FILE` thành đường dẫn tuyệt đối tới tệp JSON, rồi khởi động lại game. Thay mã ví dụ bằng mã hiển thị trong Settings. Trong tab Prisma Core, nút **Nhận thử** sẽ xuất hiện cho hồ sơ được cấp quyền. Bản desktop đọc lại tệp khi người chơi mua. Có thể thu hồi quyền bằng cách xóa mã khỏi danh sách.
+Đặt `PRISMA_DEVELOPER_FILE` thành đường dẫn tuyệt đối tới tệp JSON hoặc tới thư mục chứa `save_ids.json`. Windows chấp nhận biến cấp người dùng hoặc cấp hệ thống. Game ưu tiên biến của tiến trình khi có, sau đó đọc cấu hình Windows cấp người dùng rồi cấp hệ thống. Mở lại tab Prisma Core để thấy nút **Nhận thử** trên hồ sơ có mã trong danh sách. Game đọc lại tệp khi người chơi mua. Có thể thu hồi quyền bằng cách xóa mã khỏi danh sách.
 
 ## Kết nối thanh toán thật
 

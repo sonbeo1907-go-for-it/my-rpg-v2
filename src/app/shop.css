@@ -331,30 +331,7 @@
   line-height: 1.9;
   color: var(--muted);
 }
-.prisma-exchange label {
-  display: block;
-  max-width: 260px;
-  margin: 0.5rem 0 1rem;
-}
-.prisma-exchange input {
-  margin-top: 0.5rem;
-}
-.shop-quantity-presets {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-.shop-quantity-presets button {
-  font-size: 0.75rem;
-  padding: 0.5rem 0.9rem;
-}
-.exchange-total {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  padding: 1rem 0;
-  margin: 0;
-}
+.prisma-exchange .exchange-rate { margin-bottom: .85rem; flex-wrap: wrap; }
 .shop-recruitment-heading {
   display: flex;
   align-items: center;
@@ -420,12 +397,6 @@
   .shop-recruitment-heading {
     align-items: flex-start;
   }
-  .home-nav-left {
-    gap: 0.5rem;
-  }
-  .home-nav-left .home-menu-link {
-    padding-block: 0.8rem;
-  }
 }
 @media (max-width: 600px) {
   .utility-bar {
@@ -462,9 +433,6 @@
   }
   .volume {
     max-width: 42px;
-  }
-  .home-screen {
-    height: calc(100svh - 96px);
   }
   .recruitment-status-heading {
     align-items: flex-start;
@@ -853,64 +821,49 @@
 }
 .core-exchange-heading a { color: #ddca9d; font-size: .79rem; }
 .core-exchange-heading a:hover { text-decoration: underline; }
-.core-exchange-choices { padding: 0; min-width: 0; border: 0; margin: 0; }
-.core-exchange-choices legend { color: #ccd4bd; font-size: .75rem; margin-bottom: .4rem; }
 .core-exchange-items {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .55rem;
+  gap: .7rem;
 }
 .core-exchange-item {
-  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  gap: .65rem;
   min-width: 0;
-  cursor: pointer;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-content: center;
-  align-items: center;
-  gap: .15rem .5rem;
-  padding: .5rem .58rem;
-  min-height: 3.25rem;
-  border: 1px solid #746c51;
-  border-radius: 3px;
-  background: #242d25;
-  color: #ebe5cf;
+  padding: .86rem;
+  border: 1px solid #6f6c55;
+  border-radius: 4px;
+  background: #21332e;
 }
-.core-exchange-item:has(input:checked) { border-color: #d2b176; background: #374135; }
-.core-exchange-item:has(input:focus-visible) { outline: 2px solid #f8e6ad; outline-offset: 2px; }
-.core-exchange-item input {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.core-exchange-icon { grid-row: span 2; height: 1.4rem; }
-.core-exchange-icon .icon { width: 1.4rem; height: 1.4rem; }
-.core-exchange-item:has([value="crimsonPrisma"]) .core-exchange-icon { color: #ff9ba6; }
-.core-exchange-item:has([value="recruitmentShards"]) .core-exchange-icon { color: #ffce81; }
-.core-exchange-item strong { font-size: .76rem; line-height: 1.15; }
-.core-exchange-rate { color: #bed1ba; font-size: .71rem; }
-.core-exchange-order {
+.core-exchange-item h3 { margin: 0; color: #eee6ce; font-size: clamp(.9rem, 1.45vw, 1.1rem); }
+.core-exchange-item .exchange-rate { margin: 0; flex-wrap: wrap; gap: .3rem .55rem; }
+.core-exchange-item > button { min-height: 2.55rem; }
+
+.shop-exchange-dialog form { display: grid; gap: .8rem; }
+.shop-exchange-balance, .shop-exchange-quote > div {
   display: grid;
-  grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) auto;
+  justify-items: start;
+  gap: .25rem;
+  padding: .65rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #172a30;
+}
+.shop-exchange-balance > span:first-child,
+.shop-exchange-quote > div > span:first-child { color: var(--muted); font-size: .78rem; }
+.shop-exchange-quantity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: .7rem;
-  margin-top: .65rem;
+  gap: .65rem;
 }
-.core-exchange-quantity, .core-exchange-total {
-  display: grid;
-  gap: .23rem;
-  min-width: 0;
-  color: #e6ddc3;
-  font-size: .76rem;
-}
-.core-exchange-quantity input { height: 2.4rem; min-width: 0; }
-.core-exchange-total .currency-amount { min-height: 2.4rem; padding: .4rem 0; }
-.core-exchange-order button { min-height: 2.6rem; }
-.core-exchange-warning { margin: .5rem 0 0; font-size: .78rem; color: #f4bd98; }
+.shop-exchange-input { display: grid; gap: .35rem; margin: 0; }
+.shop-exchange-input input, .shop-exchange-quantity button { min-height: 2.65rem; min-width: 0; }
+.shop-exchange-quote { display: grid; gap: .55rem; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.shop-exchange-dialog .currency-amount { white-space: normal; }
+.shop-exchange-dialog form p { margin: 0; }
 @media (max-width: 900px) {
   .shop-page--core .core-offers { margin-bottom: 0; }
 }
@@ -925,11 +878,11 @@
   .core-pack-price { font-size: .75rem; padding-inline: .28rem; }
   .core-pack-bonus { font-size: .69rem; flex-basis: 100%; }
   .core-exchange { padding-inline: .65rem; }
-  .core-exchange-items { gap: .32rem; }
-  .core-exchange-item { grid-template-columns: 1fr; justify-items: center; padding: .38rem .18rem; text-align: center; }
-  .core-exchange-icon { grid-row: auto; }
-  .core-exchange-order { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
-  .core-exchange-order button { grid-column: 1 / -1; width: 100%; }
+  .core-exchange-items { grid-template-columns: 1fr; gap: .45rem; }
+  .core-exchange-item { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; padding: .68rem; gap: .4rem .65rem; }
+  .core-exchange-item h3 { grid-column: 1; }
+  .core-exchange-item .exchange-rate { grid-column: 1; grid-row: 2; }
+  .core-exchange-item > button { grid-column: 2; grid-row: 1 / span 2; min-width: 4rem; align-self: center; }
 }
 
 .shop-page .shop-tabs {

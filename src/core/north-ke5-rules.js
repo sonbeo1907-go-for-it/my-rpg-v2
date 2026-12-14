@@ -128,7 +128,7 @@ export function northKe5RoundEnd(battle,io) {
   return detonated;
 }
 
-export function northKe5Notices(battle) {
+export function northKe5Notices(battle, content) {
   return battle.actors.flatMap(actor=>{
     if (!isAlive(actor)) return [];
     const state=actor.northKe5State, lines=[];
@@ -136,7 +136,7 @@ export function northKe5Notices(battle) {
     else if (state?.enragedRound>battle.round) lines.push('Cuồng Nộ vào vòng '+state.enragedRound);
     if (state?.hidden) lines.push('Còn '+thickets(battle,actor).length+'/5 bụi · Vồ ở vòng '+state.hidden.readyRound);
     if (actor.northKe5==='ravager') for (const move of actor.bossState.pendingMoves)
-      lines.push(battle.content.abilities[move.abilityId].name+' · Thi triển vòng '+move.readyRound);
+      lines.push(content.abilities[move.abilityId].name+' · Thi triển vòng '+move.readyRound);
     if (actor.northKe5==='wing' && actor.hp<actor.stats.maxHp*.7)
       lines.push('Còn 80% sức đánh'+(wingMechanicBroken(actor)?' · Cánh đã bị phá, chỉ đánh một lần mỗi vòng':''));
     return lines.length?[{id:actor.id,name:actor.name,lines}]:[];

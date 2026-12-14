@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';import {createGameSave,encodeGameSave,decodeGameSave} from '../src/core/game-save.js';
-import {createBattle,executeAction,executeEnemyTurn,activeActor,forecastBattleAction} from '../src/core/battle.js';
+import {createBattle,executeAction,executeEnemyTurn,activeActor,abilityAvailability,forecastBattleAction} from '../src/core/battle.js';
 import {resolveRankedAbility} from '../src/core/skill-resolver.js';import {createArenaBattle} from '../src/core/arena.js';import {validateContent} from '../src/core/content.js';import {skillPresentation,passivePresentation} from '../src/ui/skill-copy.js';
 const c=await loadContent(),near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} != ${b}`);
 function save(){const s=createGameSave(c);s.party=['cyrus','siesta','rowan','elaine'];s.partyPresets[0].slots=[...s.party];s.unlockedCharacterIds=[...new Set([...s.unlockedCharacterIds,...s.party])];return s;}
@@ -29,6 +29,35 @@ test('Cyrus four-main-turn buff stays up through cooldown, Extra does not shorte
  seek();executeAction(b,{actorId:cy.id,abilityId:'cyrus.codex',targetId:cy.id});b.extraTurnGrants.add(cy.id);b.extraPhaseRequired=true;seek('extra');step();assert.equal(cy.statuses.find(s=>s.id==='cyrus_codex').remaining,4);
  for(let i=0;i<3;i++){seek();step();}seek();assert.equal(cy.statuses.find(s=>s.id==='cyrus_codex').remaining,1);assert.equal(cy.cooldowns['cyrus.codex'],0);
  executeAction(b,{actorId:cy.id,abilityId:'cyrus.codex',targetId:cy.id});cy.statuses.push({id:'stunned',remaining:1,stacks:1});let n=0;while(cy.statuses.some(s=>s.id==='stunned')&&n++<200)step();assert.equal(cy.statuses.find(s=>s.id==='cyrus_codex').remaining,3);
+});
+test('Siesta active skills lock for two, three and four rounds respectively',()=>{
+ for(const [id,cooldown] of [['siesta.rend',2],['siesta.howl',3],['siesta.ravage',4]]){
+  const {b,si,enemies}=fixture();
+  si.hp=si.stats.maxHp=100000;
+  const skill=c.abilities[id];
+  const targetId=id==='siesta.howl'?si.id:enemies[1].id;
+  function reachSiesta(){
+   for(let i=0;activeActor(b)?.id!==si.id&&i<b.actors.length;i++){
+    const actor=activeActor(b);
+    if(actor.team==='enemy')executeEnemyTurn(b);
+    else executeAction(b,{actorId:actor.id,abilityId:'$defend',targetId:actor.id});
+   }
+   assert.equal(activeActor(b)?.id,si.id);
+  }
+  reachSiesta();
+  const castRound=b.round;
+  executeAction(b,{actorId:si.id,abilityId:id,targetId});
+  for(let remaining=cooldown;remaining>0;remaining--){
+   reachSiesta();
+   assert.equal(b.round,castRound+cooldown-remaining+1);
+   assert.equal(si.cooldowns[id],remaining);
+   assert.equal(abilityAvailability(b,si,skill).ok,false);
+   executeAction(b,{actorId:si.id,abilityId:'$defend',targetId:si.id});
+  }
+  reachSiesta();
+  assert.equal(b.round,castRound+cooldown+1);
+  assert.equal(abilityAvailability(b,si,skill).ok,true);
+ }
 });
 test('Siesta basics gain one resource per cast, cap at three, skills/defend/reactions do not generate it',()=>{
  const {b,si,enemies}=fixture();assert.equal(si.resourceValues.ferocity,0);for(let i=0;i<4;i++)cast(b,si,'$attack',enemies[1].id);assert.equal(si.resourceValues.ferocity,3);cast(b,si,'$defend');assert.equal(si.resourceValues.ferocity,3);

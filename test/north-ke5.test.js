@@ -106,7 +106,7 @@ test('Paladinos has a one-time 80% stopper and unbroken wings act twice for the 
  assert.equal(castWing(left).length,1);
  assert.equal(castWing(right).length,1);
  advance(b,2);
- assert.match(northKe5Notices(b).find(n=>n.id===body.id).lines[0],/đến hết trận/);
+ assert.match(northKe5Notices(b,b.content).find(n=>n.id===body.id).lines[0],/đến hết trận/);
  const mp=left.mp;
  assert.deepEqual(castWing(left),['north5.wing_sweep','north5.wing_shot']);
  assert.equal(left.mp,mp-16);
@@ -121,7 +121,7 @@ test('Paladinos has a one-time 80% stopper and unbroken wings act twice for the 
  hit(b,right,999999,'plain',false,2);
  assert.equal(right.hp,1);
  assert.equal(castWing(right).length,1);
- assert.match(northKe5Notices(b).find(n=>n.id===right.id).lines[0],/Cánh đã bị phá/);
+ assert.match(northKe5Notices(b,b.content).find(n=>n.id===right.id).lines[0],/Cánh đã bị phá/);
  advance(b,4);
  left.mp=0;
  assert.deepEqual(castWing(left),['north5.wing_strike','north5.wing_strike']);
@@ -183,6 +183,10 @@ test('stunning roar doubles damage into pre-hit shield and never stuns that targ
  aim(b,boss);executeEnemyTurn(b);
  const prepared=boss.bossState.pendingMoves[0];
  assert.equal(prepared.abilityId,'north5.stun_roar');
+ const {content: definitions, ...view}=b;
+ assert.deepEqual(northKe5Notices(view,definitions).find(n=>n.id===boss.id).lines,[
+  'Gầm Óc Dội · Thi triển vòng '+prepared.readyRound,
+ ]);
  advance(b,prepared.readyRound);
  for(const member of party(b))member.statuses=[];
  aim(b,boss);executeEnemyTurn(b);

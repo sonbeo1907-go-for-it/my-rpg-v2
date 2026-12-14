@@ -5,6 +5,18 @@ import {createGameSave,encodeGameSave,decodeGameSave} from '../src/core/game-sav
 import {emptyShopDaily,normalizeShopDaily,originalExchangeState,exchangePureForOriginal} from '../src/core/shop-daily.js';
 const content=await loadContent(),day=new Date('2026-10-31T16:59:59Z');
 test('exactly three trades cost 30 Pure for 3 Original; fourth rejects without mutating input',()=>{let save=createGameSave(content);save.recruitmentShards=40;const original=JSON.stringify(save);for(let i=0;i<3;i++)save=exchangePureForOriginal(save,day);assert.equal(save.recruitmentShards,10);assert.equal(save.originalPrisma,3);assert.equal(originalExchangeState(save,day).remaining,0);assert.throws(()=>exchangePureForOriginal(save,day),/hết 3 lượt/);assert.equal(save.originalPrisma,3);assert.equal(JSON.parse(original).recruitmentShards,40);assert.deepEqual(decodeGameSave(encodeGameSave(save,content),content),save);});
+test('a bulk exchange charges each unit and respects the remaining quota atomically', () => {
+ const save = createGameSave(content);
+ save.recruitmentShards = 40;
+ const bulk = exchangePureForOriginal(save, day, 2);
+ assert.equal(bulk.recruitmentShards, 20);
+ assert.equal(bulk.originalPrisma, 2);
+ assert.equal(originalExchangeState(bulk, day).remaining, 1);
+ assert.throws(() => exchangePureForOriginal(bulk, day, 2), /vượt hạn mức/);
+ assert.throws(() => exchangePureForOriginal(save, day, 1.5), /không hợp lệ/);
+ assert.equal(save.recruitmentShards, 40);
+ assert.equal(bulk.recruitmentShards, 20);
+});
 test('Vietnam midnight opens a fresh quota; a backward clock preserves used quota',()=>{let save=createGameSave(content);save.recruitmentShards=100;save=exchangePureForOriginal(save,day);assert.equal(save.shopDaily.day,'2026-10-31');assert.equal(originalExchangeState(save,new Date('2026-10-31T17:00:00Z')).remaining,3);save=exchangePureForOriginal(save,new Date('2026-10-31T17:00:00Z'));assert.deepEqual(save.shopDaily,{day:'2026-11-01',originalExchanges:1});assert.equal(originalExchangeState(save,day).remaining,2);});
 test('old v6 saves migrate missing ledger with all money and roster intact',()=>{const save=createGameSave(content);save.recruitmentShards=17;save.originalPrisma=4;const raw=JSON.parse(encodeGameSave(save,content));delete raw.shopDaily;const migrated=decodeGameSave(JSON.stringify(raw),content);assert.deepEqual(migrated.shopDaily,emptyShopDaily());assert.equal(migrated.recruitmentShards,17);assert.equal(migrated.originalPrisma,4);assert.deepEqual(migrated.unlockedCharacterIds,save.unlockedCharacterIds);});
 test('insufficient resources, overflowing balances and malformed ledgers are rejected',()=>{const save=createGameSave(content);for(const value of [0,9,-1,NaN]){save.recruitmentShards=value;assert.throws(()=>exchangePureForOriginal(save,day));}save.recruitmentShards=10;save.originalPrisma=Number.MAX_SAFE_INTEGER;assert.throws(()=>exchangePureForOriginal(save,day));for(const input of [null,{day:null,originalExchanges:1},{day:'2026-02-30',originalExchanges:0},{day:'2026-10-31',originalExchanges:4},{day:'2026-10-31',originalExchanges:-1}])assert.throws(()=>normalizeShopDaily(input));});

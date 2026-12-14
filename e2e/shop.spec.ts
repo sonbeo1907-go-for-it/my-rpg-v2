@@ -5,7 +5,7 @@ import { settleVerifiedCoreOrder } from "../src/core/prisma-core-orders.js";
 const content: any = await loadContent();
 async function seed(
   page: Page,
-  balances: {coins:number; prisma:number; recruitmentShards:number; prismaCore?:number} = {coins:3000,prisma:0,recruitmentShards:120},
+  balances: {coins:number; prisma:number; recruitmentShards:number; prismaCore?:number; crimsonPrisma?:number} = {coins:3000,prisma:0,recruitmentShards:120},
 ) {
   const save = createGameSave(content);save.recruitmentTickets=1;
   Object.assign(save, balances);
@@ -145,11 +145,13 @@ test("Shop converts at 600 Coin per Prisma and recruits for one ticket without c
   const greeting = await page.locator('.witch-dialogue p').textContent();
   await page.getByRole('button', { name: 'Nghe lời chào tiếp theo' }).click();
   await expect(page.locator('.witch-dialogue p')).not.toHaveText(greeting!);
-  await page.getByRole("spinbutton", { name: "Số Prisma muốn đổi" }).fill("2");
+  await expect(page.locator(".prisma-exchange").getByRole("spinbutton")).toHaveCount(0);
   await page
     .getByRole("button", { name: "Chuyển đổi Prisma", exact: true })
     .click();
-  await expect(page.getByRole("dialog")).toContainText("1.200 Coin");
+  await page.getByRole("dialog").getByRole("spinbutton", {name:"Số lượng"}).fill("2");
+  await expect(page.getByRole("dialog").locator(".shop-exchange-quote [data-currency=coin]"))
+    .toHaveAttribute("aria-label","1.200 Coin");
   await page
     .getByRole("button", { name: "Xác nhận chuyển đổi", exact: true })
     .click();
@@ -215,7 +217,7 @@ test("a summon shortfall confirms only missing Prisma; cancel is free and conver
   await page.goto("/recruitment");
   const before = await saved(page);
   await page.getByRole("button", { name: /Chiêu mộ 10 lần/ }).click();
-  await expect(page.getByRole("dialog")).toContainText("7 Prisma");
+  await expect(page.getByRole("dialog").locator(".conversion-quote [data-currency=prisma]")).toHaveAttribute("aria-label","7 Prisma");
   await expect(page.getByRole("dialog")).toContainText("4.200");
   await page.getByRole("button", { name: "Hủy", exact: true }).click();
   expect(await saved(page)).toEqual(before);
@@ -242,7 +244,7 @@ test("insufficient Coin and a failed save cannot partially convert currency or g
   await page.goto("/recruitment");
   const before = await saved(page);
   await page.getByRole("button", { name: /Chiêu mộ 1 lần/ }).click();
-  await expect(page.getByRole("dialog")).toContainText("Cần thêm 1 Coin");
+  await expect(page.getByRole("dialog").locator(".warning [data-currency=coin]")).toHaveAttribute("aria-label","1 Coin");
   await expect(
     page.getByRole("button", { name: "Đổi và quay 1 lần", exact: true }),
   ).toBeDisabled();
@@ -276,6 +278,49 @@ test("insufficient Coin and a failed save cannot partially convert currency or g
 });
 
 
+test("a Crimson shortfall converts Core and summons in one save with purple filler", async ({page}) => {
+  await seed(page, {coins:100,prisma:2,recruitmentShards:0,crimsonPrisma:3,prismaCore:8});
+  await page.clock.setFixedTime(new Date("2026-12-13T08:00:00+07:00"));
+  await page.goto("/recruitment?banner=characters");
+  await expect(page.locator(".rateup-stage")).toBeVisible();
+  const before = await saved(page);
+  const draw = page.getByRole("button", {name:/Chiêu mộ 10 lần/});
+  await draw.click();
+  const dialog = page.getByRole("dialog", {name:"Đổi Crimson Prisma để chiêu mộ?"});
+  const confirm = dialog.getByRole("button", {name:"Đổi và quay 10 lần"});
+  await expect(dialog.locator(".conversion-quote [data-currency=core]")).toHaveAttribute("aria-label","7 Prisma Core");
+  await expect(dialog.locator(".conversion-quote [data-currency=crimson]")).toHaveAttribute("aria-label","7 Crimson Prisma");
+  await dialog.getByRole("button", {name:"Hủy"}).click();
+  expect(await saved(page)).toEqual(before);
+  await draw.click();
+  await page.evaluate(() => {
+    Math.random = () => .9;
+    const original = Storage.prototype.setItem;
+    (window as any).restoreTestWrites = () => { Storage.prototype.setItem = original; };
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "northern-prisma.profiles.v1") throw new Error("Crimson test disk failure");
+      return original.call(this, key, value);
+    };
+  });
+  await confirm.click();
+  await expect(page.locator(".notice")).toContainText("Crimson test disk failure");
+  expect(await saved(page)).toEqual(before);
+  await page.evaluate(() => (window as any).restoreTestWrites());
+  await confirm.click();
+  const awakening = page.locator(".stone-awakening");
+  await expect(awakening).toHaveAttribute("data-rarity","filler");
+  await expect.poll(() => awakening.evaluate(node => getComputedStyle(node).getPropertyValue("--rarity-color").trim())).toBe("#bd8bff");
+  await page.getByRole("button", {name:"Bỏ qua → Kết quả"}).click();
+  await expect(page.locator(".summon-result")).toHaveCount(10);
+  const after = await saved(page);
+  expect(after.prismaCore).toBe(1);
+  expect(after.crimsonPrisma).toBe(0);
+  expect(after.coins).toBe(before.coins);
+  expect(after.prisma).toBe(before.prisma);
+  expect(after.gacha.totalPulls).toBe(before.gacha.totalPulls+10);
+  expect(after.gacha.lastSummon.results.every((result: any) => result.filler)).toBe(true);
+});
+
 test("Prisma Core shows packs, the monthly pass and a saved whole-unit exchange", async ({page}) => {
   await seed(page, {coins:0,prisma:0,recruitmentShards:0,prismaCore:3});
   await page.goto("/shop?tab=core");
@@ -296,15 +341,32 @@ test("Prisma Core shows packs, the monthly pass and a saved whole-unit exchange"
   await expect(page).toHaveURL(/\/shop#core-exchange$/);
   await expect(page.locator(".shop-tabs [aria-current=page]")).toHaveText("Đổi thông thường");
   expect(await tabWidths()).toEqual(coreWidths);
-  await page.getByRole("radio",{name:"Original Prisma"}).check();
-  await page.getByRole("button",{name:"Đổi Prisma Core",exact:true}).click();
-  await expect(page.getByRole("dialog").locator('[data-currency=core]')).toHaveAttribute("aria-label","2 Prisma Core");
-  await page.getByRole("button",{name:"Xác nhận đổi",exact:true}).click();
+  const exchangeCards = page.locator(".core-exchange-item");
+  await expect(exchangeCards).toHaveCount(3);
+  await expect(page.locator("#core-exchange").getByRole("spinbutton")).toHaveCount(0);
+  for (const [kind, name, amount] of [
+    ["crimson", "Crimson Prisma", "1"],
+    ["pure", "Pure Prisma", "5"],
+  ]) {
+    await exchangeCards.filter({has:page.getByRole("heading",{name,exact:true})})
+      .getByRole("button",{name:"Đổi "+name,exact:true}).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.locator(".shop-exchange-quote [data-currency="+kind+"]")).toHaveAttribute("aria-label",amount+" "+name);
+    await dialog.getByRole("button",{name:"Hủy",exact:true}).click();
+  }
+  await exchangeCards.locator('button[aria-label="Đổi Original Prisma"]').click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator(".shop-exchange-quote [data-currency=core]")).toHaveAttribute("aria-label","2 Prisma Core");
+  await dialog.getByRole("spinbutton",{name:"Số lượng"}).fill("2");
+  await expect(dialog.getByRole("button",{name:"Xác nhận đổi"})).toBeDisabled();
+  await dialog.getByRole("button",{name:"Tối đa",exact:true}).click();
+  await expect(dialog.getByRole("spinbutton",{name:"Số lượng"})).toHaveValue("1");
+  await dialog.getByRole("button",{name:"Xác nhận đổi",exact:true}).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator(".notice")).toHaveText("Đã đổi Prisma Core.");
   await expect(page.locator(".notice")).toHaveCount(0,{timeout:6000});
   await page.reload();
-  await expect(page.locator(".core-exchange [data-currency=core]")).toContainText("1");
+  await expect(page.locator(".core-exchange-wallet [data-currency=core]")).toContainText("1");
   expect((await saved(page)).originalPrisma).toBe(1);
   for (const width of [768,390,320]) {
     await page.setViewportSize({width,height:844});

@@ -8,7 +8,14 @@ async function seed(page:Page,filled=false,override:any=null){const s=override??
  await page.addInitScript(raw=>{if(!sessionStorage.getItem('bestiary.fixture')){sessionStorage.setItem('bestiary.fixture','1');localStorage.setItem('northern-prisma.campaign.v7',raw);}sessionStorage.setItem('northern-prisma.entered','1');localStorage.setItem('northern-prisma.settings.v1',JSON.stringify({musicEnabled:false,controlMode:'mouse'}));localStorage.setItem('northern-prisma.combat.speed','fast');},encodeGameSave(s,c));await page.emulateMedia({reducedMotion:'reduce'});
 }
 test('journal filters, context scaling and skill details work across desktop, tablet and phone',async({page})=>{
- const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await seed(page,true);await page.goto('/bestiary');await expect(page.getByRole('heading',{name:'Bách Khoa Quái Vật',exact:true})).toBeVisible();
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await seed(page,true);await page.goto('/home');
+ await expect(page.locator('.home-menu-link[href="/bestiary"]')).toHaveCount(0);
+ await page.getByRole('button',{name:'Mở Settings'}).click();
+ const settings=page.getByRole('dialog',{name:'Settings'});
+ await settings.getByRole('link',{name:'Bách Khoa Quái Vật'}).click();
+ await expect(settings).toHaveCount(0);
+ await expect(page).toHaveURL(/bestiary$/);
+ await expect(page.getByRole('heading',{name:'Bách Khoa Quái Vật',exact:true})).toBeVisible();
  await page.getByRole('textbox',{name:'Tìm kẻ thù'}).fill('Bóng Đen Bám Đèn');await page.locator('.bestiary-rows button').click();await page.getByRole('spinbutton',{name:'Cấp tra cứu'}).fill('50');await expect(page.locator('.bestiary-stats').getByText('72',{exact:true})).toBeVisible();await page.locator('.bestiary-skills summary').first().click();await expect(page.locator('.bestiary-skills')).toContainText('140%');
  for(const [width,height]of [[1440,960],[768,1024],[390,844]]){await page.setViewportSize({width,height});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await page.screenshot({path:'test-results/bestiary-'+width+'.png',fullPage:true});}
  await page.getByRole('button',{name:'Danh sách kẻ thù'}).click();await expect(page.getByRole('textbox',{name:'Tìm kẻ thù'})).toBeVisible();expect(errors).toEqual([]);

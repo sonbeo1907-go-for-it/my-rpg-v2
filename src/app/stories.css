@@ -21,6 +21,6 @@
 .story-board-heading{padding:.3rem .3rem 1rem}.story-board-heading h2{font-size:1.55rem;margin:.6rem 0}.story-board-heading p{font-size:.8rem;margin:0}
 .story-chapter-board{display:flex;flex-direction:column}.story-chapter-list{max-height:340px;flex:0 0 auto}.story-chapter-board .quest-details{margin-top:auto}.story-chapter-board .quest-details .warning{font-size:.85rem;line-height:1.6}
 .story-quest-page .quest-enemies{grid-template-columns:repeat(2,minmax(0,1fr))}.story-quest-page .quest-enemies small{display:block}
-@media(max-width:1000px){.story-shelf{gap:1.1rem}.story-book-copy{padding:1.5rem 1rem 1.25rem 1.6rem}.story-book-copy p{font-size:.75rem}.home-nav-right{gap:.6rem}}
+@media(max-width:1000px){.story-shelf{gap:1.1rem}.story-book-copy{padding:1.5rem 1rem 1.25rem 1.6rem}.story-book-copy p{font-size:.75rem}}
 @media(max-width:700px){.story-shelf{grid-template-columns:1fr;max-width:440px;margin:auto;padding:4px 12px 20px}.story-book{aspect-ratio:3/4.3}.story-book-copy h2{font-size:1.9rem}.story-book-copy{padding:1.8rem}.story-quest-page .quest-illustration{min-height:540px}.story-quest-page .quest-enemies{grid-template-columns:repeat(2,minmax(0,1fr))}.story-chapter-list{max-height:none}.story-chapter-board .quest-details{margin-top:1rem}.story-pagination{margin-top:.4rem}}
 @media(prefers-reduced-motion:reduce){.story-book{transition:none}}

@@ -19,5 +19,5 @@ Nhân vật phổ thông lấy từ `data/fillerCharacters.json`. Có tám ngh�
 - Ủy Thác Hằng Ngày **Hoàn thành 5 quest Thảo phạt** thêm 1 Crimson Prisma bên cạnh Coin.
 - Mỗi trận hợp lệ hoàn tất có 10% cơ hội nhận 1 viên, độc lập với thưởng thường. Áp dụng thắng đánh tay và Farm tự động ở Thảo Phạt, Phương Đông, Phương Bắc, Truy Nã và Hiểm Ác có thưởng. Một trận nhiều đợt xét ở đợt cuối. Biên Niên Ký, truyện riêng, Hầm Ngục và trận không thưởng không xét.
 - Nguồn rơi tối đa 3 viên mỗi hồ sơ mỗi ngày, làm mới lúc 00:00 giờ Việt Nam. Sau 7 lần xét liên tiếp không rơi, lần hợp lệ thứ 8 chắc chắn rơi. Chuỗi trượt giữ qua ngày và qua lần mở lại game. Lượt thắng sau khi chạm giới hạn không tăng chuỗi. Viên từ Ủy Thác tính riêng.
-- Có thể dùng 1 Prisma Core để đổi 1 Crimson Prisma ở Tiệm. Xem [Prisma Core](PRISMA_CORE.md).
+- Có thể dùng 1 Prisma Core để đổi 1 Crimson Prisma ở Tiệm. Khi thiếu Crimson lúc chiêu mộ, có thể xác nhận đổi ngay trên banner. Game chỉ đổi phần thiếu và lưu việc đổi cùng kết quả quay trong một giao dịch. Thẻ và hiệu ứng mở của nhân vật phổ thông dùng màu tím. Xem [Prisma Core](PRISMA_CORE.md).
 

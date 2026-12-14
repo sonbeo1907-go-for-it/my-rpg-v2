@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useGame } from "../runtime/game-context";
@@ -20,7 +21,16 @@ function SettingsDialog() {
       title="Settings"
       onClose={() => setOpen(false)}
       initialFocus=".settings-tabs [aria-selected=true]"
-      footer={<button onClick={() => setOpen(false)}>Đóng Settings</button>}
+      footer={
+        <>
+          {entered && (
+            <Link href="/bestiary" className="button" onNavigate={() => setOpen(false)}>
+              <Icon name="book" /> Bách Khoa Quái Vật
+            </Link>
+          )}
+          <button onClick={() => setOpen(false)}>Đóng Settings</button>
+        </>
+      }
     >
       <div className="settings-tabs" role="tablist" aria-label="Thiết lập">
         <button

@@ -6,11 +6,10 @@ import {BlueprintShop} from './blueprint-shop';
 import {OriginalPrismaExchange} from './original-prisma-exchange';
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useGame } from "../runtime/game-context";
 import {
   convertCoinsToPrisma,
-  prismaConversionCost,
   recruitCharacter,
   economyRules,
 } from "../core/economy.js";
@@ -25,6 +24,7 @@ import {
   fmt,
 } from "./ui";
 import { MerchantScene } from "./merchant-scene";
+import { ShopExchange } from "./shop-exchange";
 
 const keeperGreetings = [
   "Chào mừng… Tiệm vẫn mở. Còn mắt tôi thì đang cố gắng.",
@@ -43,16 +43,8 @@ export function ShopPage() {
   const requestedTab = params.get('tab');
   const tab = requestedTab==='crimson'?'core': ['honor','blueprints','recruitment','core'].includes(requestedTab??'')?requestedTab:'prisma';
   const rules = economyRules(content);
-  const [quantity, setQuantity] = useState("1");
-  const [confirm, setConfirm] = useState<any>(null);
+  const [selectedCharacter, setSelectedCharacter] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const pending = useRef(false);
-  const amount = Number(quantity);
-  const valid =
-    Number.isSafeInteger(amount) &&
-    amount > 0 &&
-    Number.isSafeInteger(amount * rules.prismaCoinCost);
-  const cost = valid ? prismaConversionCost(content, amount) : 0;
   const pool = [
     ...new Set<string>(
       Object.values(content.banners).flatMap(
@@ -68,26 +60,12 @@ export function ShopPage() {
         .includes(query.toLocaleLowerCase("vi")),
   );
   async function purchase() {
-    if (!confirm || pending.current) return;
-    pending.current = true;
-    const ok = await transact(
-      (current) =>
-        confirm.kind === "prisma"
-          ? convertCoinsToPrisma(current, content, confirm.quantity)
-          : recruitCharacter(
-              current,
-              content,
-              (Object.values(content.banners) as any[]).find((banner: any) =>
-                banner.characterPool.includes(confirm.id),
-              )!.id,
-              confirm.id,
-            ),
-      confirm.kind === "prisma"
-        ? "Đã chuyển Coin thành Prisma."
-        : "Đã chiêu mộ đồng đội bằng Vé Chiêu Mộ.",
-    );
-    if (ok) setConfirm(null);
-    pending.current = false;
+    if (!selectedCharacter) return;
+    const banner = (Object.values(content.banners) as any[]).find(entry => entry.characterPool.includes(selectedCharacter));
+    if (banner && await transact(
+      current => recruitCharacter(current, content, banner.id, selectedCharacter),
+      "Đã chiêu mộ đồng đội bằng Vé Chiêu Mộ.",
+    )) setSelectedCharacter(null);
   }
   return (
     <main className={"page shop-page"+(tab==="core"?" shop-page--core":"")}>
@@ -113,55 +91,14 @@ export function ShopPage() {
                   <span>→</span>
                   <CurrencyAmount kind="prisma" amount={1} />
                 </div>
-                <label>
-                  Số Prisma muốn đổi
-                  <input
-                    type="number"
-                    min="1"
-                    step="1"
-                    inputMode="numeric"
-                    value={quantity}
-                    onChange={(event) => setQuantity(event.target.value)}
-                  />
-                </label>
-                <div className="shop-quantity-presets">
-                  {[1, 10].map((value) => (
-                    <button key={value} onClick={() => setQuantity(String(value))}>
-                      {value} Prisma
-                    </button>
-                  ))}
-                  <button
-                    disabled={campaign.coins < rules.prismaCoinCost}
-                    onClick={() =>
-                      setQuantity(
-                        String(Math.floor(campaign.coins / rules.prismaCoinCost)),
-                      )
-                    }
-                  >
-                    Tối đa
-                  </button>
-                </div>
-                <p className="exchange-total">
-                  Tổng: <CurrencyAmount kind="coin" amount={cost} />
-                </p>
-                {!valid ? (
-                  <p className="warning">Nhập số nguyên dương hợp lệ.</p>
-                ) : (
-                  campaign.coins < cost && (
-                    <p className="warning">
-                      Không đủ Coin để chuyển đổi số Prisma này.
-                    </p>
-                  )
-                )}
-                <button
-                  className="gold"
-                  disabled={busy || !valid || campaign.coins < cost}
-                  onClick={() =>
-                    setConfirm({ kind: "prisma", quantity: amount, cost })
-                  }
-                >
-                  Chuyển đổi Prisma
-                </button>
+                <ShopExchange label="Chuyển đổi Prisma" title="Xác nhận chuyển đổi Prisma"
+                  sourceKind="coin" sourceBalance={campaign.coins} unitCost={rules.prismaCoinCost}
+                  targetKind="prisma" targetBalance={campaign.prisma} busy={busy}
+                  confirmLabel="Xác nhận chuyển đổi"
+                  onExchange={quantity => transact(
+                    current => convertCoinsToPrisma(current, content, quantity),
+                    "Đã chuyển Coin thành Prisma.",
+                  )} />
               </div>
             </section>
             <PrismaCoreExchange/>
@@ -203,7 +140,7 @@ export function ShopPage() {
                     key={id}
                     actor={content.characters[id]}
                     owned={false}
-                    onClick={() => setConfirm({ kind: "character", id })}
+                    onClick={() => setSelectedCharacter(id)}
                   />
                 ))}
               </div>
@@ -217,63 +154,21 @@ export function ShopPage() {
             </section>
           )}
       </MerchantScene>
-      {confirm && (
-        <Modal
-          title={
-            confirm.kind === "prisma"
-              ? "Xác nhận chuyển đổi Prisma"
-              : "Xác nhận Chiêu Mộ"
-          }
-          onClose={() => setConfirm(null)}
+      {selectedCharacter && (
+        <Modal title="Xác nhận Chiêu Mộ" onClose={() => !busy && setSelectedCharacter(null)}
           footer={
             <>
-              <button onClick={() => setConfirm(null)}>Hủy</button>
-              <button
-                className="gold"
-                disabled={
-                  busy ||
-                  (confirm.kind === "prisma"
-                    ? campaign.coins < confirm.cost
-                    : campaign.recruitmentTickets < 1)
-                }
-                onClick={purchase}
-              >
-                {confirm.kind === "prisma"
-                  ? "Xác nhận chuyển đổi"
-                  : "Chiêu mộ bằng Vé Chiêu Mộ"}
+              <button disabled={busy} onClick={() => setSelectedCharacter(null)}>Hủy</button>
+              <button className="gold" disabled={busy || campaign.recruitmentTickets < 1} onClick={purchase}>
+                Chiêu mộ bằng Vé Chiêu Mộ
               </button>
             </>
-          }
-        >
-          {confirm.kind === "prisma" ? (
-            <>
-              <p>
-                Dùng <strong>{fmt(confirm.cost)} Coin</strong> để nhận{" "}
-                <strong className="prisma-text">
-                  {fmt(confirm.quantity)} Prisma
-                </strong>
-                ?
-              </p>
-              <p>
-                Còn lại {fmt(campaign.coins - confirm.cost)} Coin sau khi đổi.
-              </p>
-            </>
-          ) : (
-            <>
-              <p>
-                Chiêu mộ <strong>{content.characters[confirm.id].name}</strong>{" "}
-                bằng{" "}
-                <strong className="pure-prisma-text">
-                  1 Vé Chiêu Mộ
-                </strong>
-                ?
-              </p>
-              <p>Vé Chiêu Mộ hiện có: {fmt(campaign.recruitmentTickets)}.</p>
-              {campaign.recruitmentTickets < 1 && (
-                <p className="warning">Bạn chưa có Vé Chiêu Mộ.</p>
-              )}
-            </>
-          )}
+          }>
+          <p>Chiêu mộ <strong>{content.characters[selectedCharacter].name}</strong> bằng{" "}
+            <strong className="pure-prisma-text">1 Vé Chiêu Mộ</strong>.
+          </p>
+          <p>Vé Chiêu Mộ hiện có {fmt(campaign.recruitmentTickets)}.</p>
+          {campaign.recruitmentTickets < 1 && <p className="warning">Bạn chưa có Vé Chiêu Mộ.</p>}
         </Modal>
       )}
     </main>

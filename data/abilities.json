@@ -12758,7 +12758,7 @@
     "cost": {
       "mp": 10
     },
-    "cooldown": 1,
+    "cooldown": 2,
     "effects": [
       {
         "type": "damage",
@@ -12795,7 +12795,7 @@
     "cost": {
       "mp": 10
     },
-    "cooldown": 2,
+    "cooldown": 3,
     "effects": [
       {
         "type": "status",
@@ -12830,7 +12830,7 @@
     "cost": {
       "mp": 24
     },
-    "cooldown": 3,
+    "cooldown": 4,
     "effects": [
       {
         "type": "damage",

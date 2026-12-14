@@ -19,6 +19,49 @@ test('Tavern opens the displayed faction banner and Sunday has two independently
  await page.locator('.home-rateup-slide').nth(1).click();await expect(page.locator('[data-active-banner]')).toHaveAttribute('data-active-banner',banners[1].id);await expect(page.locator('.banner-card')).toHaveCount(3);
  await page.screenshot({path:'test-results/rateup-sunday.png',fullPage:true});
 });
+test("home keeps every menu link above its recruitment card as the window scales", async ({page}) => {
+  await seed(page, sunday);
+  await page.goto("/home");
+  await expect(page.locator(".home-menu-link")).toHaveCount(10);
+  await expect(page.locator(".home-rateup-carousel")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const [width, height, fits] of [
+    [2553, 1558, true], [1920, 1080, true], [1366, 768, true], [1280, 720, true],
+    [1280, 550, false], [768, 800, false], [390, 844, false], [320, 568, false],
+  ] as const) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const layout = await page.locator(".home-screen").evaluate(home => {
+      const rect = (selector: string) => home.querySelector(selector)!.getBoundingClientRect();
+      const toolbar = rect(".home-toolbar"), left = rect(".home-nav-left"), right = rect(".home-nav-right");
+      const invite = rect(".home-rateup-carousel"), footer = rect(".home-footer");
+      return {
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        sameStart: Math.abs(left.top - right.top) < 1,
+        clear: toolbar.bottom <= Math.min(left.top,right.top) &&
+          Math.max(left.bottom,right.bottom) <= invite.top && invite.bottom <= footer.bottom+1,
+        fits: document.documentElement.scrollHeight <= innerHeight+1,
+      };
+    });
+    expect(layout.overflow, `Horizontal overflow at ${width}×${height}`).toBeLessThanOrEqual(1);
+    expect(layout.sameStart && layout.clear, `Home overlap at ${width}×${height}`).toBe(true);
+    if (fits) expect(layout.fits, `Unexpected scroll at ${width}×${height}`).toBe(true);
+  }
+  await page.setViewportSize({width:1366,height:768});
+  const rightMenu=page.locator(".home-nav-right");
+  const rightBefore=await rightMenu.boundingBox();
+  await page.locator(".home-nav-left .home-menu-link").first().evaluate(link => {
+    link.style.minHeight = "12rem";
+  });
+  expect(await rightMenu.boundingBox()).toEqual(rightBefore);
+
+  await page.locator('.home-menu-link[href^="/characters"]').scrollIntoViewIfNeeded();
+  await expect(page.locator('.home-menu-link[href^="/characters"]')).toBeInViewport();
+  await page.getByRole("button",{name:"Ủy Thác Hằng Ngày",exact:false}).click();
+  await expect(page.getByRole("dialog",{name:"Ủy Thác Hằng Ngày"})).toBeVisible();
+});
+
 test('Sunday invitation slides after ten seconds and can be paused without changing navigation',async({page})=>{
  await page.clock.install({time:sunday});await seed(page,sunday);await page.goto('/home');await expect(page.locator('.home-rateup-slide').first()).toHaveAttribute('aria-hidden','false');
  await page.clock.runFor(10020);await expect(page.locator('.home-rateup-slide').nth(1)).toHaveAttribute('aria-hidden','false');

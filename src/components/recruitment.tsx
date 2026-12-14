@@ -11,6 +11,7 @@ import {
 } from "../core/economy.js";
 import {characterDrawChance,rateUpPityKey} from "../core/rate-up.js";
 import {useRecruitmentSchedule,FactionArtwork,bannerWindow,bannerStyle} from "./rate-up-banner";
+import { exchangePrismaCore } from "../core/prisma-core.js";
 import { gearSlotCapacity } from "../core/gear-slots.js";
 import { GEAR_NAMES } from "../core/catalog.js";
 import {
@@ -119,13 +120,8 @@ export function RecruitmentPage() {
   const params=useSearchParams();
   const [bannerId, setBannerId] = useState("");
   const [awakening, setAwakening] = useState<any>(null);
-  const [shortfall, setShortfall] = useState<{ bannerId: string; cost: number } | null>(null);
-  const [conversion, setConversion] = useState<{
-    count: 1 | 10;
-    missing: number;
-    cost: number;
-    bannerId: string;
-  } | null>(null);
+  const [conversion, setConversion] = useState<{ count: 1 | 10; bannerId: string } | null>(null);
+  const [conversionFailed, setConversionFailed] = useState(false);
   const inFlight = useRef(false);
   const skipped = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -134,13 +130,20 @@ export function RecruitmentPage() {
     ?? banners.find((b:any)=>requested==="characters" ? Boolean(b.featured) : b.id===requested)
     ?? banners.at(-1);
   const currency = summonCurrency(banner);
-  const costKind = currency === "crimsonPrisma" ? "crimson" : "prisma";
-  useEffect(()=>{setConversion(null);setShortfall(null);},[banner.id]);
-  const missingCrimson = shortfall && shortfall.bannerId === banner.id
-    ? Math.max(0, shortfall.cost - campaign.crimsonPrisma)
-    : 0;
+  const crimson = currency === "crimsonPrisma";
+  const costKind = crimson ? "crimson" : "prisma";
   const odds = bannerRates(banner);
   const rules = economyRules(content);
+  const crimsonRate = rules.prismaCoreShop.exchange.crimsonPrisma;
+  const funding = crimson
+    ? { kind: "core" as const, balance: campaign.prismaCore, unitCost: crimsonRate.cores, unitAmount: crimsonRate.amount }
+    : { kind: "coin" as const, balance: campaign.coins, unitCost: rules.prismaCoinCost, unitAmount: 1 };
+  const summonPrice = (count: 1 | 10) => count === 10 ? rules.tenPullCost : rules.singlePullCost;
+  const draft = conversion && conversion.bannerId === banner.id ? conversion : null;
+  const remaining = draft ? Math.max(0, summonPrice(draft.count) - campaign[currency]) : 0;
+  const batches = Math.ceil(remaining / funding.unitAmount);
+  const fundingCost = batches * funding.unitCost;
+  useEffect(() => { setConversion(null); }, [banner.id]);
   useEffect(() => {
     if (!awakening) return;
     timer.current = setTimeout(
@@ -157,28 +160,26 @@ export function RecruitmentPage() {
     };
   }, [awakening, router]);
   async function summon(count: 1 | 10, convertMissing = false) {
-    if (inFlight.current) return;
-    if(convertMissing&&conversion?.bannerId!==banner.id){setConversion(null);return;}
-    const price = count === 10 ? rules.tenPullCost : rules.singlePullCost;
+    if (inFlight.current || (convertMissing && draft?.count !== count)) return;
+    const price = summonPrice(count);
     const missing = Math.max(0, price - campaign[currency]);
-    if (missing && banner.featured) {
-      setShortfall({ bannerId: banner.id, cost: price });
-      return;
-    }
     if (missing && !convertMissing) {
-      setConversion({ count, missing, cost: missing * rules.prismaCoinCost, bannerId:banner.id });
+      setConversionFailed(false);
+      setConversion({ count, bannerId: banner.id });
       return;
     }
     inFlight.current = true;
+    setConversionFailed(false);
     let outcome: any;
-    const ok = await transact((current) => {
-      const shortfall = Math.max(0, price - current[currency]);
-      if (shortfall && convertMissing && shortfall > (conversion?.missing ?? 0))
-        throw new Error("Số Prisma cần đổi đã thay đổi. Hãy xác nhận lại.");
-      const funded =
-        shortfall && convertMissing
-          ? convertCoinsToPrisma(current, content, shortfall)
-          : current;
+    const ok = await transact(current => {
+      const needed = Math.max(0, price - current[currency]);
+      if (needed > missing) throw new Error("Số lượng cần đổi đã thay đổi. Hãy xác nhận lại.");
+      let funded = current;
+      if (needed > 0) {
+        funded = crimson
+          ? exchangePrismaCore(current, content, "crimsonPrisma", Math.ceil(needed / funding.unitAmount))
+          : convertCoinsToPrisma(current, content, needed);
+      }
       outcome = pullGacha(funded, content, banner.id, count);
       return outcome.campaign;
     }, "");
@@ -186,7 +187,10 @@ export function RecruitmentPage() {
       setConversion(null);
       skipped.current = false;
       setAwakening(outcome.campaign.gacha.lastSummon);
-    } else inFlight.current = false;
+    } else {
+      inFlight.current = false;
+      if (convertMissing) setConversionFailed(true);
+    }
   }
   function skip() {
     skipped.current = true;
@@ -280,15 +284,9 @@ export function RecruitmentPage() {
                     <CurrencyAmount kind={costKind} amount={rules.tenPullCost} />
                   </button>
                 </div>
-                {missingCrimson > 0 ? (
-                  <p className="rateup-terms summon-shortfall" role="status">
-                    Còn thiếu {fmt(missingCrimson)} Crimson Prisma. Nhận từ Ủy Thác Hằng Ngày, Thảo Phạt hoặc <Link href="/shop#core-exchange">đổi tại Tiệm</Link>.
-                  </p>
-                ) : (
-                  <p className="rateup-terms">
-                    Sau {banner.pity.characterAt - 1} lượt chưa có nhân vật chính thức, lượt kế tiếp bảo đảm một nhân vật chính thức. {banner.featured ? "Tiến độ bảo hiểm chuyển sang đợt sau." : "Chiêu Mộ Cơ Bản có bảo hiểm riêng."}
-                  </p>
-                )}
+                <p className="rateup-terms">
+                  Sau {banner.pity.characterAt - 1} lượt chưa có nhân vật chính thức, lượt kế tiếp bảo đảm một nhân vật chính thức. {banner.featured ? "Tiến độ bảo hiểm chuyển sang đợt sau." : "Chiêu Mộ Cơ Bản có bảo hiểm riêng."}
+                </p>
               </div>
             </section>
             <aside className="banner-sidebar">
@@ -311,46 +309,35 @@ export function RecruitmentPage() {
           <RecruitmentInfo banner={banner} />
         </>
       )}
-      {conversion && (
-        <Modal
-          title="Đổi Prisma để chiêu mộ?"
-          onClose={() => setConversion(null)}
+      {draft && (
+        <Modal title={crimson ? "Đổi Crimson Prisma để chiêu mộ?" : "Đổi Prisma để chiêu mộ?"}
+          onClose={() => !busy && setConversion(null)}
           footer={
             <>
-              <button onClick={() => setConversion(null)}>Hủy</button>
-              <button
-                className="gold"
-                disabled={busy || campaign.coins < conversion.cost}
-                onClick={() => summon(conversion.count, true)}
-              >
-                Đổi và quay {conversion.count} lần
+              <button disabled={busy} onClick={() => setConversion(null)}>Hủy</button>
+              <button className="gold" disabled={busy || funding.balance < fundingCost}
+                onClick={() => summon(draft.count, true)}>
+                {remaining ? "Đổi và quay" : "Quay"} {draft.count} lần
               </button>
             </>
-          }
-        >
-          <p>
-            Bạn còn thiếu{" "}
-            <strong className="prisma-text">{conversion.missing} Prisma</strong>{" "}
-            cho {conversion.count} lượt Chiêu Mộ Cơ Bản.
-          </p>
-          <div className="conversion-quote">
-            <CurrencyAmount kind="coin" amount={conversion.cost} />
-            <span>→</span>
-            <CurrencyAmount kind="prisma" amount={conversion.missing} />
-          </div>
-          <p>
-            Tỷ lệ: {rules.prismaCoinCost} Coin = 1 Prisma. Chỉ đổi số còn thiếu
-            và dùng ngay cho lượt quay này.
-          </p>
-          <p>
-            Coin hiện có: <strong>{fmt(campaign.coins)}</strong>.
-          </p>
-          {campaign.coins < conversion.cost && (
-            <p className="warning">
-              Không đủ Coin. Cần thêm {fmt(conversion.cost - campaign.coins)}{" "}
-              Coin để tiếp tục.
-            </p>
-          )}
+          }>
+          {remaining > 0 ? (
+            <>
+              <p>Còn thiếu <CurrencyAmount kind={costKind} amount={remaining} /> cho {draft.count} lượt chiêu mộ.</p>
+              <div className="conversion-quote">
+                <CurrencyAmount kind={funding.kind} amount={fundingCost} /><span>→</span>
+                <CurrencyAmount kind={costKind} amount={batches * funding.unitAmount} />
+              </div>
+              <p>Số dư <CurrencyAmount kind={funding.kind} amount={funding.balance} />.</p>
+              {funding.balance < fundingCost && (
+                <p className="warning">Không đủ {crimson ? "Prisma Core" : "Coin"}. Cần thêm{" "}
+                  <CurrencyAmount kind={funding.kind} amount={fundingCost - funding.balance} />.
+                  {crimson && <> <Link href="/shop?tab=core">Xem gói Core →</Link></>}
+                </p>
+              )}
+            </>
+          ) : <p>Bạn đã có đủ Prisma cho {draft.count} lượt chiêu mộ.</p>}
+          {conversionFailed && <p className="warning" role="status">Chưa lưu được lượt quay. Bạn có thể thử lại.</p>}
         </Modal>
       )}
     </main>

@@ -898,7 +898,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
         <section className={`battlefield panel ${hasFormulaField?"has-academic-field":""} ${battle.encounterId==="north_hunt_11"?"north-forest":""}`}>
           {!battle.arena&&<FormulaScene battle={{...battle,content}} content={content}/>}
           {battle.actors.some((a:any)=>a.team==='enemy'&&isAlive(a)&&a.preparedMove)&&<section className="enemy-telegraphs" aria-live="polite">{battle.actors.filter((a:any)=>a.team==='enemy'&&isAlive(a)&&a.preparedMove).map((a:any)=><div key={a.id} data-enemy-telegraph={a.id}><Icon name="hourglass"/><div><strong>{a.name} đang chuẩn bị: {content.abilities[a.preparedMove.abilityId].name}</strong><p>{content.abilities[a.preparedMove.abilityId].windup.message} Thi triển từ lượt chính ở vòng {a.preparedMove.readyRound}.</p></div></div>)}</section>}
-          <NorthExpeditionNotices battle={battle}/>
+          <NorthExpeditionNotices battle={battle} content={content}/>
           {battle.arena&&<ArenaPlayerBar team="enemy"/>}
           {!battle.arena&&!farm?.enabled&&<div className="enemy-action-slot" role="status" aria-atomic="true">
             {enemyCue&&<div className="enemy-action-cue" data-enemy-action={openingCue?'opening':'resolved'}>
@@ -1020,8 +1020,8 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
   );
 }
 
-function NorthExpeditionNotices({battle}: {battle:any}) {
- const notices: {id:string;name:string;lines:string[];flight?:{hp:number;maxHp:number}}[]=[...northKe4Notices(battle),...northKe5Notices(battle)];
+function NorthExpeditionNotices({battle, content}: {battle:any; content:any}) {
+ const notices: {id:string;name:string;lines:string[];flight?:{hp:number;maxHp:number}}[]=[...northKe4Notices(battle),...northKe5Notices(battle, content)];
  if(!notices.length)return null;
  return <section className="enemy-telegraphs" aria-live="polite">{notices.map(({id,name,lines,flight})=>
    <div key={id} data-enemy-telegraph={id}><Icon name="hourglass"/><div><strong>{name}</strong>

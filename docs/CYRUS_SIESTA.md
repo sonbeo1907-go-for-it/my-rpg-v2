@@ -30,9 +30,9 @@ Nội tại Bản Năng Bầy Sói dùng `basic_resource`: Đánh thường hợ
 
 | Kỹ năng | Rank1 | Chi phí playtest |
 | --- | --- | --- |
-| Nanh Rìu — Xé Vòng Vây | Chính240%ATK, hai ôkề180%, gắn2 Sơ Hở Phong mỗi người trúng |10MP/CD1|
-| Tiếng Tru — Đánh Thức Dã Tính | Self+50%ATK và Khai Phá Điểm Yếu3 lượt chính |10MP/CD2|
-| Bầy Sói — Rìu Cuồng Phong | Hai hit, mỗi hit chính320%ATK, hai ôkề260%ATK |24MP/CD3|
+| Nanh Rìu — Xé Vòng Vây | Chính240%ATK, hai ôkề180%, gắn2 Sơ Hở Phong mỗi người trúng | 10 MP · CD 2 vòng |
+| Tiếng Tru — Đánh Thức Dã Tính | Self+50%ATK và Khai Phá Điểm Yếu3 lượt chính | 10 MP · CD 3 vòng |
+| Bầy Sói — Rìu Cuồng Phong | Hai hit, mỗi hit chính320%ATK, hai ôkề260%ATK | 24 MP · CD 4 vòng |
 
 Metadata `resourceFollowUp` nối **Nanh Rìu → Tiếng Tru → Rìu Cuồng Phong → Rìu Cuồng Phong** khi bắt đầu bằng Nanh Rìu và có3 Dã Tính. Chiêu1 tiêu1 để tự dùng chiêu2, chiêu2 tiêu1 để tự dùng chiêu3, chiêu3 tiêu1 để tự dùng lại chiêu3; bản lặp cuối không nối nữa vì hạn mức chiêu3 đã được reserve. Có0/1/2 tầng thì dừng tương ứng trước buff/sau buff/sau một chiêu cuối.
 
