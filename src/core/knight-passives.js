@@ -18,11 +18,25 @@ export function preparedTeamAuras(content,campaign){
 }
 export function syncTeamStatAuras(battle){
  syncMpDiscountAuras(battle);syncMoonlightAuras(battle);syncLunarAuras(battle);syncLampkeeperAuras(battle);
- const teams={};
+ const teams={},baseAuras={};
+ const livingByTeam={};
+ for(const source of battle.actors){
+  if(!isAlive(source))continue;
+  livingByTeam[source.team]=(livingByTeam[source.team]??0)+1;
+  const passive=source.passive;
+  if(passive?.type!=='ally_skill_charge_stance'||source.activeMode!==passive.defaultMode)continue;
+  const bonuses=baseAuras[source.team]??={};
+  for(const [stat,value] of Object.entries(passive.teamBaseBonuses))bonuses[stat]=Math.max(bonuses[stat]??0,value);
+ }
  for(const source of battle.actors){const p=source.passive;if(!isAlive(source)||p?.type!=='team_stat_aura')continue;
   const modifiers=teams[source.team]??={};for(const [key,ratio]of Object.entries(p.modifiers))modifiers[key]=Math.max(modifiers[key]??0,ratio);
  }
- for(const actor of battle.actors)actor.teamAuraModifiers={...(teams[actor.team]??{})};
+ for(const actor of battle.actors){
+  actor.teamAuraModifiers={...(teams[actor.team]??{})};
+  if(baseAuras[actor.team])actor.teamStanceBaseBonuses=baseAuras[actor.team];
+  else delete actor.teamStanceBaseBonuses;
+  if(actor.exclusiveGear)actor.livingEnemyCount=livingByTeam[actor.team==='party'?'enemy':'party']??0;
+ }
  syncShieldGuardAuras(battle);
  syncCriticalSupportAuras(battle);
 }

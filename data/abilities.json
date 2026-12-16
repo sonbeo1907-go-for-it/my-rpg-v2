@@ -16092,5 +16092,202 @@
     "growthProfile": "fixed",
     "fixedReason": "Tăng theo Rank của Ngân Kiếm — Lưỡng Nghi Phân Giới.",
     "presentation": "yinguang_echo"
+  },
+  {
+    "id": "danisa.sweep",
+    "name": "Quét Sạch Bụi Bặm",
+    "description": "Ca Trực gắn 2 Suy Yếu lên mục tiêu chính và 1 lên hai bên. Tổng Vệ Sinh tăng sát thương và tiêu 1 Nhịp.",
+    "target": "enemy_splash",
+    "cost": {
+      "mp": 8
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "thunder",
+        "scalingStat": "attack",
+        "multiplier": 0.8,
+        "primaryMultiplier": 1.2,
+        "onHitStatus": {
+          "status": "danisa_weakened",
+          "primaryStacks": 2,
+          "stacks": 1
+        }
+      }
+    ],
+    "skillLineId": "danisa.sweep",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true,
+    "modeVariant": {
+      "mode": "cleanup",
+      "abilityId": "danisa.sweep_cleanup"
+    }
+  },
+  {
+    "id": "danisa.sweep_cleanup",
+    "name": "Quét Sạch Bụi Bặm",
+    "description": "Tổng Vệ Sinh tăng sát thương và tiêu 1 Nhịp.",
+    "target": "enemy_splash",
+    "cost": {
+      "mp": 8,
+      "resource": {
+        "id": "cleanup_duty",
+        "amount": 1
+      }
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "thunder",
+        "scalingStat": "attack",
+        "multiplier": 1.8,
+        "primaryMultiplier": 2.4
+      }
+    ],
+    "skillLineId": "danisa.sweep_cleanup",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "danisa.inspect",
+    "name": "Soi Từng Kẽ Hở",
+    "description": "Ca Trực giảm 25% DEF và RES trong 4 lượt chính. Tổng Vệ Sinh tăng sát thương và tiêu 1 Nhịp.",
+    "target": "enemy",
+    "cost": {
+      "mp": 14
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "thunder",
+        "scalingStat": "attack",
+        "multiplier": 1.5
+      },
+      {
+        "type": "status",
+        "status": "danisa_exposed_guard",
+        "duration": 4
+      }
+    ],
+    "skillLineId": "danisa.inspect",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true,
+    "modeVariant": {
+      "mode": "cleanup",
+      "abilityId": "danisa.inspect_cleanup"
+    }
+  },
+  {
+    "id": "danisa.inspect_cleanup",
+    "name": "Soi Từng Kẽ Hở",
+    "description": "Tổng Vệ Sinh tăng sát thương và tiêu 1 Nhịp.",
+    "target": "enemy",
+    "cost": {
+      "mp": 14,
+      "resource": {
+        "id": "cleanup_duty",
+        "amount": 1
+      }
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "thunder",
+        "scalingStat": "attack",
+        "multiplier": 3.6
+      }
+    ],
+    "skillLineId": "danisa.inspect_cleanup",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "danisa.finish",
+    "name": "Không Còn Một Vết",
+    "description": "Ca Trực xóa 2 buff rồi gắn 1 Phong Ấn lên mỗi mục tiêu. Tổng Vệ Sinh tăng sát thương và tiêu 2 Nhịp.",
+    "target": "enemy_splash",
+    "cost": {
+      "mp": 22
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "thunder",
+        "scalingStat": "attack",
+        "multiplier": 1.6,
+        "primaryMultiplier": 2.2
+      },
+      {
+        "type": "dispel",
+        "count": 2
+      },
+      {
+        "type": "status",
+        "status": "buff_seal",
+        "charges": 1
+      }
+    ],
+    "skillLineId": "danisa.finish",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true,
+    "modeVariant": {
+      "mode": "cleanup",
+      "abilityId": "danisa.finish_cleanup"
+    }
+  },
+  {
+    "id": "danisa.finish_cleanup",
+    "name": "Không Còn Một Vết",
+    "description": "Tổng Vệ Sinh tăng sát thương và tiêu 2 Nhịp.",
+    "target": "enemy_splash",
+    "cost": {
+      "mp": 22,
+      "resource": {
+        "id": "cleanup_duty",
+        "amount": 2
+      }
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "thunder",
+        "scalingStat": "attack",
+        "multiplier": 4.2,
+        "primaryMultiplier": 7.2
+      }
+    ],
+    "skillLineId": "danisa.finish_cleanup",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
   }
 ]

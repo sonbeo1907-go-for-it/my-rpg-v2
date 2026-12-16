@@ -5,6 +5,7 @@ import {coefficientFactor,skillRules} from './skill-rules.js';
 import {moonlightOffenseMultiplier} from './moonlight-synergy.js';
 import {revelationActive} from './moonlight-revelation.js';
 import {isAlive} from './actor-life.js';
+import {factionBlessingStatMultiplier} from './faction-gear.js';
 import {damageElements} from './elements.js';
 
 const pairKey=pair=>[...pair].sort().join(':');
@@ -44,7 +45,7 @@ export function moonlightStat(battle,team,readStat){
  const members=battle.actors.filter(a=>a.team===team&&isAlive(a)&&battle.content.characters[a.definitionId??a.id]&&d.elements.includes(a.element));
  const debuffs=d.debuffScaling?battle.actors.filter(a=>a.team!==team&&isAlive(a)).reduce((n,a)=>n+debuffTypeCount(battle.content,a),0):0;
  const ratio=d.debuffScaling?Math.min(d.debuffScaling.maxRatio,d.statRatio+debuffs*d.debuffScaling.perDebuff):d.statRatio;
- return members.length?members.reduce((n,a)=>n+readStat(a,d.stat),0)/members.length*ratio*moonlightOffenseMultiplier(battle,team,d.id):0;
+ return members.length?members.reduce((n,a)=>n+readStat(a,d.stat),0)/members.length*ratio*moonlightOffenseMultiplier(battle,team,d.id)*factionBlessingStatMultiplier(battle,team,d.id):0;
 }
 export function moonlightTargetHits(content,definition,target,fallback=1){return definition.debuffHits?Math.min(definition.debuffHits.max,debuffTypeCount(content,target)):fallback;}
 // Observe real enemy HP/shield damage; never allow a blessing to fuel itself.

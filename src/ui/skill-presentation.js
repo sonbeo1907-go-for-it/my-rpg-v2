@@ -35,7 +35,8 @@ export function skillCost(skill, actor, battle) {
   const costs = [];
   if(skill.cost?.currentMp){
     const cap=mpPaymentCap(skill,actor);
-    costs.push(actor?.mp!==undefined ? mpCost(skill,actor,battle)+' MP · trần '+cap+' MP' : percent(mpPaymentRatio(skill,actor))+' MP hiện tại · tối đa '+cap+' MP');
+    const estimate=actor?.mp!==undefined ? mpCost(skill,actor,battle)+' MP' : percent(mpPaymentRatio(skill,actor))+' MP hiện tại';
+    costs.push(estimate+(cap===null?'':' · tối đa '+cap+' MP'));
   }
   if(skill.cost?.preferLifeDebtRatio){const n=Math.ceil(actor.stats.maxHp*skill.cost.preferLifeDebtRatio);costs.push('Ưu tiên '+n+' Thế Chấp ('+Math.round(skill.cost.preferLifeDebtRatio*100)+'% HP tối đa) · Không đủ: '+mpCost({...skill,cost:{mp:skill.cost.mp}},actor)+' MP');if(actor.hp!==undefined)costs.push('Hiện tại: '+(preferredLifeDebtCost(skill,actor)?n+' Thế Chấp':mpCost(skill,actor)+' MP'));}
   if(skill.cost?.consumeAllLifeDebt)costs.push('Toàn bộ Thế Chấp'+(actor.hp!==undefined?' ('+lifeDebt(actor)+' HP)':''));

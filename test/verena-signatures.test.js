@@ -184,13 +184,15 @@ test('Arden Regen carries the increased HP potency and restores MP at full HP af
  assert.ok(b.events.some(e=>e.type==='mp_restore'&&e.sourceId===a.id&&e.targetId===ally.id));
 });
 
-test('Viktor and Isabelle add Crit to a real gunpowder spend and Isabelle keeps both hit coefficients',()=>{
+test('Viktor and Isabelle use the strongest gear Crit bonus on a real gunpowder spend',()=>{
  const b=setup(['viktor','isabelle']),v=getActor(b,'viktor'),i=getActor(b,'isabelle'),enemy=foe(b,1);
  const powder=teamResourceState(b,'party','gunpowder');b.random=()=>.55;powder.value=3;
- cast(b,v,'viktor.execution',enemy);assert.ok(hits(b,'viktor.execution')[0].critical);
+ cast(b,v,'viktor.execution',enemy);assert.notEqual(hits(b,'viktor.execution')[0].critical,true);
  const follow=hits(b,'isabelle.salute'),rank=coefficientFactor(8,skillRules(c)),atk=battleStat(c,i,'attack');
  assert.ok(follow.length>=2);
  assert.deepEqual([...new Set(follow.map(h=>h.amount))].sort((a,b)=>a-b),[Math.floor(atk*.85*rank),Math.floor(atk*1.25*rank)]);
+ b.random=()=>.40;v.cooldowns={};powder.value=3;cast(b,v,'viktor.execution',enemy);
+ assert.ok(hits(b,'viktor.execution')[0].critical);
  v.cooldowns={};powder.value=1;cast(b,v,'viktor.execution',enemy);
  assert.notEqual(hits(b,'viktor.execution')[0].critical,true);
  assert.match(passivePresentation(i,c).facts[0],/264,01% ATK chính \/ 179,52% ATK hai ô kề/);

@@ -6,7 +6,7 @@ HồiMP của Bình Nguyệt Lộ reserve gearTeamProcRounds theo phe/group/roun
 
 Trận family imprisoned_god dùng actor thường riêng từng bộ phận, điều kiện và dữ liệu được chốt đầu trận. Hạ Thân kết thúc ngay, tay bị hạ không hồi sinh. godModifiers chỉ cộng ATK/MAG cho Thân theo trung bình HP còn lại của hai tay, luôn chia2. anyMoonlight phía người chơi giảm75% riêng phần cộng thêm. Hộ Giá nhận từng packet normalDamage (kể cả AoE/phản ứng), sau khi chốt nguyên tố; effectDamage giữ mục tiêu gốc.
 
-godRoundEnd nằm sau xung/hiệu lệnh/phản ứng cuối vòng và trước expireMoonlight: hồi HP một lần, tăng tầng max(0,2−cóChúcPhúc−đònNguyệtHợpLệ). Đòn hợp lệ phải thực sự mất HP/khiên từ nhân vật cấp quyền, không phải nguồn moonlight hay chỉ người sở hữu Hé Lộ. Đầy tầng cuốiR đặt readyRound=R+2; availability và xử lý chi phí cùng chặn đại chiêu trước đầy/trước hết chuẩn bị, tiêu cả thanh khi cast hợp lệ. Không tự cộng sát thương theo tầng. Crit penalty trừ điểm phần trăm sau cap tỷ lệ/200% damage; healing/shield encounter penalty qua receivedSupport, không trừ MP.
+godRoundEnd nằm sau xung/hiệu lệnh/phản ứng cuối vòng và trước expireMoonlight: hồi HP một lần, tăng tầng max(0,2−cóChúcPhúc−đònNguyệtHợpLệ). Đòn hợp lệ phải thực sự mất HP/khiên từ nhân vật cấp quyền, không phải nguồn moonlight hay chỉ người sở hữu Hé Lộ. Đầy tầng cuốiR đặt readyRound=R+2; availability và xử lý chi phí cùng chặn đại chiêu trước đầy/trước hết chuẩn bị, tiêu cả thanh khi cast hợp lệ. Không tự cộng sát thương theo tầng. Crit penalty trừ điểm phần trăm sau cap tỷ lệ và trần 250% sát thương Bạo Kích; healing/shield encounter penalty qua receivedSupport, không trừ MP.
 
 Thưởng imprisonedLedger dùng biên nhận đơn điệu không reset qua tuần; quyền thưởng bằng mốc đạt được trừ earned tuần, tối đa12. Best và selectedFrame không reset tuần. Claim nằm trong transaction, persist lỗi không đổi chiến dịch hoặc cờ đã nhận. Xem [kế hoạch và contract](PROTOMUT_IMPLEMENTATION_PLAN.md).
 
@@ -14,7 +14,7 @@ Thưởng imprisonedLedger dùng biên nhận đơn điệu không reset qua tu�
 
 ## Hỗ trợ theo hệ đồng đội được chọn
 
-selectedAllyBuffBonus chỉ nhân buff dựa trên hệ mục tiêu đồng đội, áp dụng cho cả self và target; không nhân Lượt Thêm. Buff criticalChanceBonus cộng vào tỷ lệ (cap100%); criticalDamageBonus dùng trần tổng200%. damageUses cho phép override charges, vẫn tiêu theo hành động. Chi tiết và lifecycle: [CLARA](CLARA.md).
+selectedAllyBuffBonus chỉ nhân buff dựa trên hệ mục tiêu đồng đội, áp dụng cho cả self và target; không nhân Lượt Thêm. Buff criticalChanceBonus tham gia nguồn kỹ năng. criticalDamageBonus dùng trần tổng 250%. damageUses cho phép override charges, vẫn tiêu theo hành động. Chi tiết và lifecycle: [CLARA](CLARA.md).
 
 
 Đối chiếu source ngày 03/11/2026. Đây là bản tóm tắt contract; cơ chế riêng vẫn phải đọc dữ liệu/handler và test tương ứng. Không suy rộng một ngoại lệ thành luật toàn game.
@@ -79,7 +79,7 @@ Magnamut: kết thúc ở resource 0 tại đầu lượt/ cuối vòng; đầu 
 
 ## Phân loại sát thương — 25/11/2026
 
-Đòn mang Nguyệt chính/phụ là effectDamage; mọi đòn khác là normalDamage, kể cả Hồn Kiếm. Chuẩn hóa sau mọi đổi hệ, độc lập metadata/cờ phụ. Sát thương thường trúng điểm yếu cộng 15% tỷ lệ Crit (tổng tối đa 100%); cache chung roll, kết quả theo từng hit/mục tiêu. Hai Ấn dùng lớp Bạo Kích mặc định ×1,5 chỉ cho sát thương thường (buff sát thương Bạo Kích cộng dồn qua hàm chung, tổng tối đa ×2,0), sau phòng thủ/khuếch đại và trước soft cap PvP; nếu mang cả hai lấy tỷ lệ cao hơn, không nhân chồng. Xem [quy tắc hiện hành](CRITICAL_DAMAGE.md).
+Đòn mang Nguyệt chính/phụ là effectDamage; mọi đòn khác là normalDamage, kể cả Hồn Kiếm. Chuẩn hóa sau mọi đổi hệ, độc lập metadata/cờ phụ. Sát thương thường trúng điểm yếu cộng 15% tỷ lệ Crit (tổng tối đa 100%); cache chung roll, kết quả theo từng hit/mục tiêu. Hai Ấn dùng lớp Bạo Kích mặc định ×1,5 chỉ cho sát thương thường (buff sát thương Bạo Kích cộng dồn qua hàm chung, tổng tối đa ×2,5), sau phòng thủ/khuếch đại và trước soft cap PvP; tỷ lệ lấy mức cao nhất trong từng nguồn kỹ năng, quy đổi căn bản và trang bị hoặc Trấn, rồi cộng dòng riêng từ Sức Mạnh Tăng Cường. Xem [quy tắc hiện hành](CRITICAL_DAMAGE.md).
 
 ## Presentation và giao dịch
 

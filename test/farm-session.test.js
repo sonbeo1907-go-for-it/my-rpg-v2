@@ -48,3 +48,112 @@ test('basic F2P auto battle finishes a real PvE quest and claims its normal rewa
  for(let i=0;i<300&&!b.outcome;i++){if(activeActor(b)?.team==='party')executeAction(b,planAutoBattleTurn(b));else executeEnemyTurn(b);}
  assert.equal(b.outcome,'victory');const next=claimBattleReward(c,b,content);assert.equal(b.rewardClaimed,true);assert.equal(next.victories,c.victories+1);assert.ok(next.unlockedCharacterIds.includes('kai'));
 });
+
+function selfBuffBattle(characterId){
+ const campaign=createGameSave(content);
+ campaign.unlockedCharacterIds.push(characterId);
+ campaign.party=[characterId];
+ campaign.partyPresets[0].slots=[characterId,null,null,null];
+ const battle=createBattle(content,campaign,'forest_patrol',seededRandom(7));
+ const enemies=battle.actors.filter(a=>a.team==='enemy');
+ for(const enemy of enemies){
+  enemy.hp=enemy.stats.maxHp=9000;
+  enemy.stats.attack=enemy.stats.magic=0;
+ }
+ while(activeActor(battle)?.team==='enemy')executeEnemyTurn(battle);
+ return {battle,actor:activeActor(battle),enemies};
+}
+
+test('Auto PvE sets up self buffs and modes before attacking durable enemies',()=>{
+ for(const [characterId,setup,attack] of [
+  ['siesta','siesta.howl','siesta.ravage'],
+  ['skadi','skadi.preparation','skadi.deluge'],
+  ['qilin','qilin.stance','qilin.seven'],
+ ]){
+  const {battle,actor}=selfBuffBattle(characterId);
+  const rng=battle.random.getState();
+  const before=structuredClone(battle.actors);
+  const first=planAutoBattleTurn(battle);
+  assert.equal(first.abilityId,setup);
+  assert.equal(first.targetId,actor.id);
+  assert.equal(battle.random.getState(),rng);
+  assert.deepEqual(battle.actors,before);
+  executeAction(battle,first);
+  while(activeActor(battle)?.team==='enemy')executeEnemyTurn(battle);
+  const second=planAutoBattleTurn(battle);
+  assert.equal(second.abilityId,attack);
+  executeAction(battle,second);
+  assert.ok(battle.events.some(e=>e.type==='damage'&&e.sourceId===actor.id&&e.abilityId===attack));
+ }
+});
+
+test('Auto PvE takes a finishing blow and respects a self buff’s MP cost and cooldown',()=>{
+ const finish=selfBuffBattle('siesta');
+ for(const enemy of finish.enemies)enemy.hp=1;
+ executeAction(finish.battle,planAutoBattleTurn(finish.battle));
+ assert.equal(finish.battle.outcome,'victory');
+
+ const {battle,actor}=selfBuffBattle('siesta');
+ actor.mp=0;
+ assert.ok(planAutoBattleTurn(battle).abilityId.startsWith('$'));
+ actor.mp=actor.stats.maxMp;
+ actor.cooldowns['siesta.howl']=2;
+ assert.equal(planAutoBattleTurn(battle).abilityId,'siesta.ravage');
+});
+
+function supportBattle(party){
+ const save=createGameSave(content);
+ save.party=[...party];
+ save.partyPresets[0].slots=[...party];
+ save.unlockedCharacterIds=[...new Set([...save.unlockedCharacterIds,...party])];
+ const battle=createBattle(content,save,'forest_patrol',seededRandom(7));
+ const unit=id=>battle.actors.find(a=>a.id===id);
+ const enemies=battle.actors.filter(a=>a.team==='enemy');
+ for(const enemy of enemies){
+  enemy.hp=enemy.stats.maxHp=9000;
+  enemy.stats.attack=enemy.stats.magic=45;
+ }
+ battle.queue=[...party,...enemies.map(a=>a.id)];
+ battle.cursor=0;
+ return {battle,unit};
+}
+
+test('offensive support gives Clara’s buff and Extra Turn to the damaging ally',()=>{
+ const {battle,unit}=supportBattle(['clara','phyllis','iris','elaine']);
+ unit('phyllis').stats.attack=120;
+ const before=structuredClone(battle.actors);
+ const plan=planAutoBattleTurn(battle,'balanced');
+ assert.equal(plan.abilityId,'clara.expedition');
+ assert.equal(plan.targetId,'phyllis');
+ assert.deepEqual(battle.actors,before);
+ executeAction(battle,plan);
+ assert.ok(battle.extraTurnGrants.has('phyllis'));
+ assert.ok(unit('phyllis').statuses.some(s=>s.id==='clara_expedition_stats'));
+});
+
+test('safe and all-in choose different legal actions for a defensive support on the same board',()=>{
+ const {battle,unit}=supportBattle(['ruby','arthur','iris','garrek']);
+ unit('ruby').stats.magic=45;
+ unit('arthur').hp=65;
+ const rng=battle.random.getState();
+ const before=structuredClone(battle.actors);
+ const safe=planAutoBattleTurn(battle,'safe'), balanced=planAutoBattleTurn(battle,'balanced');
+ const allIn=planAutoBattleTurn(battle,'all_in');
+ assert.equal(safe.abilityId,'ruby.inscription');
+ assert.equal(balanced.abilityId,'ruby.inscription');
+ assert.equal(allIn.abilityId,'ruby.silence');
+ assert.deepEqual(planAutoBattleTurn(battle,'invalid'),balanced);
+ assert.deepEqual(battle.actors,before);
+ assert.equal(battle.random.getState(),rng);
+ executeAction(battle,safe);
+ assert.ok(unit('arthur').shield>0);
+});
+
+test('offensive support values a damaging mode that raises allies’ attack',()=>{
+ const {battle,unit}=supportBattle(['aisha','noelle','flynn','iris']);
+ const plan=planAutoBattleTurn(battle,'all_in');
+ assert.equal(plan.abilityId,'aisha.workshop');
+ executeAction(battle,plan);
+ assert.ok(unit('aisha').activeMode);
+ assert.ok(battle.events.some(e=>e.type==='damage'&&e.sourceId==='aisha'));
+});

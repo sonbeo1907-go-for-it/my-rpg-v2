@@ -205,6 +205,6 @@ test('Karin converts current missing HP to Crit chance and damage with the share
  attackAs(b,k.id,'karin.blood_oath',k.id);
  assert.ok(k.hp<oldHp);assert.ok(b.extraTurnGrants.has(k.id));
  near(criticalChance(k,false,c),1-k.hp/k.stats.maxHp);
- near(criticalDamageMultiplier(k,c),2);
+ near(criticalDamageMultiplier(k,c),Math.min(2.5,1.5+2*(1-k.hp/k.stats.maxHp)));
  assert.equal(resolveCritical(b,k,{element:'moon'},{},true).critical,false);
 });

@@ -111,7 +111,9 @@ test('element Crit gear observes both affinities and shares the global Crit dama
  const mixed={element:'fire',additionalElements:['sword_soul']};
  close(criticalDamageMultiplier(a,c,{element:'water'}),1.5);
  close(criticalDamageMultiplier(a,c,{element:'sword_soul'}),1.7);
- assert.equal(resolveCritical(b,a,mixed,{},true).multiplier,2);
+ close(resolveCritical(b,a,mixed,{},true).multiplier,2.1);
+ a.statuses.push({id:'clara_focus',remaining:2,appliedModifiers:{criticalDamageBonus:.5}});
+ assert.equal(resolveCritical(b,a,mixed,{},true).multiplier,2.5);
  assert.equal(resolveCritical(b,a,{element:'fire',additionalElements:['moon']},{},true).critical,false);
 });
 

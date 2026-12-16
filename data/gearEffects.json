@@ -1614,7 +1614,7 @@
   {
     "id": "north_valmont_signet",
     "name": "Ấn Gia Huy Valmont",
-    "description": "ATK và MAG căn bản +6. Người nhà Valmont nhận +18 ATK và MAG căn bản.",
+    "description": "ATK và MAG căn bản +6. Người nhà Valmont nhận +12 ATK/MAG căn bản và tăng 20% MAG của Hạt Giống Bội Thu.",
     "costClass": "special",
     "effectGroup": "gear_north_valmont_signet",
     "cooldownRounds": 0,
@@ -1628,7 +1628,11 @@
         "attack": 6,
         "magic": 6
       },
-      "memberMultiplier": 3
+      "memberMultiplier": 2,
+      "blessingStatBonus": {
+        "id": "bountiful_seed",
+        "ratio": 0.2
+      }
     },
     "requires": {
       "firstClear": "north_ke_04"
@@ -1637,7 +1641,7 @@
   {
     "id": "north_moonblood_relic",
     "name": "Di Vật Huyết Nguyệt",
-    "description": "MAG căn bản +6. Người mang Dòng máu Nguyệt Quang nhận +12 MAG căn bản và hồi 5% MP tối đa ở cuối mỗi vòng.",
+    "description": "MAG căn bản +6. Người mang Dòng máu Nguyệt Quang nhận +12 MAG căn bản và tăng 15% MAG của Hạt Giống Bội Thu.",
     "costClass": "special",
     "effectGroup": "gear_north_moonblood_relic",
     "cooldownRounds": 0,
@@ -1651,13 +1655,71 @@
         "magic": 6
       },
       "memberMultiplier": 2,
-      "mpRestore": {
-        "clock": "round",
-        "ratio": 0.05
+      "blessingStatBonus": {
+        "id": "bountiful_seed",
+        "ratio": 0.15
       }
     },
     "requires": {
       "firstClear": "north_ke_04"
+    }
+  },
+  {
+    "id": "north_spirit_fracture",
+    "name": "Ấn Rạn Linh",
+    "description": "HP +25%. Sau kỹ năng hoặc Liên kích gây sát thương hiệu ứng, mục tiêu trúng đòn nhận thêm 20% sát thương hiệu ứng trong 2 lượt chính. Có thể làm mới từ nhiều người mặc. Hiệu ứng không cộng dồn.",
+    "costClass": "special",
+    "effectGroup": "gear_north_spirit_fracture",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "effect_damage_vulnerability",
+      "modifiers": {
+        "maxHp": 0.25
+      },
+      "status": "gear_spirit_fracture",
+      "duration": 2
+    },
+    "requires": {
+      "firstClear": "north_ke_04"
+    }
+  },
+  {
+    "id": "north_vanguard_banner",
+    "name": "Hiệu Kỳ Tiên Phong",
+    "description": "SPD +15%. Khi người mặc có lượt chính đầu tiên của vòng, toàn đội nhận +8 ATK và MAG căn bản đến hết vòng.",
+    "costClass": "special",
+    "effectGroup": "gear_north_vanguard_banner",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "first_turn_team_offense",
+      "modifiers": {
+        "speed": 0.15
+      },
+      "status": "gear_vanguard_banner",
+      "baseStatModifiers": {
+        "attack": 8,
+        "magic": 8
+      }
+    },
+    "requires": {
+      "firstClear": "north_ke_04"
+    }
+  },
+  {
+    "id": "guard_critical",
+    "name": "Khóa Giáp Chờ Thời",
+    "description": "Phòng Thủ cho +12% tỷ lệ và +24% sát thương Bạo Kích trong 3 lượt chính tiếp theo. Hồi 3 vòng.",
+    "costClass": "common",
+    "effectGroup": "gear_guard_critical",
+    "cooldownRounds": 3,
+    "dismantleYield": 420,
+    "hook": "after_action",
+    "effect": {
+      "type": "defend_critical",
+      "status": "gear_guard_critical",
+      "duration": 3
     }
   }
 ]

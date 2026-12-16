@@ -10,6 +10,12 @@ import { GamepadEditor } from "./gamepad-editor";
 import { SwitchProfileButton } from "./profiles";
 import { BrandLogo } from "./brand-logo";
 
+const autoTactics = [
+  {id: "safe", label: "An toàn", note: "Dựng khiên sớm, cứu đồng đội và giữ MP."},
+  {id: "balanced", label: "Cân bằng", note: "Dùng buff, sát thương và bảo vệ theo tình hình."},
+  {id: "all_in", label: "Dồn sát thương", note: "Ưu tiên buff tấn công và tung chiêu mạnh. Chấp nhận rủi ro cao hơn."},
+] as const;
+
 function SettingsDialog() {
   const { audio, entered, campaign, openSaveDirectory } = useGame();
   const { preferences, update, open, setOpen, connection, storageError } =
@@ -53,6 +59,9 @@ function SettingsDialog() {
         </button>
         <button role="tab" aria-selected={tab === "appearance"} aria-controls="settings-appearance" onClick={() => setTab("appearance")}>
           <Icon name="prism" /> Giao diện
+        </button>
+        <button role="tab" aria-selected={tab === "combat"} aria-controls="settings-combat" onClick={() => setTab("combat")}>
+          <Icon name="sword" /> Chiến đấu
         </button>
       </div>
       {tab === "audio" ? (
@@ -193,6 +202,20 @@ function SettingsDialog() {
             Chuột luôn dùng được. Trong combat: A chọn chiêu → chọn mục tiêu → A
             thực hiện. B quay lại chọn chiêu.
           </p>
+        </section>
+      ) : tab === "combat" ? (
+        <section id="settings-combat" role="tabpanel" className="settings-panel" aria-label="Chiến đấu">
+          <h3>Chiến thuật AI</h3>
+          <p>Áp dụng cho Tự động và Farm lặp lại trong PvE.</p>
+          <div className="auto-tactics" role="group" aria-label="Chiến thuật AI">
+            {autoTactics.map(({id,label,note}) => (
+              <button key={id} type="button" aria-label={label} aria-describedby={"auto-tactic-"+id}
+                aria-pressed={preferences.autoTactic === id} onClick={() => update({autoTactic:id})}>
+                <strong>{label}</strong>
+                <span id={"auto-tactic-"+id}>{note}</span>
+              </button>
+            ))}
+          </div>
         </section>
       ) : (
         <section id="settings-appearance" role="tabpanel" className="settings-panel" aria-label="Giao diện">

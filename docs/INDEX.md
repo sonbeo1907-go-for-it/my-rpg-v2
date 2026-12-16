@@ -1,5 +1,6 @@
 - [Ba gear Nguyệt từ Protomut](PROTOMUT_LUNAR_GEAR.md): mốc12, hiệu ứng theo đội, sức chứaHP và kiểm thử.
 
+- [Danisa và Trấn Phái Hồn Kiếm](DANISA_AND_SOUL_SIGNATURES.md)
 - [Protomut — kế hoạch triển khai, cơ chế, thưởng tuần và nghiệm thu](PROTOMUT_IMPLEMENTATION_PLAN.md): Biên Niên Ký ba bộ phận, giới hạn60 điểm, Original Prisma tuần và khung tên.
 
 # Mục lục tài liệu

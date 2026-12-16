@@ -10,15 +10,20 @@ export function rankedModifiers(modifiers,factor){return Object.fromEntries(Obje
 export function resolveRankedAbility(content,actor,ability,rankOverride){
  let source=typeof ability==='string'?content.abilities[ability]:ability;
  if(!source)return source;
- if(source.rankResolved&&source.skillRank<=actorSkillRankLimit(actor,source)&&(!source.resourceVariants||source.rankResourceVariant===resourceVariantKey(actor,source))&&rankOverride===undefined&&source.rankOwnerId===actor?.id&&source.rankTeam===actor?.team&&(!source.formationVariants||source.rankFormationSlot===(actor.formationSlot??0)%2))return source;
+ if(source.rankResolved&&(!source.modeVariant||source.rankModeVariant===actor?.activeMode)&&source.skillRank<=actorSkillRankLimit(actor,source)&&(!source.resourceVariants||source.rankResourceVariant===resourceVariantKey(actor,source))&&rankOverride===undefined&&source.rankOwnerId===actor?.id&&source.rankTeam===actor?.team&&(!source.formationVariants||source.rankFormationSlot===(actor.formationSlot??0)%2))return source;
  const rankSource=source.rankSource??source;source=resourceVariantAbility(actor,formationAbility(rankSource,actor));
+ const variant=source.modeVariant;
+ if(variant&&actor?.activeMode===variant.mode){
+  const alternate=content.abilities[variant.abilityId];
+  source={...source,cost:alternate.cost,effects:alternate.effects,description:alternate.description};
+ }
  const profile=source.id==='$attack'?'basic':source.growthProfile??'fixed';
  const requestedRank=(actor?.team==='enemy'&&actor?.actorKind!=='character')||profile==='fixed'||source.activation==='passive'?1:rankOverride??getActorSkillRank(actor,source);
  const rank=Math.min(actorSkillRankLimit(actor,source),requestedRank);
  if(!Number.isInteger(rank)||rank<1||rank>((actor?.skillProgression??skillRules(content)).mastery?.maxRank??5))throw Error('Cấp kỹ năng không hợp lệ.');
  const groups=profile==='fixed'?[]:skillGrowthGroups(content,source);
  const rules=actor?.skillProgression??skillRules(content),f10=coefficientFactor(rank,rules),f05=statBuffFactor(rank,rules);
- const resolved={...source,rankSource,rankResourceVariant:resourceVariantKey(actor,source),rankFormationSlot:(actor?.formationSlot??0)%2,rankOwnerId:actor?.id,rankTeam:actor?.team,skillRank:rank,skillLineId:skillLineId(source),growthProfile:profile,growthGroups:groups,rankResolved:true,rankMpMultiplier:groups.includes('output_buff_mp')?outputMpFactor(rank,rules):1};
+ const resolved={...source,rankSource,rankModeVariant:source.modeVariant?actor?.activeMode:undefined,rankResourceVariant:resourceVariantKey(actor,source),rankFormationSlot:(actor?.formationSlot??0)%2,rankOwnerId:actor?.id,rankTeam:actor?.team,skillRank:rank,skillLineId:skillLineId(source),growthProfile:profile,growthGroups:groups,rankResolved:true,rankMpMultiplier:groups.includes('output_buff_mp')?outputMpFactor(rank,rules):1};
  resolved.effects=source.effects.map(effect=>{
   let next={...effect};
   if(effect.type==='enter_mode'&&rankedModePulse(content,source))next.rankDamageFactor=f10;

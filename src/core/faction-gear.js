@@ -1,4 +1,5 @@
 import {guardianRecipes} from './guardian-gear.js';
+import {isAlive} from './actor-life.js';
 
 export function factionGearMember(effect,affiliation){
   return effect?.type==='faction_loadout'&&effect.affiliations.includes(affiliation);
@@ -22,9 +23,23 @@ export function factionGearCriticalChance(actor){
   let bonus=0;
   for(const {effect} of matchingFactionGear(actor)){
     if(effect.criticalChance===-1)return -1;
-    bonus+=effect.criticalChance??0;
+    bonus=Math.max(bonus,effect.criticalChance??0);
   }
   return bonus;
+}
+
+export function factionBlessingStatMultiplier(battle,team,blessingId){
+  const bonuses=new Map();
+  for(const actor of battle.actors){
+    if(actor.team!==team||!isAlive(actor))continue;
+    for(const recipe of matchingFactionGear(actor)){
+      const bonus=recipe.effect.blessingStatBonus;
+      if(bonus?.id===blessingId){
+        bonuses.set(recipe.effectGroup,Math.max(bonuses.get(recipe.effectGroup)??0,bonus.ratio));
+      }
+    }
+  }
+  return 1+[...bonuses.values()].reduce((sum,ratio)=>sum+ratio,0);
 }
 
 export function validFactionGear(recipe,content){
@@ -40,5 +55,6 @@ export function validFactionGear(recipe,content){
     &&stats(e.baseBonuses,['attack','magic'],n=>Number.isSafeInteger(n)&&n>0&&Number.isSafeInteger(n*e.memberMultiplier))
     &&stats(e.modifiers,['attack','magic'],ratio)&&stats(e.memberModifiers,['attack','magic','maxMp'],ratio)
     &&(e.criticalChance===undefined||e.criticalChance===-1||ratio(e.criticalChance))
+    &&(e.blessingStatBonus===undefined||(e.blessingStatBonus&&content.moonlightBlessings?.[e.blessingStatBonus.id]?.stat==='magic'&&ratio(e.blessingStatBonus.ratio)))
     &&(e.mpRestore===undefined||(e.mpRestore&&['turn','round'].includes(e.mpRestore.clock)&&ratio(e.mpRestore.ratio)));
 }

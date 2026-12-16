@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { useGame } from "./game-context";
+import type { AUTO_TACTICS } from "../core/auto-tactics.js";
 import {
   DEFAULT_SETTINGS,
   SETTINGS_KEY,
@@ -15,6 +16,7 @@ import {
   readSettings,
 } from "../ui/preferences.js";
 type Preferences = {
+  autoTactic: keyof typeof AUTO_TACTICS;
   battleLogs:boolean;
   chronicleLogs:boolean;
   logoStyle: "en" | "jp";
@@ -46,7 +48,7 @@ export function useSettings() {
   return value;
 }
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const { ready, setAudioEnabled, setVolume } = useGame();
+  const { ready, setAudioEnabled, setVolume, setAutoTactic } = useGame();
   const [preferences, setPreferences] = useState<Preferences>({
     ...DEFAULT_SETTINGS,
   });
@@ -74,6 +76,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     }) as Preferences;
     current.current = next;
     setPreferences(next);
+    if (changes.autoTactic !== undefined) setAutoTactic(next.autoTactic);
     if (changes.musicEnabled !== undefined) setAudioEnabled(next.musicEnabled);
     if (changes.musicVolume !== undefined) setVolume(next.musicVolume);
     try {

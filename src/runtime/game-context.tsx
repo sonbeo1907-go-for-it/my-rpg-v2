@@ -53,6 +53,7 @@ import {createFarmSession,recordFarmResult,stopFarmSession,validateFarmTarget} f
 import {dungeonDailyState,nextDungeonReset,dungeonDay} from "../core/dungeon-rules.js";
 import { createGameMusic } from "../ui/game-music.js";
 import { readSettings } from "../ui/preferences.js";
+import { DEFAULT_AUTO_TACTIC, type AUTO_TACTICS } from "../core/auto-tactics.js";
 import { createProfileStore } from "./profile-store.js";
 import { desktopInvoke } from "./desktop";
 import { createDungeonPreviewCache } from "./dungeon-preview.js";
@@ -148,6 +149,7 @@ type GameContextValue = {
   notify: (message: string) => void;
   toggleAudio: () => void;
   setVolume: (volume: number) => void;
+  setAutoTactic: (tactic: keyof typeof AUTO_TACTICS) => void;
   setAudioEnabled: (enabled: boolean) => void;
   pendingBattleId: string | null;
   pendingDungeon: { typeId: string; difficultyId: string } | null;
@@ -252,6 +254,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   });
   const [animationSpeed, setSpeed] = useState<"normal" | "fast">("normal");
   const speedRef = useRef<"normal" | "fast">("normal");
+  const autoTactic = useRef<keyof typeof AUTO_TACTICS>(DEFAULT_AUTO_TACTIC);
   const battleSerial = useRef(0);
   const eventIdentity=useRef(new WeakMap<object,number>());
   const eventSerial=useRef(0);
@@ -372,7 +375,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         if(!ok){stopFarming('Không thể bắt đầu lượt farm tiếp theo');return;}
         updateFarm({...farmRef.current,sessionId:battleSerial.current,reason:'Đang chiến đấu'});notify('');return;
       }
-      try{const cmd=activeActor(b)?.team==='party'?planAutoBattleTurn(b):undefined;if(activeActor(b)?.team==='party'&&!cmd)throw Error('AI không có hành động hợp lệ.');void runBattle(cmd);}
+      try{const cmd=activeActor(b)?.team==='party'?planAutoBattleTurn(b,autoTactic.current):undefined;if(activeActor(b)?.team==='party'&&!cmd)throw Error('AI không có hành động hợp lệ.');void runBattle(cmd);}
       catch(error){stopFarming('Dừng vì lỗi AI: '+(error as Error).message);notify((error as Error).message);}
     },160);
     return ()=>clearTimeout(timer);
@@ -520,6 +523,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       }
     } catch {}
     const preferences = readSettings();
+    autoTactic.current = preferences.autoTactic as keyof typeof AUTO_TACTICS;
     const player = createGameMusic({
       content,
       enabled: preferences.musicEnabled,
@@ -1164,6 +1168,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     notify,
     toggleAudio: () => music.current?.toggle(),
     setVolume: (value) => music.current?.setVolume(value),
+    setAutoTactic: (value) => { autoTactic.current = value; },
     setAudioEnabled: (value) => music.current?.setEnabled(value),
   };
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;

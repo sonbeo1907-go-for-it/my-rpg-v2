@@ -2,18 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';
 import {createGameSave,decodeGameSave,encodeGameSave} from '../src/core/game-save.js';
-import {createBattle,getActor,executeAction,forecastBattleAction} from '../src/core/battle.js';
+import {createBattle,getActor,activeActor,executeAction,forecastBattleAction} from '../src/core/battle.js';
 import {claimBattleReward} from '../src/core/economy.js';
 import {gearRecipeUnlocked} from '../src/core/gear-rules.js';
 import {craftGear} from '../src/core/gear-forge.js';
-import {battleBaseStat,battleStat,battleMaxMp} from '../src/core/stat-values.js';
+import {battleBaseStat,battleStat,battleMaxMp,statusModifier} from '../src/core/stat-values.js';
 import {criticalChance,resolveCritical} from '../src/core/critical.js';
 import {characterBaseStats} from '../src/ui/character-base-stats.js';
+
+import {moonlightStat} from '../src/core/moonlight-blessings.js';
 
 const content=await loadContent();
 const lamp='north_lampkeeper_insignia',witch='north_witch_grimoire',knight='north_knightly_standard';
 const valmont='north_valmont_signet',moon='north_moonblood_relic';
-const items=[lamp,witch,knight,valmont,moon];
+const fracture='north_spirit_fracture',banner='north_vanguard_banner';
+const items=[lamp,witch,knight,valmont,moon,fracture,banner];
 
 function setup(party,effects={}){
   const s=createGameSave(content);
@@ -42,7 +45,7 @@ function compare(actorId,effectId,check){
 }
 const basic=(b,actorId)=>executeAction(b,{actorId,abilityId:'$attack',targetId:'enemy_0'});
 
-test('KE4 first clear unlocks exactly five faction recipes and existing claimed clears can use them',()=>{
+test('KE4 first clear unlocks all seven gear recipes and existing claimed clears can use them',()=>{
   const s=createGameSave(content);
   s.claimedFirstClearRewards=['east_ke_08','north_ke_01','north_ke_02','north_ke_03'];
   s.party=['arthur','iris','elaine','garrek'];
@@ -93,17 +96,17 @@ test('faction gear applies basic stats to all wearers and the enhanced stats onl
   });
 });
 
-test('Valmont receives +18 ATK/MAG while other wearers receive +6 and both retain guaranteed Crits',()=>{
+test('Valmont receives +12 ATK/MAG while other wearers receive +6 and both retain guaranteed Crits',()=>{
   for(const actorId of ['bianca','arthur'])compare(actorId,valmont,(a,z)=>{
     const member=actorId==='bianca';
-    for(const stat of ['attack','magic'])assert.equal(battleBaseStat(content,z,stat)-battleBaseStat(content,a,stat),member?18:6);
+    for(const stat of ['attack','magic'])assert.equal(battleBaseStat(content,z,stat)-battleBaseStat(content,a,stat),member?12:6);
     assert.equal(criticalChance(z,true,content,1),1);
     const result=resolveCritical({content,random:()=>0,actors:[z]},z,{element:'plain'},{},true,false,true);
     assert.equal(result.critical,true);
   });
 });
 
-test('Witch recovers MP at the end of her main and extra turn and Moonlight bloodline only when the round closes',()=>{
+test('Witch recovers MP on both turns while the Moonblood gear has no MP recovery',()=>{
   const {b}=setup(['skadi','shashthi','arthur','garrek'],{skadi:[witch],shashthi:[moon],arthur:[witch,moon]});
   const skadi=getActor(b,'skadi'),shashthi=getActor(b,'shashthi'),arthur=getActor(b,'arthur');
   skadi.mp=shashthi.mp=arthur.mp=0;
@@ -122,7 +125,7 @@ test('Witch recovers MP at the end of her main and extra turn and Moonlight bloo
   basic(b,skadi.id);
   assert.equal(b.round,2);
   assert.equal(skadi.mp,54);
-  assert.equal(shashthi.mp,6);
+  assert.equal(shashthi.mp,0);
   assert.equal(arthur.mp,0);
 });
 
@@ -140,4 +143,109 @@ test('Witch regeneration follows a skipped turn and never revives a defeated wea
   basic(b,'arthur');
   assert.equal(b.queue[b.cursor],'iris');
   assert.equal(skadi.mp,0);
+});
+
+function cast(b,actorId,abilityId,targetId='enemy_0'){
+ b.queue=[actorId,...b.actors.filter(a=>a.id!==actorId&&a.hp>0).map(a=>a.id)];
+ b.cursor=0;
+ executeAction(b,{actorId,abilityId,targetId});
+}
+
+test('correct living wearers add 20% and 15% to Seed MAG once per recipe',()=>{
+ const {b}=setup(['bianca','shashthi','luna','arthur'],{
+  bianca:[valmont],shashthi:[moon],luna:[moon],arthur:[valmont],
+ });
+ b.moonlight.party.active={id:'bountiful_seed'};
+ const stat=()=>moonlightStat(b,'party',()=>100);
+ near(stat(),120*1.35);
+ getActor(b,'shashthi').hp=0;
+ near(stat(),120*1.35);
+ getActor(b,'luna').hp=0;
+ near(stat(),120*1.2);
+ getActor(b,'bianca').hp=0;
+ getActor(b,'shashthi').hp=10;
+ near(stat(),120*1.15);
+ b.moonlight.party.active.id='nameless_song';
+ near(stat(),50);
+});
+
+test('Spirit Fracture raises HP, refreshes from other wearers, and only amplifies effect damage',()=>{
+ const party=['bianca','shashthi','elaine','arthur'];
+ const {b}=setup(party,{bianca:[fracture],shashthi:[fracture]});
+ const enemy=getActor(b,'enemy_0'),bianca=getActor(b,'bianca');
+ assert.equal(bianca.stats.maxHp,setup(party).b.actors.find(a=>a.id==='bianca').stats.maxHp*1.25);
+ cast(b,'bianca','bianca.opening');
+ assert.ok(!enemy.statuses.some(s=>s.id==='gear_spirit_fracture'));
+ b.moonlight.party.active={id:'bountiful_seed',startedRound:b.round,expiresAfterRound:b.round+2,targets:[enemy.id],followUps:{},pulses:{}};
+ bianca.cooldowns['bianca.opening']=0;
+ cast(b,'bianca','bianca.opening');
+ let status=enemy.statuses.find(s=>s.id==='gear_spirit_fracture');
+ assert.equal(status.sourceId,'bianca');
+ assert.equal(status.remaining,2);
+ b.queue=['enemy_0','shashthi'];b.cursor=0;
+ executeAction(b,{actorId:'enemy_0',abilityId:'$defend',targetId:'enemy_0'});
+ assert.equal(status.remaining,1);
+ const command={actorId:'shashthi',abilityId:'$attack',targetId:enemy.id};
+ const marked=forecastBattleAction(b,command);
+ assert.equal(enemy.statuses.find(s=>s.id==='gear_spirit_fracture'),status);
+ enemy.statuses=enemy.statuses.filter(s=>s!==status);
+ const fresh=forecastBattleAction(b,command);
+ const dealt=result=>result.events.find(e=>e.type==='damage'&&e.targetId===enemy.id).amount;
+ assert.ok(Math.abs(dealt(marked)-dealt(fresh)*1.2)<=1);
+ enemy.statuses.push(status);
+ const normal={actorId:'arthur',abilityId:'$attack',targetId:enemy.id};
+ b.queue=['arthur','shashthi'];b.cursor=0;
+ const normalMarked=dealt(forecastBattleAction(b,normal));
+ enemy.statuses=enemy.statuses.filter(s=>s!==status);
+ assert.equal(normalMarked,dealt(forecastBattleAction(b,normal)));
+ enemy.statuses.push(status);
+ const area=content.characters.shashthi.abilities.find(id=>content.abilities[id].effects.some(e=>e.type==='damage'||e.type==='enter_mode'));
+ cast(b,'shashthi',area,'shashthi');
+ status=enemy.statuses.find(s=>s.id==='gear_spirit_fracture');
+ assert.equal(status.sourceId,'shashthi');
+ assert.equal(status.remaining,2);
+ assert.equal(status.stacks,1);
+ assert.equal(statusModifier(content,enemy,'effectDamageTakenBonus'),.20);
+});
+
+test('Noelle can mark every enemy hit by an effect-damage follow-up',()=>{
+ const {b}=setup(['noelle','elaine','iris','arthur'],{noelle:[fracture]});
+ cast(b,'noelle','noelle.thunder');
+ cast(b,'elaine','$attack');
+ assert.equal(b.moonlight.party.active.id,'thunder_wrath');
+ const round=b.round;
+ for(let i=0;b.round===round&&i<20;i++){
+  const actor=activeActor(b);
+  executeAction(b,{actorId:actor.id,abilityId:'$defend',targetId:actor.id});
+ }
+ assert.ok(b.events.some(e=>e.type==='reaction'&&e.sourceId==='noelle'));
+ const foes=b.actors.filter(a=>a.team==='enemy');
+ assert.ok(foes.length>1);
+ for(const foe of foes)assert.equal(foe.statuses.find(s=>s.id==='gear_spirit_fracture')?.sourceId,'noelle');
+});
+
+test('the Vanguard banner buffs its team on the first eligible main turn and expires after Extra',()=>{
+ const {b}=setup(['chelsea','arthur','iris','garrek'],{chelsea:[banner],arthur:[banner]});
+ const chelsea=getActor(b,'chelsea'),arthur=getActor(b,'arthur');
+ assert.equal(activeActor(b).id,'chelsea');
+ near(battleStat(content,chelsea,'speed'),content.characters.chelsea.stats.speed*1.15);
+ const affected=id=>getActor(b,id).statuses.find(s=>s.id==='gear_vanguard_banner');
+ assert.equal(affected('arthur').sourceId,'chelsea');
+ assert.deepEqual(affected('arthur').baseStatModifiers,{attack:8,magic:8});
+ assert.equal(battleBaseStat(content,arthur,'attack'),content.characters.arthur.stats.attack+8);
+ assert.ok(!affected('enemy_0'));
+ b.extraTurnGrants.add(arthur.id);
+ b.extraPhaseRequired=true;
+ executeAction(b,{actorId:chelsea.id,abilityId:'$defend',targetId:chelsea.id});
+ chelsea.hp=0;
+ for(let i=0;b.phase==='main'&&i<20;i++){
+  const actor=activeActor(b);
+  executeAction(b,{actorId:actor.id,abilityId:'$defend',targetId:actor.id});
+ }
+ assert.equal(b.phase,'extra');
+ assert.equal(affected('arthur').sourceId,'chelsea');
+ arthur.stats.speed=1;
+ executeAction(b,{actorId:arthur.id,abilityId:'$defend',targetId:arthur.id});
+ assert.equal(b.round,2);
+ assert.ok(!affected('arthur'));
 });

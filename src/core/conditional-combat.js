@@ -21,7 +21,7 @@ function rankMpCostFactor(skill,actor) {
 
 export function mpPaymentCap(skill,actor) {
   const payment=skill.cost?.currentMp;
-  return payment ? Math.ceil(payment.cap*rankMpCostFactor(skill,actor)) : null;
+  return payment?.cap!==undefined ? Math.ceil(payment.cap*rankMpCostFactor(skill,actor)) : null;
 }
 
 export function mpPaymentRatio(skill,actor) {
@@ -40,7 +40,7 @@ export function mpCost(skill,actor,battle) {
   if(preferredLifeDebtCost(skill,actor))return 0;
   const payment=skill.cost?.currentMp;
   const cap=mpPaymentCap(skill,actor);
-  const base=payment ? Math.min(payment.cap,(actor?.mp??actor?.stats?.maxMp??0)*payment.ratio) : skill.cost?.preferResource && resourceCost(skill,actor)===skill.cost.preferResource ? 0 : skill.cost?.mp??0;
+  const base=payment ? Math.min(payment.cap??Infinity,(actor?.mp??actor?.stats?.maxMp??0)*payment.ratio) : skill.cost?.preferResource && resourceCost(skill,actor)===skill.cost.preferResource ? 0 : skill.cost?.mp??0;
   if(!payment&&base<=0)return base;
   const p=actor?.passive,mode=actor?.combatModes?.[actor.activeMode];
   const native=p?.type==='kill_mp_discount' && (actor.statuses??[]).some(s=>s.id===p.statusId && (s.remaining==null||s.remaining>0)) ? 1-p.ratio : 1;

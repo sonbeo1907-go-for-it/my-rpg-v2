@@ -4,6 +4,12 @@ export function validateSummonDefinition(actor,content,fail) {
  if (actor.normalAbilities!==undefined && (!Array.isArray(actor.normalAbilities)||!actor.normalAbilities.length||new Set(actor.normalAbilities).size!==actor.normalAbilities.length||actor.normalAbilities.some(skill=>!own(skill)))) fail(id+': invalid normal command set');
  if (actor.preModeAbility!==undefined && (!own(actor.preModeAbility)||content.abilities[actor.preModeAbility]?.target!=='self'||!content.abilities[actor.preModeAbility]?.effects.some(effect=>effect.type==='prepare_mode'))) fail(id+': invalid preparation ability');
  const passive=actor.passive;
+ if(passive?.type==='ally_skill_charge_stance'){
+  const {resource,defaultMode,alternateMode,threshold,teamBaseBonuses}=passive;
+  if(!actor.resources?.[resource]||actor.combatModes?.[defaultMode]?.lifetime!=='permanent'||actor.combatModes?.[alternateMode]?.resource!==resource||
+    !Number.isSafeInteger(threshold)||threshold<1||threshold>actor.resources[resource].max||!teamBaseBonuses||!Object.keys(teamBaseBonuses).length||
+    Object.entries(teamBaseBonuses).some(([stat,amount])=>!['attack','magic'].includes(stat)||!Number.isSafeInteger(amount)||amount<1))fail(id+': invalid ally skill charge stance');
+ }
  if(passive?.type==='team_mp_charge_mode'){
   const mode=actor.combatModes?.[passive.modeId];
   if(!actor.resources?.[passive.chargeResource]||mode?.lifetime!=='resource'||mode.resetResourceOnEnter!==passive.chargeResource||mode.resource===passive.chargeResource||mode.initialResource===undefined)fail(id+': invalid MP charge mode');

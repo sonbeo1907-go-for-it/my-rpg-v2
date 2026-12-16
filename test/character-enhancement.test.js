@@ -103,7 +103,7 @@ test('MP regen uses dynamic Max MP and runs each living main turn, including whe
   assert.equal(battleBaseStat(b.content,actor,'maxMp'),baseMp);
   assert.equal(battleMaxMp(b.content,actor),Math.floor(baseMp*1.30+1e-9));
   close(criticalDamageMultiplier(actor,b.content),1.74);
-  assert.equal(criticalDamageMultiplier(actor,b.content,null,.4),2);
+  close(criticalDamageMultiplier(actor,b.content,null,.4),2.14);
   actor.statuses.push({id:'ruby_mp_script',remaining:4,stacks:1,sourceId:id});
   actor.mp=0;
   b.queue=['iris',id];b.cursor=0;b.extraTurnGrants.add(id);b.extraPhaseRequired=true;

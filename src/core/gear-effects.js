@@ -86,6 +86,19 @@ export function activateRoundGear(b,io){
  }}
 }
 
+export function gearFirstMainTurn(battle,actor,io){
+ if(battle.outcome||battle.phase!=='main'||battle.firstReadyMainTurnRound===battle.round)return;
+ battle.firstReadyMainTurnRound=battle.round;
+ for(const recipe of recipes(actor,'first_turn_team_offense')){
+  if(!ready(battle,actor,recipe))continue;
+  const {status,baseStatModifiers}=recipe.effect;
+  activated(battle,actor,recipe,io);
+  for(const ally of battle.actors){
+   if(ally.team===actor.team&&alive(ally))io.status(battle,ally,status,1,actor.id,{baseStatModifiers});
+  }
+ }
+}
+
 export function gearMainTurn(b,a,io){if(b.phase!=='main')return;gearSupportCooldown(b,a,io);for(const r of recipes(a,'low_mp'))if(ready(b,a,r)&&a.mp/battleMaxMp(b.content,a)<=r.effect.threshold){if(regain(b,a,Math.max(r.effect.minimum,Math.ceil(battleMaxMp(b.content,a)*r.effect.ratio)),io))activated(b,a,r,io);}}
 export function gearGuardReduction(a){return activeStatuses(a).some(s=>s.id==='guard'&&(s.remaining==null||s.remaining>0))?[...recipes(a,'guard_reduction')].reduce((n,r)=>n+r.effect.ratio,0):0;}
 export function gearIncomingMultiplier(b,target,effect,io){let ratio=1;for(const r of recipes(target,'direct_reduction'))if(r.effect.damageType===effect.damageType&&ready(b,target,r)){ratio*=1-r.effect.ratio;activated(b,target,r,io);}return ratio;}
@@ -160,6 +173,9 @@ export function gearSupportMultiplier(actor,type,skill){
 }
 export function gearAfterAction(b,actor,skill,io,mpBefore=actor.mp){
  if(skill.id!=='$defend')return;
+ if(alive(actor))for(const r of recipes(actor,'defend_critical')){
+  if(ready(b,actor,r)&&io.status(b,actor,r.effect.status,r.effect.duration,actor.id))activated(b,actor,r,io);
+ }
  for(const r of recipes(actor,'defend_mp'))if(ready(b,actor,r)&&actor.mp<battleMaxMp(b.content,actor)){activated(b,actor,r,io);regain(b,actor,r.effect.amount,io);}
  const amount=Math.max(0,actor.mp-mpBefore);
  if(!alive(actor)||!amount)return;
@@ -218,8 +234,22 @@ function gearAfterMoonlightFollowUp(b,actor,ctx,io){
  }
 }
 
+function applyEffectDamageVulnerability(battle,actor,context,io){
+ if(!activeSkill(context)&&context.reactionKind!=='follow_up')return;
+ const targets=new Set(context.gearImpacts?.filter(hit=>hit.effectDamage&&alive(hit.target)).map(hit=>hit.target));
+ if(!targets.size)return;
+ for(const recipe of recipes(actor,'effect_damage_vulnerability')){
+  if(!ready(battle,actor,recipe))continue;
+  const {status,duration}=recipe.effect;
+  let applied=false;
+  for(const target of targets)if(io.status(battle,target,status,duration,actor.id))applied=true;
+  if(applied)activated(battle,actor,recipe,io);
+ }
+}
+
 export function gearAfterAttack(b,actor,ctx,io){
  if(!alive(actor))return;
+ applyEffectDamageVulnerability(b,actor,ctx,io);
  gearAfterMoonlightFollowUp(b,actor,ctx,io);
  rollTeamAttackGear(b,actor,ctx,io);
  if(!activeSkill(ctx))return;

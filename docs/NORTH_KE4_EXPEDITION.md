@@ -15,17 +15,24 @@ Hồng Tinh yếu Thổ/Ám. Thằn Lằn Vảy Phiến yếu Hỏa/Phong. Thân
 
 ## Gear IV theo phe
 
-Khi nhận thưởng vượt KE4 lần đầu, Thợ Rèn mở năm công thức đặc biệt. Mỗi món cần 18.000 Coin, 3.200 Vụn Prisma và một Gear III. Hồ sơ đã nhận thưởng KE4 có thể rèn ngay. Ai cũng dùng được chỉ số cơ bản. Phần thưởng theo phe xét nhãn phe chính thức của chính người mặc.
+Khi nhận thưởng vượt KE4 lần đầu, Thợ Rèn mở bảy công thức đặc biệt. Mỗi món cần 18.000 Coin, 3.200 Vụn Prisma và một Gear III. Hồ sơ đã nhận thưởng KE4 có thể rèn ngay. Ai cũng dùng được chỉ số cơ bản. Phần thưởng theo phe xét nhãn phe chính thức của chính người mặc.
 
 | Gear | Mức thường | Phần thưởng theo phe |
 | --- | --- | --- |
 | Huy Hiệu Người Giữ Đèn | +6 ATK căn bản | Người Giữ Đèn nhận +12 ATK căn bản và +30% ATK |
 | Bí Lục Vườn Phù Thủy | +8 MAG căn bản | Khu Vườn Phù Thủy nhận +16 MAG căn bản, +35% MP tối đa và hồi 10% MP tối đa cuối lượt |
 | Huy Chương Song Binh | +20% ATK/MAG | Kị sĩ đoàn Thủ đô và Sư đoàn Viễn Chinh nhận +40% ATK/MAG và +12% tỷ lệ Bạo Kích |
-| Ấn Gia Huy Valmont | +6 ATK/MAG căn bản | Gia tộc Valmont nhận +18 ATK/MAG căn bản |
-| Di Vật Huyết Nguyệt | +6 MAG căn bản | Dòng máu Nguyệt Quang nhận +12 MAG căn bản và hồi 5% MP tối đa cuối vòng |
+| Ấn Gia Huy Valmont | +6 ATK/MAG căn bản | Gia tộc Valmont nhận +12 ATK/MAG căn bản và tăng 20% MAG của Hạt Giống Bội Thu |
+| Di Vật Huyết Nguyệt | +6 MAG căn bản | Dòng máu Nguyệt Quang nhận +12 MAG căn bản và tăng 15% MAG của Hạt Giống Bội Thu |
 
-Bí Lục hồi cho người mặc sau từng lượt chính hoặc Lượt Thêm của họ, kể cả lượt bị Choáng. Di Vật hồi cho người mặc một lần vào cuối vòng chung, sau Vòng Phụ nếu có. Cả hai dùng MP tối đa đang hiệu lực, làm tròn lên và chỉ hồi cho người còn sống. Liên kích và Phản Công không tạo thêm nhịp hồi. Dự báo giữa hành động không phát hồi cuối lượt. Trang bị theo người mặc qua các đợt và mỗi lượt hoặc vòng mới có nhịp hồi riêng.
+| Ấn Rạn Linh | +25% HP | Kỹ năng và Liên kích gây sát thương hiệu ứng gắn Rạn Linh lên từng kẻ địch thực sự trúng đòn |
+| Hiệu Kỳ Tiên Phong | +15% SPD | Người mặc có lượt chính khả dụng đầu tiên của vòng cấp +8 ATK và MAG căn bản cho đồng đội còn sống, gồm bản thân, đến hết vòng |
+
+Bí Lục hồi MP sau lượt chính hoặc Lượt Thêm của người mặc, kể cả lượt bị Choáng. Hạt Giống Bội Thu tính mức tăng MAG tại thời điểm dùng chỉ số. Hai gear khác tên cộng thành 35% nếu có người đúng phe còn sống. Mỗi công thức tính một lần mỗi đội.
+
+Rạn Linh tăng 20% sát thương hiệu ứng nhận vào sau hành động gắn dấu. Trúng khiên vẫn gắn dấu. Mỗi mục tiêu nhận tối đa một dấu mỗi hành động. Hộ Ấn có thể chặn, thanh tẩy có thể gỡ, và bất kỳ người mặc nào cũng có thể làm mới hai lượt chính. Lượt Thêm không trừ thời hạn, lượt chính bị Choáng vẫn tính. Dấu tồn tại đến hết hạn dù người gắn gục.
+
+Hiệu Kỳ tính người đầu tiên có thể hành động trong lượt chính trên toàn sân, sau khi bỏ qua người gục hoặc mất lượt. Buff giữ qua Vòng Phụ, hết ở cuối vòng và vẫn tồn tại nếu người cấp gục giữa vòng.
 
 ## Nhịp cơ chế
 

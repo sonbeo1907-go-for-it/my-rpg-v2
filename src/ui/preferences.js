@@ -1,5 +1,7 @@
+import { DEFAULT_AUTO_TACTIC, normalizeAutoTactic } from '../core/auto-tactics.js';
+
 export const SETTINGS_KEY = 'northern-prisma.settings.v1';
-export const DEFAULT_SETTINGS = Object.freeze({ controlMode: 'mouse', musicEnabled: true, musicVolume: .35, rumble: true, showHints: true, logoStyle: 'en', battleLogs: true, chronicleLogs: true });
+export const DEFAULT_SETTINGS = Object.freeze({ controlMode: 'mouse', musicEnabled: true, musicVolume: .35, rumble: true, showHints: true, logoStyle: 'en', battleLogs: true, chronicleLogs: true, autoTactic: DEFAULT_AUTO_TACTIC });
 export function normalizeSettings(value) {
   const input = value && typeof value === 'object' ? value : {};
   return {
@@ -10,7 +12,8 @@ export function normalizeSettings(value) {
     showHints: typeof input.showHints === 'boolean' ? input.showHints : true,
     logoStyle: input.logoStyle === 'jp' ? 'jp' : 'en',
     battleLogs: typeof input.battleLogs === 'boolean' ? input.battleLogs : true,
-    chronicleLogs: typeof input.chronicleLogs === 'boolean' ? input.chronicleLogs : true
+    chronicleLogs: typeof input.chronicleLogs === 'boolean' ? input.chronicleLogs : true,
+    autoTactic: normalizeAutoTactic(input.autoTactic)
   };
 }
 export function readSettings(storage) {

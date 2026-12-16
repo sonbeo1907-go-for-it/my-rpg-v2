@@ -83,8 +83,20 @@ export function checkCombatMode(battle,actor,reason,io) {
   }
   const exited=mode&&(ended||expired||empty||bossGone)?leaveCombatMode(battle,actor,reason,io):false;
   const p=actor.passive;
+  if(!ended&&!actor.activeMode&&p?.type==='ally_skill_charge_stance'){
+    enterCombatMode(battle,actor,p.defaultMode,io);
+    return true;
+  }
   if(!exited&&!actor.activeMode&&!ended&&['turn_start','team_resource_changed'].includes(reason)&&p?.type==='team_resource_mode'&&teamResourceValue(battle,actor,p.resource)>=p.threshold){io.announce?.(battle,actor,actor.id);enterCombatMode(battle,actor,p.modeId,io);return true;}
   return exited;
+}
+export function switchDefenseStance(battle,actor,io){
+ const passive=actor.passive;
+ if(passive?.type!=='ally_skill_charge_stance'||!isAlive(actor))return;
+ const attacking=actor.activeMode===passive.alternateMode;
+ if(!attacking&&(actor.resourceValues[passive.resource]??0)<passive.threshold)return;
+ leaveCombatMode(battle,actor,'defend',io);
+ enterCombatMode(battle,actor,attacking?passive.defaultMode:passive.alternateMode,io);
 }
 // Turn-based modes count the owner's own turns, including the turn that entered the mode.
 export function spendModeTurn(actor,phase) {

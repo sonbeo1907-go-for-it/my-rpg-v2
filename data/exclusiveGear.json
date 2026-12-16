@@ -2455,5 +2455,261 @@
         }
       ]
     }
+  },
+  {
+    "id": "tsukiha.signature",
+    "characterId": "tsukiha",
+    "name": "Hỏa Kiếm Ngũ Hồn",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Hỏa Kiếm Ngũ Hồn",
+      "description": "+10% tỷ lệ và +20% sát thương Bạo Kích. Tứ Hồn Quy Hỏa đánh 5 nhát khi tiêu Hồn Kiếm.",
+      "effects": [
+        {
+          "type": "critical_chance_bonus",
+          "name": "Đường Kiếm Chính Xác",
+          "description": "+10% tỷ lệ Bạo Kích.",
+          "ratio": 0.1
+        },
+        {
+          "type": "critical_damage_bonus",
+          "name": "Vết Chém Quyết Định",
+          "description": "+20% sát thương Bạo Kích.",
+          "ratio": 0.2
+        },
+        {
+          "type": "team_spend_hit_bonus",
+          "name": "Ngũ Hồn",
+          "description": "Thêm 1 nhát khi dùng Hồn Kiếm.",
+          "abilityIds": [
+            "tsukiha.burst"
+          ],
+          "amount": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": "izuna.signature",
+    "characterId": "izuna",
+    "name": "Chuông Sấm Núi Keijo",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Chuông Sấm Núi Keijo",
+      "description": "+20% MAG, tăng thành +40% khi còn ít nhất 2 địch. Ngũ Lôi Trùng Tấu dùng Hồn Kiếm Liên kích một lần, tối đa hai nếu kết liễu.",
+      "effects": [
+        {
+          "type": "enemy_count_stat_boost",
+          "name": "Sấm Dội Núi",
+          "description": "+20% MAG, gấp đôi khi có ít nhất 2 địch.",
+          "stat": "magic",
+          "ratio": 0.2
+        },
+        {
+          "type": "team_spend_kill_repeat",
+          "name": "Sấm Vọng",
+          "description": "Luôn Liên kích khi dùng Hồn Kiếm, thêm một lần nếu kết liễu.",
+          "abilityIds": [
+            "izuna.burst"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "miyuki.signature",
+    "characterId": "miyuki",
+    "name": "Thủy Kính Soi Kiếm",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Thủy Kính Soi Kiếm",
+      "description": "+25% tỷ lệ Bạo Kích trong Lục Hồn Thủy Kính. Lục Hồn Đoạn Thủy được +50% sát thương Bạo Kích.",
+      "effects": [
+        {
+          "type": "mode_critical_bonus",
+          "name": "Tĩnh Thủy",
+          "description": "+25% tỷ lệ Bạo Kích trong dạng.",
+          "modeId": "soul_tide",
+          "chanceRatio": 0.25,
+          "damageRatio": 0
+        },
+        {
+          "type": "skill_critical_damage",
+          "name": "Đoạn Thủy",
+          "description": "+50% sát thương Bạo Kích của Bí Kiếm.",
+          "abilityIds": [
+            "miyuki.burst"
+          ],
+          "ratio": 0.5
+        }
+      ]
+    }
+  },
+  {
+    "id": "susanoo.signature",
+    "characterId": "susanoo",
+    "name": "Giáp Trấn Sơn",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "round_base_guard_growth",
+      "name": "Giáp Trấn Sơn",
+      "description": "+12 DEF và RES căn bản. Sau mỗi vòng, thêm 4 DEF và RES căn bản, tối đa 5 tầng.",
+      "initial": 12,
+      "amount": 4,
+      "maxStacks": 5
+    }
+  },
+  {
+    "id": "akane.signature",
+    "characterId": "akane",
+    "name": "Tàn Đao Nối Nhịp",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "extra_turn_critical_status",
+      "name": "Tàn Đao Nối Nhịp",
+      "description": "Khi nhận Lượt Thêm, +15% tỷ lệ và +30% sát thương Bạo Kích đến cuối vòng.",
+      "statusId": "akane_signature_critical"
+    }
+  },
+  {
+    "id": "chiyoko.signature",
+    "characterId": "chiyoko",
+    "name": "Kiếm Tổ Hợp Mạch",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Kiếm Tổ Hợp Mạch",
+      "description": "Hợp Mạch dùng nửa MP hiện tại, nhận 2 Hồn Kiếm khi vào dạng. Trong dạng, +20% tỷ lệ và +40% sát thương Bạo Kích.",
+      "effects": [
+        {
+          "type": "skill_current_mp_cost",
+          "name": "Dâng Kiếm",
+          "description": "Tiêu nửa MP hiện tại thay cho Hồn Kiếm.",
+          "abilityIds": [
+            "chiyoko.awaken"
+          ],
+          "ratio": 0.5
+        },
+        {
+          "type": "mode_entry_team_resource",
+          "name": "Hợp Mạch",
+          "description": "Nhận 2 Hồn Kiếm khi vào dạng.",
+          "modeId": "ancestral_edge",
+          "teamResourceId": "sword_soul",
+          "amount": 2
+        },
+        {
+          "type": "mode_critical_bonus",
+          "name": "Kiếm Tổ",
+          "description": "+20% tỷ lệ và +40% sát thương Bạo Kích.",
+          "modeId": "ancestral_edge",
+          "chanceRatio": 0.2,
+          "damageRatio": 0.4
+        }
+      ]
+    }
+  },
+  {
+    "id": "senya.signature",
+    "characterId": "senya",
+    "name": "Huy Hiệu Dấu Chân",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "skill_extra_effects",
+      "name": "Huy Hiệu Dấu Chân",
+      "description": "Dấu Chân Trong Rừng cho Senya Bạo Kích theo ATK trong 3 lượt chính.",
+      "abilityIds": [
+        "senya.hunt"
+      ],
+      "effects": [
+        {
+          "type": "status",
+          "status": "senya_signature_critical",
+          "to": "self",
+          "duration": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "yukino.signature",
+    "characterId": "yukino",
+    "name": "Chuông Tuyết Gọi Hồn",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Chuông Tuyết Gọi Hồn",
+      "description": "Đầu lượt tạo 1 Hồn Kiếm và hồi 6% MP toàn đội. Liên kích giảm 25% DEF và RES mục tiêu trong 3 lượt chính.",
+      "effects": [
+        {
+          "type": "turn_team_resource_mp",
+          "name": "Tiếng Chuông Trắng",
+          "description": "Tạo 1 Hồn Kiếm và hồi 6% MP toàn đội đầu lượt.",
+          "teamResourceId": "sword_soul",
+          "amount": 1,
+          "ratio": 0.06
+        },
+        {
+          "type": "follow_up_hit_status",
+          "name": "Băng Rạn Giáp",
+          "description": "Liên kích giảm DEF/RES mục tiêu.",
+          "statusId": "yukino_signature_fracture",
+          "duration": 3
+        }
+      ]
+    }
+  },
+  {
+    "id": "eri.signature",
+    "characterId": "eri",
+    "name": "Bảng Màu Lưu Kiếm",
+    "description": "Trấn Phái riêng. Mở công thức bằng Bản Thiết Kế tại Shop.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "previous_round_spend_critical_damage",
+      "name": "Sắc Kiếm Còn Vương",
+      "description": "Đầu vòng, nhận thêm 12% sát thương Bạo Kích mỗi Hồn Kiếm cả đội tiêu ở vòng trước, tối đa 60%, tới hết vòng.",
+      "statusId": "eri_signature_echo",
+      "ratio": 0.12,
+      "maximum": 0.6
+    }
   }
 ]

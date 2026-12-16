@@ -18,7 +18,7 @@ Tối đa 2 lần mỗi vòng chung Main/Extra, theo từng Clara và phe. Reser
 
 Buff mới/refresh không mất thời gian trong chính hành động cấp; Extra không giảm thời hạn, main bị Choáng vẫn giảm. CD dùng luật kỹ năng chung, không giảm theo Extra. Amp chỉ lấy nguồn buff lớn nhất đủ điều kiện; buff yếu vẫn tiêu charge. Không cấp thêm lượt nối vô hạn từ Extra. Buff có thể bị xóa/chặn bởi luật chung; hai người độc lập. Kết thúc trận xóa hiệu ứng; limiter và buff được snapshot theo battle state, không lưu vào build tài khoản. Chuyển phòng tuân theo cleanup chung hiện hữu, không có carry ngoại lệ.
 
-selectedAllyBuffBonus trong ally-observation.js là metadata chung: hệ đồng đội được chọn quyết định hệ số cho mọi buff được cấp bởi chiêu, gồm modifier/thời hạn/charge. Không thay đổi JSON hoặc ranked ability dùng chung. applyStatus chấp nhận charges cho damageUses; preview dùng cùng charge override. criticalChance cộng buff tỷ lệ vào nguồn sẵn có, cap100%; criticalDamageMultiplier cộng các nguồn rồi cap tổng200%. Nguyệt vẫn không Bạo Kích.
+selectedAllyBuffBonus trong ally-observation.js là metadata chung: hệ đồng đội được chọn quyết định hệ số cho mọi buff được cấp bởi chiêu, gồm modifier/thời hạn/charge. Không thay đổi JSON hoặc ranked ability dùng chung. applyStatus chấp nhận charges cho damageUses; preview dùng cùng charge override. criticalChance lấy buff tỷ lệ mạnh nhất trong nguồn kỹ năng. criticalDamageMultiplier cộng các mức tăng đến trần 250%. Nguyệt vẫn không Bạo Kích.
 
 ## Font sát thương Nguyệt
 

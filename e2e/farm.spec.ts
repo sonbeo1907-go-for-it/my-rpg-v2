@@ -40,3 +40,35 @@ test('defeat halts repeat with no rewards',async({page})=>{
 test('failed award save halts; manual retry commits only once without resuming repeat',async({page})=>{
  await seed(page,{strong:true,fail:true});await launch(page,2);await untilStopped(page);await expect(page.locator('.farm-session')).toContainText('chưa lưu');expect((await saved(page)).victories).toBe(0);await page.evaluate(()=>(window as any).__farmFail=false);await page.getByRole('button',{name:/Nhận thưởng/}).click();await expect(page.locator('.farm-session')).toContainText('1 thắng');await page.clock.runFor(10000);expect((await saved(page)).victories).toBe(1);await expect(page.locator('[data-farm-active="false"]')).toBeVisible();
 });
+
+test('AI tactics are selectable and retained at desktop, tablet and phone widths', async ({page})=>{
+ const errors:string[]=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(raw=>{
+  if(sessionStorage.getItem('auto-tactic-fixture'))return;
+  sessionStorage.setItem('auto-tactic-fixture','1');
+  sessionStorage.setItem('northern-prisma.entered','1');
+  localStorage.setItem('northern-prisma.campaign.v7',raw);
+  localStorage.setItem('northern-prisma.settings.v1',JSON.stringify({musicEnabled:false,controlMode:'mouse'}));
+ },encodeGameSave(createGameSave(content),content));
+ await page.goto('/home');
+ const open=async()=>{
+  await page.getByRole('button',{name:'Mở Settings'}).click();
+  await page.getByRole('tab',{name:'Chiến đấu'}).click();
+  return page.getByRole('group',{name:'Chiến thuật AI'});
+ };
+ let group=await open();
+ await expect(group.getByRole('button',{name:'Cân bằng'})).toHaveAttribute('aria-pressed','true');
+ await group.getByRole('button',{name:'An toàn'}).click();
+ await expect(group.getByRole('button',{name:'An toàn'})).toHaveAttribute('aria-pressed','true');
+ await group.getByRole('button',{name:'Dồn sát thương'}).click();
+ await page.reload();
+ group=await open();
+ await expect(group.getByRole('button',{name:'Dồn sát thương'})).toHaveAttribute('aria-pressed','true');
+ for(const width of [1440,768,390]){
+  await page.setViewportSize({width,height:900});
+  await expect(group.getByRole('button',{name:'Dồn sát thương'})).toBeVisible();
+  expect(await group.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBe(true);
+ }
+ expect(errors).toEqual([]);
+});

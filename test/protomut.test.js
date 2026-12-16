@@ -128,9 +128,9 @@ test('right final-tier echo is a true AoE and strongest body modifier still requ
  cast(b,right,'protomut.crush',party[0].id);const hits=b.events.filter(e=>e.type==='damage'&&e.sourceId===right.id);assert.equal(hits.length,party.length+1);assert.equal(hits.filter(e=>e.area).length,party.length);
  assert.equal(abilityAvailability(b,body,content.abilities['protomut.judgment']).ok,false);
 });
-test('reduced Crit damage subtracts percentage points after the 200% cap',()=>{
+test('reduced Crit damage subtracts percentage points after the 250% cap',()=>{
  const {b,party}=fixture({crit_damage:3}),a=party[0],status=Object.values(content.statuses).find(s=>s.kind==='buff'&&s.modifiers?.criticalDamageBonus);
- a.statuses=[{id:status.id,remaining:3,stacks:1,appliedModifiers:{criticalDamageBonus:1}}];assert.equal(criticalDamageMultiplier(a,content),1.7);
+ a.statuses=[{id:status.id,remaining:3,stacks:1,appliedModifiers:{criticalDamageBonus:1}}];assert.equal(criticalDamageMultiplier(a,content),2.2);
 });
 test('healing modifiers and left guard do not change HP anchors or enemy templates',()=>{
  const base=fixture({},90).b,modified=fixture({healing:3,shielding:3,left_guard:3},90).b;for(const part of ['body','left','right'])assert.equal(godPart(base,part).stats.maxHp,godPart(modified,part).stats.maxHp);

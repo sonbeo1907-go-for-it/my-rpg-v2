@@ -19,10 +19,43 @@ test('Moon alone defines effect damage; all other damage is normal despite stale
  for(const packet of [hit(),hit({element:'sword_soul'}),hit({normalDamage:false,effectDamage:true}),hit({damageFlags:{futureDamage:true}})])assert.deepEqual([damageFlags(packet).normalDamage,damageFlags(packet).effectDamage],[true,false]);
  for(const packet of [hit({element:'moon'}),hit({additionalElements:['moon'],normalDamage:true,effectDamage:false})])assert.deepEqual([damageFlags(packet).normalDamage,damageFlags(packet).effectDamage],[false,true]);
 });
-test('critical chance follows base ATK or MAG linearly, caps at 100%, ignores percentage buffs and never stacks chance or damage',()=>{
+test('stat-scaled critical chance takes the highest base ATK or MAG source without percentage buffs',()=>{
  const {b,a}=setup();attach(a,'martial_insight');a.baseStats.attack=75;a.statuses=[{id:'anabel_command',stacks:1,remaining:6}];assert.equal(criticalChance(a),.5);
  attach(a,'arcane_insight');a.baseStats.magic=120;assert.equal(criticalChance(a),.8);assert.equal(resolveCritical({...b,random:()=>.79},a,hit(),{}).multiplier,1.5);assert.equal(resolveCritical({...b,random:()=>.8},a,hit(),{}).critical,false);
  a.baseStats.magic=500;attach(a,'arcane_insight');assert.equal(criticalChance(a),1);assert.equal(criticalMultiplier(b,a,hit(),{}),1.5);
+});
+test('actual attacks combine enhancement with the strongest rate in each other source',()=>{
+ const {b,a,t}=setup();
+ a.baseStats.attack=45;
+ a.baseStats.magic=30;
+ attach(a,'martial_insight');
+ attach(a,'arcane_insight');
+ attach(a,'north_knightly_standard');
+ a.affiliation='capital_knights';
+ a.exclusiveGear={template:{passive:{type:'critical_chance_bonus',ratio:.22}}};
+ a.enhancementEffects={crit_chance:.10};
+ a.activeMode='test_mode';
+ a.combatModes={test_mode:{lifetime:'permanent',allowedAbilities:['test.critical'],statModifiers:{criticalChanceBonus:.18}}};
+ b.content.statuses.test_low_crit={id:'test_low_crit',name:'Thử nhỏ',kind:'buff',modifiers:{criticalChanceBonus:.12}};
+ b.content.statuses.test_high_crit={id:'test_high_crit',name:'Thử lớn',kind:'buff',modifiers:{criticalChanceBonus:.19}};
+ a.statuses=[{id:'test_low_crit',remaining:2},{id:'test_high_crit',remaining:2}];
+ const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-9,actual+' != '+expected);
+ near(criticalChance(a,false,b.content),.81);
+ near(criticalChance(a,true,b.content),.96);
+ near(criticalChance(a,false,b.content,.27),.86);
+ assert.equal(criticalChance(a,true,b.content,.27),1);
+ a.statuses[1].remaining=0;
+ near(criticalChance(a,false,b.content),.80);
+ a.exclusiveGear=undefined;
+ near(criticalChance(a,false,b.content),.70);
+ a.exclusiveGear={template:{passive:{type:'critical_chance_bonus',ratio:.22}}};
+ const id=skill(b,a,[hit()]);
+ b.random=()=>.75;
+ cast(b,a,id,t);
+ assert.equal(b.events.find(e=>e.type==='damage').critical,true);
+ b.random=()=>.81;
+ cast(b,a,id,t);
+ assert.notEqual(b.events.find(e=>e.type==='damage').critical,true);
 });
 test('critical is after DEF/RES and skill damage amp, with a resolved event and combat log label',()=>{
  const {b,a,t}=setup();attach(a,'martial_insight');t.stats.defense=t.baseStats.defense=100;

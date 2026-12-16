@@ -42,6 +42,15 @@ export function skillPresentation(skill,actor,content,choices={}) {
   skill=resolveRankedAbility(content,actor,skill);
   if(actor.passive?.type==='support_charge_followup'&&actor.passive.followUpAbility===skill.id)skill=rankedSupportFollowup(content,actor);
   const facts=[],rules=[...(skill.rules??[])];
+  if(skill.modeVariant&&!choices.live){
+    const {mode}=skill.modeVariant;
+    const alternate=resolveRankedAbility(content,{...actor,activeMode:mode},skill.rankSource,skill.skillRank);
+    const damage=alternate.effects.find(effect=>effect.type==='damage');
+    const coefficients=[damage.primaryMultiplier,damage.multiplier].filter(value=>value!==undefined).map(value=>pct(value*(damage.rankDamageFactor??1)));
+    const cost=alternate.cost.resource;
+    facts.push(actor.combatModes[mode].name+' · '+coefficients.join(' / ')+' ATK · tiêu '+cost.amount+' '+resourceName(actor,cost.id));
+  }
+  if(skill.id==='$defend'&&actor.passive?.type==='ally_skill_charge_stance')facts.push(actor.activeMode===actor.passive.alternateMode?'Trở về Ca Trực':'Từ '+actor.passive.threshold+' Nhịp: vào Tổng Vệ Sinh');
   if(skill.effects.some(effect=>effect.type==='selected_ally_exposure')){
     const effect=skill.effects.find(item=>item.type==='selected_ally_exposure');
     facts.push('Gắn '+effect.stacks+' Sơ Hở theo hệ cơ bản của đồng đội được chọn');
@@ -87,6 +96,7 @@ export function skillPresentation(skill,actor,content,choices={}) {
       if(key==='damageVsShielded')mods.push(`Địch có khiên: sát thương ×${number(1+n)}`);
       else if(key==='attackMultiplier')mods.push(`Đòn tấn công kế: sát thương ×${number(n)}`);
       else if(key==='damageTakenBonus')mods.push(`${signed(n)} sát thương nhận`);
+      else if(key==='effectDamageTakenBonus')mods.push(`${signed(n)} sát thương hiệu ứng nhận`);
       else if(key==='damageReduction')mods.push(`Giảm ${pct(n)} sát thương nhận`);
       else if(key==='damageBonusPhysical')mods.push(`${signed(n)} sát thương vật lí`);
       else if(key==='damageBonusMagical')mods.push(`${signed(n)} sát thương ma pháp`);
@@ -212,7 +222,7 @@ export function skillPresentation(skill,actor,content,choices={}) {
         const primary=effect.primaryPerResource===undefined?'':pct(damageMultiplier(primaryDamageEffect(effect,true),{spent}))+' '+label+' chính / ';
         facts.push(`${choices.live?'Hiện tại':'Giả định'}: ${primary}${effect.hits>1?effect.hits+' × ':''}${pct(ratio)} ${label}${primary?' ô kề':''}${speed?' + '+pct(speed)+' SPD':''}`);
       }
-      if(effect.onHitStatus){const start=facts.length;statusFacts({type:'status',status:effect.onHitStatus.status,duration:effect.onHitStatus.duration,stacks:effect.onHitStatus.stacks,charges:effect.onHitStatus.charges});if(effect.onHitStatus.primaryStacks)facts.splice(start,facts.length-start,'Sơ Hở '+ELEMENT_NAMES[content.statuses[effect.onHitStatus.status].exposedElement]+': '+effect.onHitStatus.primaryStacks+' tầng chính / '+effect.onHitStatus.stacks+' tầng còn lại');else if(content.statuses[effect.onHitStatus.status].maxStacks)rules.push(`Mỗi hit trúng gắn ${effect.onHitStatus.stacks??1} tầng; né không gắn hiệu ứng.`);}
+      if(effect.onHitStatus){const start=facts.length;statusFacts({type:'status',status:effect.onHitStatus.status,duration:effect.onHitStatus.duration,stacks:effect.onHitStatus.stacks,charges:effect.onHitStatus.charges});if(effect.onHitStatus.primaryStacks)facts.splice(start,facts.length-start,(content.statuses[effect.onHitStatus.status].damageTakenUses?content.statuses[effect.onHitStatus.status].name:'Sơ Hở '+ELEMENT_NAMES[content.statuses[effect.onHitStatus.status].exposedElement])+': '+effect.onHitStatus.primaryStacks+' tầng chính / '+effect.onHitStatus.stacks+' tầng còn lại');else if(content.statuses[effect.onHitStatus.status].maxStacks)rules.push(`Mỗi hit trúng gắn ${effect.onHitStatus.stacks??1} tầng; né không gắn hiệu ứng.`);}
       if(effect.mpDrainRatio){facts.push('Hút '+pct(effect.mpDrainRatio)+' MP tối đa của mỗi địch trúng đòn về bản thân');rules.push('Chỉ lấy tối đa MP địch đang có; một lần mỗi mục tiêu trong một hành động.');}
       if(effect.onHitStatus?.charges)facts.push(content.statuses[effect.onHitStatus.status].name+': '+effect.onHitStatus.charges+' lần dùng kỹ năng tiêu MP');
       if(effect.onHitStatus?.moonlightMultiplier)facts.push('Khi Chúc Phúc hoạt động: '+Object.entries(content.statuses[effect.onHitStatus.status].modifiers).map(([key,n])=>signed(n*effect.onHitStatus.moonlightMultiplier)+' '+statName(key)).join(' · '));
@@ -389,6 +399,13 @@ export function passivePresentation(actor,content) {
     case 'spent_resource_followup':{const follow=resolveRankedAbility(content,actor,p.followUpAbility),damage=exclusiveDamageEffect(actor,follow.id,follow.effects.find(e=>e.type==='damage')),exposure=damage?.onHitStatus?.stacks??2;summary='Đồng đội khác tiêu Bằng Chứng sẽ được Simon tiếp ứng.';facts.push('Liên kích: '+pct(damage?.multiplier??1.6)+' ATK · vật lí Thủy · '+exposure+' Sơ Hở Thủy');}rules.push('Mỗi kỹ năng tiêu tài nguyên kích một lần, không tính theo số Bằng Chứng.','Chọn địch còn nhiều HP tuyệt đối nhất, hòa chọn theo thứ tự đội hình. Không chọn lại theo mục tiêu người chơi.','Không tự kích từ kỹ năng Simon hoặc Liên kích. Né không gắn Sơ Hở.');break;
     case 'spent_resource_team_mp':summary='Hoàn lại MP theo lượng Bằng Chứng cả đội thực sự đã tiêu.';facts.push('Cuối vòng: 4% MP tối đa/Bằng Chứng · tối đa 12% toàn đội');rules.push('Gộp Vòng Chính và Vòng Phụ, chỉ hồi một lần cuối vòng.','Genevieve phải còn sống; không hồi người đã gục. Tạo Bằng Chứng không được tính là tiêu.');break;
     case 'turn_delegate':summary='Đồng đội mang Voodoo mạnh hơn và nhận lượt chính của Rotary.';facts.push('+25% ATK và MAG cho người mang Voodoo','Đầu vòng có Voodoo: Rotary nhận 1 Lượt Thêm');rules.push('Chỉ một đồng đội khác được liên kết. Không chuyển lượt phụ.','Thời hạn trôi theo lượt chính của người nhận, gồm lượt được chuyển.','Choáng trên Rotary không ngăn chuyển lượt; Rotary gục thì liên kết kết thúc.');break;
+    case 'ally_skill_charge_stance': {
+      summary='Tích Nhịp từ kỹ năng và Liên kích của đồng đội khác. Dùng Phòng Thủ để đổi dạng.';
+      const service=actor.combatModes[p.defaultMode],cleanup=actor.combatModes[p.alternateMode];
+      facts.push(service.name+' · '+service.summary,cleanup.name+' · '+cleanup.summary);
+      rules.push('Cần ít nhất '+p.threshold+' Nhịp để vào Tổng Vệ Sinh. Hết Nhịp hoặc dùng Phòng Thủ lần nữa thì về Ca Trực.');
+      break;
+    }
     case 'defend_element_mp':summary='Phòng thủ tiếp ma lực cho đồng đội cùng hệ.';facts.push('Đồng đội '+ELEMENT_NAMES[p.element]+': hồi '+pct(p.ratio)+' MP tối đa');rules.push('Xét cả bản thân nếu cùng hệ. Người đã gục không nhận; Phòng thủ trong Vòng Phụ vẫn kích hoạt.');break;
     case 'basic_resource':{summary='Đánh thường tích sức mạnh cho những đợt Liên kích.';facts.push('Sau Đánh thường: +'+p.amount+' '+resourceName(actor,p.resource)+' · tối đa '+actor.resources[p.resource].max);const tr=exclusivePassive(actor,'starting_basic_resource_chance');facts.push('Bắt đầu trận: '+(tr?.initial??0)+' '+resourceName(actor,p.resource));if(tr)facts.push('Trấn Phái: thêm 1 tầng với tỉ lệ '+pct(Math.min(tr.cap,Math.max(0,baseStatValue(actor,tr.stat))/tr.atStat*tr.cap))+' · 100% tại '+tr.atStat+' ATK căn bản');rules.push('Không tạo từ kỹ năng, Phòng thủ, Liên kích hoặc phản công.');break;}
     case 'defend_adjacent_mp':summary='Phòng thủ tiếp MP cho hai đồng đội ở hai ô kề.';facts.push('Hồi '+pct(exclusivePassives(actor).find(e=>e.type==='defend_adjacent_support')?.ratio??p.ratio)+' MP tối đa hiện tại/người');const neighborGuard=exclusivePassives(actor).find(e=>e.type==='defend_adjacent_support');if(neighborGuard)facts.push(neighborGuard.description);rules.push('Nối vòng ô 1 và 4, không hồi cho bản thân.','Bỏ qua ô trống và người đã gục, không tìm người thay thế.','Phòng thủ trong Vòng Phụ vẫn kích hoạt; không kích hoạt khi bị choáng hoặc chỉ nhận buff Phòng thủ.');break;

@@ -2543,5 +2543,85 @@
     "modifiers": {
       "attack": 0.3
     }
+  },
+  {
+    "id": "gear_spirit_fracture",
+    "name": "Rạn Linh",
+    "kind": "debuff",
+    "durationClock": "main_turn",
+    "maxStacks": 1,
+    "modifiers": {
+      "effectDamageTakenBonus": 0.2
+    }
+  },
+  {
+    "id": "gear_vanguard_banner",
+    "name": "Hiệu Kỳ Tiên Phong",
+    "kind": "buff",
+    "durationClock": "round"
+  },
+  {
+    "id": "danisa_weakened",
+    "name": "Suy Yếu",
+    "kind": "debuff",
+    "persistent": true,
+    "maxStacks": 2,
+    "damageTakenUses": 0.2,
+    "description": "Nhận thêm 20% sát thương. Mỗi đòn gây sát thương tiêu 1 tầng, kể cả đòn nhiều hit."
+  },
+  {
+    "id": "danisa_exposed_guard",
+    "name": "Sơ Suất Lộ Rõ",
+    "kind": "debuff",
+    "durationClock": "main_turn",
+    "modifiers": {
+      "defense": -0.25,
+      "resistance": -0.25
+    }
+  },
+  {
+    "id": "gear_guard_critical",
+    "name": "Thế Thủ Sắc Bén",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "criticalChanceSource": "gear",
+    "modifiers": {
+      "criticalChanceBonus": 0.12,
+      "criticalDamageBonus": 0.24
+    }
+  },
+  {
+    "id": "akane_signature_critical",
+    "name": "Lưỡi Đao Tiếp Nhịp",
+    "kind": "buff",
+    "durationClock": "round",
+    "criticalChanceSource": "gear",
+    "modifiers": {
+      "criticalChanceBonus": 0.15,
+      "criticalDamageBonus": 0.3
+    }
+  },
+  {
+    "id": "senya_signature_critical",
+    "name": "Dấu Chân Sắc Bén",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "criticalScaling": "attack"
+  },
+  {
+    "id": "yukino_signature_fracture",
+    "name": "Băng Rạn Giáp",
+    "kind": "debuff",
+    "durationClock": "main_turn",
+    "modifiers": {
+      "defense": -0.25,
+      "resistance": -0.25
+    }
+  },
+  {
+    "id": "eri_signature_echo",
+    "name": "Sắc Kiếm Còn Vương",
+    "kind": "buff",
+    "durationClock": "round"
   }
 ]

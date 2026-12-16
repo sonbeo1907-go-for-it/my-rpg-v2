@@ -6460,5 +6460,91 @@
         ]
       }
     }
+  },
+  {
+    "id": "danisa",
+    "releaseId": 138,
+    "name": "Danisa",
+    "title": "Hầu Gái Hội Thợ Săn",
+    "affiliation": "hunters_guild",
+    "tags": [
+      "hunters_guild"
+    ],
+    "element": "thunder",
+    "role": "Hỗ trợ tấn công",
+    "roleGroup": "offensive_support",
+    "basicDamageType": "physical",
+    "description": "Hỗ trợ cả đội trong Ca Trực. Phòng Thủ khi đủ Nhịp Dọn Dẹp để chuyển sang Tổng Vệ Sinh.",
+    "biography": "Danisa là hầu gái phụ trách dọn dẹp của Hội Thợ Săn. Khi mọi người trở về sau một chuyến săn, cô là người thu dọn hội quán.",
+    "stats": {
+      "maxHp": 180,
+      "maxMp": 100,
+      "attack": 34,
+      "magic": 10,
+      "defense": 22,
+      "resistance": 19,
+      "speed": 16
+    },
+    "abilities": [
+      "danisa.sweep",
+      "danisa.inspect",
+      "danisa.finish"
+    ],
+    "resources": {
+      "cleanup_duty": {
+        "name": "Nhịp Dọn Dẹp",
+        "max": 8
+      }
+    },
+    "passive": {
+      "type": "ally_skill_charge_stance",
+      "name": "Việc Của Hội Quán",
+      "description": "Bắt đầu ở Ca Trực. Kỹ năng hoặc Liên kích của đồng đội khác cho 1 Nhịp Dọn Dẹp, tối đa 8. Dùng Phòng Thủ khi có từ 4 Nhịp để vào Tổng Vệ Sinh. Dùng Phòng Thủ lần nữa hoặc hết Nhịp để về Ca Trực.",
+      "resource": "cleanup_duty",
+      "defaultMode": "service",
+      "alternateMode": "cleanup",
+      "threshold": 4,
+      "teamBaseBonuses": {
+        "attack": 8,
+        "magic": 8
+      }
+    },
+    "combatModes": {
+      "service": {
+        "name": "Ca Trực",
+        "summary": "+8 ATK và MAG căn bản toàn đội",
+        "lifetime": "permanent",
+        "exitMpRatio": 0,
+        "baseStatBonuses": {},
+        "allowedAbilities": [
+          "$attack",
+          "danisa.sweep",
+          "danisa.inspect",
+          "danisa.finish",
+          "$defend"
+        ],
+        "presentationScope": "none"
+      },
+      "cleanup": {
+        "name": "Tổng Vệ Sinh",
+        "summary": "+40% ATK · tiêu Nhịp Dọn Dẹp",
+        "lifetime": "resource",
+        "resource": "cleanup_duty",
+        "emptyExit": "action_end_or_turn_start",
+        "statModifiers": {
+          "attack": 0.4
+        },
+        "exitMpRatio": 0,
+        "baseStatBonuses": {},
+        "allowedAbilities": [
+          "$attack",
+          "danisa.sweep",
+          "danisa.inspect",
+          "danisa.finish",
+          "$defend"
+        ],
+        "presentationScope": "none"
+      }
+    }
   }
 ]
