@@ -7,7 +7,7 @@ Icon cuộn giấy ở góc tavern mở modal; chấm than đỏ khi có thưở
 | Đăng nhập sau chọn hồ sơ |1 Prisma |
 | Hoàn thành1 Quest Thảo Phạt |1000 Coin |
 | Hoàn thành3 Quest Thảo Phạt |1500 Coin |
-| Hoàn thành5 Quest Thảo Phạt |2000 Coin |
+| Hoàn thành 5 Quest Thảo Phạt | 2.000 Coin và 1 Crimson Prisma |
 | Hoàn thành1 lượt thám hiểm |3 Pure Prisma |
 | Hoàn thành1 Rèn Luyện hoặc Phá Giới |2 Thẻ Quét |
 

@@ -2,7 +2,7 @@
 
 ## Hành vi đã chốt
 
-- Bách Khoa nằm ở màn hình chờ, chỉ hiện quái đã thực sự gặp trong trận. Ghi nhận theo definitionId, lưu encounterId để chọn đúng đường tăng HP. Trinh sát không mở ghi chép; quái ở đợt tiếp theo chỉ được ghi khi đợt đó bắt đầu. Quái triệu hồi được ghi khi xuất hiện, kể cả đã gục trong cùng hành động.
+- Mở Bách Khoa Quái Vật từ Cài Đặt, chỉ hiện quái đã thực sự gặp trong trận. Ghi nhận theo definitionId, lưu encounterId để chọn đúng đường tăng HP. Trinh sát không mở ghi chép; quái ở đợt tiếp theo chỉ được ghi khi đợt đó bắt đầu. Quái triệu hồi được ghi khi xuất hiện, kể cả đã gục trong cùng hành động.
 - Không ghi bù nhìn Khu Luyện Tập hoặc nhân vật đối phương trong Đấu Trường/tự thí. Quái thử thách đặc biệt học viện dùng cùng quy tắc nếu có trong dữ liệu kẻ thù chính thức.
 - Save cũ thiếu trường bestiary: dùng biên nhận nhận thưởng lần đầu để khôi phục quái của những đợt đã vượt, không suy diễn từ màn mới chỉ mở khóa. Không suy diễn quái triệu hồi chưa có bằng chứng đã gặp.
 - Tra cứu cấp 1–55 cho đường HP thường/boss; 1–90 cho siêu trùm. Cùng hàm levelScaledEnemyStats của trận đấu, bao gồm referenceLevel của encounter. Đây là chỉ số đầu trận chưa áp điều kiện thử thách/pha sau/hệ số riêng của lượt chạy. Chiêu thức, điểm yếu, kháng, giai đoạn và Oán Hận hiện bên dưới.

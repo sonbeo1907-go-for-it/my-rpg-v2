@@ -6546,5 +6546,79 @@
         "presentationScope": "none"
       }
     }
+  },
+  {
+    "id": "elma",
+    "releaseId": 139,
+    "name": "Elma",
+    "title": "Pháp Sư Mạch Sét",
+    "affiliation": "magic_academy",
+    "tags": [
+      "magic_academy"
+    ],
+    "element": "thunder",
+    "role": "DPS ma pháp",
+    "roleGroup": "magical_dps",
+    "basicDamageType": "magical",
+    "description": "Tích Điện từ nhịp chiến đấu của đồng đội rồi mở Quá Tải để dồn sát thương phép Lôi.",
+    "biography": "Elma là học viên của Học Viện Ma Pháp, chuyên nghiên cứu cách dẫn điện qua các mạch chú.",
+    "stats": {
+      "maxHp": 150,
+      "maxMp": 120,
+      "attack": 10,
+      "magic": 32,
+      "defense": 16,
+      "resistance": 20,
+      "speed": 18
+    },
+    "abilities": [
+      "elma.circuit",
+      "elma.discharge",
+      "elma.induction"
+    ],
+    "resources": {
+      "elma_charge": {
+        "name": "Điện Tích",
+        "max": 4
+      }
+    },
+    "passive": {
+      "type": "stat_boost",
+      "name": "Cảm Ứng Ma Lực",
+      "description": "MAG tăng 20%. Ngoài Quá Tải, kỹ năng hoặc Liên kích của đồng đội khác gọi Liên kích Lôi 120% MAG lên mọi địch và tạo 1 Điện Tích. Tối đa 2 lần mỗi vòng.",
+      "modifiers": {
+        "magic": 0.2
+      },
+      "allySkillFollowUp": {
+        "abilityId": "elma.echo",
+        "resource": "elma_charge",
+        "perRound": 2
+      }
+    },
+    "combatModes": {
+      "overcharge": {
+        "name": "Quá Tải",
+        "summary": "+28 MAG căn bản, +50% MAG, +50% sát thương Bạo Kích, +40% khuếch đại sát thương kỹ năng",
+        "lifetime": "rounds",
+        "durationRounds": 4,
+        "exitMpRatio": 0,
+        "presentationScope": "none",
+        "baseStatBonuses": {
+          "magic": 28
+        },
+        "statModifiers": {
+          "magic": 0.5,
+          "criticalDamageBonus": 0.5
+        },
+        "skillDamageAmplification": 0.4,
+        "allowedAbilities": [
+          "$attack",
+          "elma.circuit",
+          "elma.discharge",
+          "elma.induction",
+          "$defend"
+        ]
+      }
+    }
   }
 ]

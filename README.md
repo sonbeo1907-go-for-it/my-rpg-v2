@@ -1,49 +1,65 @@
 # The Prisma Origin
 
-JRPG theo lượt, giao diện tiếng Việt, nội dung data-driven. React + Next.js App Router xuất tĩnh; Tauri 2 đóng gói Windows. Arena hiện đấu đội AI offline, chưa có multiplayer hoặc máy chủ quản lý luật.
+Game nhập vai chiến thuật theo lượt bằng tiếng Việt. Bạn chọn bốn đồng đội, sắp thứ tự hành động theo tốc độ và phối hợp kỹ năng, Liên kích cùng Chúc Phúc. Đấu Trường dùng đội do máy điều khiển và hoạt động ngoại tuyến.
 
-**Điểm bắt đầu cho người/harness mới:** [Bàn giao](docs/HANDOFF.md) → [Quy tắc engine](docs/ENGINE_RULES.md) → [Mục lục tài liệu](docs/INDEX.md). Đây là tài liệu hiện hành, thay mô tả tổng quan Northern Prisma cũ. ID, namespace save và tên executable cũ vẫn giữ để tương thích.
+## Bắt đầu chơi
 
-## Phát triển và kiểm tra
+Trên Windows, mở **The Prisma Origin** sau khi cài đặt hoặc chạy `src-tauri/target/release/northern-prisma.exe` nếu đã có bản build. Chọn hồ sơ rồi vào Đội Hình. Để thử một đội mới, vào **Biên Niên Ký → Khu Luyện Tập** và chỉnh bù nhìn trước trận.
+
+| Bạn muốn | Xem hướng dẫn |
+| --- | --- |
+| Xem chỉ số gốc, hệ và nguồn chiêu mộ | [Danh sách nhân vật](docs/CHARACTER_CATALOG.md) · [Phe phái](docs/AFFILIATIONS.md) |
+| Dùng Elma để đánh nhiều mục tiêu | [Điện Tích và Quá Tải](docs/ELMA.md) |
+| Lên cấp 60 và mở Sức Mạnh Tăng Cường | [Cấp độ và Đột Phá](docs/LEVEL_PROGRESSION.md) |
+| Xem cách tính Bạo Kích và đo sát thương | [Bạo Kích](docs/CRITICAL_DAMAGE.md) · [Khu Luyện Tập](docs/TRAINING_GROUND.md) |
+| Tra tỷ lệ quay, bảo hiểm và đổi tài nguyên | [Chiêu Mộ](docs/CRIMSON_PRISMA.md) · [Tiệm](docs/PRISMA_CORE.md) |
+| Xem các chế độ và điều kiện mở | [Tổng quan](docs/GAMEPLAY_STATUS.md) · [Mục lục](docs/INDEX.md) |
+
+## Sao lưu hồ sơ Windows
+
+Đóng game trước khi sao lưu. Sao chép cả thư mục `%LOCALAPPDATA%\NorthernPrisma`, gồm `profiles.json` và các thư mục `saves/savedata<N>/`. Trong mỗi hồ sơ, `manifest.json` tham chiếu tới nhiều tệp dữ liệu. Tệp `savedata<N>.json` cũ chỉ phản ánh tiến trình trước khi chuyển đổi. Bản web lưu riêng trong trình duyệt. Xem [cách lưu và khôi phục](docs/DESKTOP_SAVES.md).
+
+## Chạy từ mã nguồn
+
+Dùng Node.js 22 trở lên và npm. Chạy các lệnh sau tại thư mục chứa `package.json`.
 
 ```powershell
-Set-Location -LiteralPath E:\MyRPGv2
 npm.cmd ci
-npm.cmd run dev          # http://localhost:3001
+npm.cmd run dev
+```
+
+Mở [localhost:3001](http://localhost:3001). Giao diện dùng React và Next.js App Router, xuất tĩnh vào `out/`. Luật chiến đấu và tiến trình nằm trong `src/core/`. Nội dung được khai báo trong `data/`.
+
+### Kiểm tra
+
+```powershell
 npm.cmd run validate
 npm.cmd run typecheck
 npm.cmd test
-npm.cmd run build        # static export: out/
-npm.cmd run preview      # http://127.0.0.1:3002
-# Terminal khác, sau khi preview đã chạy:
+npm.cmd run build
+npm.cmd run preview
+```
+
+Khi máy chủ xem trước đã chạy, dùng một cửa sổ PowerShell khác để kiểm thử giao diện bằng Playwright.
+
+```powershell
 $env:TEST_BASE_URL='http://127.0.0.1:3002'
 npm.cmd run test:e2e
 ```
 
-Node >=22; phiên bản dependency cụ thể nằm trong package.json/package-lock.json. Không dùng `next start` cho bản xuất tĩnh.
+### Đóng gói Windows
 
-## Windows
+Cần Rust MSVC, Microsoft C++ Build Tools, Windows SDK và WebView2. Đóng bản game đang chạy trước khi ghi đè EXE. Tauri 2 dùng các lệnh sau.
 
 ```powershell
-Set-Location -LiteralPath E:\MyRPGv2
 npm.cmd run desktop:dev
-npm.cmd run desktop:build
 npm.cmd run desktop:check
+npm.cmd run desktop:build -- --no-bundle   # Chỉ tạo EXE
+npm.cmd run desktop:build                 # Tạo thêm bộ cài NSIS
 ```
 
-Build cần Rust MSVC, C++ Build Tools, Windows SDK và WebView2. Script `scripts/tauri.mjs` chuẩn bị môi trường; không thay bằng lệnh npm/cargo tự chế khi chưa kiểm tra script.
+Bộ cài nằm trong `src-tauri/target/release/bundle/nsis/`. Xem [quy trình phát hành](docs/RELEASE_RUNBOOK.md).
 
-- EXE: `src-tauri/target/release/northern-prisma.exe`.
-- Bộ cài: `src-tauri/target/release/bundle/nsis/The Prisma Origin_2.0.0_x64-setup.exe` (version theo cấu hình build).
-- Đóng game trước khi build đè trên Windows. Người chơi không cần Node/Rust.
-- Save v7: `%LOCALAPPDATA%\NorthernPrisma\saves\savedata<N>.json`; tên hồ sơ trong profiles.json. Không đổi thư mục vì đổi thương hiệu. UI không có Import/Export.
+### Đóng góp
 
-## Hệ thống đang có
-
-Đội hình bốn vị trí, năm preset; Level/Đột Phá/phân bổ và Rank kỹ năng; Quest Thảo Phạt/Truy Nã/Hiểm Ác; Câu chuyện Lữ Hành; Biên Niên Ký I/II; bốn dungeon Mỏ vàng/Hiểm trở/Rèn Luyện/Phá Giới; Thẻ Quét, tự động chiến đấu/farm; Chiêu Mộ, Shop, Thợ Rèn T4/Trấn Phái; Ủy Thác Hằng Ngày. Hầm Ngục Ảo Ảnh đã bị gỡ, chỉ còn tương thích dữ liệu lịch sử.
-
-Không dùng số lượng roster/quest trong README để kiểm tra tính đầy đủ. [Catalog](docs/CHARACTER_CATALOG.md) là ảnh chụp có ngày; JSON hiện tại là nguồn số liệu. Xem [kiến trúc](docs/ARCHITECTURE.md), [hướng dẫn nội dung](docs/CONTENT_GUIDE.md), [trạng thái gameplay](docs/GAMEPLAY_STATUS.md).
-
-## Bảo toàn dữ liệu
-
-Giao dịch clone → kiểm tra → persist → công bố. Lỗi lưu không cấp thưởng một phần; retry không quay lại RNG hoặc nhận trùng. Trận dùng snapshot, UI/VFX không quyết định kết quả. Không dùng save thật để test. Không đưa `.env`, credential, save, node_modules, out, target hoặc graph sinh tự động lên Git; theo .gitignore hiện tại.
+Đọc [bàn giao](docs/HANDOFF.md), [quy tắc engine](docs/ENGINE_RULES.md) và [hướng dẫn nội dung](docs/CONTENT_GUIDE.md). Khi sửa thời hạn hoặc phản ứng, đối chiếu [vòng đời chiến đấu](docs/COMBAT_LIFECYCLE_CONTRACT.md). Dùng hồ sơ thử riêng. Giữ nguyên ID và đường dẫn cũ để đọc được các bản lưu trước đây.

@@ -11,6 +11,12 @@ JSON thuần, ID ổn định; đổi tên hiển thị không đổi ID. Đọc
 - Skill Rank khai báo skillLineId/growthProfile/growthGroups/rankable; fixed có fixedReason. Mọi nhóm hợp lệ cùng tăng: damage/heal/shield ×1,1 mỗi Rank; stat buff hợp lệ ×1,05. Damage amp giữ nguyên, kỹ năng output buff có quy tắc giảm MP riêng. Replacement cùng skill line giữ Rank.
 - Nhân vật mới chính thức: cập nhật pool khi được duyệt, AI profile, preview và asset vai trò. Save cũ thêm state khóa, không tự mở. Astoria đã vào pool chính thức; Monica dùng AI chung. `releaseId` là số ra mắt bất biến, không dùng vị trí mảng: #33 deprecated, Chiyoko #92, Astoria #93. Stable string ID `astoria` giữ nguyên cho save và skill.
 
+### Ví dụ thêm nhân vật có hai dạng
+
+[Elma](ELMA.md) giữ ba ô kỹ năng. `modeVariant` thay hiệu ứng và mô tả của ô theo dạng, giữ Rank và hồi chiêu gốc. `entryResource` trên hiệu ứng vào dạng chỉ kiểm tra sau đòn đánh. Nếu chưa đủ tầng, người chơi vẫn dùng được chiêu. `skillDamageAmplification` dùng nhóm khuếch đại kỹ năng lấy mức cao nhất.
+
+Kiểm tra riêng `characterPool` (nguồn nhân vật và Vé), `standardDrawPool` (Cơ Bản) và lịch tăng cơ hội. Thêm nhân vật vào nguồn chung không tự đặt họ vào lịch. Chạy `node scripts/update-character-docs.mjs` sau khi đổi chỉ số, hệ, phe hoặc nguồn nhận.
+
 ## Status và phản ứng
 
 Thời hạn, CD, mode và hook phản ứng mới phải có [hợp đồng vòng đời](COMBAT_LIFECYCLE_CONTRACT.md): đơn vị/người sở hữu, lượt tạo, choáng, extra, nhiều hit/move, carry và exit. Không tự thêm các field của bảng contract vào JSON nếu validator/engine chưa hỗ trợ.

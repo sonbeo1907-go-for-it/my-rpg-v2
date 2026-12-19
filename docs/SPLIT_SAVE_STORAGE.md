@@ -1,4 +1,4 @@
-# Lưu hồ sơ thành nhiều file — nhánh thử test-save
+# Lưu hồ sơ Windows thành nhiều tệp
 
 Cập nhật 21/11/2026. Đây là thay đổi **định dạng vật lý trong Tauri**, không thay schema campaign v7 hoặc quy tắc gameplay. Module: src-tauri/src/saves.rs và split_saves.rs. Browser preview vẫn dùng localStorage như trước.
 

@@ -4,16 +4,19 @@ Nguồn: economy.json, banners.json, blacksmith.json, gearEffects.json; economy.
 
 ## Chiêu Mộ và quyền sở hữu
 
-- Mở sẵn Arthur/Iris/Takeshi/Elaine/Garrek/Fiona. State tiến trình tồn tại không có nghĩa đã sở hữu; kiểm tra unlockedCharacterIds.
--600 Coin →1 Prisma tím. Quay1/10 tốn1/10 Prisma; nếu thiếu, modal xác nhận chuyển đúng lượng thiếu rồi quay trong cùng transaction.
-- Tỷ lệ30%T1,50%T2,18,5%T3,1,5%nhân vật. Pity ở lượt50 không ra nhân vật; ra nhân vật kể cả dupe reset. Quay10 xử lý tuần tự; đổi tự chọn/thưởng truyện không reset pity.
--1 Vé Chiêu Mộ → một nhân vật tự chọn chưa sở hữu trong nguồn cho phép. Dupe mở thêm1 ô thường tối đa6 và nhận10 Pure; không đoán lịch sử dupe để cấp bù.
-- Astoria không trong gacha/đổi vé, chỉ Developer Option; Tobin có đường nhận riêng ở Thợ Rèn sau10 intro QuyểnI, không tự cho miễn phí toàn roster.
-- Kết quả/pity/ví ghi trước animation. Skip/reveal/reload không cấp thưởng hoặc quay lại. RNG gacha độc lập RNG combat.
+Đội khởi đầu có Arthur, Iris, Takeshi, Elaine, Garrek và Fiona. Kiểm tra quyền sở hữu qua `unlockedCharacterIds`.
 
-## Chiêu Mộ theo phe — cập nhật 05/11/2026
+| Loại | Chi phí mỗi lần | Phân bố trước bảo hiểm |
+| --- | --- | --- |
+| Cơ Bản | 1 Prisma | 93,5% trang bị, 5% phổ thông, 1,5% chính thức |
+| Nhân Vật | 1 Crimson Prisma | 97% phổ thông, 3% chính thức |
 
-Lịch Thứ Hai–Tư /Thứ Năm–Bảy một banner; Chủ Nhật hai banner, mỗi banner1chính+2phụ. FIFO15 chống lặp; tỷ lệ có điều kiện25%/12,5%/12,5% và50% ngoài. Pity riêng cho mỗi banner theo đợt, kể cả hai banner Chủ Nhật; hết hạn đặt lại0, không chuyển banner, `standard` vẫn riêng; không có bảo hiểm thắng rate-up sau lệch. Cấu hình, roster chốt và contract save/UI ở [RATE_UP_BANNERS](RATE_UP_BANNERS.md).
+Mỗi loại có bảo hiểm ở lượt 100. Ra nhân vật chính thức, kể cả bản trùng, đặt lại bộ đếm tương ứng. Các đợt Nhân Vật dùng chung tiến độ. Quay 10 xử lý tuần tự. Đổi Vé và nhận thưởng truyện giữ nguyên bộ đếm.
+
+- Bản trùng mở thêm một ô thường tới tối đa sáu ô. Bản phổ thông cho 1 Pure Prisma, bản chính thức cho 10.
+- Cứ 300 lượt Nhân Vật nhận 1 Vé Chiêu Mộ để chọn một nhân vật chưa sở hữu trong Tiệm.
+- Có thể đổi 600 Coin lấy 1 Prisma hoặc 1 Prisma Core lấy 1 Crimson Prisma. Xác nhận đổi phần thiếu và quay trong cùng giao dịch. Lưu kết quả trước khi phát hoạt ảnh.
+- Xem [tỷ lệ và nguồn Crimson Prisma](CRIMSON_PRISMA.md), [lịch theo phe](RATE_UP_BANNERS.md) và [Prisma Core](PRISMA_CORE.md).
 
 ## Thưởng Quest
 

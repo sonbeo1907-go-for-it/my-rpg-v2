@@ -1,4 +1,4 @@
-# Level, Đột Phá và hầm ngục — bản playtest 01/11/2026
+# Cấp độ, Đột Phá và Sức Mạnh Tăng Cường
 
 ## Phạm vi đã triển khai
 

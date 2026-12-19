@@ -1,3 +1,18 @@
+# Bàn giao The Prisma Origin
+
+## Trạng thái ngày 19/12/2026
+
+Đọc [tổng quan](GAMEPLAY_STATUS.md), [quy tắc engine](ENGINE_RULES.md) và [mục lục](INDEX.md). Xem [danh sách nhân vật](CHARACTER_CATALOG.md) và [phe phái](AFFILIATIONS.md) khi kiểm tra dữ liệu.
+
+- [Elma](ELMA.md) thuộc Học viện Ma pháp. Có thể nhận qua Chiêu Mộ Nhân Vật và Vé Chiêu Mộ. Hạn mức hai Liên kích mỗi vòng dùng chung cả hai pha. Chiêu 1 thanh toán Điện Tích sau khi gây sát thương.
+- Cấp tối đa 60. [Sức Mạnh Tăng Cường](LEVEL_PROGRESSION.md) có dòng tỷ lệ Bạo Kích riêng trong [bốn nguồn](CRITICAL_DAMAGE.md). Thông Thạo theo danh sách tới Verena, nhánh Ogre’s Bane dùng thưởng truyện.
+- [Chiêu Mộ](CRIMSON_PRISMA.md) có bộ đếm Cơ Bản và Nhân Vật riêng. Hai bên cùng mốc 100. Nhân Vật giữ tiến độ giữa các đợt. [Tiệm](PRISMA_CORE.md) chưa kết nối thanh toán thật.
+- Phương Bắc đã có [KE4](NORTH_KE4_EXPEDITION.md) và [KE5](NORTH_KE5.md). Lưu Windows dùng [hồ sơ chia tệp](SPLIT_SAVE_STORAGE.md), giữ dữ liệu v7 và đường dẫn cũ.
+
+## Nhật ký các đợt trước
+
+Các mốc dưới đây ghi quyết định tại thời điểm triển khai. Ưu tiên thông tin hiện hành phía trên khi có thay đổi.
+
 ## Đồng hồ dạng chiến đấu · 06/12/2026
 
 Flynn 5 vòng, Flammelapis 2 vòng, Enciodes/Qilin/Cerise/Miyuki 3 vòng. Tính cả vòng kích hoạt, hết sau Vòng Phụ của vòng cuối. Enciodes vẫn hồi MP đầu lượt chính của anh, đồng thời đánh ở cuối vòng chót. Qilin dùng 20 MP và nhận +14 ATK căn bản, +35% ATK, Thăng Tiến và Bạo Kích theo ATK. Checkpoint trận cũ giữ đồng hồ dạng đã lưu. Xem [COMBAT_LIFECYCLE_CONTRACT](COMBAT_LIFECYCLE_CONTRACT.md).
@@ -5,9 +20,6 @@ Flynn 5 vòng, Flammelapis 2 vòng, Enciodes/Qilin/Cerise/Miyuki 3 vòng. Tính 
 ## Ba Gear IV và bốn Trấn Phái · 05/12/2026
 
 Farm lặp lại tối đa 9.999 lượt mỗi phiên. Bình Sinh Lực, Huy Hiệu Đồng Thuẫn và Vòng Trăng Hồi Âm yêu cầu hoàn thành KE3 Thảo Phạt Phương Bắc, giữ giá rèn phổ thông. Trấn Chloe, Roland, Lionel và Karin mở qua Bản Thiết Kế. Trấn Lionel trừ 3 vòng hồi chiêu ở đầu Lượt Thêm. Vòng Trăng Hồi Âm chỉ tính hạn mức xóa buff của phe sau khi thực sự xóa được buff. Xem [GUARDIAN_GEAR](GUARDIAN_GEAR.md) và [SUPPORT_EXCLUSIVES](SUPPORT_EXCLUSIVES_2026_11_09.md).
-
-## Hội Thợ Săn Drageshelmfjall — 04/12/2026
-
 
 ## Robina và Hildegard · 04/12/2026
 
@@ -18,6 +30,8 @@ Robina (#129, Nhà Hát Thủ Đô) và Hildegard (#130, Sư đoàn Viễn Chinh
 Hildegard giảm 20% sát thương nhận vào, kể cả sát thương định kỳ. Trong Đấu Trường, hành động của cô chặn Phản Công khi né, khi đỡ đòn, khi đồng minh bị đánh và phản đòn kỹ năng hỗ trợ. Các Liên kích độc lập tiếp tục theo luật riêng. Phong Kích Phá Trận gây Choáng một lượt chính theo ATK động, tối đa 80% ở 160 ATK; dùng luật miễn Choáng chung.
 
 Đột Phá IV tại Lv50 tốn 6 Tinh Thạch Phá Giới, mở Lv60. Từ Lv51 đến Lv60 tiếp tục nhận điểm, còn trần từng chỉ số giữ ở Lv50. Nội dung mới chọn đường HP bằng `hpScalingVersion: 2`; nội dung hiện hành dùng đường cũ. Xem [LEVEL_PROGRESSION](LEVEL_PROGRESSION.md) và [ENEMY_SCALING_TUNING](ENEMY_SCALING_TUNING.md).
+
+## Hội Thợ Săn Drageshelmfjall — 04/12/2026
 
 KEY 3 yêu cầu KE2. KE3 và KE4 yêu cầu Arthur đến khi nhận thưởng vượt màn lần đầu, sau đó có thể chơi lại với đội hình tự chọn. Thắng Sói Bắc Phong mở năm hợp đồng Lv50 trong tab Thảo Phạt Phương Bắc. KE3 và năm hợp đồng dùng hệ số công kích ban đầu. Quái PvE dùng chung bộ chọn mục tiêu, ưu tiên giảm dồn đòn lên cùng một người. Geogre mang Oán Hận đến hết vòng kế tiếp. Khi trạng thái kết thúc, ông cộng thêm 20% HP tối đa lúc vào trạng thái vào trần đang có, giới hạn 150% HP đầu trận, rồi hồi đầy. Xem [NORTH_HUNTS](NORTH_HUNTS.md) cho sát thương, vòng đời Oán Hận, Chập Mạch và các điều kiện kết thúc trận.
 
@@ -64,7 +78,6 @@ Trấn mới arthur.lamplight, Ánh Đèn Qua Đêm Dài: nhận trực tiếp +
 
 Đã thêm Trấn Selene (+20% tỷ lệ Bạo Kích, +8 ATK căn bản riêng Lunarmare), Simon (hai CD −1, Liên kích tương đương R5M3 và 3 Sơ Hở Thủy; PvP dừng ở R5), Genevieve (đầu vòng tạo1 Bằng Chứng và +6 DEF/RES căn bản toàn đội đến hết vòng). Công thức mở bằng10 Bản Thiết Kế tại Shop; xem [VERTOSSE](VERTOSSE.md). Hook Liên kích tiêu tài nguyên dùng resolver chung để nhận hiệu ứng Trấn.
 
-# Bàn giao cho DeepSeek Harness / cộng tác viên
 
 ## Trang nhân vật và kế hoạch công thức — 26/11/2026
 
@@ -264,13 +277,13 @@ Với task liên quan thời hạn, lượt hoặc phản ứng, đọc [COMBAT_
 - **Bản sắc lớp Thuật Sư:** ưu tiên VFX nhận diện riêng gắn với cơ chế đặc trưng (triệu hồi, trường thời gian, ma trận, sắc lệnh…). Trong PvE có thể có hiệu ứng trên bàn đấu hoặc scene riêng theo thiết kế; không bắt buộc đổi background cho mọi Thuật Sư. Đây là định hướng authoring, không phải renderer tự cấp hiệu ứng chỉ từ roleGroup.
 - Không phải ai có combatMode cũng được đổi nền. Yufina/Joshua/Selene dùng nhãn cục bộ; Sandra có VFX chiêu tạm thời, không có background riêng. Arena chuẩn hóa mọi mode trong card, không để đối thủ ghi đè nền/BGM.
 - Astoria là nhân vật chính thức #93, sau Chiyoko #92; #33 deprecated. Giữ stable ID `astoria` và toàn bộ sở hữu/tiến trình từ bản thử nghiệm. Có trong gacha, không còn nút bật/tắt developer. Magnamut ở phòng giữa dungeon không biến mất/refund; phase Miraebolis không phải mode exit.
-- Lore: Simon thuộc Vertosse, không mang họ Vertosse. Oán Hận là trạng thái/group, **không phải nguyên tố**. Nguyệt là nguyên tố riêng, chưa có nhân vật chính thức dùng.
+- Lore: Simon thuộc Vertosse, không mang họ Vertosse. Oán Hận là trạng thái/group, **không phải nguyên tố**. Nguyệt có thể là thuộc tính chính hoặc phụ của đòn đánh. Đòn mang Nguyệt thuộc nhóm sát thương hiệu ứng.
 - Phe phái: `affiliation` là slug tiếng Anh, nhãn Việt trong `AFFILIATION_LABELS`; danh sách và luật ở [AFFILIATIONS](AFFILIATIONS.md). Trang `/characters` mặc định chỉ nhân vật đã sở hữu, sắp Level giảm dần.
 - Hai nhân vật mới 04/11/2026: **Amaryllis** (Rhett facility, Thổ, hồi máu + hồi sinh toàn đội, xem [AMARYLLIS](AMARYLLIS.md)) và **Brant** (Hội Thợ Săn, Thủ Hộ chắn đòn AoE/Liên kích, xem [BRANT](BRANT.md)). Effect `revive` và VFX hồi sinh dùng chung; `coverArea`/`coverReactions`/`cover_guard` mở rộng Che chắn có kiểm chứng hai kịch bản Mori+Artesia và Joshua. Cả hai đã vào pool banner `standard`; Che chắn và Khiêu Khích của Brant dùng chung clock `main_turn` nên Vòng Phụ không bào thời hạn.
 
 ## Nội dung mới 11/11/2026
 
-- [Khúc Ca Ngoài Sử Sách](UNRECORDED_PAST.md):3 siêu trùm riêng, Lv60/70/80/90 +9 điều kiện theo mức/màn, tối đa33 điểm. Thắng22+ điểm nhận30 Pure nếu còn đủ trần chung30/ngày, reset00:00 VN. Entry Quest Đi vào → trang chọn điều kiện; không farm lặp. Không áp gate Hiểm Ác cũ. Ledger tùy chọn tương thích savev7. Xem contract thời gian, queue và claim ở doc chuyên đề.
+- [Khúc Ca Ngoài Sử Sách](UNRECORDED_PAST.md):3 siêu trùm riêng, Lv60/70/80/90 +9 điều kiện theo mức/màn, tối đa33 điểm. Thắng22+ điểm nhận30 Pure nếu còn đủ trần chung30/ngày, reset00:00 VN. Mở từ Biên Niên Ký → trang chọn điều kiện; không farm lặp. Không áp gate Hiểm Ác cũ. Ledger tùy chọn tương thích savev7. Xem contract thời gian, queue và claim ở doc chuyên đề.
 
 ## Balance mới nhất cần nhớ
 
@@ -322,9 +335,9 @@ Ember/Myonne: [ELEMENT_SUPPORTS](ELEMENT_SUPPORTS.md) ghi contract hỗ trợ th
 
 - [Izuna / Shion / Amiya / Kaguya](SWORD_SOUL_QUARTET.md) — Hồn Kiếm: Liên kích kết liễu có tiêu ảo, tạo trực tiếp/đầu vòng, giảm CD, ưu tiên Lượt Thêm, Chúc Phúc và trần10 theo đội (05/11/2026).
 
-- [Chiêu Mộ theo phe và balance Hồn Kiếm](RATE_UP_BANNERS.md) — lịch Việt Nam, FIFO15, rate-up, pity riêng và hết hạn, carousel Chủ Nhật; Amiya cần3 thành viên và hồi MP toàn đội; burst Tsukiha175%/hit. Cập nhật05/11/2026.
+- [Chiêu Mộ theo phe và balance Hồn Kiếm](RATE_UP_BANNERS.md) — lịch Việt Nam, FIFO15, rate-up, bảo hiểm Nhân Vật dùng chung qua các đợt, carousel Chủ Nhật; Amiya cần3 thành viên và hồi MP toàn đội; burst Tsukiha175%/hit. Cập nhật05/11/2026.
 
-- [Miyuki và Choáng theo chỉ số](MIYUKI_AND_CONTROL.md) — mode tự vào khi đủ6 Hồn Kiếm, 3 lượt chủ, tái vào nếu còn đủ; boss miễn Choáng, giữ ngoại lệ nhện vỡ khiên. Shion chỉ cấp lượt cho đồng đội Hồn Kiếm. Pity từng banner, không chuyển/hết đợt đặt lại.
+- [Miyuki và Choáng theo chỉ số](MIYUKI_AND_CONTROL.md) — mode tự vào khi đủ6 Hồn Kiếm, 3 lượt chủ, tái vào nếu còn đủ; boss miễn Choáng, giữ ngoại lệ nhện vỡ khiên. Shion chỉ cấp lượt cho đồng đội Hồn Kiếm. Xem [quy tắc bảo hiểm hiện hành](CRIMSON_PRISMA.md).
 
 ## Kinh tế và Thông Thạo — 06/11/2026
 #1–#31 mở Thông Thạo sau Rank5/Lv50, trừ kỹ năng fixed và mọi nhánh Ogre’s Bane. Chi phí1/2/3 Original; output Bạc/Vàng/Cầu Vồng lần lượt ×1,12/×1,12/×1,15, buff chỉ số ×1,06/×1,06/×1,075, chiêu giảmMP tiếp ×0,9 sau sànRank5. Savev7 dùng rank6–8 nội bộ. Tái rèn Trấn nay10Pure. Shop chọn nhân vật dùng1Vé; 300rate-up mới/ vé, cộng dồn mọi đợt; không hồi tố hoặc tính banner thường. Xem SKILL_MASTERY, RATE_UP_BANNERS, SCALING_REVIEW_AFTER_31. Từ #32 chỉ mở Mastery cho tám nhân vật được chỉ định ở bổ sung dưới; không tự mở hoặc buff các nhân vật khác.

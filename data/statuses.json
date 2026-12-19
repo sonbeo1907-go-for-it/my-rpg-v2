@@ -2623,5 +2623,14 @@
     "name": "Sắc Kiếm Còn Vương",
     "kind": "buff",
     "durationClock": "round"
+  },
+  {
+    "id": "elma_res_down",
+    "name": "Mạch Chú Rạn Vỡ",
+    "kind": "debuff",
+    "durationClock": "main_turn",
+    "modifiers": {
+      "resistance": -0.2
+    }
   }
 ]

@@ -1,3 +1,7 @@
+# Quy tắc engine cần bảo toàn
+
+Đối chiếu từng cơ chế với dữ liệu, mã xử lý và kiểm thử. Xem [vòng đời chiến đấu](COMBAT_LIFECYCLE_CONTRACT.md) trước khi thay đổi phản ứng, thời hạn hoặc hồi chiêu.
+
 ## Hào quang gear Nguyệt theo đội
 
 HồiMP của Bình Nguyệt Lộ reserve gearTeamProcRounds theo phe/group/round trước khi cấp, chỉ startRound, không Extra hoặc activation giữa vòng. Tính8% maxMP động, clamp theo hàm hồi chung. HP được thêm6% mốc gốc khi Chúc Phúc active vào sức chứaHP đã chuẩn bị; không tự heal hoặc lặp tăng baseline. Guard15% theo nguồn sống, tác động direct vàDoT; direct vẫn chịu cap75% chung. Damage Chúc Phúc gear chỉ xét actorKind moonlight, không đánh đồng với mọi sát thương Nguyệt hoặc attribution commander. Mọi source cùng loại lấy một hiệu quả; stats người mặc giữ riêng. Xem [PROTOMUT_LUNAR_GEAR](PROTOMUT_LUNAR_GEAR.md).
@@ -10,16 +14,11 @@ godRoundEnd nằm sau xung/hiệu lệnh/phản ứng cuối vòng và trước 
 
 Thưởng imprisonedLedger dùng biên nhận đơn điệu không reset qua tuần; quyền thưởng bằng mốc đạt được trừ earned tuần, tối đa12. Best và selectedFrame không reset tuần. Claim nằm trong transaction, persist lỗi không đổi chiến dịch hoặc cờ đã nhận. Xem [kế hoạch và contract](PROTOMUT_IMPLEMENTATION_PLAN.md).
 
-# Quy tắc engine cần bảo toàn
 
 ## Hỗ trợ theo hệ đồng đội được chọn
 
 selectedAllyBuffBonus chỉ nhân buff dựa trên hệ mục tiêu đồng đội, áp dụng cho cả self và target; không nhân Lượt Thêm. Buff criticalChanceBonus tham gia nguồn kỹ năng. criticalDamageBonus dùng trần tổng 250%. damageUses cho phép override charges, vẫn tiêu theo hành động. Chi tiết và lifecycle: [CLARA](CLARA.md).
 
-
-Đối chiếu source ngày 03/11/2026. Đây là bản tóm tắt contract; cơ chế riêng vẫn phải đọc dữ liệu/handler và test tương ứng. Không suy rộng một ngoại lệ thành luật toàn game.
-
-Đặc tả clock, các nhánh không cast và ma trận nghiệm thu: [COMBAT_LIFECYCLE_CONTRACT](COMBAT_LIFECYCLE_CONTRACT.md).
 
 ## Lượt và đồng hồ
 
@@ -58,6 +57,8 @@ Sơ hở tài nguyên riêng của Takeshi và Sơ Hở nguyên tố là hai cơ
 
 ## Phản ứng và phạm vi
 
+- [Elma](ELMA.md) có thể đáp lại Liên kích của đồng đội khác theo cấu hình `allySkillFollowUp`. Xếp yêu cầu theo hành động, chỉ giải quyết sau khi hiệu ứng nguồn đã xử lý. Chốt hạn mức trước khi phát phản ứng mới.
+
 - Handler Liên kích **từ hành động đồng đội** dùng canTriggerFollowUp: nguồn khác chủ, cùng phe, chủ/mục tiêu hợp lệ; không tự kích. Không để phản ứng đệ quy. Phản công khi bị địch đánh/né và truy kích riêng từ chính skill (ví dụ Joshua hoặc Anabel với survivingTargetRepeat) là hook khác, không xóa chúng bằng cách áp luật Aurora máy móc.
 - Hạn mức theo round dùng chung cả pha chính/phụ, không reset khi đổi phase boss. Cần reserve trước khi tạo tài nguyên để tránh vòng lặp; Arena còn loopGuards riêng.
 - Nội tại `enemy_support_counter` (Cerise): địch dùng kỹ năng chủ động **không có hiệu ứng sát thương** (bỏ qua Phòng thủ và kỹ năng tự động) thì chủ nội tại giải toàn bộ debuff của bản thân rồi phản đòn. Hạn mức tính theo vòng qua `cooldownRounds`, dùng chung Vòng Chính/Phụ, và không đệ quy từ phản ứng.
@@ -94,7 +95,7 @@ Hồn Kiếm: hai hạn mức tăng tự nhiên theo đội/vòng, dùng chung m
 `escalation.hitDamageGrowth` tăng sát thương cơ sở trước mọi damage amp (không thuộc nhóm amp chỉ lấy lớn nhất), nhân mỗi hit sau trên cùng mục tiêu trong một hành động; mặc định ×1,05, reset từng action/target. Buff thường theo2 lượt chính; Chiyoko duy trì bản boundStatuses cùng mode permanent, không dispel riêng. Mode penetration khai báo theo damageType. Eri đọc spentRound/spent của phe mình ở đầu vòng, chỉ vòng liền trước và cap+100% MAG. Xem [ERI_CHIYOKO](ERI_CHIYOKO.md).
 
 ## Mastery PvE và Arthur — 06/11/2026
-Mastery là tiến trình PvE: mọi trận có opponentCampaign/PvP rules clamp actor skillRanks và resolver tối đa5 cả hai phe; cache/override không được vượt. Ogre có masteryEligible:false, gateRank sau HardArthur, tối đa5 kể cả previewoverride. PassiveArthur mới cấp3 tài nguyên ở trận độc lập, không ở carry/phase; sauKiếmQuang dùng baseATK/150 cho +1, không từ skip. Xem ARTHUR_COMPLETE_CONTROL/SKILL_MASTERY.
+Đấu Trường giới hạn Rank 5 cho cả hai phe, kể cả kết quả đã lưu đệm và Rank chỉ định. Trong PvE, [Thông Thạo](SKILL_MASTERY.md) của hai dòng Ogre’s Bane đến từ thưởng truyện các mốc 70, 80 và 90. Đọc `storySkillRankFloors` và `actorSkillRankLimit` khi kiểm tra Rank hiển thị và thực chiến. Arthur nhận 3 tài nguyên ở trận độc lập. Sau Kiếm Quang, dùng ATK căn bản / 150 cho cơ hội nhận thêm 1, bỏ qua lượt bị mất.
 
 Mastery hiện dùng bảng theo mức: output1,12/1,12/1,15; stat buff1,06/1,06/1,075. Trấn native_passive_override thay tham số trên clone loadout, không mutate data hoặc cộng lại nội tại. Quan sát trạng thái chỉ từ apply thành công, không từ bị chặn, và có guard phản ứng. Xem EXCLUSIVE_BALANCE_2026_11_06.
 

@@ -1,41 +1,46 @@
-# Phe phái, slug và nhãn hiển thị
+# Phe phái và thành viên
 
-Chuẩn hóa 04/11/2026. `affiliation` trong `data/characters.json` là **slug ổn định** (chữ thường, `a-z0-9_`), không phải chuỗi hiển thị. Nhãn người chơi thấy nằm duy nhất trong `AFFILIATION_LABELS` của [src/core/catalog.js](../src/core/catalog.js); UI luôn đi qua `affiliationLabel()`.
+Bảng nhóm theo `affiliation` trong [dữ liệu nhân vật](../data/characters.json). Mỗi nhân vật xuất hiện một lần. Nhãn tiếng Việt lấy từ [danh mục](../src/core/catalog.js). Những người chưa có phe nằm ở hàng riêng.
 
-## Luật
+Một nhân vật có thể có thêm thẻ thành viên. Ví dụ, Stella thuộc Kị sĩ Sư đoàn Viễn Chinh và có thêm thẻ Học viện Ma pháp. Elma thuộc Học viện Ma pháp. Khi kiểm tra trang bị hoặc điều kiện tăng cơ hội, xem cả trường mà quy tắc thực sự sử dụng.
 
-- Thêm phe mới: thêm slug vào `characters.json` **và** nhãn tiếng Việt vào `AFFILIATION_LABELS`. Thiếu nhãn thì UI sẽ lộ slug thô; `test/affiliations.test.js` chặn trường hợp này.
-- Không đổi slug đã phát hành chỉ để sửa chữ; sửa nhãn là đủ. Đổi slug cần cập nhật test và ghi chú migration vì tìm kiếm/tài liệu dùng chung.
-- Không dựng ngoại lệ theo tên nhân vật ở engine; affiliation chỉ là nhãn + khóa tìm kiếm, không cấp chỉ số hay mở khóa.
-- Nhân vật chưa xác định phe thì bỏ trống trường, không ghi "Khác" giả.
-
-## Danh sách ngày 04/11/2026
-
-| Slug | Nhãn | Số | Thành viên |
-| --- | --- | --- | --- |
-| `capital_knights` | Kị sĩ đoàn Thủ đô | 18 | Albedo, Benard, Cerise, Charlemagnes, Gahallad, Gawain, Geoffrey, Iwayn, Lanceveil, Lionel, Mandred, Percival, Rivia, Roland, Sandra, Sieg, Valery, Victorina |
-| `hunters_guild` | Hội Thợ Săn | 20 | Bennett, Brant, Chloe, Dain, Ember, Flammelapis, Freya, Galliard, Henrris, Iris, Joshua, Judy, Karin, Logia, Rowan, Senya, Sylva, Takeshi, Tywin, Yumia |
-| `northern_village` | Làng Phía Bắc | 9 | Armie, Arthur, Astraea, Elaine, Fiona, Garrek, Kai, Remulia, Tobin |
-| `magic_academy` | Học viện Ma pháp | 10 | Artesia, Auguste, Aurora, Drake, Eri, Finmel, Fran, Kreider, Lumine, Monica |
-| `house_valmont` | Gia tộc Valmont | 5 | Cedric, Heimdall, Lucien, Lyon, Seraphine |
-| `house_ranoc` | Gia tộc Ranoc | 4 | Helena, Kyle, Leonardo, Lisbeth |
-| `vertosse_clan` | Gia tộc Vertosse | 4 | Genevieve, Noctis, Selene, Simon |
-| `hunters_guild_magic_academy` | Hội Thợ Săn / Học viện Ma pháp | 2 | Amelia, Yufina |
-| `black_rose_mafia` | Băng đảng Mafia Hoa Hồng Đen | 2 | Isabelle, Viktor |
-| `rhett_research_facility` | Viện Nghiên Cứu Tự Xưng của Rhett | 3 | Amaryllis, Arden, Rhett |
-| `mikaielis_order` | Giáo đoàn Mikaielis | 1 | Elise |
-| `mage_circle` | Giới pháp sư | 1 | Aldric |
-| `time_travelers` | Lữ khách thời không | 1 | Astoria |
-| `expedition_corps` | Kị sĩ Sư đoàn Viễn Chinh | 8 | Anabel, Patricia, Vilgard, Ardelia, Belochkin, Chen, Angelica, Melpiphia |
+<!-- roster:start -->
+| Mã phe | Tên hiển thị | Số lượng | Thành viên |
+| --- | --- | ---: | --- |
+| `—` | Chưa gắn phe | 64 | [Nhân vật phổ thông](CHARACTER_CATALOG.md) · 8 nghề, 64 biến thể |
+| `black_rose_mafia` | Băng đảng Mafia Hoa Hồng Đen | 2 | Isabelle D'vorak, Viktor |
+| `capital_knights` | Kị sĩ đoàn Thủ đô | 22 | Albedo Dragun, Benard, Cerise, Charlemagnes, Cyrus, Gahallad, Gawain, Geoffrey, Iwayn, Lanceveil, Lionel, Magaret, Mandred, Nikita, Percival, Rivia, Roland, Sandra, Sieg, Siesta, Valery, Victorina |
+| `capital_theater` | Nhà Hát Thủ Đô | 1 | Robina |
 | `destiny_heralds` | Sứ giả Định Mệnh | 1 | Chelsea |
-| `wanderer` | Lãng khách | 1 | Mori |
-| `drageshelmfjall_merchants` | Hội Thương Nhân Drageshelmfjall | 1 | Myonne |
+| `drageshelmfjall_merchants` | Hội Thương Nhân Drageshelmfjall | 2 | Enciodes, Myonne |
+| `expedition_corps` | Kị sĩ Sư đoàn Viễn Chinh | 10 | Anabel, Angelica, Ardelia, Belochkin, Chen, Hildegard, Melpiphia, Patricia, Stella, Vilgard |
+| `house_marquis` | Gia tộc Marquis | 2 | Kanade Hanasato, Wilson Marquis |
+| `house_ranoc` | Gia tộc Ranoc | 4 | Helena Ranoc, Kyle Ranoc, Leonardo Ranoc, Lisbeth Ranoc |
+| `house_valmont` | Gia tộc Valmont | 6 | Bianca Valmont, Cedric, Heimdall Valmont, Lucien Valmont, Lyon, Seraphine Valmont |
+| `hunters_guild` | Hội Thợ Săn | 22 | Brant, Chloe, Clara, Dain, Danisa, Ember, Flammelapis, Freya, Galliard, Gregory Bennett, Henrris, Iris, Joshua, Judy, Karin, Logia, Rowan, Senya, Sylva, Takeshi, Tywin, Yumia |
+| `hunters_guild_magic_academy` | Hội Thợ Săn / Học viện Ma pháp | 2 | Amelia, Yufina |
+| `keijo_mountains` | Núi Keijo | 1 | Izuna |
 | `keijo_shrine` | Đền Keijo | 3 | Amiya, Kaguya, Tsukiha |
+| `lampkeepers` | Người Giữ Đèn | 3 | Elsavetta, Flynn, Phyllis |
+| `mage_circle` | Giới pháp sư | 1 | Aldric Vortan |
+| `magic_academy` | Học viện Ma pháp | 19 | Ariel, Artesia, Auguste, Aurora, Charlotte, Clark, Drake, Elma, Finmel, Fran, Gairyu, Kreider, Luka, Lumine, Mariel, Monica, Rotary, Ruby, Shimoe Eri |
+| `mikaielis_order` | Giáo đoàn Mikaielis | 1 | Elise |
+| `moonlight_bloodline` | Dòng máu Nguyệt Quang | 2 | Luna, Shashthi |
 | `northern_forest` | Khu rừng phương Bắc | 1 | Minerva |
+| `northern_village` | Làng Phía Bắc | 10 | Armie, Arthur, Astraea, Benedict, Elaine, Fiona, Garrek, Kai, Remulia, Tobin Ironroot |
+| `orphanage` | Cô nhi viện | 1 | Verena |
+| `rhett_research_facility` | Viện Nghiên Cứu Tự Xưng của Rhett | 5 | Aisha, Amaryllis, Arden, Noelle Model 4.0, Rhett |
+| `time_travelers` | Lữ khách thời không | 1 | Astoria |
+| `vertosse_clan` | Gia tộc Vertosse | 4 | Genevieve, Noctis, Selene Vertosse, Simon |
+| `wanderer` | Lãng khách | 1 | Mori |
+| `witch_garden` | Khu Vườn Phù Thủy | 3 | Maria, Nicole, Skadi |
+| `youkai_hunters` | Hội Thợ Săn Yêu Quái | 7 | Akane, Miyuki, Qilin, Shion, Susanoo, Yinguang, Yukino |
+| `youkai_hunters_guntai` | Hội Thợ Săn Yêu Quái / Quân đội Keijo | 1 | Chiyoko |
+<!-- roster:end -->
 
-98/99 nhân vật đã có phe. Verena chưa xác định gia tộc/phe phái nên để trống theo luật ở trên. Rhett đứng tên "viện" của chính mình cùng Arden và Amaryllis; Fran thuộc Học viện Ma pháp — "Học viện Phép Thuật" là một trong các cách viết cũ đã gộp vào slug `magic_academy`, nhãn hiển thị thống nhất là "Học viện Ma pháp".
+## Cập nhật dữ liệu
 
-Cập nhật 09/12/2026. Verena thuộc Cô nhi viện, Flynn thuộc Người Giữ Đèn, còn Shashthi và Luna thuộc Dòng máu Nguyệt Quang. Phe của cả bốn nhân vật được hiển thị trực tiếp trong hồ sơ.
+Giữ nguyên mã phe khi thay nhãn. Thêm phe mới vào `AFFILIATION_LABELS` và kiểm tra bằng `node --test test/affiliations.test.js`. Chạy `node scripts/update-character-docs.mjs` để tạo lại bảng trên và [danh sách nhân vật](CHARACTER_CATALOG.md).
 
 ## Vì sao có tên "Viện Nghiên Cứu Tự Xưng của Rhett"
 
@@ -44,31 +49,3 @@ Bản tiếng Anh là *Rhett's self-proclaimed research facility*. Chọn "tự 
 ## Mặc định trang danh sách nhân vật
 
 `/characters` mở với `ownership=owned`, `sort=level`, `direction=desc`: chỉ người đã sở hữu, Level cao nhất trước. Người chơi đổi được mọi lựa chọn; chọn "Tất cả" ghi `ownership=all` xuống URL để không bị mặc định kéo lại. Nhãn "Sở hữu" không có trong bộ chọn đội hình vì màn đó đã giới hạn theo quyền sở hữu.
-
-## Kiểm chứng
-
-- `test/affiliations.test.js`: slug hợp lệ, nhãn tiếng Việt đầy đủ, thành viên năm phe vừa bổ sung/điều chỉnh, ngữ nghĩa `owned`/`all`/`locked`.
-- `e2e/roster-defaults.spec.ts`: mặc định sở hữu + Level giảm dần, chuyển "Tất cả" thì thấy nhân vật chưa mở khóa và giữ được sau reload.
-- `npm.cmd run validate`, `npm.cmd run typecheck`, `npm.cmd test`.
-
-Bổ sung: `keijo_mountains` — Núi Keijo (Izuna); `youkai_hunters` — Hội Thợ Săn Yêu Quái (Shion, Miyuki). Cả hai thuộc cơ chế Hồn Kiếm nhưng có phe riêng.
-
-Bổ sung05/11: Eri thuộc `magic_academy` (Học viện Ma pháp); Chiyoko thuộc `youkai_hunters_guntai` (Hội Thợ Săn Yêu Quái / Quân đội Keijo), tags `youkai_hunters` và `guntai`. Đây là nhãn kép, không đổi phe của thành viên đã có.
-
-Bộ lọc nguyên tố Hồn Kiếm trong characterCatalog nhận diện tag `sword_soul`, nên giữ được hệ chính của nhân vật (ví dụ Tsukiha vẫn thuộc Hỏa). Cùng hàm dùng cho danh sách và modal chọn đội; vẫn kết hợp sở hữu, vai trò và thứ tự.
-
-Bổ sung 11/11/2026: house_marquis — Gia tộc Marquis, gồm Kanade Hanasato (#102, xuất thân Hanasato) và Wilson Marquis (#103). Cùng pool rate-up quý tộc từ 12/11/2026; không tạo phe Hanasato riêng cho chỉ một nhân vật.
-
-Bổ sung11/11: Geoffrey (#105) thuộc capital_knights, tag danh xưng royal_knight. Anabel (#106) thuộc expedition_corps, tag expedition_commander, ngang cấp Roland nhưng không tái dùng danh xưng riêng order_captain. Remulia (#104) thuộc northern_village.
-
-Bổ sung 16/11/2026: Luka và Gairyu thuộc `magic_academy`, tag `class_7a`. Đây là dữ liệu chưa có nguồn nhận, không đưa vào banner/rate-up. Bảng đếm bên trên là ảnh chụp lịch sử, không phải tổng roster hiện hành.
-
-Bổ sung16/11: Ariel thuộc `magic_academy`, tag `class_7a`, dữ liệu chưa mở nguồn nhận; không vào banner/rate-up.
-
-Bổ sung17/11: Charlotte #114 thuộc `magic_academy`, tag `class_7a`, chỉ dữ liệu, chưa có nguồn nhận và không vào gacha/rate-up.
-
-Bổ sung17/11: Clark #115 thuộc `magic_academy`, tag `class_7a`, chưa mở nguồn nhận.
-
-Bổ sung17/11: Mariel #116 thuộc `magic_academy`, tag `class_7a`, dữ liệu khóa chưa có nguồn nhận/gacha.
-
-Bổ sung 06/12/2026. Magaret thuộc `capital_knights` với tag danh xưng `gate_shield_knight`. Benedict cùng làng Arthur (`northern_village`). Qilin thuộc `youkai_hunters` và Skadi thuộc `witch_garden`.

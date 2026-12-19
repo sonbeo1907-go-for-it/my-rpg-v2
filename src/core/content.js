@@ -277,6 +277,12 @@ export function validateContent(content) {
       if(!ratio(recruitPassive.ratio)||!entry||!actor.abilities?.includes(entry.id)||entry.target!=='all_allies'||entry.effects.some(e=>!['status','shield'].includes(e.type)))fail(id+': invalid team damage guard');
     }
     if(recruitPassive?.type==='critical_breaker'&&(!ratio(recruitPassive.damageBonus)||!ratio(recruitPassive.penetration)))fail(id+': invalid critical breaker');
+    if(recruitPassive?.allySkillFollowUp!==undefined){
+      const rule=recruitPassive.allySkillFollowUp,follow=content.abilities[rule?.abilityId];
+      if(recruitPassive.type!=='stat_boost'||!actor.resources?.[rule?.resource]||!Number.isSafeInteger(rule.perRound)||rule.perRound<1||rule.perRound>8||
+        follow?.activation!=='passive'||follow.target!=='all_enemies'||!follow.effects.some(e=>e.type==='damage')||
+        !follow.effects.some(e=>e.type==='resource'&&e.to==='self'&&e.resource===rule.resource))fail(id+': invalid allied skill follow-up');
+    }
     if(recruitPassive?.type==='round_attack_growth'&&(!ratio(recruitPassive.ratio)||!ratio(recruitPassive.cap)||recruitPassive.cap<recruitPassive.ratio))fail(id+': invalid round attack growth');
     if(recruitPassive?.type==='element_weakness_critical'&&!ELEMENTS.includes(recruitPassive.element))fail(id+': invalid critical element');
     validateSummonDefinition(actor,content,fail);
@@ -284,7 +290,11 @@ export function validateContent(content) {
       const skill = content.abilities[skillId];
       if (skill?.requiresMode && !actor.combatModes?.[skill.requiresMode]) fail(id + ': unknown required mode');
       if (skill?.requiresResource && (!actor.resources?.[skill.requiresResource.id] || skill.requiresResource.min > actor.resources[skill.requiresResource.id].max)) fail(id + ': invalid required resource');
-      for (const effect of skill?.effects ?? []) if (effect.type === 'enter_mode' && !actor.combatModes?.[effect.mode]) fail(id + ': unknown mode');
+      for(const effect of skill?.effects??[]){
+        if(effect.type!=='enter_mode')continue;
+        if(!actor.combatModes?.[effect.mode])fail(id+': unknown mode');
+        if(effect.entryResource&&actor.resources?.[effect.entryResource.id]?.max!==effect.entryResource.amount)fail(id+': invalid mode entry resource');
+      }
     }
     validateBossDefinition(actor, content, fail);
   }
@@ -309,9 +319,9 @@ export function validateContent(content) {
     if (!Number.isInteger(skill.cooldown ?? 0) || (skill.cooldown ?? 0) < 0) fail(`${id}: invalid cooldown`);
     if(skill.modeVariant!==undefined){
       const {mode,abilityId}=skill.modeVariant,variant=content.abilities[abilityId];
-      const owner=Object.values(content.characters).find(actor=>actor.abilities?.includes(id));
+      const owner=Object.values(content.characters).find(actor=>actor.abilities?.includes(id)),cost=variant?.cost?.resource;
       if(!owner?.combatModes?.[mode]?.allowedAbilities.includes(id)||!variant||variant.modeVariant||variant.target!==skill.target||variant.cooldown!==skill.cooldown||
-        variant.cost?.mp!==skill.cost?.mp||!owner.resources?.[variant.cost?.resource?.id]||variant.cost.resource.amount>owner.resources[variant.cost.resource.id].max||
+        variant.cost?.mp!==skill.cost?.mp||cost&&(!owner.resources?.[cost.id]||cost.amount>owner.resources[cost.id].max)||
         variant.growthProfile!==skill.growthProfile||Object.values(content.characters).some(actor=>actor.abilities?.includes(abilityId)))fail(id+': invalid mode skill variant');
     }
     if(skill.cost?.currentMp!==undefined){
@@ -335,6 +345,7 @@ export function validateContent(content) {
     if (skill.bossHeavy !== undefined && typeof skill.bossHeavy !== 'boolean') fail(`${id}: invalid bossHeavy`);
     if (skill.windup !== undefined && (!skill.windup || ![1,2].includes(skill.windup.rounds) || typeof skill.windup.message !== 'string' || !skill.windup.message)) fail(`${id}: invalid windup`);
     for (const effect of skill.effects ?? []) {
+      if(effect.entryResource!==undefined&&(effect.type!=='enter_mode'||effect.to!=='self'||!effect.entryResource?.id||!Number.isSafeInteger(effect.entryResource.amount)||effect.entryResource.amount<1))fail(id+': invalid entry resource requirement');
       if(effect.followUpBonus!==undefined&&(effect.type!=='enter_mode'||!Number.isFinite(effect.followUpBonus)||effect.followUpBonus<=0||effect.followUpBonus>2))fail(id+': invalid mode follow-up coefficient');
       if (!EFFECT_TYPES.includes(effect.type)) fail(`${id}: invalid effect ${effect.type}`);
       if (['status', 'toggle_status'].includes(effect.type)) {

@@ -3,8 +3,10 @@ import {statusModifier} from './stat-values.js';
 
 // Skill-created amplification shares one strongest eligible value, including conditional shield bonuses.
 // Intrinsic passives, equipment, weakness and enemy damage-taken effects remain separate mechanics.
-export function skillDamageBonus(content,actor,target,ignoreConsumables=false,damageType=null,elements=[]){
- let best=0,unconditional=0;
+export function skillDamageBonus(content,actor,target,ignoreConsumables=false,damageType=null,elements=[],skill){
+ const mode=actor.combatModes?.[actor.activeMode];
+ const activeSkill=skill?.id&&!skill.id.startsWith('$')&&skill.activation!=='passive';
+ let best=activeSkill?(mode?.skillDamageAmplification??0):0,unconditional=0;
  for(const status of activeStatuses(actor)){
   const d=content.statuses[status.id];if(d.kind!=='buff'||status.remaining===0||d.damageUses&&(status.charges??0)<=0||ignoreConsumables&&d.consumeOnAttack)continue;
   const mods=status.appliedModifiers??d.modifiers??{},stacks=d.modifiersPerStack?status.stacks??1:1;

@@ -16289,5 +16289,186 @@
       "damage"
     ],
     "rankable": true
+  },
+  {
+    "id": "elma.circuit",
+    "name": "Khép Mạch Sét",
+    "description": "Đánh toàn địch. Đủ 4 Điện Tích thì tiêu hết và vào Quá Tải sau đòn đánh.",
+    "target": "all_enemies",
+    "cost": {
+      "mp": 10
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "thunder",
+        "scalingStat": "magic",
+        "multiplier": 1.5
+      },
+      {
+        "type": "enter_mode",
+        "mode": "overcharge",
+        "to": "self",
+        "entryResource": {
+          "id": "elma_charge",
+          "amount": 4
+        }
+      }
+    ],
+    "rankable": true,
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "growthAdapter": "mode_command",
+    "skillLineId": "elma.circuit"
+  },
+  {
+    "id": "elma.discharge",
+    "name": "Phóng Điện Rạn Mạch",
+    "description": "Đánh toàn địch và giảm 20% RES trong 4 lượt chính khi ngoài Quá Tải.",
+    "target": "all_enemies",
+    "cost": {
+      "mp": 8
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "thunder",
+        "scalingStat": "magic",
+        "multiplier": 1
+      },
+      {
+        "type": "status",
+        "status": "elma_res_down",
+        "duration": 4
+      }
+    ],
+    "rankable": true,
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "skillLineId": "elma.discharge",
+    "modeVariant": {
+      "mode": "overcharge",
+      "abilityId": "elma.discharge_overcharge"
+    }
+  },
+  {
+    "id": "elma.discharge_overcharge",
+    "name": "Phóng Điện Rạn Mạch",
+    "description": "Phóng sét Quá Tải lên mọi địch.",
+    "target": "all_enemies",
+    "cost": {
+      "mp": 8
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "thunder",
+        "scalingStat": "magic",
+        "multiplier": 1.8
+      }
+    ],
+    "rankable": true,
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "skillLineId": "elma.discharge_overcharge"
+  },
+  {
+    "id": "elma.induction",
+    "name": "Cuộn Cảm Tích Điện",
+    "description": "Đánh toàn địch và tạo 2 Điện Tích khi ngoài Quá Tải.",
+    "target": "all_enemies",
+    "cost": {
+      "mp": 15
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "thunder",
+        "scalingStat": "magic",
+        "multiplier": 1
+      },
+      {
+        "type": "resource",
+        "resource": "elma_charge",
+        "amount": 2,
+        "to": "self"
+      }
+    ],
+    "rankable": true,
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "skillLineId": "elma.induction",
+    "modeVariant": {
+      "mode": "overcharge",
+      "abilityId": "elma.induction_overcharge"
+    }
+  },
+  {
+    "id": "elma.induction_overcharge",
+    "name": "Cuộn Cảm Tích Điện",
+    "description": "Phóng sét Quá Tải lên mọi địch.",
+    "target": "all_enemies",
+    "cost": {
+      "mp": 15
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "thunder",
+        "scalingStat": "magic",
+        "multiplier": 2.5
+      }
+    ],
+    "rankable": true,
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "skillLineId": "elma.induction_overcharge"
+  },
+  {
+    "id": "elma.echo",
+    "name": "Sét Cảm Ứng",
+    "description": "Liên kích Lôi lên toàn địch và tạo 1 Điện Tích.",
+    "activation": "passive",
+    "target": "all_enemies",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "thunder",
+        "scalingStat": "magic",
+        "multiplier": 1.2
+      },
+      {
+        "type": "resource",
+        "resource": "elma_charge",
+        "amount": 1,
+        "to": "self"
+      }
+    ],
+    "rankable": false,
+    "growthProfile": "fixed",
+    "growthGroups": [],
+    "skillLineId": "elma.echo",
+    "fixedReason": "Hệ số Liên kích của nội tại."
   }
 ]

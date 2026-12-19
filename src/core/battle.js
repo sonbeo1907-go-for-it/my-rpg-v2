@@ -327,6 +327,9 @@ function emitEvent(battle, event) {
       if(passive?.type==='ally_skill_charge_stance'&&owner.activeMode===passive.defaultMode&&living(owner)&&owner.team===source.team&&owner.id!==source.id){
         gainResource(battle,owner,passive.resource,1,source.id);
       }
+      if(passive?.allySkillFollowUp&&!owner.activeMode&&living(owner)&&owner.team===source.team&&owner.id!==source.id){
+        (battle.pendingAllySkillFollowUps??=[]).push({ownerId:owner.id,sourceId:source.id});
+      }
     }
   }
 }
@@ -747,6 +750,7 @@ function startRound(battle) {
     if(members>=p.memberThreshold&&p.enhancedTeamMpRatio)for(const ally of battle.actors.filter(a=>a.team===owner.team&&living(a)))gainResource(battle,ally,"mp",Math.floor(battleMaxMp(battle.content,ally)*p.enhancedTeamMpRatio),owner.id);
   }
   for(const owner of battle.actors)checkCombatMode(battle,owner,'team_resource_changed',modeIO);
+  settleAllySkillFollowUps(battle);
   settleMoonlight(battle,moonlightIO);
   pulseMoonlight(battle,"start",moonlightIO);
   settleMoonlight(battle,moonlightIO);
@@ -1018,7 +1022,10 @@ function beginActorTurn(battle,actor,delegating=false) {
     transitionBossPhases(battle, { write, restoreMp: gainResource, emit:emitEvent });
     if (checkOutcome(battle)) return false;
   }
+  const followed=settleAllySkillFollowUps(battle);
   settleMoonlight(battle,moonlightIO);
+  if(followed&&checkOutcome(battle))return false;
+  if(followed&&!living(actor)){advance(battle);return false;}
   if(!delegating){
     if(skipStunnedTurn(battle,actor))return false;
     gearFirstMainTurn(battle,actor,gearIO);
@@ -1129,6 +1136,7 @@ function reviveTeam(battle, actor, effect, actionContext) {
 }
 
 function checkOutcome(battle) {
+  settleAllySkillFollowUps(battle);
   retireDefeatedSummons(battle);
   syncGodStats(battle);
   cleanupTurnDelegations(battle);
@@ -1156,6 +1164,7 @@ function checkOutcome(battle) {
 }
 
 function advance(battle) {
+  settleAllySkillFollowUps(battle);
   settleMoonlight(battle,moonlightIO);
   delete battle.delegatedTurn;
   if (checkOutcome(battle)) return;
@@ -1268,7 +1277,9 @@ function finishMainRound(battle) {
   if(checkOutcome(battle))return;
   activateEndRoundGear(battle,gearIO);
   expireMoonlight(battle,moonlightIO);
+  const followed=settleAllySkillFollowUps(battle);
   settleMoonlight(battle,moonlightIO);
+  if(followed&&checkOutcome(battle))return;
   emitEvent(battle, { type: "round_end", round: battle.round });
   write(battle, `— Kết thúc Vòng Chính ${battle.round} —`);
   if(judgeTournamentLimit(battle))return;
@@ -1483,6 +1494,39 @@ function triggerElementSupports(battle,source,skill,context){
   for(const effect of ability.effects)applyEffect(battle,owner,[target],effect,0,false,reactionContext);
   finishAttackContext(battle,owner,reactionContext);
  }
+}
+
+// Resolve after the triggering action has dealt its damage or finished its support effects.
+function settleAllySkillFollowUps(battle){
+  if(battle.settlingAllySkillFollowUps||!battle.pendingAllySkillFollowUps?.length)return false;
+  let followed=false;
+  const pending=battle.pendingAllySkillFollowUps;
+  battle.settlingAllySkillFollowUps=true;
+  try{
+    for(const {ownerId,sourceId} of pending){
+      const owner=getActor(battle,ownerId),source=getActor(battle,sourceId),rule=owner?.passive?.allySkillFollowUp;
+      if(battle.outcome||!source||!rule||owner.activeMode||!living(owner))continue;
+      const state=owner.allySkillFollowUpState;
+      const count=state?.round===battle.round?state.count:0;
+      if(count>=rule.perRound)continue;
+      const skill=resolveRankedAbility(battle.content,owner,rule.abilityId);
+      const targets=targetsFor(battle,owner,skill).filter(target=>canTriggerFollowUp(owner,source,target));
+      if(!targets.length||!reservePvpAutomatic(battle,owner,modeIO))continue;
+      followed=true;
+      owner.allySkillFollowUpState={round:battle.round,count:count+1};
+      announcePassive(battle,owner,source.id);
+      write(battle,owner.name+' '+FOLLOW_UP_LABEL+' bằng '+skill.name+'.');
+      emitEvent(battle,{type:'reaction',kind:'follow_up',label:FOLLOW_UP_LABEL,sourceId:owner.id,targetId:targets[0].id,targetIds:targets.map(target=>target.id),abilityId:skill.id,area:true});
+      const context={...attackContext(battle,owner),pvpRegistered:true,skill,skillId:skill.id,reaction:true,reactionKind:'follow_up',primaryTargetId:targets[0].id};
+      for(const effect of skill.effects)applyEffect(battle,owner,targets,effect,0,true,context);
+      finishAttackContext(battle,owner,context);
+      transitionBossPhases(battle,{write,restoreMp:gainResource,emit:emitEvent});
+    }
+  }finally{
+    delete battle.pendingAllySkillFollowUps;
+    delete battle.settlingAllySkillFollowUps;
+  }
+  return followed;
 }
 
 // One observation per completed active cast, never per hit or reaction.
@@ -2010,7 +2054,7 @@ function resolveHit(
   // Offense snapshot for retaliation excludes DEF/RES, elemental resistance,
   // reduction, cover reduction, incoming gear and shield. Weakness and attacker bonuses remain.
   const counterRawBase=!reaction&&target.passive?.type==='received_damage_counter'&&attacker.team!==target.team?
-    Math.max(0,power*multiplier+flatSkillBonus+speedDamageBonus(attacker,effect.damageType,stat(battle,attacker,'speed',actionContext.automatic),effect.speedMultiplier??0))*lunarMultiplier*hitGrowthMultiplier*weaknessMultiplier*gearOutgoingMultiplier(battle,attacker,target,actionContext)*(1+trialOffenseBonus(battle,attacker))*bossFireMultiplier(attacker,effect)*(attacker.boss?.phases[attacker.bossState.phase-1].damageMultiplier??1)*Math.max(.1,1+skillDamageBonus(battle.content,attacker,target,actionContext.automatic,effect.damageType,damageElements(effect))+alteredDefenseBonus(battle.content,attacker,target)+(actionContext.sharedDamageBonus??0)+(effect.spentResourceDamageBonus??0)+exposureBonus+skillWeaknessDamageBonus+targetHpDamageBonus+shieldedDamageBonus(battle,attacker)+debuffDamageBonus(attacker.passive,debuffTypeCount(battle.content,target))+buffDamageBonus(attacker.passive,buffTypeCount(battle.content,target))+intrinsic.damage+lowHpDamageBonus(attacker.passive,attacker.hp/attacker.stats.maxHp)+(actionContext.mortgageDamageBonus??0))*actionMultiplier*(attacker.passive?.type==='hp_difference_damage'?1+Math.min(attacker.passive.cap,Math.abs(attacker.hp/attacker.stats.maxHp-target.hp/target.stats.maxHp)):1):0;
+    Math.max(0,power*multiplier+flatSkillBonus+speedDamageBonus(attacker,effect.damageType,stat(battle,attacker,'speed',actionContext.automatic),effect.speedMultiplier??0))*lunarMultiplier*hitGrowthMultiplier*weaknessMultiplier*gearOutgoingMultiplier(battle,attacker,target,actionContext)*(1+trialOffenseBonus(battle,attacker))*bossFireMultiplier(attacker,effect)*(attacker.boss?.phases[attacker.bossState.phase-1].damageMultiplier??1)*Math.max(.1,1+skillDamageBonus(battle.content,attacker,target,actionContext.automatic,effect.damageType,damageElements(effect),actionContext.skill)+alteredDefenseBonus(battle.content,attacker,target)+(actionContext.sharedDamageBonus??0)+(effect.spentResourceDamageBonus??0)+exposureBonus+skillWeaknessDamageBonus+targetHpDamageBonus+shieldedDamageBonus(battle,attacker)+debuffDamageBonus(attacker.passive,debuffTypeCount(battle.content,target))+buffDamageBonus(attacker.passive,buffTypeCount(battle.content,target))+intrinsic.damage+lowHpDamageBonus(attacker.passive,attacker.hp/attacker.stats.maxHp)+(actionContext.mortgageDamageBonus??0))*actionMultiplier*(attacker.passive?.type==='hp_difference_damage'?1+Math.min(attacker.passive.cap,Math.abs(attacker.hp/attacker.stats.maxHp-target.hp/target.stats.maxHp)):1):0;
   const counterRaw=counterRawBase*stageMultiplier*encounterOffenseMultiplier(battle,attacker,target,actionContext)*critical.multiplier;
   let amount = Math.max(
     1,
@@ -2032,7 +2076,7 @@ function resolveHit(
         Math.max(
           0.1,
           1 +
-            skillDamageBonus(battle.content,attacker,target,actionContext.automatic,effect.damageType,damageElements(effect)) + alteredDefenseBonus(battle.content,attacker,target) + (actionContext.sharedDamageBonus??0) + (effect.spentResourceDamageBonus??0) + exposureBonus + skillWeaknessDamageBonus + targetHpDamageBonus + shieldedDamageBonus(battle,attacker) + debuffDamageBonus(attacker.passive,debuffTypeCount(battle.content,target)) + buffDamageBonus(attacker.passive,buffTypeCount(battle.content,target)) + intrinsic.damage + lowHpDamageBonus(attacker.passive,attacker.hp/attacker.stats.maxHp)+(actionContext.mortgageDamageBonus??0),
+            skillDamageBonus(battle.content,attacker,target,actionContext.automatic,effect.damageType,damageElements(effect),actionContext.skill) + alteredDefenseBonus(battle.content,attacker,target) + (actionContext.sharedDamageBonus??0) + (effect.spentResourceDamageBonus??0) + exposureBonus + skillWeaknessDamageBonus + targetHpDamageBonus + shieldedDamageBonus(battle,attacker) + debuffDamageBonus(attacker.passive,debuffTypeCount(battle.content,target)) + buffDamageBonus(attacker.passive,buffTypeCount(battle.content,target)) + intrinsic.damage + lowHpDamageBonus(attacker.passive,attacker.hp/attacker.stats.maxHp)+(actionContext.mortgageDamageBonus??0),
         ) *
         actionMultiplier *
         (attacker.passive?.type === "hp_difference_damage" ? 1 + Math.min(attacker.passive.cap, Math.abs(attacker.hp / attacker.stats.maxHp - target.hp / target.stats.maxHp)) : 1) *
@@ -2501,7 +2545,14 @@ function applyEffectBody(
     if (effect.type === "end_formula") closeFormula(battle,target,modeIO,"theorem");
     if (effect.type === "turn_order_field") applyTurnOrderField(battle,target,effect,modeIO,actionContext.skillId);
     if(effect.type==='end_mode'&&target.activeMode===effect.mode)leaveCombatMode(battle,target,'skill_end',modeIO);
-    if (effect.type === "enter_mode") enterCombatMode(battle,target,effect.mode,modeIO,effect.modeAppliedModifiers,effect.followUpBonus);
+    if(effect.type==='enter_mode'){
+      const payment=effect.entryResource;
+      if(payment){
+        if(target.activeMode||(target.resourceValues?.[payment.id]??0)<payment.amount)continue;
+        gainResource(battle,target,payment.id,-payment.amount,actor.id);
+      }
+      enterCombatMode(battle,target,effect.mode,modeIO,effect.modeAppliedModifiers,effect.followUpBonus);
+    }
     if (effect.type === "prepare_mode") prepareCombatMode(battle,target,effect.mode,modeIO);
     if (effect.type === "summon_companion") prepareCompanion(battle,target,effect.companion,modeIO);
     if(effect.type==='steal_base_stat')stealBaseStat(battle,actor,target,effect,{status:applyStatus,emit:emitEvent,write});
@@ -2931,6 +2982,7 @@ function resolveActionBody(
   triggerSupportSkillCounters(battle,actor,skill,actionContext);
   triggerShieldModeRouse(battle,actor,skill,actionContext);
   if(teamCost)triggerSpentResourceFollowups(battle,actor,teamCost);
+  settleAllySkillFollowUps(battle);
   recordPaidMpForModes(battle,actor,totalPaidMp,modeIO);
   spendModeTurn(actor,battle.phase);
   for(const member of battle.actors)checkCombatMode(battle,member,'action_end',modeIO);

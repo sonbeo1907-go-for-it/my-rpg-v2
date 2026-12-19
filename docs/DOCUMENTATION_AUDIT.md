@@ -1,4 +1,10 @@
-# Rà soát tài liệu — 03/11/2026
+# Rà soát tài liệu · 19/12/2026
+
+Đợt này tập trung vào README, mục lục, bàn giao, luật chiến đấu, tiến trình, Chiêu Mộ và bảng nhân vật. Đã đối chiếu trần cấp, điều kiện Thông Thạo, bảo hiểm, thưởng Ủy Thác và thư mục lưu Windows với dữ liệu và mã xử lý. Tài liệu [Elma](ELMA.md) ghi rõ thứ tự sát thương và thời điểm vào dạng.
+
+Dùng `node scripts/update-character-docs.mjs` để cập nhật bảng nhân vật và phe phái. Kiểm tra lại liên kết nội bộ khi đổi tên tài liệu. Các kế hoạch, ghi chép cân bằng và báo cáo thử nghiệm có ngày phản ánh phiên bản tại thời điểm viết. Đợt này không đo lại những kết quả lịch sử đó.
+
+## Rà soát tài liệu — 03/11/2026
 
 ## Phạm vi
 

@@ -209,3 +209,11 @@ Regen25%/giảm đòn15% dùng3 vòng tuyệt đối, castR hếtR+2 sau Extra, 
 
 ## Mariel — 17/11/2026
 Hào quang được đồng bộ theo khiên/nguồn sống trước tính chỉ số và từng hit, không có clock; hit phá khiên hưởng, hit sau không. Che Chắn3 main_turn nguồn, buffRES4 main_turn người nhận, Choáng tính/Extra không tính. Khiên chốt scaling trước effect opt-in, không tự khuếch đại trong cùng cast. Wave/phase giữ state, fresh reset, forecast không sửa live. Xem [MARIEL.md](MARIEL.md).
+
+
+## Elma · Điện Tích và Quá Tải
+
+- Ghi nhận một lần khi nhân vật khác cùng phe dùng kỹ năng chủ động hoặc phát Liên kích. Xếp theo thứ tự phát sự kiện. Xử lý sau hiệu ứng của nguồn và các phản ứng trực tiếp, trước khi chuyển lượt. Liên kích tự động đầu vòng cũng có thể kích. Số mục tiêu, số hit và sát thương thực nhận không thay đổi số yêu cầu.
+- Kiểm tra lại Elma còn sống, ngoài dạng và có địch hợp lệ trước khi giữ một trong hai lần của vòng. Dùng cùng hạn mức qua Vòng Phụ và qua đổi pha boss. Áp dụng giới hạn phản ứng của Đấu Trường. Đánh thường, Phòng thủ, Phản công, bỏ lượt do Choáng và chính Elma không tạo yêu cầu. Choáng chặn lượt chủ động theo luật chung.
+- Chiêu 1 luôn đánh trước. Khi đủ 4 Điện Tích, trừ 4 rồi vào Quá Tải. Tại vòng R, đặt mốc hết hạn R+3 sau Vòng Phụ. Lượt Thêm và lượt bị bỏ qua không giảm riêng thời hạn. Không làm mới bằng cách dùng lại chiêu 1 trong dạng. Giảm RES của chiêu 2 theo bốn lượt chính của từng mục tiêu, gồm lượt chính bị Choáng.
+- Hết hạn, gục hoặc kết thúc trận độc lập sẽ rời dạng. Các đợt nối tiếp giữ tài nguyên và mốc theo quy tắc chuyển đội hình của chuyến đi. Hàng chờ Liên kích chỉ dùng trong khi xử lý, dọn sau khi giải quyết. Xem [bộ kỹ năng](ELMA.md) và [kiểm thử](../test/elma.test.js).
