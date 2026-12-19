@@ -2056,6 +2056,8 @@ function resolveHit(
   const counterRawBase=!reaction&&target.passive?.type==='received_damage_counter'&&attacker.team!==target.team?
     Math.max(0,power*multiplier+flatSkillBonus+speedDamageBonus(attacker,effect.damageType,stat(battle,attacker,'speed',actionContext.automatic),effect.speedMultiplier??0))*lunarMultiplier*hitGrowthMultiplier*weaknessMultiplier*gearOutgoingMultiplier(battle,attacker,target,actionContext)*(1+trialOffenseBonus(battle,attacker))*bossFireMultiplier(attacker,effect)*(attacker.boss?.phases[attacker.bossState.phase-1].damageMultiplier??1)*Math.max(.1,1+skillDamageBonus(battle.content,attacker,target,actionContext.automatic,effect.damageType,damageElements(effect),actionContext.skill)+alteredDefenseBonus(battle.content,attacker,target)+(actionContext.sharedDamageBonus??0)+(effect.spentResourceDamageBonus??0)+exposureBonus+skillWeaknessDamageBonus+targetHpDamageBonus+shieldedDamageBonus(battle,attacker)+debuffDamageBonus(attacker.passive,debuffTypeCount(battle.content,target))+buffDamageBonus(attacker.passive,buffTypeCount(battle.content,target))+intrinsic.damage+lowHpDamageBonus(attacker.passive,attacker.hp/attacker.stats.maxHp)+(actionContext.mortgageDamageBonus??0))*actionMultiplier*(attacker.passive?.type==='hp_difference_damage'?1+Math.min(attacker.passive.cap,Math.abs(attacker.hp/attacker.stats.maxHp-target.hp/target.stats.maxHp)):1):0;
   const counterRaw=counterRawBase*stageMultiplier*encounterOffenseMultiplier(battle,attacker,target,actionContext)*critical.multiplier;
+  const directVulnerability = incomingDamageMultiplier(modifier(battle, target, "directDamageTakenBonus"))
+    * damageTakenUseMultiplier(battle, target, actionContext);
   let amount = Math.max(
     1,
     Math.floor(
@@ -2082,7 +2084,7 @@ function resolveHit(
         (attacker.passive?.type === "hp_difference_damage" ? 1 + Math.min(attacker.passive.cap, Math.abs(attacker.hp / attacker.stats.maxHp - target.hp / target.stats.maxHp)) : 1) *
         (1 - coverGuard) *
 
-        incomingDamageMultiplier(modifier(battle, target, "damageTakenBonus")) * damageTakenUseMultiplier(battle,target,actionContext) * lunarIncomingMultiplier(battle,target,effect) *
+        incomingDamageMultiplier(modifier(battle, target, "damageTakenBonus")) * directVulnerability * lunarIncomingMultiplier(battle,target,effect) *
         (1 - clamp(reduction, 0, 0.75)),
     ),
   );
@@ -2091,7 +2093,7 @@ function resolveHit(
   const shieldedRoar=northKe5ShieldedRoar(skillId,target);
   amount=fixedDamage===undefined
     ?Math.floor(amount*critical.multiplier*northKe5WingDamage(attacker)*(shieldedRoar?2:1))
-    :Math.floor(fixedDamage*effectDamageVulnerability(battle,target,effect)*damageTakenUseMultiplier(battle,target,actionContext));
+    :Math.floor(fixedDamage*effectDamageVulnerability(battle,target,effect)*directVulnerability);
   const cappedHit=applyPvpDamageCap(battle,attacker,target,amount,actionContext,area,modeIO);amount=cappedHit.amount;
   if (!reaction && attacker.team!==target.team && target.shield>0) actionContext.shieldedAllyHits.add(target.id);
   const maxHpRoute=routesToMaxHp(target,damageElements(effect));

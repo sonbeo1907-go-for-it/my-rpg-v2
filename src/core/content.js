@@ -504,7 +504,7 @@ export function validateContent(content) {
     if (status.mpCostReduction!==undefined && (!Number.isFinite(status.mpCostReduction) || status.mpCostReduction<=0 || status.mpCostReduction>=1 || status.kind!=='buff' || !status.persistent)) fail(id+': invalid MP reduction status');
     if (status.skipMainOnly!==undefined&&(status.skipMainOnly!==true||!status.skipTurn||status.durationClock!=='main_turn'))fail(id+': invalid main-turn stun');
     if (status.skipTurn && status.kind !== 'debuff') fail(`${id}: skipTurn must be a debuff`);
-    for (const key of ['damageVsShielded', 'damageTakenBonus', 'effectDamageTakenBonus']) {
+    for (const key of ['damageVsShielded', 'damageTakenBonus', 'directDamageTakenBonus', 'effectDamageTakenBonus']) {
       if (status.modifiers?.[key] !== undefined && (!Number.isFinite(status.modifiers[key]) || status.modifiers[key] < 0)) fail(`${id}: invalid ${key}`);
     }
     if (status.modifiers?.attackMultiplier !== undefined && (!Number.isFinite(status.modifiers.attackMultiplier) || status.modifiers.attackMultiplier <= 0 || status.consumeOnAttack !== true)) fail(`${id}: invalid next attack multiplier`);

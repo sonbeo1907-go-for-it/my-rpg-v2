@@ -6,7 +6,7 @@ Danisa gia nhập Hội Thợ Săn và xuất hiện trong nhóm nhân vật ch�
 
 Phòng Thủ từ 4 Nhịp trở lên chuyển sang Tổng Vệ Sinh sau khi đã xử lý hiệu ứng Phòng Thủ. Dạng này tăng 40% ATK và ngừng nhận Nhịp từ đồng đội. Phòng Thủ lần nữa giữ lại số Nhịp còn dư và đưa Danisa về Ca Trực. Kỹ năng tiêu Nhịp cuối vẫn đánh đầy đủ trong Tổng Vệ Sinh, rồi Danisa trở lại Ca Trực khi hành động và phản ứng đã xử lý xong. Hai dạng dùng chung Rank, hồi chiêu và giá MP của từng kỹ năng. Phòng Thủ trong Vòng Phụ đổi dạng được, lượt bị Choáng thì không. Trạng thái dạng và Nhịp đi theo nhân vật khi chuyển đợt trong cùng chuyến.
 
-Suy Yếu tăng 20% sát thương từ đòn trúng, tối đa 2 tầng. Mỗi hành động gây sát thương trực tiếp tiêu 1 tầng cho mỗi mục tiêu. Mọi hit của hành động lên mục tiêu đó cùng hưởng hệ số. Liên kích là hành động riêng, còn tầng mới do đòn đang đánh gắn được giữ cho đòn sau. Thanh tẩy xóa Suy Yếu.
+Trong Ca Trực, Quét Sạch Bụi Bặm gắn Suy Yếu sau khi gây sát thương lên từng mục tiêu trúng đòn, gồm cả hai bên. Mục tiêu nhận thêm 20% sát thương trực tiếp trong 2 lượt chính. Thời hạn giảm ở cuối lượt chính của mục tiêu, kể cả lượt bị Choáng. Lượt Thêm và số đòn trúng giữ nguyên thời hạn. Gắn lại làm mới về 2 lượt. Thanh tẩy xóa Suy Yếu. Các đợt nối tiếp dùng quy tắc giữ trạng thái của chuyến đi. Khi mở lại trận Biên Niên Ký cũ, Suy Yếu đang có được chuyển thành 2 lượt chính.
 
 ## Trang bị và Trấn Phái
 

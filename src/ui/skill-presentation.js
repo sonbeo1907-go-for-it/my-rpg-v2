@@ -262,9 +262,13 @@ export function skillScaling(skill, actor, content, choices = {}) {
     if (effect.onHitStatus) {
       const mark=content.statuses[effect.onHitStatus.status];
       if(mark.exposedElement)lines.push('Mỗi hit trúng gắn '+(effect.onHitStatus.stacks??1)+' '+mark.name+', tối đa '+mark.maxStacks+' tầng; duy trì đến khi hết tầng hoặc bị giải.');
-      else if(!mark.persistent)lines.push('Mỗi hit trúng gắn 1 ' + mark.name + ', tối đa ' + (mark.maxStacks ?? 1) + ' tầng, trong ' + effect.onHitStatus.duration + ' lượt mục tiêu.');
+      else if(!mark.persistent){
+        const stacks=mark.maxStacks>1?' · tối đa '+mark.maxStacks+' tầng':'';
+        const clock=mark.durationClock==='main_turn'?' lượt chính của mục tiêu':' lượt của mục tiêu';
+        lines.push('Mỗi hit trúng gắn '+mark.name+' trong '+effect.onHitStatus.duration+clock+stacks+'.');
+      }
       if (mark.damageOverTime) lines.push('Độc: '+periodicPotency(mark,actor,valueOf)+' HP mỗi đầu lượt/mỗi tầng, tối đa '+(mark.maxStacks??1)+' tầng. Bỏ qua giáp và khiên; chốt khi gắn độc.');
-      if (mark.modifiers && !mark.modifiersPerStack) lines.push(Object.entries(mark.modifiers).map(([key,n])=>(n<0?'−':'+')+percent(Math.abs(n))+' '+({attack:'ATK',magic:'MAG',defense:'DEF',resistance:'RES',speed:'SPD'}[key]??key)).join(' · '));
+      if (mark.modifiers && !mark.modifiersPerStack) lines.push(Object.entries(mark.modifiers).map(([key,n])=>(n<0?'−':'+')+percent(Math.abs(n))+' '+({attack:'ATK',magic:'MAG',defense:'DEF',resistance:'RES',speed:'SPD',directDamageTakenBonus:'sát thương trực tiếp nhận'}[key]??key)).join(' · '));
       if (mark.modifiersPerStack) lines.push(Object.entries(mark.modifiers).map(([key,n])=>percent(n)+' '+(key==='resistance'?'RES':key)+' mỗi tầng').join(', '));
     }
     if(effect.type==='dispel')lines.push('Xóa '+(effect.all?'toàn bộ':effect.count)+' buff địch; không xóa khiên hay combatMode.');

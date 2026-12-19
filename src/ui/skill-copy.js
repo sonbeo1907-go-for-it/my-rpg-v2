@@ -96,6 +96,7 @@ export function skillPresentation(skill,actor,content,choices={}) {
       if(key==='damageVsShielded')mods.push(`Địch có khiên: sát thương ×${number(1+n)}`);
       else if(key==='attackMultiplier')mods.push(`Đòn tấn công kế: sát thương ×${number(n)}`);
       else if(key==='damageTakenBonus')mods.push(`${signed(n)} sát thương nhận`);
+      else if(key==='directDamageTakenBonus')mods.push(status.name+' · nhận thêm '+pct(n)+' sát thương trực tiếp');
       else if(key==='effectDamageTakenBonus')mods.push(`${signed(n)} sát thương hiệu ứng nhận`);
       else if(key==='damageReduction')mods.push(`Giảm ${pct(n)} sát thương nhận`);
       else if(key==='damageBonusPhysical')mods.push(`${signed(n)} sát thương vật lí`);

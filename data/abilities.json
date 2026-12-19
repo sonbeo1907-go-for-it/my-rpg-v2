@@ -16096,7 +16096,7 @@
   {
     "id": "danisa.sweep",
     "name": "Quét Sạch Bụi Bặm",
-    "description": "Ca Trực gắn 2 Suy Yếu lên mục tiêu chính và 1 lên hai bên. Tổng Vệ Sinh tăng sát thương và tiêu 1 Nhịp.",
+    "description": "Ca Trực gắn Suy Yếu trong 2 lượt chính lên các mục tiêu trúng đòn. Tổng Vệ Sinh tăng sát thương và tiêu 1 Nhịp.",
     "target": "enemy_splash",
     "cost": {
       "mp": 8
@@ -16112,8 +16112,7 @@
         "primaryMultiplier": 1.2,
         "onHitStatus": {
           "status": "danisa_weakened",
-          "primaryStacks": 2,
-          "stacks": 1
+          "duration": 2
         }
       }
     ],

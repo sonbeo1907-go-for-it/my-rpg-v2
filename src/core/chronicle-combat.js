@@ -8,6 +8,19 @@ const decode=(key,value)=>value&&typeof value==='object'&&Object.hasOwn(value,'$
 export function snapshotChronicleBattle(battle){return {encounterId:battle.encounterId,rngState:battle.random.getState(),state:JSON.stringify(battle,encode)};}
 export function restoreChronicleBattle(content,snapshot){const b=JSON.parse(snapshot.state,decode);b.content=content;b.random=seededRandom(snapshot.rngState);
  for(const a of [...b.actors,...b.sourceActors??[]]){if(a.element==='agony')a.element='dark';if(a.weaknesses)a.weaknesses=a.weaknesses.filter(e=>e!=='agony');if(a.resistances)delete a.resistances.agony;for(const e of a.basicAttack??[])if(e.element==='agony')e.element='dark';a.statuses=a.statuses.filter(s=>s.id!=='exposure_agony');if(a.agony)delete a.agony.directMaxHpElement;}
+ // Chronicle uses current definitions. An in-progress tournament can still use its pinned kit.
+ const weakened = content.statuses.danisa_weakened;
+ if (weakened?.durationClock === 'main_turn') {
+   const duration = content.abilities['danisa.sweep'].effects[0].onHitStatus.duration;
+   for (const actor of [...b.actors, ...b.sourceActors ?? []]) {
+     for (const status of actor.statuses) {
+       if (status.id === weakened.id && status.remaining === null) {
+         status.remaining = duration;
+         status.stacks = 1;
+       }
+     }
+   }
+ }
  for(const e of b.events??[])if(e.element==='agony')e.element='dark';return b;}
 export function checkpointChronicleBattle(campaign,content,battle){
  if(battle.chronicle?.bookId==='book2')return checkpointFortressBattle(campaign,content,battle);const next=structuredClone(campaign),s=next.chronicles,{pending:p}=getChroniclePending(next,content,battle.chronicle.locationId,battle.chronicle.instanceId);p.battleSnapshot=snapshotChronicleBattle(battle);p.status=battle.outcome==='defeat'?'retry':'battle';s.activeBattle=battle.outcome==='defeat'?null:p.locationId;return next;}

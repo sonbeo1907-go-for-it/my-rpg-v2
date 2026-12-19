@@ -2564,10 +2564,11 @@
     "id": "danisa_weakened",
     "name": "Suy Yếu",
     "kind": "debuff",
-    "persistent": true,
-    "maxStacks": 2,
-    "damageTakenUses": 0.2,
-    "description": "Nhận thêm 20% sát thương. Mỗi đòn gây sát thương tiêu 1 tầng, kể cả đòn nhiều hit."
+    "durationClock": "main_turn",
+    "modifiers": {
+      "directDamageTakenBonus": 0.2
+    },
+    "description": "Nhận thêm 20% sát thương trực tiếp khi đang bị Suy Yếu."
   },
   {
     "id": "danisa_exposed_guard",

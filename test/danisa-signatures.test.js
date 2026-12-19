@@ -2,12 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';
 import {createGameSave} from '../src/core/game-save.js';
-import {activeActor,abilityAvailability,createBattle,executeAction,getActor} from '../src/core/battle.js';
+import {activeActor,abilityAvailability,createBattle,executeAction,forecastBattleAction,getActor} from '../src/core/battle.js';
 import {baseStatValue} from '../src/core/combat-math.js';
 import {exclusiveRollRange} from '../src/core/blacksmith-rules.js';
 import {resolveRankedAbility} from '../src/core/skill-resolver.js';
 import {criticalChance,criticalDamageMultiplier,resolveCritical} from '../src/core/critical.js';
 import {teamResourceState} from '../src/core/team-resources.js';
+import {restoreChronicleBattle,snapshotChronicleBattle} from '../src/core/chronicle-combat.js';
+import {seededRandom} from '../src/core/random.js';
 import {skillPresentation} from '../src/ui/skill-copy.js';
 
 const content=await loadContent();
@@ -74,15 +76,55 @@ test('Danisa enters in Ca Truc, counts an ally skill and its follow-up separatel
  assert.equal(baseStatValue(senya,'attack'),base+8);
  assert.ok(skillPresentation(content.abilities['danisa.sweep'],danisa,content).facts.some(text=>text.includes('240%')));
 });
-test('Suy Yeu charges cover a whole multi-hit attack and consume once per target',()=>{
- const b=battle(['danisa','tsukiha']),danisa=getActor(b,'danisa'),tsukiha=getActor(b,'tsukiha'),foe=enemy(b);
+test('Suy Yeu lasts two of each hit target’s main turns regardless of incoming hits or Extra Turns',()=>{
+ const b=battle(['danisa','tsukiha']);
+ const danisa=getActor(b,'danisa'),tsukiha=getActor(b,'tsukiha'),foe=getActor(b,'enemy_1');
+ const foes=b.actors.filter(a=>a.team==='enemy');
  cast(b,danisa,'danisa.sweep',foe);
- assert.equal(status(foe,'danisa_weakened').stacks,2);
+ for(const target of foes)assert.equal(status(target,'danisa_weakened').remaining,2);
+ assert.ok(skillPresentation(content.abilities['danisa.sweep'],danisa,content).facts.some(text=>text.includes('20%')&&text.includes('2 lượt chính')));
+ const weakened=content.statuses.danisa_weakened;
+ const withoutBonus={...content,statuses:{...content.statuses,[weakened.id]:{...weakened,modifiers:{}}}};
+ const comparison={...b,content:withoutBonus,queue:[tsukiha.id],cursor:0};
+ const preview=forecastBattleAction(comparison,{actorId:tsukiha.id,abilityId:'tsukiha.burst',targetId:foe.id});
+ const baseline=events(preview,'damage','tsukiha.burst').map(e=>e.amount);
  cast(b,tsukiha,'tsukiha.burst',foe);
- assert.equal(status(foe,'danisa_weakened').stacks,1);
- assert.equal(b.events.filter(e=>e.type==='status_consumed'&&e.statusId==='danisa_weakened').length,1);
- assert.equal(new Set(events(b,'damage','tsukiha.burst').map(e=>e.amount)).size,1);
+ const amplified=events(b,'damage','tsukiha.burst').map(e=>e.amount);
+ assert.equal(amplified.length,baseline.length);
+ assert.ok(amplified.length>1);
+ for(const [i,hit] of amplified.entries())assert.ok(Math.abs(hit-baseline[i]*1.2)<2);
+ cast(b,tsukiha,'$attack',foe);
+ assert.equal(status(foe,'danisa_weakened').remaining,2);
+ assert.ok(!b.events.some(e=>e.type==='status_consumed'&&e.statusId==='danisa_weakened'));
+
+ b.extraTurnGrants.add(foe.id);
+ b.extraPhaseRequired=true;
+ advanceTo(b,()=>b.phase==='extra'&&activeActor(b)===foe);
+ assert.equal(status(foe,'danisa_weakened').remaining,1);
+ action(b,foe);
+ assert.equal(status(foe,'danisa_weakened').remaining,1);
+ advanceTo(b,()=>activeActor(b)===foe);
+ action(b,foe);
+ assert.equal(status(foe,'danisa_weakened'),undefined);
 });
+
+test('Suy Yeu refreshes to two turns and old Chronicle statuses migrate into the new timer',()=>{
+ const b=battle(['danisa']),danisa=getActor(b,'danisa'),foe=enemy(b);
+ cast(b,danisa,'danisa.sweep',foe);
+ advanceTo(b,()=>activeActor(b)===foe);
+ action(b,foe);
+ assert.equal(status(foe,'danisa_weakened').remaining,1);
+ cast(b,danisa,'danisa.sweep',foe);
+ assert.equal(status(foe,'danisa_weakened').remaining,2);
+ assert.equal(status(foe,'danisa_weakened').stacks,1);
+ b.random=seededRandom(31);
+ Object.assign(status(foe,'danisa_weakened'),{remaining:null,stacks:2});
+ const restored=restoreChronicleBattle(content,snapshotChronicleBattle(b));
+ const migrated=status(getActor(restored,foe.id),'danisa_weakened');
+ assert.equal(migrated.remaining,2);
+ assert.equal(migrated.stacks,1);
+});
+
 test('Defend gear uses its three-round cooldown and its three subsequent main-turn duration',()=>{
  const b=battle(['danisa'],[],'danisa'),a=getActor(b,'danisa');
  advanceTo(b,()=>activeActor(b)===a);
