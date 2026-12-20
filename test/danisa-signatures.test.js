@@ -76,6 +76,30 @@ test('Danisa enters in Ca Truc, counts an ally skill and its follow-up separatel
  assert.equal(baseStatValue(senya,'attack'),base+8);
  assert.ok(skillPresentation(content.abilities['danisa.sweep'],danisa,content).facts.some(text=>text.includes('240%')));
 });
+test('Danisa gains at most one stack from skills and one from follow-ups across both phases of a round',()=>{
+ const b=battle(['danisa','senya','yukino','shion']);
+ const danisa=getActor(b,'danisa'),senya=getActor(b,'senya'),shion=getActor(b,'shion'),foe=enemy(b);
+ const stacks=()=>danisa.resourceValues.cleanup_duty;
+ cast(b,senya,'senya.slash',foe);
+ assert.equal(stacks(),1);
+ cast(b,senya,'senya.hunt');
+ assert.equal(events(b,'reaction','yukino.echo').length,1);
+ assert.equal(stacks(),2);
+ cast(b,shion,'shion.offering');
+ assert.equal(events(b,'reaction','yukino.echo').length,1);
+ assert.equal(stacks(),2);
+ advanceTo(b,()=>b.phase==='extra'&&activeActor(b)===shion);
+ action(b,shion,'shion.strike',foe);
+ assert.equal(stacks(),2);
+ advanceTo(b,()=>b.round===2);
+ cast(b,senya,'senya.slash',foe);
+ assert.equal(stacks(),3);
+ advanceTo(b,()=>b.round===4);
+ cast(b,senya,'senya.hunt');
+ assert.equal(events(b,'reaction','yukino.echo').length,1);
+ assert.equal(stacks(),5);
+});
+
 test('Suy Yeu lasts two of each hit target’s main turns regardless of incoming hits or Extra Turns',()=>{
  const b=battle(['danisa','tsukiha']);
  const danisa=getActor(b,'danisa'),tsukiha=getActor(b,'tsukiha'),foe=getActor(b,'enemy_1');

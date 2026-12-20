@@ -6499,7 +6499,7 @@
     "passive": {
       "type": "ally_skill_charge_stance",
       "name": "Việc Của Hội Quán",
-      "description": "Bắt đầu ở Ca Trực. Kỹ năng hoặc Liên kích của đồng đội khác cho 1 Nhịp Dọn Dẹp, tối đa 8. Dùng Phòng Thủ khi có từ 4 Nhịp để vào Tổng Vệ Sinh. Dùng Phòng Thủ lần nữa hoặc hết Nhịp để về Ca Trực.",
+      "description": "Bắt đầu ở Ca Trực. Mỗi vòng nhận 1 Nhịp Dọn Dẹp từ kỹ năng và 1 Nhịp từ Liên kích của đồng đội khác. Giữ tối đa 8 Nhịp. Dùng Phòng Thủ khi có từ 4 Nhịp để vào Tổng Vệ Sinh. Dùng Phòng Thủ lần nữa hoặc hết Nhịp để về Ca Trực.",
       "resource": "cleanup_duty",
       "defaultMode": "service",
       "alternateMode": "cleanup",

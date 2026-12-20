@@ -324,8 +324,14 @@ function emitEvent(battle, event) {
     if(!source||!battle.content.characters[source.definitionId])return;
     for(const owner of battle.actors){
       const passive=owner.passive;
-      if(passive?.type==='ally_skill_charge_stance'&&owner.activeMode===passive.defaultMode&&living(owner)&&owner.team===source.team&&owner.id!==source.id){
-        gainResource(battle,owner,passive.resource,1,source.id);
+      if (passive?.type === 'ally_skill_charge_stance' && owner.activeMode === passive.defaultMode &&
+          living(owner) && owner.team === source.team && owner.id !== source.id) {
+        const chargeKey = passive.type + ':' + event.type;
+        if (procAvailable(battle, owner, chargeKey)) {
+          const before = owner.resourceValues[passive.resource] ?? 0;
+          gainResource(battle, owner, passive.resource, 1, source.id);
+          if (owner.resourceValues[passive.resource] > before) markProc(battle, owner, chargeKey);
+        }
       }
       if(passive?.allySkillFollowUp&&!owner.activeMode&&living(owner)&&owner.team===source.team&&owner.id!==source.id){
         (battle.pendingAllySkillFollowUps??=[]).push({ownerId:owner.id,sourceId:source.id});

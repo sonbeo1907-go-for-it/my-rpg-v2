@@ -415,7 +415,8 @@ export function passivePresentation(actor,content) {
     case 'ally_skill_charge_stance': {
       summary='Tích Nhịp từ kỹ năng và Liên kích của đồng đội khác. Dùng Phòng Thủ để đổi dạng.';
       const service=actor.combatModes[p.defaultMode],cleanup=actor.combatModes[p.alternateMode];
-      facts.push(service.name+' · '+service.summary,cleanup.name+' · '+cleanup.summary);
+      facts.push(service.name+' · '+service.summary,cleanup.name+' · '+cleanup.summary,
+        'Mỗi vòng: 1 Nhịp từ kỹ năng và 1 Nhịp từ Liên kích của đồng đội khác');
       rules.push('Cần ít nhất '+p.threshold+' Nhịp để vào Tổng Vệ Sinh. Hết Nhịp hoặc dùng Phòng Thủ lần nữa thì về Ca Trực.');
       break;
     }

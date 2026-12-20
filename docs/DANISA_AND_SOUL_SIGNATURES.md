@@ -2,7 +2,7 @@
 
 ## Danisa
 
-Danisa gia nhập Hội Thợ Săn và xuất hiện trong nhóm nhân vật chính của Chiêu Mộ. Cô vào Ca Trực ở đầu giao tranh và cấp +8 ATK và MAG căn bản cho đội khi còn sống trong dạng này. Mỗi kỹ năng chủ động hoặc Liên kích của một đồng đội khác cho một Nhịp Dọn Dẹp, tối đa 8. Một kỹ năng nhiều hit vẫn tính một lần. Nếu cùng kỹ năng sinh thêm một Liên kích thì Liên kích tính riêng.
+Danisa gia nhập Hội Thợ Săn và xuất hiện trong nhóm nhân vật chính của Chiêu Mộ. Cô vào Ca Trực ở đầu giao tranh và cấp +8 ATK và MAG căn bản cho đội khi còn sống trong dạng này. Mỗi vòng, kỹ năng chủ động của đồng đội khác cho tối đa 1 Nhịp Dọn Dẹp và Liên kích của đồng đội khác cho thêm tối đa 1 Nhịp. Hai hạn mức dùng chung giữa Vòng Chính và Vòng Phụ. Một kỹ năng gọi thêm Liên kích có thể tạo cả hai Nhịp. Danisa giữ tối đa 8 Nhịp. Hạn mức chỉ được tính khi thực sự nhận Nhịp và làm mới khi sang vòng kế tiếp.
 
 Phòng Thủ từ 4 Nhịp trở lên chuyển sang Tổng Vệ Sinh sau khi đã xử lý hiệu ứng Phòng Thủ. Dạng này tăng 40% ATK và ngừng nhận Nhịp từ đồng đội. Phòng Thủ lần nữa giữ lại số Nhịp còn dư và đưa Danisa về Ca Trực. Kỹ năng tiêu Nhịp cuối vẫn đánh đầy đủ trong Tổng Vệ Sinh, rồi Danisa trở lại Ca Trực khi hành động và phản ứng đã xử lý xong. Hai dạng dùng chung Rank, hồi chiêu và giá MP của từng kỹ năng. Phòng Thủ trong Vòng Phụ đổi dạng được, lượt bị Choáng thì không. Trạng thái dạng và Nhịp đi theo nhân vật khi chuyển đợt trong cùng chuyến.
 
