@@ -1,7 +1,7 @@
 "use client";
 import {TrainingControls,TrainingFinished} from "./training-ground";
 import {MoonlightBoard,MoonlightSeedMark} from './moonlight-board';
-import {enemyTurnAction,hasExtraTurnGrant} from '../ui/combat-presentation.js';
+import {combatModeCountdown,enemyTurnAction,hasExtraTurnGrant} from '../ui/combat-presentation.js';
 import {GreatYokaiNotices} from './great-yokai';
 import {bossActionCount} from '../core/encounter-rituals.js';
 import {VoodooMark} from './voodoo-mark';
@@ -30,7 +30,7 @@ import { encounterReturnPath } from "../core/quest-catalog.js";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {firstClearRewardLabel} from "../core/first-clear-labels.js";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useGame } from "../runtime/game-context";
 import { basicAbility, DEFEND, abilityAvailability, targetsFor } from "../core/battle.js";
 import { weaknessElements } from "../core/weakness.js";
@@ -130,6 +130,7 @@ export function CombatantCard({
   const { battle, content } = useGame();
   const ownerId=battle.actionTurn?.ownerId??battle.delegatedTurn?.ownerId??battle.activeId;
   const acting = ownerId===actor.id && (!battle.outcome||battle.actionTurn);
+  const modeClock = combatModeCountdown(actor, battle.round);
   const voodoo=actor.statuses?.find((s:any)=>content.statuses[s.id]?.turnDelegation&&(s.remaining==null||s.remaining>0));
   return (
     <article
@@ -143,6 +144,16 @@ export function CombatantCard({
     >
       {battle.trial?.definition?.family==='imprisoned_god'&&actor.team==='enemy'&&<div className={'god-part-portrait '+actor.definitionId} aria-hidden="true"/>}
       <MoonlightSeedMark battle={battle} actor={actor}/>
+      {modeClock && (
+        <span
+          className="combat-mode-countdown"
+          role="img"
+          aria-label={`${modeClock.name} · còn ${modeClock.remaining} ${modeClock.unit}`}
+          style={{"--mode-progress": `${modeClock.fraction * 100}%`} as CSSProperties}
+        >
+          <span aria-hidden="true">{modeClock.remaining}<small>{modeClock.roundBased ? "V" : "L"}</small></span>
+        </span>
+      )}
       <button
         className="target-hitbox"
         data-gamepad-target={actor.id}

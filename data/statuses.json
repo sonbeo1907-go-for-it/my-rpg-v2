@@ -2633,5 +2633,25 @@
     "modifiers": {
       "resistance": -0.2
     }
+  },
+  {
+    "id": "xyannua_thesis",
+    "name": "Luận Chứng",
+    "kind": "debuff",
+    "persistent": true,
+    "maxStacks": 6,
+    "description": "Kỹ năng của Xyannua xuyên 5% RES mỗi tầng. Tối đa 6 tầng trên mỗi mục tiêu."
+  },
+  {
+    "id": "xyannua_principle",
+    "name": "Nguyên Lý Của Vạn Vật",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "defaultDuration": 4,
+    "maxStacks": 3,
+    "modifiersPerStack": true,
+    "modifiers": {
+      "magic": 0.2
+    }
   }
 ]

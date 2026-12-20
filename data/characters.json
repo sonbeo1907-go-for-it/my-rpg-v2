@@ -6620,5 +6620,65 @@
         ]
       }
     }
+  },
+  {
+    "id": "xyannua",
+    "releaseId": 140,
+    "name": "Xyannua",
+    "title": "Giáo Sư Cổ Ngữ",
+    "affiliation": "magic_academy",
+    "tags": [
+      "magic_academy"
+    ],
+    "element": "plain",
+    "role": "DPS ma pháp",
+    "roleGroup": "magical_dps",
+    "basicDamageType": "magical",
+    "description": "Giáo sư Cổ Ngữ Học của Học viện Ma pháp, dùng Luận Chứng để xuyên RES và tăng sức mạnh cho Định Lý Cuối Cùng.",
+    "biography": "Xyannua là giáo sư kiêm tiến sĩ Cổ Ngữ Học tại Học viện Ma pháp.",
+    "stats": {
+      "maxHp": 155,
+      "maxMp": 180,
+      "attack": 10,
+      "magic": 38,
+      "defense": 16,
+      "resistance": 24,
+      "speed": 15
+    },
+    "abilities": [
+      "xyannua.analysis",
+      "xyannua.rebuttal",
+      "xyannua.theorem"
+    ],
+    "passive": {
+      "type": "target_study",
+      "name": "Nguyên Lý Của Vạn Vật",
+      "description": "Mỗi tầng Luận Chứng tạo được tăng 20% MAG trong 4 lượt chính, tối đa 60%. Kỹ năng phép xuyên 5% RES mỗi tầng Luận Chứng trên địch, tối đa 30%.",
+      "markStatus": "xyannua_thesis",
+      "buffStatus": "xyannua_principle",
+      "penetrationPerStack": 0.05
+    },
+    "combatModes": {
+      "original_language": {
+        "name": "Thấu Hiểu Nguyên Ngữ",
+        "description": "Khai Phá Điểm Yếu và tăng 30 điểm phần trăm sát thương Bạo Kích.",
+        "lifetime": "rounds",
+        "durationRounds": 5,
+        "exitMpRatio": 0,
+        "presentationScope": "none",
+        "baseStatBonuses": {},
+        "statModifiers": {
+          "criticalDamageBonus": 0.3
+        },
+        "weaknessMultiplier": 2,
+        "allowedAbilities": [
+          "$attack",
+          "xyannua.analysis",
+          "xyannua.rebuttal",
+          "xyannua.theorem",
+          "$defend"
+        ]
+      }
+    }
   }
 ]

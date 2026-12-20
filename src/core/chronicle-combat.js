@@ -21,6 +21,30 @@ export function restoreChronicleBattle(content,snapshot){const b=JSON.parse(snap
      }
    }
  }
+ const originalLanguage = content.characters.xyannua?.combatModes?.original_language;
+ if (originalLanguage?.lifetime === 'rounds') {
+   for (const actor of [...b.actors, ...b.sourceActors ?? []]) {
+     const oldMode = actor.combatModes?.original_language;
+     if (!oldMode || oldMode.lifetime !== 'turns') continue;
+     oldMode.lifetime = originalLanguage.lifetime;
+     oldMode.durationRounds = originalLanguage.durationRounds;
+     oldMode.description = originalLanguage.description;
+     delete oldMode.durationTurns;
+     delete oldMode.durationClock;
+     if (actor.activeMode === 'original_language') {
+       const stillHasMainTurn = b.phase === 'main' && b.queue.slice(b.cursor).includes(actor.id);
+       actor.modeExpiresAfterRound = b.round + (actor.modeTurnsRemaining ?? 1) - (stillHasMainTurn ? 1 : 0);
+       delete actor.modeTurnsRemaining;
+     }
+   }
+ }
+ const principleCap = content.statuses.xyannua_principle?.maxStacks;
+ if (principleCap !== undefined) {
+   for (const actor of [...b.actors, ...b.sourceActors ?? []]) {
+     const principle = actor.statuses.find(status => status.id === 'xyannua_principle');
+     if (principle?.stacks > principleCap) principle.stacks = principleCap;
+   }
+ }
  for(const e of b.events??[])if(e.element==='agony')e.element='dark';return b;}
 export function checkpointChronicleBattle(campaign,content,battle){
  if(battle.chronicle?.bookId==='book2')return checkpointFortressBattle(campaign,content,battle);const next=structuredClone(campaign),s=next.chronicles,{pending:p}=getChroniclePending(next,content,battle.chronicle.locationId,battle.chronicle.instanceId);p.battleSnapshot=snapshotChronicleBattle(battle);p.status=battle.outcome==='defeat'?'retry':'battle';s.activeBattle=battle.outcome==='defeat'?null:p.locationId;return next;}

@@ -23,7 +23,7 @@ Một nhân vật có thể có thêm thẻ thành viên. Ví dụ, Stella thu�
 | `keijo_shrine` | Đền Keijo | 3 | Amiya, Kaguya, Tsukiha |
 | `lampkeepers` | Người Giữ Đèn | 3 | Elsavetta, Flynn, Phyllis |
 | `mage_circle` | Giới pháp sư | 1 | Aldric Vortan |
-| `magic_academy` | Học viện Ma pháp | 19 | Ariel, Artesia, Auguste, Aurora, Charlotte, Clark, Drake, Elma, Finmel, Fran, Gairyu, Kreider, Luka, Lumine, Mariel, Monica, Rotary, Ruby, Shimoe Eri |
+| `magic_academy` | Học viện Ma pháp | 20 | Ariel, Artesia, Auguste, Aurora, Charlotte, Clark, Drake, Elma, Finmel, Fran, Gairyu, Kreider, Luka, Lumine, Mariel, Monica, Rotary, Ruby, Shimoe Eri, Xyannua |
 | `mikaielis_order` | Giáo đoàn Mikaielis | 1 | Elise |
 | `moonlight_bloodline` | Dòng máu Nguyệt Quang | 2 | Luna, Shashthi |
 | `northern_forest` | Khu rừng phương Bắc | 1 | Minerva |

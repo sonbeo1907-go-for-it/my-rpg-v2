@@ -53,6 +53,7 @@ Không tự hiểu “3 lượt” là “3 lần cast”. Nếu tài liệu kh�
 | CD gear / proc theo vòng | `gear-effects.js` | Ready tại `R + cooldownRounds`; khác quy ước CD kỹ năng. Chỉ reserve/tiêu khi điều kiện kích hoạt thỏa theo hook |
 | Mode `rounds` | `enterCombatMode` / `checkCombatMode` | Deadline vòng, tính vòng gọi; không gia hạn do nhiều lượt hoặc chuyển phòng |
 | Mode `turns` | `spendModeTurn` và exit check | Mặc định mọi lượt của chủ, kể cả lượt gọi, lượt phụ và choáng; mode khai `durationClock:main_turn` bỏ trừ ở Extra, vẫn trừ lượt chính bị Choáng; không giảm khi người khác hành động |
+| Vòng đếm trên thẻ nhân vật | Theo thời hạn thực của engine | Dạng theo vòng hiển thị số vòng gồm vòng hiện tại. Dạng theo lượt hiển thị số lượt tương ứng của chủ. Dạng phụ thuộc tài nguyên hoặc điều kiện khác không có thời hạn để đếm. |
 | Mode tài nguyên | `checkCombatMode` | Theo `resource`/`team_resource` và reason được khai báo; không tự đổi thành CD hay deadline vòng |
 | Trường / companion / Oán Hận | Module riêng | Deadline/hook riêng; không gọi tick status để mô phỏng chúng |
 

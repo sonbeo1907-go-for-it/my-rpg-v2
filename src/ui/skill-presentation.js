@@ -79,7 +79,7 @@ export function passiveDescription(actor, content) {
   const passive = actor.passive;
   if(['damage_penetration','element_received_charge','powder_ally_followup','spent_shared_damage','base_speed_physical_guard','altered_defense_damage','vampire_contingency','received_damage_counter','element_ally_charge','spent_team_resource_stat','mp_stat_conversion','formation_stance','mode_support_charge'].includes(passive?.type))return passive.name+': '+passive.description;
   if (!passive) return null;
-  if(['team_damage_guard','critical_breaker','round_attack_growth','element_weakness_critical','team_mp_charge_mode'].includes(passive.type))return passive.name+': '+passive.description;
+  if(['target_study','team_damage_guard','critical_breaker','round_attack_growth','element_weakness_critical','team_mp_charge_mode'].includes(passive.type))return passive.name+': '+passive.description;
   if (['unbuffed_target_damage','agony_revenant','ally_support_followup','kill_mp_discount','target_debuff_damage','end_round_team_mp','shield_break_mp','shielded_damage_bonus','debuff_received_heal','formula_scholar','dot_potency_bonus','attack_status','shield_survival_followup','low_hp_damage','target_buff_damage','ally_skill_counter','enemy_support_counter'].includes(passive.type)) return passive.name+': '+passive.description;
   if (passive.type==='detonation_base_growth') return passive.name+': '+passive.description;
   if (passive.type==='later_target_base_stat') return passive.name+': '+passive.description+' +'+passive.amount+' '+(passive.stat==='magic'?'MAG':'ATK')+'.';
@@ -177,6 +177,7 @@ export function skillScaling(skill, actor, content, choices = {}) {
       if(effect.divideAmongTargets)formula+=' chia đều cho mọi địch';
       if(effect.primaryPerResource!==undefined)formula+=' + '+percent(effect.primaryPerResource)+'/'+percent(effect.perResource)+' '+stat+' chính/kề mỗi '+resourceName+' đã tiêu';
       else if (effect.perResource) formula += ` + ${percent(effect.perResource)} ${stat} mỗi ${resourceName} đã tiêu`;
+      if(effect.fullStackCriticalChance)lines.push('Đủ '+content.statuses[effect.consumeStatus].maxStacks+' '+content.statuses[effect.consumeStatus].name+': +'+percent(effect.fullStackCriticalChance)+' tỷ lệ Bạo Kích. Tiêu Luận Chứng sau đòn đánh.');
       if (effect.perStack) formula += ` + ${percent(effect.perStack)} ${stat} mỗi ${content.statuses[effect.consumeStatus].name}`;
       if(effect.perTargetBuff)formula+=' + '+percent(effect.perTargetBuff)+' '+stat+' mỗi buff địch (tối đa '+effect.maxTargetBuffs+')';
       if (effect.lowHpBonus) formula += ` + tối đa ${percent(effect.lowHpBonus)} ${stat} theo tỷ lệ HP đã mất`;
@@ -249,6 +250,11 @@ export function skillScaling(skill, actor, content, choices = {}) {
     if(effect.lifeStealRatio)lines.push('Hút máu '+percent(effect.lifeStealRatio)+' sát thương HP thực gây ra; không tính khiên hoặc overkill.');
     if(effect.type==='shield'&&effect.primaryMultiplier!==undefined)lines.push('Mục tiêu chính: '+percent(effect.primaryMultiplier)+' '+scalingLabel(effect,{defense:'DEF',speed:'SPD'})+'; các đồng đội còn lại: '+percent(effect.multiplier)+' cùng chỉ số.');
     if(effect.moonlightDouble)lines.push('Khi có Chúc Phúc cùng phe, chỉ số căn bản được cấp gấp đôi.');
+    if(effect.entryTargetStatus){
+      const mode=actor.combatModes[effect.mode],mark=content.statuses[effect.entryTargetStatus.id];
+      const duration=mode.lifetime==='rounds'?mode.durationRounds+' vòng':mode.durationTurns+' lượt chính';
+      lines.push('Có ít nhất '+effect.entryTargetStatus.min+' '+mark.name+' trước khi dùng chiêu: '+(effect.refreshActiveMode?'vào hoặc làm mới ':'vào ')+mode.name+' trong '+duration+'. '+mode.description);
+    }
     if(effect.type==='enter_mode'&&actor.combatModes[effect.mode].debuffAttack){const mode=actor.combatModes[effect.mode],f=effect.rankDamageFactor??1;lines.push('Đầu vòng sau: '+percent(content.abilities[mode.roundStartAbility].effects[0].multiplier*f)+' ATK toàn địch và Bài Ca Liên kích '+percent(content.abilities[mode.roundStartAbility].effects[1].multiplier*f)+' ATK Chúc Phúc. Cuối vòng: '+percent(content.abilities[mode.roundEndAbility].effects[0].multiplier*f)+' ATK toàn địch, khiên '+percent(content.abilities[mode.roundEndAbility].effects[1].multiplier*f)+' ATK toàn đội.');}
     if(effect.type==='enter_mode'&&actor.combatModes[effect.mode].moonlightField){const f=actor.combatModes[effect.mode].moonlightField;lines.push('Địch −20% ATK/MAG và nhận thêm 30% sát thương Nguyệt. Đầu vòng giải 1 debuff và cấp Hộ Ấn toàn đội; có Chúc Phúc thì cuối vòng gây '+percent(content.abilities[f.roundEndAbility].effects[0].multiplier*(effect.rankDamageFactor??1))+' HP tối đa, loại đòn và hệ theo Chúc Phúc.');}
     if(effect.type==='extend_debuffs')lines.push('Kéo dài debuff còn thời hạn trên toàn địch thêm '+effect.turns+' lượt.');

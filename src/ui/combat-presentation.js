@@ -11,6 +11,7 @@ import {projectedPowderSpend,previewPaidMp,nativePenetration,sharedPenetration,s
 import {scaledTeamEffect,teamResourceValue,teamResourceDefinition,scaledSpentTeamEffect,teamCostAmount} from '../core/team-resources.js';
 import {alteredDefenseBonus} from '../core/tactical-passives.js';
 import {isAlive} from "../core/actor-life.js";
+import {activeCombatMode,modeLifetime} from '../core/combat-modes.js';
 import {resolveRankedAbility} from '../core/skill-resolver.js';
 import {exclusiveDamageEffect} from '../core/exclusive-hooks.js';
 import { formulaSnapshot, formulaDamage } from '../core/formula-field.js';
@@ -26,6 +27,19 @@ import { skillScaling } from './skill-presentation.js';
 export const compactNumber = value => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(value);
 const percent = value => `${compactNumber(value * 100)}%`;
 const statNames = { criticalChanceBonus:'tỷ lệ Bạo Kích',criticalDamageBonus:'sát thương Bạo Kích', maxHp:'HP tối đa', maxMp:'MP tối đa', attack: 'ATK', magic: 'MAG', defense: 'DEF', resistance: 'RES', speed: 'SPD', evasion: 'né vật lí', damageBonus: 'sát thương', damageReduction: 'giảm sát thương' };
+
+export function combatModeCountdown(actor, round) {
+  const mode = activeCombatMode(actor);
+  if (!mode || !isAlive(actor)) return null;
+  const lifetime = modeLifetime(mode);
+  if (lifetime !== 'rounds' && lifetime !== 'turns') return null;
+  const roundBased = lifetime === 'rounds';
+  const remaining = roundBased ? actor.modeExpiresAfterRound - round + 1 : actor.modeTurnsRemaining;
+  if (!Number.isFinite(remaining) || remaining <= 0) return null;
+  const duration = roundBased ? mode.durationRounds : mode.durationTurns;
+  const unit = roundBased ? 'vòng' : mode.durationClock === 'main_turn' ? 'lượt chính' : 'lượt';
+  return {remaining, fraction: Math.min(1, remaining / duration), unit, name: mode.name, roundBased};
+}
 
 export function resolveCombatTargets(battle, actor, skill, selection = {}) {
   const allies = battle.actors.filter(item => item.team === 'party' && isAlive(item));

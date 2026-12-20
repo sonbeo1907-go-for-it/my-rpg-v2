@@ -41,11 +41,11 @@ export function criticalDamageMultiplier(actor,content,effect,extraBonus=0){
 }
 const criticalSuppressed=(actor,content)=>factionGearCriticalChance(actor)<=-1||activeStatuses(actor??{}).some(status=>content?.statuses?.[status.id]?.suppressCritical);
 
-export function criticalChance(actor,weakness=false,content,actionGearBonus=0) {
+export function criticalChance(actor,weakness=false,content,actionGearBonus=0,actionSkillBonus=0) {
  if(criticalSuppressed(actor,content))return 0;
 
  const mode=actor?.combatModes?.[actor.activeMode];
- let skillChance=(actor?.modeAppliedModifiers??mode?.statModifiers)?.criticalChanceBonus??0;
+ let skillChance=Math.max(actionSkillBonus,(actor?.modeAppliedModifiers??mode?.statModifiers)?.criticalChanceBonus??0);
  const stage=actor?.teamCriticalStage;
  let gearStatusChance=0;
  let statChance=stage?bestStatCritical(content,actor,stage.atStat):0;
@@ -114,7 +114,7 @@ function exclusiveCriticalBonuses(battle,actor,context){
 export function resolveCritical(battle,actor,effect,context,weakness=false,suppressed=false,guaranteed=false) {
  if(!actor||suppressed||!damageFlags(effect).normalDamage||criticalSuppressed(actor,battle.content))return {critical:false,multiplier:1};
  const exclusive=exclusiveCriticalBonuses(battle,actor,context);
- const chance=guaranteed||exclusive.guaranteed?1:criticalChance(actor,weakness,battle.content,exclusive.gearChance);
+ const chance=guaranteed||exclusive.guaranteed?1:criticalChance(actor,weakness,battle.content,exclusive.gearChance,effect.skillCriticalChanceBonus);
  if(chance===0)return {critical:false,multiplier:1};
  if(chance===1)return {critical:true,multiplier:criticalDamageMultiplier(actor,battle.content,effect,exclusive.damageBonus)};
  const rolls=context.criticalRolls??=new Map();

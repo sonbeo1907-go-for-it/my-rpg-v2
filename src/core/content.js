@@ -120,7 +120,7 @@ export function validateContent(content) {
         if (new Set(actor.damageTypeWeaknesses).size !== actor.damageTypeWeaknesses.length) fail(`${id}: duplicate damage type weakness`);
       }
     }
-    if (actor.passive?.type && !['true_strike', 'ally_skill_charge_stance', 'team_critical_support', 'damage_reduction', 'shield_break_heal', 'dodge_counter', 'magic_followup_mp', 'stat_boost', 'speed_damage', 'resource_stat_boost', 'shield_break_status', 'shield_break_attack_buff', 'field_growth', 'team_flat_self', 'team_flat_aura', 'end_turn_mp_regen', 'extra_mp_damage', 'marked_ally_magic', 'hp_difference_damage', 'ally_heal_mp', 'stat_conversion', 'end_round_lowest_mp', 'buffed_ally_mp', 'combat_mode', 'later_target_base_stat', 'kill_mp_discount', 'target_debuff_damage', 'end_round_team_mp', 'shield_break_mp', 'shielded_damage_bonus', 'debuff_received_heal', 'formula_scholar', 'dot_potency_bonus', 'attack_status', 'shield_survival_followup', 'low_hp_damage', 'target_buff_damage', 'unbuffed_target_damage', 'ally_skill_counter', 'detonation_base_growth','ally_support_followup','agony_revenant','defend_adjacent_mp','mp_stat_conversion','formation_stance','mode_support_charge','team_resource_growth','spent_resource_followup','spent_resource_team_mp','spent_team_resource_stat','received_damage_counter','element_ally_charge','base_speed_physical_guard','altered_defense_damage','vampire_contingency','damage_penetration','element_received_charge','powder_ally_followup','spent_shared_damage','enemy_support_counter','enemy_shield_mode','heal_mp_regen','cover_guard','element_ally_followup','element_ally_weakness_mp','life_mortgage_pact','team_spend_penetration','ally_team_creation','round_team_resource','blessed_team_resource','team_resource_mode','defense_average_conversion','ally_creation_followup','extra_phase_resource_buff','previous_round_team_spend_buff','starting_resource_skill_chance','low_hp_immortality','shielded_ally_magic','vengeful_revive','living_team_flat_guard','boss_hunter_mode','round_category_mp','speed_lock_ally','water_ally_mp','spent_team_resource_buff','element_weakness_skill','element_skill_echo','exposure_attunement','team_stat_aura','self_buff_offense','defend_element_mp','basic_resource','turn_delegate','skill_magic_charge','performance_stage_amp','support_charge_followup','full_hp_heal_cleanse','shielded_ally_guard','moonlight_guardian','moonlight_team_mp','moonlight_potency','moonlight_activation_mode','moonlight_activation_resource','moonlight_hymn','debuff_witness_resource','debuff_witness_support','team_mp_discount','moonlight_cycle_sage','moonlight_full_sinner','element_skill_observation','team_damage_guard','critical_breaker','round_attack_growth','element_weakness_critical','shielded_round_mp','turn_start_highest_hp_debuff','team_mp_charge_mode'].includes(actor.passive.type)) fail(`${id}: invalid passive`);
+    if (actor.passive?.type && !['true_strike', 'ally_skill_charge_stance', 'team_critical_support', 'damage_reduction', 'shield_break_heal', 'dodge_counter', 'magic_followup_mp', 'stat_boost', 'speed_damage', 'resource_stat_boost', 'shield_break_status', 'shield_break_attack_buff', 'field_growth', 'team_flat_self', 'team_flat_aura', 'end_turn_mp_regen', 'extra_mp_damage', 'marked_ally_magic', 'hp_difference_damage', 'ally_heal_mp', 'stat_conversion', 'end_round_lowest_mp', 'buffed_ally_mp', 'combat_mode', 'later_target_base_stat', 'kill_mp_discount', 'target_debuff_damage', 'end_round_team_mp', 'shield_break_mp', 'shielded_damage_bonus', 'debuff_received_heal', 'formula_scholar', 'dot_potency_bonus', 'attack_status', 'shield_survival_followup', 'low_hp_damage', 'target_buff_damage', 'unbuffed_target_damage', 'ally_skill_counter', 'detonation_base_growth','ally_support_followup','agony_revenant','defend_adjacent_mp','mp_stat_conversion','formation_stance','mode_support_charge','team_resource_growth','spent_resource_followup','spent_resource_team_mp','spent_team_resource_stat','received_damage_counter','element_ally_charge','base_speed_physical_guard','altered_defense_damage','vampire_contingency','damage_penetration','element_received_charge','powder_ally_followup','spent_shared_damage','enemy_support_counter','enemy_shield_mode','heal_mp_regen','cover_guard','element_ally_followup','element_ally_weakness_mp','life_mortgage_pact','team_spend_penetration','ally_team_creation','round_team_resource','blessed_team_resource','team_resource_mode','defense_average_conversion','ally_creation_followup','extra_phase_resource_buff','previous_round_team_spend_buff','starting_resource_skill_chance','low_hp_immortality','shielded_ally_magic','vengeful_revive','living_team_flat_guard','boss_hunter_mode','round_category_mp','speed_lock_ally','water_ally_mp','spent_team_resource_buff','element_weakness_skill','element_skill_echo','exposure_attunement','team_stat_aura','self_buff_offense','defend_element_mp','basic_resource','turn_delegate','skill_magic_charge','target_study','performance_stage_amp','support_charge_followup','full_hp_heal_cleanse','shielded_ally_guard','moonlight_guardian','moonlight_team_mp','moonlight_potency','moonlight_activation_mode','moonlight_activation_resource','moonlight_hymn','debuff_witness_resource','debuff_witness_support','team_mp_discount','moonlight_cycle_sage','moonlight_full_sinner','element_skill_observation','team_damage_guard','critical_breaker','round_attack_growth','element_weakness_critical','shielded_round_mp','turn_start_highest_hp_debuff','team_mp_charge_mode'].includes(actor.passive.type)) fail(`${id}: invalid passive`);
     if(actor.controlImmunities!==undefined&&(!Array.isArray(actor.controlImmunities)||actor.controlImmunities.length!==1||actor.controlImmunities[0]!=='stun'||content.enemies[id]!==actor))fail(id+': invalid control immunity');
     if(actor.passive?.type==='element_skill_observation'){
       const p=actor.passive,echo=content.abilities[p.followUpAbility];
@@ -285,6 +285,14 @@ export function validateContent(content) {
     }
     if(recruitPassive?.type==='round_attack_growth'&&(!ratio(recruitPassive.ratio)||!ratio(recruitPassive.cap)||recruitPassive.cap<recruitPassive.ratio))fail(id+': invalid round attack growth');
     if(recruitPassive?.type==='element_weakness_critical'&&!ELEMENTS.includes(recruitPassive.element))fail(id+': invalid critical element');
+    if(recruitPassive?.type==='target_study'){
+      const mark=content.statuses[recruitPassive.markStatus],buff=content.statuses[recruitPassive.buffStatus];
+      if(mark?.kind!=='debuff'||!mark.persistent||!Number.isSafeInteger(mark.maxStacks)||mark.maxStacks<1||
+        buff?.kind!=='buff'||buff.durationClock!=='main_turn'||!buff.defaultDuration||!buff.modifiersPerStack||
+        !Number.isSafeInteger(buff.maxStacks)||buff.maxStacks<1||!(buff.modifiers?.magic>0)||
+        !ratio(recruitPassive.penetrationPerStack)||recruitPassive.penetrationPerStack*mark.maxStacks>1)
+        fail(id+': invalid target study');
+    }
     validateSummonDefinition(actor,content,fail);
     for (const skillId of actor.abilities ?? []) {
       const skill = content.abilities[skillId];
@@ -293,6 +301,7 @@ export function validateContent(content) {
       for(const effect of skill?.effects??[]){
         if(effect.type!=='enter_mode')continue;
         if(!actor.combatModes?.[effect.mode])fail(id+': unknown mode');
+        if(effect.refreshActiveMode&&actor.combatModes?.[effect.mode]?.lifetime!=='rounds')fail(id+': mode refresh requires round clock');
         if(effect.entryResource&&actor.resources?.[effect.entryResource.id]?.max!==effect.entryResource.amount)fail(id+': invalid mode entry resource');
       }
     }
@@ -345,6 +354,19 @@ export function validateContent(content) {
     if (skill.bossHeavy !== undefined && typeof skill.bossHeavy !== 'boolean') fail(`${id}: invalid bossHeavy`);
     if (skill.windup !== undefined && (!skill.windup || ![1,2].includes(skill.windup.rounds) || typeof skill.windup.message !== 'string' || !skill.windup.message)) fail(`${id}: invalid windup`);
     for (const effect of skill.effects ?? []) {
+      if(effect.refreshActiveMode!==undefined&&(effect.refreshActiveMode!==true||effect.type!=='enter_mode'||!effect.entryTargetStatus||effect.entryResource))fail(id+': invalid mode refresh');
+      if(effect.entryTargetStatus!==undefined){
+        const rule=effect.entryTargetStatus,mark=content.statuses[rule?.id];
+        if(effect.type!=='enter_mode'||effect.to!=='self'||skill.target!=='enemy'||mark?.kind!=='debuff'||
+          !Number.isSafeInteger(rule.min)||rule.min<1||rule.min>(mark.maxStacks??1))
+          fail(id+': invalid mode entry target status');
+      }
+      if(effect.consumeStatusAfterCast!==undefined&&(effect.consumeStatusAfterCast!==true||effect.type!=='damage'||skill.target!=='enemy'||!effect.consumeStatus))
+        fail(id+': invalid delayed status consumption');
+      if(effect.fullStackCriticalChance!==undefined&&(!effect.consumeStatusAfterCast||
+        !(content.statuses[effect.consumeStatus]?.maxStacks>0)||!Number.isFinite(effect.fullStackCriticalChance)||
+        effect.fullStackCriticalChance<=0||effect.fullStackCriticalChance>1))
+        fail(id+': invalid full stack critical chance');
       if(effect.entryResource!==undefined&&(effect.type!=='enter_mode'||effect.to!=='self'||!effect.entryResource?.id||!Number.isSafeInteger(effect.entryResource.amount)||effect.entryResource.amount<1))fail(id+': invalid entry resource requirement');
       if(effect.followUpBonus!==undefined&&(effect.type!=='enter_mode'||!Number.isFinite(effect.followUpBonus)||effect.followUpBonus<=0||effect.followUpBonus>2))fail(id+': invalid mode follow-up coefficient');
       if (!EFFECT_TYPES.includes(effect.type)) fail(`${id}: invalid effect ${effect.type}`);

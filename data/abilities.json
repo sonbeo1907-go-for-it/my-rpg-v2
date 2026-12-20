@@ -16469,5 +16469,114 @@
     "growthGroups": [],
     "skillLineId": "elma.echo",
     "fixedReason": "Hệ số Liên kích của nội tại."
+  },
+  {
+    "id": "xyannua.analysis",
+    "name": "Giải Tích Cổ Tự",
+    "description": "Gây sát thương phép hệ Thường và gắn 2 Luận Chứng sau đòn trúng.",
+    "target": "enemy",
+    "cost": {
+      "mp": 5
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "plain",
+        "scalingStat": "magic",
+        "multiplier": 1.8
+      },
+      {
+        "type": "status",
+        "status": "xyannua_thesis",
+        "stacks": 2,
+        "requiresDamageHit": true
+      }
+    ],
+    "skillLineId": "xyannua.analysis",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "xyannua.rebuttal",
+    "name": "Phản Biện Thuật Thức",
+    "description": "Đánh hai đòn phép Thường. Gắn 2 Luận Chứng và 3 Sơ Hở Thường. Đủ 3 Luận Chứng trước chiêu: vào hoặc làm mới Thấu Hiểu Nguyên Ngữ trong 5 vòng.",
+    "target": "enemy",
+    "cost": {
+      "mp": 18
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "plain",
+        "scalingStat": "magic",
+        "multiplier": 1.5,
+        "hits": 2
+      },
+      {
+        "type": "status",
+        "status": "xyannua_thesis",
+        "stacks": 2,
+        "requiresDamageHit": true
+      },
+      {
+        "type": "status",
+        "status": "exposure_plain",
+        "stacks": 3,
+        "requiresDamageHit": true
+      },
+      {
+        "type": "enter_mode",
+        "to": "self",
+        "mode": "original_language",
+        "refreshActiveMode": true,
+        "entryTargetStatus": {
+          "id": "xyannua_thesis",
+          "min": 3
+        }
+      }
+    ],
+    "skillLineId": "xyannua.rebuttal",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true,
+    "growthAdapter": "mode_command"
+  },
+  {
+    "id": "xyannua.theorem",
+    "name": "Định Lý Cuối Cùng",
+    "description": "Đánh phép hệ Thường mạnh hơn theo số Luận Chứng trên mục tiêu, rồi tiêu toàn bộ. Đủ 6 tầng tăng 25 điểm phần trăm tỷ lệ Bạo Kích.",
+    "target": "enemy",
+    "cost": {
+      "mp": 42
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "plain",
+        "scalingStat": "magic",
+        "multiplier": 2.4,
+        "perStack": 1.2,
+        "consumeStatus": "xyannua_thesis",
+        "consumeStatusAfterCast": true,
+        "fullStackCriticalChance": 0.25
+      }
+    ],
+    "skillLineId": "xyannua.theorem",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
   }
 ]

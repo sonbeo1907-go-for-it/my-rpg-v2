@@ -26,6 +26,12 @@ export function enterCombatMode(battle,actor,id,io,appliedModifiers,followUpBonu
   io.emit(battle,{type:'mode_enter',sourceId:actor.id,mode:id});
   if (mode.entryEffects) io.apply(battle,actor,mode.entryEffects);
 }
+export function refreshRoundCombatMode(battle, actor, io) {
+  const mode = activeCombatMode(actor);
+  actor.modeExpiresAfterRound = Math.max(actor.modeExpiresAfterRound ?? 0, battle.round + mode.durationRounds - 1);
+  io.emit(battle, {type:'mode_refresh', sourceId:actor.id, mode:actor.activeMode});
+  io.write(battle, actor.name+' làm mới '+mode.name+' trong '+mode.durationRounds+' vòng.');
+}
 export function leaveCombatMode(battle,actor,reason,io) {
   const mode=activeCombatMode(actor);
   if (!mode) return false;

@@ -7,7 +7,7 @@ Cột **Nguồn** liệt kê đội khởi đầu, Chiêu Mộ Cơ Bản, Chiêu
 [Phe phái](AFFILIATIONS.md) · [Chiêu Mộ](CRIMSON_PRISMA.md) · [Bộ kỹ năng Elma](ELMA.md)
 
 <!-- roster:start -->
-## Nhân vật có tên (138)
+## Nhân vật có tên (139)
 
 | ID | Tên | Hệ | Vai trò | HP | MP | ATK | MAG | DEF | RES | SPD | Nguồn |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -149,6 +149,7 @@ Cột **Nguồn** liệt kê đội khởi đầu, Chiêu Mộ Cơ Bản, Chiêu
 | `yinguang` | Yinguang | Ám | DPS Vật Lí | 170 | 80 | 36 | 12 | 20 | 18 | 18 | Nhân Vật, Vé |
 | `danisa` | Danisa | Lôi | Hỗ trợ tấn công | 180 | 100 | 34 | 10 | 22 | 19 | 16 | Nhân Vật, Vé |
 | `elma` | Elma | Lôi | DPS ma pháp | 150 | 120 | 10 | 32 | 16 | 20 | 18 | Nhân Vật, Vé |
+| `xyannua` | Xyannua | Thường | DPS ma pháp | 155 | 180 | 10 | 38 | 16 | 24 | 15 | Nhân Vật, Vé |
 
 ## Nhân vật phổ thông (64)
 

@@ -27,6 +27,41 @@
   outline: 2px solid #ef9f53;
   outline-offset: 5px;
 }
+.combat-mode-countdown {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 0;
+  inset-inline-start: 12px;
+  transform: translateY(-67%);
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: 50%;
+  background: conic-gradient(#efcb83 var(--mode-progress), #48606c 0);
+  box-shadow: 0 0 0 1px #10212a;
+  color: #ffe3a9;
+  pointer-events: none;
+}
+.combat-mode-countdown > span {
+  display: flex;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  background: #13252f;
+  border-radius: inherit;
+  font-size: .82rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.combat-mode-countdown small {
+  font-size: .49rem;
+}
 .target-corners {
   position: absolute;
   inset: -5px;

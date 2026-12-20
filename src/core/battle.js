@@ -111,7 +111,7 @@ import { assertQuestUnlocked, assertEncounterParty } from "./quest-catalog.js";
 import { normalizeBlacksmithState } from "./blacksmith-state.js";
 
 import {lifeDebt,payLifeDebt,clearLifeDebt,preferredLifeDebtCost,externalHealingBlocked,mortgageDamageBonus} from './life-debt.js';
-import { activeCombatMode, checkCombatMode, enterCombatMode, leaveCombatMode, modeAvailability, recordPaidMpForModes, spendModeTurn, switchDefenseStance } from "./combat-modes.js";
+import { activeCombatMode, checkCombatMode, enterCombatMode, refreshRoundCombatMode, leaveCombatMode, modeAvailability, recordPaidMpForModes, spendModeTurn, switchDefenseStance } from "./combat-modes.js";
 import { copyTurnOrderField, orderActorIds, expireTurnOrderField, applyTurnOrderField, skillBaseStatBonuses } from "./turn-order.js";
 import { mpCost, hpCost, resourceCost, debuffTypeCount, debuffDamageBonus, buffTypeCount, buffDamageBonus, lowHpDamageBonus, targetsAsGroup, paidMpDamageEffect } from "./conditional-combat.js";
 const modeIO = { announce:announcePassive, write, emit:(b,e)=>{emitEvent(b,e);if(['mode_enter','mode_exit'].includes(e.type))syncTeamStatAuras(b);}, restore: gainResource, outcome:checkOutcome, pulse:companionPulse,
@@ -1980,10 +1980,19 @@ function resolveHit(
     resolveWeakness(battle.content, attacker, target, effect, actionContext);
   const penetration = exclusivePassive(attacker,"skill_penetration",actionContext.skillId);
   const selfStacks=effect.consumeSelfStatus?(attacker.statuses.find(status=>status.id===effect.consumeSelfStatus)?.stacks??0):0;
-  const extraPenetration = skillWeaknessPenetration+(effect.damageType==='physical'?intrinsic.penetration:0)+modePenetration(attacker,effect.damageType)+specialResourcePenetration(attacker,actionContext.skillId,effect,spent)+(penetration && spent >= (penetration.minSpent ?? 0) ? penetration.ratio : 0)+(attacker.exclusiveTeamPenetration??0)+nativePenetration(attacker,effect.damageType)+teamSpentPenetration(attacker,actionContext,effect)+(actionContext.sharedPenetration??0)+(target.id===actionContext.primaryTargetId?(actionContext.extraPrimaryPenetration??0):0)+selfStacks*(effect.penetrationPerSelfStack??0);
+  const study = attacker.passive?.type === 'target_study' ? attacker.passive : null;
+  const studyStacks = study && effect.damageType === 'magical' && actionContext.skillId &&
+    !actionContext.skillId.startsWith('$') && !reaction && !actionContext.automatic
+    ? target.statuses.find(status => status.id === study.markStatus)?.stacks ?? 0 : 0;
+  const extraPenetration = studyStacks * (study?.penetrationPerStack ?? 0) + skillWeaknessPenetration+(effect.damageType==='physical'?intrinsic.penetration:0)+modePenetration(attacker,effect.damageType)+specialResourcePenetration(attacker,actionContext.skillId,effect,spent)+(penetration && spent >= (penetration.minSpent ?? 0) ? penetration.ratio : 0)+(attacker.exclusiveTeamPenetration??0)+nativePenetration(attacker,effect.damageType)+teamSpentPenetration(attacker,actionContext,effect)+(actionContext.sharedPenetration??0)+(target.id===actionContext.primaryTargetId?(actionContext.extraPrimaryPenetration??0):0)+selfStacks*(effect.penetrationPerSelfStack??0);
   const defenseStat=stat(battle,target,effect.damageType==="physical"?"defense":"resistance");
   let stacks = 0;
-  if (effect.consumeStatus) {
+  if (effect.consumeStatusAfterCast) {
+    stacks = actionContext.castTargetStacks?.get(effect.consumeStatus) ?? 0;
+    if (effect.fullStackCriticalChance && stacks >= battle.content.statuses[effect.consumeStatus].maxStacks) {
+      effect = {...effect, skillCriticalChanceBonus: effect.fullStackCriticalChance};
+    }
+  } else if (effect.consumeStatus) {
     const mark = target.statuses.find(
       (status) => status.id === effect.consumeStatus,
     );
@@ -2548,6 +2557,12 @@ function applyEffectBody(
     if (effect.type === "turn_order_field") applyTurnOrderField(battle,target,effect,modeIO,actionContext.skillId);
     if(effect.type==='end_mode'&&target.activeMode===effect.mode)leaveCombatMode(battle,target,'skill_end',modeIO);
     if(effect.type==='enter_mode'){
+      const requirement = effect.entryTargetStatus;
+      if (requirement && (actionContext.castTargetStacks?.get(requirement.id) ?? 0) < requirement.min) continue;
+      if (target.activeMode && requirement) {
+        if (effect.refreshActiveMode && target.activeMode === effect.mode) refreshRoundCombatMode(battle, target, modeIO);
+        continue;
+      }
       const payment=effect.entryResource;
       if(payment){
         if(target.activeMode||(target.resourceValues?.[payment.id]??0)<payment.amount)continue;
@@ -2610,6 +2625,14 @@ function applyEffectBody(
       const count = (effect.stacks ?? 1) + (effect.extraStacksIfPresent && actionContext.preMarkedTargets?.has(target.id + ":" + effect.status) ? effect.extraStacksIfPresent : 0);
       const extension = exclusivePassive(actor,"skill_status_duration",actionContext.skillId);
       const duration = statusEffect.duration === undefined ? undefined : statusEffect.duration + (extension?.statusId === effect.status ? extension.extraDuration : 0);
+      const study = actor.passive?.type === 'target_study' ? actor.passive : null;
+      if (study?.markStatus === effect.status) {
+        const before = target.statuses.find(status => status.id === effect.status)?.stacks ?? 0;
+        const applied = applyStatus(battle, target, effect.status, duration, actor.id, {stacks:count});
+        const added = (applied?.stacks ?? 0) - before;
+        if (added > 0 && living(actor)) applyStatus(battle, actor, study.buffStatus, undefined, actor.id, {stacks:added});
+        continue;
+      }
       if (battle.content.statuses[effect.status].exposedElement) recordCreatedExposure(battle.content,actionContext,applyStatus(battle, target, effect.status, duration, actor.id, {stacks:count}));
       else for (let i = 0; i < count; i++) {
         const applied = applyStatus(battle, target, effect.status, duration, actor.id, {charges:effect.charges,durationClock:effect.durationClock,...(effect.baseStatModifiers?{baseStatModifiers:effect.baseStatModifiers}:{}),...(effect.flatSkillScaling?{flatSkillBonus:stat(battle,actor,effect.flatSkillScaling.stat)*effect.flatSkillScaling.multiplier}:{}),appliedModifiers:statusEffect.appliedModifiers,linkedAppliedModifiers:effect.linkedAppliedModifiers,debtMaxHpRatio:effect.debtMaxHpRatio,chanceScaling:effect.chanceScaling});
@@ -2775,6 +2798,9 @@ function resolveActionBody(
   const oldStatuses = [...actor.statuses];
   const mpBeforeAction=actor.mp;
   const initialResources={...actor.resourceValues};
+  const castTargetStacks = skill.effects.some(effect => effect.entryTargetStatus || effect.consumeStatusAfterCast)
+    ? new Map(targets[0].statuses.map(status => [status.id, status.stacks ?? 1]))
+    : undefined;
   emitEvent(battle,{type:"ability_cast",sourceId:actor.id,abilityId:skill.id,label:skill.name,attack:skill.effects.some(effect=>effect.type==="damage"),presentation:skill.presentation,visualId:`cast-${battle.actionCount}-${actor.id}-${skill.id}`,perfect:theorem?.perfect??false,targetId,area,targetIds:targets.map(target=>target.id)});
   const mortgageBonusBeforeCost=mortgageDamageBonus(actor);
   const spentLifeDebt=skill.cost?.consumeAllLifeDebt?lifeDebt(actor):preferredLifeDebtCost(skill,actor);
@@ -2821,6 +2847,7 @@ function resolveActionBody(
   actionContext.primaryTargetId = targetId;
   actionContext.allyTargetId = allyTargetId;
   actionContext.initialResources=initialResources;
+  actionContext.castTargetStacks=castTargetStacks;
   prepareExposureAttunement(actor,targets,actionContext);
   prepareGearHealing(battle,actor,targets,skill,actionContext);
   actionContext.baseStatBonuses = skillBaseStatBonuses(battle,actor,skill,targets);
@@ -2870,6 +2897,15 @@ function resolveActionBody(
   northKe5Cast(battle,actor,skill,northKe5IO);
   for (const effect of effectiveEffects)
     applyEffect(battle, actor, targets, effect, spent, area, actionContext);
+  for (const effect of effectiveEffects) {
+    if (!effect.consumeStatusAfterCast) continue;
+    const target = targets[0];
+    const mark = target.statuses.find(status => status.id === effect.consumeStatus);
+    if (!mark) continue;
+    target.statuses = target.statuses.filter(status => status !== mark);
+    emitEvent(battle,{type:'status_consumed',sourceId:actor.id,targetId:target.id,statusId:mark.id,amount:mark.stacks,remaining:0});
+    write(battle, actor.name+' tiêu '+mark.stacks+' '+battle.content.statuses[mark.id].name+' trên '+target.name+'.');
+  }
   gearGuardAfterShield(battle,actor,skill,actionContext,gearIO);
   recordRoundCategory(battle,actor,skill);
   for(const effect of skill.effects)if(effect.consumeSelfStatus)actor.statuses=actor.statuses.filter(status=>status.id!==effect.consumeSelfStatus);
