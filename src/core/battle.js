@@ -707,7 +707,19 @@ function moonlightFollowUp(battle,owner,abilityId){
  finishAttackContext(battle,owner,ctx);
  transitionBossPhases(battle,{write,restoreMp:gainResource,emit:emitEvent});
 }
+const DEFAULT_DRAW_ROUND_LIMIT = 240;
+
 function startRound(battle) {
+  if (battle.round - (battle.roundOffset ?? 0) >= DEFAULT_DRAW_ROUND_LIMIT) {
+    battle.outcome = "draw";
+    finishEncounterBosses(battle);
+    for (const actor of battle.actors) {
+      checkCombatMode(battle,actor,"battle_end",modeIO);
+      closeFormula(battle,actor,modeIO,"battle_end");
+    }
+    write(battle, `Trận đấu dừng sau ${DEFAULT_DRAW_ROUND_LIMIT} vòng.`);
+    return;
+  }
   battle.round += 1;
   battle.phase = "main";
   northKe4RoundStart(battle,northKe4IO);
@@ -723,13 +735,6 @@ function startRound(battle) {
   battle.extraTurnUsed = new Set();
   for(const actor of battle.actors)delete actor.pendingExtraTurnCooldown;
   battle.extraPhaseRequired = false;
-  if (battle.round - (battle.roundOffset ?? 0) > 60) {
-    battle.outcome = "draw";
-    finishEncounterBosses(battle);
-    for (const actor of battle.actors) { checkCombatMode(battle,actor,"battle_end",modeIO); closeFormula(battle,actor,modeIO,"battle_end"); }
-    write(battle, "Trận đấu dừng sau 60 vòng.");
-    return;
-  }
   expireFormulaFields(battle,modeIO);
   expireRoundEffects(battle,modeIO);
   expireTurnOrderField(battle,modeIO);

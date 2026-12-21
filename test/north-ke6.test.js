@@ -58,7 +58,7 @@ function strike(b,target,power,{moon=false,forecast=false}={}){
   return use(b,actor,id,target).find(event=>event.type==='damage'&&event.abilityId===id);
 }
 
-test('KE6 requires three patrol receipts and Stella every run, then grants one slot and reveals Nirvana on the north board',()=>{
+test('KE6 requires three patrol receipts and Stella until first victory, then grants one slot and reveals Nirvana on the north board',()=>{
   const campaign=save(definitions),encounter=definitions.encounters[northKe6Key],superboss=definitions.encounters[nirvanaEncounter];
   for(const id of northKe6Hunts)assert.equal(isQuestUnlocked(encounter,{...campaign,claimedFirstClearRewards:campaign.claimedFirstClearRewards.filter(clear=>clear!==id)}),false);
   assert.equal(isQuestUnlocked(superboss,campaign),false);
@@ -70,12 +70,13 @@ test('KE6 requires three patrol receipts and Stella every run, then grants one s
   battle.outcome='victory';
   const cleared=decodeGameSave(encodeGameSave(claimBattleReward(campaign,battle,definitions,()=>{}),definitions),definitions);
   assert.equal(gearSlotCapacity(cleared,definitions,'stella'),before+1);
-  assert.throws(()=>createBattle(definitions,changePresetSlot(cleared,0,null),northKe6Key),/Stella/);
   assert.ok(questCatalog(definitions,cleared,{tab:'north'}).some(e=>e.id===nirvanaEncounter));
   assert.ok(!questCatalog(definitions,cleared,{tab:'sinister'}).some(e=>e.id===nirvanaEncounter));
-  const replay=createBattle(definitions,cleared,northKe6Key);
+  const replayCampaign=changePresetSlot(cleared,0,null);
+  const replay=createBattle(definitions,replayCampaign,northKe6Key);
+  assert.ok(!replay.actors.some(actor=>actor.definitionId==='stella'));
   replay.outcome='victory';
-  assert.equal(gearSlotCapacity(claimBattleReward(cleared,replay,definitions,()=>{}),definitions,'stella'),before+1);
+  assert.equal(gearSlotCapacity(claimBattleReward(replayCampaign,replay,definitions,()=>{}),definitions,'stella'),before+1);
 });
 
 test('Enemies in KE6 actually combine Light and Dark, debuff the party and use the toned-down Nameless Song',()=>{

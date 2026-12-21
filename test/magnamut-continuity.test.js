@@ -59,7 +59,7 @@ test('continuation never suppresses owner KO, defeat or draw cleanup',()=>{
  for(const outcome of ['defeat','draw']) {
   const {source,save}=fixture(['astoria']),b=createBattle(source,save,'forest_patrol',()=>.99,{continuesOnVictory:true}),a=getActor(b,'astoria');
   a.activeMode='magnamut';a.resourceValues.space_rift=5;a.mp=0;
-  if(outcome==='draw') {b.round=60;b.queue=['astoria'];b.cursor=0;for(const enemy of b.actors.filter(x=>x.team==='enemy'))enemy.hp=enemy.stats.maxHp=100000;act(b,'astoria.command');}
+  if(outcome==='draw') {b.round=240;b.queue=['astoria'];b.cursor=0;for(const enemy of b.actors.filter(x=>x.team==='enemy'))enemy.hp=enemy.stats.maxHp=100000;act(b,'astoria.command');}
   else {const enemy=b.actors.find(x=>x.team==='enemy');b.queue=[enemy.id,a.id];b.cursor=0;enemy.stats.attack=10000;a.hp=1;executeAction(b,{actorId:enemy.id,abilityId:'$attack',targetId:a.id});}
   assert.equal(b.outcome,outcome);assert.equal(a.activeMode,undefined);assert.equal(a.mp,42);assert.equal(b.log.filter(line=>line==='Magnamut rời sân.').length,1);
  }

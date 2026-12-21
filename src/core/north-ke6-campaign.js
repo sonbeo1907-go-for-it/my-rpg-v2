@@ -53,7 +53,7 @@ export function northernKe6Data(skill,unit,quest) {
       'Stella cùng đội Kị sĩ Viễn Chinh đến ranh giới vùng bản địa. Phyllis và Elsavetta chặn lối, yêu cầu giấy thông hành mà cả đội không có. Stella cố thương lượng. Khi cuộc nói chuyện bế tắc, Belochkin ra lệnh cho Người Giữ Đèn mở đường. Phyllis hạ đèn xuống, gọi Elsavetta giữ chốt, và hai bên tuốt vũ khí.',
       19,[['north6_phyllis','north6_elsavetta']],{firstClears:northKe6Hunts},{
         enemyLevel:55,fixedEnemyLevel:55,hpReferenceLevel:55,hpScalingVersion:2,
-        defaultDifficulty:'north_55',allowedDifficulties:['north_55'],requiredPartyIds:['stella'],
+        defaultDifficulty:'north_55',allowedDifficulties:['north_55'],requiredPartyIds:['stella'],requiredPartyFirstClearOnly:true,
         firstClearRewards:[{type:'gear_slot',characterId:'stella'}],
         victoryLog:'Stella yêu cầu cả hai bên hạ vũ khí. Elsavetta chỉ cho đoàn lối vòng tránh khu dân cư và báo rằng Nirvana đã xuất hiện trong khe núi.',
       }),

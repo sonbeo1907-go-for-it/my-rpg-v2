@@ -260,8 +260,20 @@ test('two due heavy moves are released across separate turns instead of losing t
   assert.ok(b.events.some(e=>e.type==='ability_cast'&&e.abilityId==='east_great.mountain_boulder'));
 });
 
-test('round-limit draw clears pending rituals through real end-of-round progression',()=>{
-  const b=readyMountain();b.round=60;
-  for(let i=0;i<50&&!b.outcome;i++)step(b);
-  assert.equal(b.outcome,'draw');assert.deepEqual(boss(b).bossState.pendingMoves,[]);
+test('default draw follows 240 completed rounds from the encounter offset and clears pending rituals',()=>{
+  const b=readyMountain();
+  b.roundOffset=100;
+  b.round=160;
+  round(b,161);
+  assert.equal(b.outcome,null);
+
+  b.round=339;
+  round(b,340);
+  assert.equal(b.outcome,null);
+  until(b,()=>Boolean(b.outcome));
+  assert.equal(b.outcome,'draw');
+  assert.equal(b.round,340);
+  assert.equal(b.endOfRoundResolvedRound,340);
+  assert.equal(b.log.at(-1),'Trận đấu dừng sau 240 vòng.');
+  assert.deepEqual(boss(b).bossState.pendingMoves,[]);
 });

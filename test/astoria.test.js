@@ -108,7 +108,7 @@ test('victory, draw and owner death all leave through one lifecycle event',()=>{
  for(const reason of ['victory','draw','death']) {
   const b=setup(reason==='death'?['astoria','elaine']:['astoria']),a=getActor(b,'astoria');a.activeMode='magnamut';a.resourceValues.space_rift=reason==='draw'?5:1;a.mp=0;
   if(reason==='victory'){for(const e of b.actors.filter(x=>x.team==='enemy'))e.hp=1;act(b,'astoria.command');assert.equal(b.outcome,'victory');}
-  else if(reason==='draw'){b.round=60;act(b,'astoria.command');until(b,()=>Boolean(b.outcome));assert.equal(b.outcome,'draw');}
+  else if(reason==='draw'){b.round=240;act(b,'astoria.command');until(b,()=>Boolean(b.outcome));assert.equal(b.outcome,'draw');}
   else {const enemy=getActor(b,'enemy_0');b.queue=[enemy.id,a.id];b.cursor=0;enemy.stats.attack=10000;a.hp=1;act(b,'$attack',a.id);assert.equal(a.hp,0);assert.equal(b.outcome,null);}
   assert.equal(a.activeMode,undefined);assert.equal(b.log.filter(l=>l==='Magnamut rời sân.').length,1);
   assert.equal(a.mp,42);

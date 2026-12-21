@@ -76,7 +76,7 @@ Thẻ người thi triển tiến về giữa sân, dừng 85 ms trước khi th
 
 ### Đầu vòng: `startRound`
 
-Tăng round, vào main, khởi tạo quyền extra của vòng; kiểm tra giới hạn vòng; xử lý hết hạn trường/các hiệu ứng vòng, gear và summon đầu vòng; kiểm tra kết quả. Sau đó tạo queue theo đơn vị còn sống/SPD, giảm cooldown kỹ năng, vào `beginTurn`.
+Giới hạn hòa chung là 240 vòng hoàn tất kể từ `roundOffset` của trận, tính cả Vòng Phụ và kết toán cuối vòng. Khi kết quả vẫn chưa ngã ngũ, engine chốt hòa trước khi mở vòng kế tiếp. Đấu Trường và giải Học Viện dùng mốc riêng của từng chế độ. Khi mở được vòng mới, `startRound` tăng số vòng, vào Vòng Chính, cấp lại quyền Lượt Thêm, xử lý hết hạn hiệu ứng và chạy gear hoặc triệu hồi đầu vòng. Sau đó engine lập hàng đợi theo SPD của đơn vị còn sống, giảm hồi chiêu và vào `beginTurn`.
 
 Không reset các limiter/resource tùy tiện khi vào extra hoặc đổi phase boss. Hạn mức mỗi vòng phải cùng nhìn một `battle.round`.
 
