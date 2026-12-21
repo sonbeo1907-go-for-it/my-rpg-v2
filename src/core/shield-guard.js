@@ -48,7 +48,7 @@ export function restoreShieldedTeamMp(battle,owner,io){
 }
 
 export function takeDebuffs(content,target,count){
- const removed=target.statuses.filter(s=>(count===undefined||s.remaining!==0)&&content.statuses[s.id].kind==='debuff').slice(0,count??Infinity);
+ const removed=target.statuses.filter(s=>(count===undefined||s.remaining!==0)&&content.statuses[s.id].kind==='debuff'&&!content.statuses[s.id].encounterBound).slice(0,count??Infinity);
  target.statuses=target.statuses.filter(s=>!removed.includes(s));return removed;
 }
 export function validateShieldGuards(content,fail){

@@ -10,13 +10,14 @@ export const SINISTER_UNLOCK_FLAG = 'illusion.sinister_unlocked';
 export function questUnlockFlag(encounter) {
   if(encounter?.trialId)return null;
   return encounter?.requires?.storyFlag ?? (encounterTier(encounter) === 'super' && encounter.category!=='chronicle'
-        && encounter.category!=='academy_special'
+        && encounter.category!=='academy_special' && encounter.category!=='north_super'
         && !encounter.travelerStory && encounter.category!=='chronicle' ? SINISTER_UNLOCK_FLAG : null);
 }
 export function isQuestUnlocked(encounter, campaign) {
   if (!encounter) return false;
   if(encounter.category==='academy_special'){const r=campaign?.tournaments?.activeRun;return Boolean(r?.firstClearAtCreation&&!r.outcome&&['available','active'].includes(r.specialEncounter?.status)&&encounter.id==='academy_trial_'+r.specialEncounter.characterId);}
   if(encounter.category==='east_super')return eastSuperUnlocked(campaign);
+  if(encounter.category==='north_super'&&!encounter.requires?.firstClear)return false;
   if(encounter.id==='miraebolis_superboss'&&campaign?.chronicles?.books?.book2?.finaleCleared)return true;
   if(encounter.id==='alice_superboss')return campaign?.chronicles?.aliceFirstEncounterCleared===true;
   if(encounter.category==='chronicle')return chronicleEncounterAllowed(encounter,campaign);
@@ -38,7 +39,7 @@ export function encounterReturnPath(content, id,difficultyId,enemyLevel,selectio
   if(content.encounters[id]?.category==='training')return '/chronicles/training';
   if(content.encounters[id]?.trialId){const query=new URLSearchParams();if(selection){query.set('level',String(selection.level));for(const[k,n]of Object.entries(selection.conditions))query.set(k,String(n));}return '/chronicles/'+(content.trials[content.encounters[id].trialId]?.family==='imprisoned_god'?'imprisoned':'unrecorded')+'/'+content.encounters[id].trialId+(query.size?'?'+query:'');}
   if(content.encounters[id]?.category==='chronicle'){const e=content.chronicleEvents[content.encounters[id].chronicleEventId];return e.bookId==='book2'?'/chronicles/book2':'/chronicles/book1?location='+e.locationId+'&scene=1';}
-  if(content.encounters[id]?.superLevels)return '/quests?tab='+(content.encounters[id].category==='east_super'?'east':'sinister')+'&selected='+id+'&superLevel='+(content.encounters[id].superLevels.includes(enemyLevel)?enemyLevel:60);
+  if(content.encounters[id]?.superLevels)return '/quests?tab='+(content.encounters[id].category==='east_super'?'east':content.encounters[id].category==='north_super'?'north':'sinister')+'&selected='+id+'&superLevel='+(content.encounters[id].superLevels.includes(enemyLevel)?enemyLevel:60);
   if(content.encounters[id]?.category==='north_key')return '/quests?tab=north&selected='+id;
   const story = content.encounters[id]?.travelerStory;
   const east = ['east_key','east_hunt','east_super'].includes(content.encounters[id]?.category);
@@ -58,10 +59,11 @@ export function questCatalog(content, campaign, filters = {}) {
     .filter(encounter => {
       const tier = encounterTier(encounter);
       const east = ['east_key','east_hunt','east_super'].includes(encounter.category);
+      const north = ['north_key','north_super'].includes(encounter.category);
       return isQuestUnlocked(encounter, campaign)
         && encounter.category!=='academy_special'
         && !encounter.travelerStory
-        && (!encounter.trialId&&(category==='north'?encounter.category==='north_key':encounter.category!=='north_key'&&(category==='east'?east:category === 'bounty' ? encounter.category==='bounty' : !east && encounter.category!=='bounty' && (category === 'sinister' ? tier === 'super' : tier !== 'super'))))
+        && (!encounter.trialId&&(category==='north'?north:!north&&(category==='east'?east:category === 'bounty' ? encounter.category==='bounty' : !east && encounter.category!=='bounty' && (category === 'sinister' ? tier === 'super' : tier !== 'super'))))
         && (!query || encounter.name.toLocaleLowerCase('vi').includes(query))
         && (category !== 'extermination' || !['normal', 'boss'].includes(filters.type) || tier === filters.type);
     })

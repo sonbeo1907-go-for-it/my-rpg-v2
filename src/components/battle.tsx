@@ -38,6 +38,7 @@ import { activeStatuses } from "../core/status-state.js";
 import { ELEMENT_NAMES, DAMAGE_TYPE_NAMES } from "../core/content.js";
 import {northKe4Notices} from '../core/north-ke4-rules.js';
 import {northKe5Notices,northKe5Targetable} from '../core/north-ke5-rules.js';
+import {nirvanaNotices} from '../core/nirvana.js';
 import { bossPhase, bossFireMultiplier } from "../core/boss-mechanics.js";
 import { battleMaxMp,battleStat } from "../core/stat-values.js";
 import { FOLLOW_UP_LABEL } from "../core/follow-up.js";
@@ -1032,12 +1033,13 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
 }
 
 function NorthExpeditionNotices({battle, content}: {battle:any; content:any}) {
- const notices: {id:string;name:string;lines:string[];flight?:{hp:number;maxHp:number}}[]=[...northKe4Notices(battle),...northKe5Notices(battle, content)];
+ const notices: {id:string;name:string;lines:string[];flight?:{hp:number;maxHp:number};meter?:{hp:number;maxHp:number;label:string}}[]=[...northKe4Notices(battle),...northKe5Notices(battle, content),...nirvanaNotices(battle)];
  if(!notices.length)return null;
- return <section className="enemy-telegraphs" aria-live="polite">{notices.map(({id,name,lines,flight})=>
+ return <section className="enemy-telegraphs" aria-live="polite">{notices.map(({id,name,lines,flight,meter})=>
    <div key={id} data-enemy-telegraph={id}><Icon name="hourglass"/><div><strong>{name}</strong>
      {lines.map(line=><p key={line}>{line}</p>)}
      {flight&&<progress className="enemy-flight-meter" aria-label={`Sức bay của ${name}`} value={flight.hp} max={flight.maxHp}/> }
+     {meter&&<label className="nirvana-meter">{meter.hp.toLocaleString('vi-VN')} / {meter.maxHp.toLocaleString('vi-VN')}<progress className="enemy-flight-meter" aria-label={meter.label} value={meter.hp} max={meter.maxHp}/></label>}
    </div></div>
  )}</section>;
 }

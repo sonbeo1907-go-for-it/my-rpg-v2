@@ -1,6 +1,6 @@
 # Tổng quan trò chơi
 
-Cập nhật ngày 19/12/2026. [Mục lục](INDEX.md) dẫn tới luật chi tiết của từng hệ thống.
+Cập nhật ngày 21/12/2026. [Mục lục](INDEX.md) dẫn tới luật chi tiết của từng hệ thống.
 
 | Hệ thống | Nội dung hiện hành |
 | --- | --- |
@@ -8,7 +8,7 @@ Cập nhật ngày 19/12/2026. [Mục lục](INDEX.md) dẫn tới luật chi ti
 | Tiến trình | [Cấp 1–60](LEVEL_PROGRESSION.md), Đột Phá, phân bổ, Sức Mạnh Tăng Cường ở cấp 60 và [Thông Thạo](SKILL_MASTERY.md) theo kỹ năng. |
 | Chiến đấu | Vòng Chính, Vòng Phụ, Liên kích, Phản công, Combat Mode và [Bạo Kích](CRITICAL_DAMAGE.md). [Elma](ELMA.md) dùng Liên kích để chuẩn bị Quá Tải. |
 | Chúc Phúc | [Lôi Sấm Thịnh Nộ](MOONLIGHT_BLESSING.md), [Hạt Giống Bội Thu](BIANCA.md), [Bài Ca Vô Danh](NAMELESS_SONG.md) và [Nguyệt Nhật Hỗn Mang](CHAOTIC_ECLIPSE.md). |
-| Nhiệm vụ | Thảo Phạt, Truy Nã, Hiểm Ác, [Phương Đông](EAST_EXTERMINATION.md) và [Phương Bắc](NORTH_HUNTS.md) đến [KE4](NORTH_KE4_EXPEDITION.md) và [KE5](NORTH_KE5.md). Một số nhiệm vụ yêu cầu nhân vật riêng ở lần vượt đầu. |
+| Nhiệm vụ | Thảo Phạt, Truy Nã, Hiểm Ác, [Phương Đông](EAST_EXTERMINATION.md) và [Phương Bắc](NORTH_HUNTS.md) đến [KE6 và Nirvana](NORTH_KE6_NIRVANA.md). Một số nhiệm vụ yêu cầu nhân vật riêng, kể cả khi chơi lại nếu màn quy định. |
 | Lữ Hành và Biên Niên Ký | Truyện đồng hành, Quyển I và II, Giải Học viện, Khúc Ca Ngoài Sử Sách, [Protomut](PROTOMUT_IMPLEMENTATION_PLAN.md) và [Khu Luyện Tập](TRAINING_GROUND.md). |
 | Hầm Ngục | Mỏ Vàng, Hiểm Trở, Rèn Luyện và Phá Giới. Dữ liệu Ảo Ảnh cũ chỉ phục vụ tương thích hồ sơ. |
 | Tự động | Chọn lối chơi trong Cài Đặt. Farm tối đa 9.999 lượt mỗi phiên. Quét yêu cầu đã vượt đúng độ khó. |

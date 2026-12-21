@@ -150,6 +150,7 @@ export function statusDetails(status, actor, battle, content) {
   const source = battle.actors.find(item => item.id === status.sourceId) ?? battle.sourceActors?.find(item => item.id === status.sourceId) ?? actor;
   const presentation = skillPresentation({ target: 'self', effects: [{ type: 'status', status: status.id, appliedModifiers:status.appliedModifiers, baseStatModifiers:status.baseStatModifiers, ...(status.remaining !== null ? { duration: status.remaining } : {}) }] }, source, content, { live: true, statusCharges: status.charges,statusPermanent:status.modeBound===true });
   const lines = [...presentation.facts, ...presentation.rules];
+  if(definition.encounterBound&&definition.description)lines.push(definition.description);
   if(status.blastRound!==undefined) {
     return {source:source.name,duration:'Nổ cuối vòng '+status.blastRound,lines:[
       status.stacks+'/3 tầng · 35% HP tối đa, lan 15% HP tối đa vào ô kề.',

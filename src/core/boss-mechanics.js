@@ -5,6 +5,7 @@ import {battleMaxMp} from './stat-values.js';
 import {isAlive} from "./actor-life.js";
 import {northKe4HealthFloor,northKe4PhaseBlocked,northKe4PhaseChanged} from './north-ke4-rules.js';
 import {northKe5HealthFloor,northKe5PhaseChanged} from './north-ke5-rules.js';
+import {nirvanaHealthFloor} from './nirvana.js';
 // Encounter rules are authored on enemy definitions; no character/encounter IDs in the battle engine.
 export function initializeBoss(actor) {
   if (!actor.boss) return;
@@ -15,7 +16,7 @@ export function bossPhase(actor) { return actor.boss?.phases[actor.bossState.pha
 
 export function bossHealthFloor(actor) {
   const next = actor.boss?.phases[actor.bossState.phase];
-  return Math.max(northKe5HealthFloor(actor),northKe4HealthFloor(actor,next ? Math.ceil(actor.stats.maxHp * next.atHpRatio) : 0));
+  return Math.max(nirvanaHealthFloor(actor),northKe5HealthFloor(actor),northKe4HealthFloor(actor,next ? Math.ceil(actor.stats.maxHp * next.atHpRatio) : 0));
 }
 
 export function bossFireMultiplier(actor, effect) {

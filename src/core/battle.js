@@ -12,6 +12,7 @@ import {resolveCritical} from './critical.js';
 import {rewardAlliedCritical} from './critical-support.js';
 import {chosenAlly,eligibleSecondaryAlly,extendBeneficial,markWaningBuff,expireWaningBuffs} from './witch-cycle.js';
 import {supportTurnStart,drainHitMp} from './merchant-support.js';
+import {initializeNirvana,nirvanaRoundStart,nirvanaRoundEnd,nirvanaHit,nirvanaDamageMultiplier,nirvanaWingEffect} from './nirvana.js';
 import {debuffBatch,setDebuffBatch,withDebuffBatch,witnessedDebuff,extendHostileDebuffs,lampkeeperRoundEnd} from './lampkeeper.js';
 import {moonlightCyclePhase,moonlightMagicAmplification,advanceMoonlightCycles} from './moonlight-cycle.js';
 import {lunarGearRoundStart,lunarTeamGearGuard,lunarBaseDamageMultiplier,lunarOutgoingAmp,lunarIncomingMultiplier,moonlightEmpoweredBuff,moonlightAspectAbility,lunarRoundStart,lunarRoundEnd} from './lunar-support.js';
@@ -124,6 +125,7 @@ const criticalSupportIO={announce:announcePassive,restore:gainResource,procAvail
 const shieldRoundIO={...criticalSupportIO,maxMp:battleMaxMp};
 const gearIO={status:applyStatus,dispel:dispelBuffs,heal:healHp,restore:gainResource,emit:emitEvent,write,shield:(battle,actor,flat)=>applyEffect(battle,actor,[actor],{type:'shield',flat},0,false)};
 const northKe4IO={write,emit:emitEvent,status:applyStatus,heal:healHp,counter:northKe4Counter};
+const nirvanaIO={write,emit:emitEvent,status:applyStatus,heal:healHp,restore:gainResource};
 const northKe5IO={write,emit:emitEvent,status:applyStatus,spawn:spawnSummonedEnemy,detonate:detonateNorthKe5Blast};
 function transitionBossPhases(battle,io){
   updateBossPhases(battle,{...io,spawn:spawnSummonedEnemy});
@@ -277,6 +279,7 @@ export function createBattle(
   initializeEncounterBosses(battle);
   initializeNorthKe4(battle,northKe4IO);
   initializeNorthKe5(battle);
+  initializeNirvana(battle);
   initializeTrial(battle,campaign,options.trial,{status:applyStatus,write});
   initializeTeamResources(battle,options.teamResources);
   initializeMoonlight(battle,options.moonlight);
@@ -709,6 +712,7 @@ function startRound(battle) {
   battle.phase = "main";
   northKe4RoundStart(battle,northKe4IO);
   northKe5RoundStart(battle,northKe5IO);
+  nirvanaRoundStart(battle,nirvanaIO);
   trialRoundStart(battle,{write,emit:emitEvent});
   delete battle.shieldAuraSnapshot;
   battle.categoryUsage = {};
@@ -885,12 +889,13 @@ function beginActorTurn(battle,actor,delegating=false) {
     const lunarPeriodic=(1-lunarTeamGearGuard(battle,actor))*lunarBaseDamageMultiplier(battle,periodicSource,periodicEffect)*lunarOutgoingAmp(battle,periodicSource,periodicEffect)*lunarIncomingMultiplier(battle,actor,periodicEffect);
     const critical=resolveCritical(battle,periodicSource,periodicEffect,{},false,suppressNorthernCrit(battle,periodicSource,actor));
     const periodicNativeReduction=actor.passive?.appliesToPeriodic?actor.passive.amount:0;
-    const requested=Math.floor(Math.floor(incomingDamageByKind(battle,actor,periodicEffect)*lunarPeriodic*status.potency*(status.stacks??1)*bossIncomingMultiplier(actor)*incomingDamageMultiplier(modifier(battle,actor,"damageTakenBonus"))*northernMoonResistance(actor,periodicEffect)*(1-clamp(agonyReduction(actor)+northernAgonyGuard(actor,periodicEffect)+periodicNativeReduction+teamDamageGuard(battle,actor.team),0,.75)))*critical.multiplier);
+    const requested=Math.floor(Math.floor(incomingDamageByKind(battle,actor,periodicEffect)*lunarPeriodic*status.potency*(status.stacks??1)*bossIncomingMultiplier(actor)*incomingDamageMultiplier(modifier(battle,actor,"damageTakenBonus"))*northernMoonResistance(actor,periodicEffect)*(1-clamp(agonyReduction(actor)+northernAgonyGuard(actor,periodicEffect)+periodicNativeReduction+teamDamageGuard(battle,actor.team),0,.75)))*critical.multiplier*nirvanaDamageMultiplier(periodicSource,actor));
     const periodicPower=!northKe5Targetable(actor)||blockNorthKe4Damage(battle,periodicSource,actor,periodicEffect,null,northKe4IO)?0:Math.floor(requested*northKe4Incoming(battle,actor,periodicEffect,false));
     const periodicCap=applyPvpDamageCap(battle,getActor(battle,status.sourceId),actor,periodicPower,battle.pvpRules?pvpPeriodicContext(battle,getActor(battle,status.sourceId),actor):{},false,modeIO);
     const life=applyLifeDamage(battle,actor,periodicCap.amount>0?periodicCap.amount:status.potency>0&&isInAgony(actor)?1:0,{element:periodicEffect.element,elements:damageElements(periodicEffect),healthFloor:bossHealthFloor(actor)},{write,emit:emitEvent});
     const amount=life.hpLost+life.maxHpLost;
     observeNorthKe4Hit(battle,periodicSource,actor,periodicEffect,{power:periodicCap.amount,actual:amount,absorbed:0},null,northKe4IO);
+    nirvanaHit(battle,periodicSource,actor,periodicEffect,periodicCap.amount,nirvanaIO);
     maybeEnterContingency(battle,actor,life.hpLost);
     recordMoonlightDamage(battle,getActor(battle,status.sourceId),actor,periodicEffect,amount,moonlightIO);
     status.remaining -= 1;
@@ -1286,6 +1291,7 @@ function finishMainRound(battle) {
   const followed=settleAllySkillFollowUps(battle);
   settleMoonlight(battle,moonlightIO);
   if(followed&&checkOutcome(battle))return;
+  nirvanaRoundEnd(battle,nirvanaIO);
   emitEvent(battle, { type: "round_end", round: battle.round });
   write(battle, `— Kết thúc Vòng Chính ${battle.round} —`);
   if(judgeTournamentLimit(battle))return;
@@ -1820,9 +1826,8 @@ function triggerSupportSkillCounters(battle,caster,skill,context) {
     if(!living(caster))break;
     if(!reservePvpAutomatic(battle,owner,modeIO))continue;
     owner.supportCounterRound=battle.round;
-    const cleansed=owner.statuses.filter(status=>battle.content.statuses[status.id].kind==='debuff');
+    const cleansed=takeDebuffs(battle.content,owner);
     if(cleansed.length){
-      owner.statuses=owner.statuses.filter(status=>battle.content.statuses[status.id].kind!=='debuff');
       clampBattleMp(battle.content,owner);
       emitEvent(battle,{type:'cleanse',sourceId:owner.id,targetId:owner.id});
       write(battle,owner.name+' giải '+cleansed.length+' hiệu ứng bất lợi bằng '+p.name+'.');
@@ -1906,6 +1911,7 @@ function resolveHit(
   effect=attunedDamageEffect(target,effect,actionContext);
   effect=revelationDamageEffect(battle,attacker,effect,actionContext);
   effect=moonlightDamageEffect(battle,attacker,effect,actionContext);
+  effect=nirvanaWingEffect(attacker,effect);
   effect={...effect,...damageFlags(effect),damageFlags:damageFlags(effect)};
   target=godCover(battle,target,effect);
   if(!northKe5Targetable(target)||blockNorthKe4Damage(battle,attacker,target,effect,actionContext,northKe4IO))return;
@@ -2109,6 +2115,7 @@ function resolveHit(
   amount=fixedDamage===undefined
     ?Math.floor(amount*critical.multiplier*northKe5WingDamage(attacker)*(shieldedRoar?2:1))
     :Math.floor(fixedDamage*effectDamageVulnerability(battle,target,effect)*directVulnerability);
+  amount=Math.floor(amount*nirvanaDamageMultiplier(attacker,target));
   const cappedHit=applyPvpDamageCap(battle,attacker,target,amount,actionContext,area,modeIO);amount=cappedHit.amount;
   if (!reaction && attacker.team!==target.team && target.shield>0) actionContext.shieldedAllyHits.add(target.id);
   const maxHpRoute=routesToMaxHp(target,damageElements(effect));
@@ -2191,6 +2198,7 @@ function resolveHit(
     battle,
     `${attacker.name}${actionContext.moonlightCommanderId?" (hiệu lệnh của "+getActor(battle,actionContext.moonlightCommanderId)?.name+")":""} → ${target.name}: ${vitalityDamage} sát thương${critical.critical?", Bạo Kích":""}${life.maxHpLost ? ", trừ HP tối đa" : ""}${actionContext.hybrid ? ` ${DAMAGE_TYPE_NAMES[effect.damageType]}` : ""}${absorbed ? `, khiên chặn ${absorbed}` : ""}${weakness ? `, yếu ${weaknessReason} (+${Math.round((weaknessMultiplier - 1) * 100)}%)` : ""}.`,
   );
+  nirvanaHit(battle,attacker,target,effect,amount+baseAbsorbed,nirvanaIO);
   if(attacker.team!==target.team&&vitalityDamage+absorbed>0)chargeElementAllies(battle,attacker,actionContext,damageElements(effect));
   if(attacker.team!==target.team&&vitalityDamage+absorbed>0)chargeMagicSkillAllies(battle,attacker,effect,actionContext);
   if(attacker.team!==target.team&&vitalityDamage+absorbed>0)chargeReceivedElement(battle,attacker,target,effect,actionContext);
@@ -2298,13 +2306,13 @@ function applyStatus(
   statusId,
   duration,
   sourceId,
-  { silent = false, stacks = 1, charges, durationClock, flatSkillBonus, appliedModifiers, linkedAppliedModifiers, baseStatModifiers, debtMaxHpRatio, chanceScaling, bypassControlImmunity=false, exclusiveReaction=false } = {},
+  { silent = false, stacks = 1, charges, durationClock, flatSkillBonus, appliedModifiers, linkedAppliedModifiers, baseStatModifiers, debtMaxHpRatio, chanceScaling, bypassControlImmunity=false, exclusiveReaction=false, bypassBuffRejection=false } = {},
 ) {
   const definition = battle.content.statuses[statusId];
   const source = getActor(battle, sourceId);
   if(definition.skipTurn&&!bypassControlImmunity&&stunImmune(battle.content,target)){write(battle,target.name+' miễn nhiễm Choáng.');emitEvent(battle,{type:'status_immune',sourceId,targetId:target.id,statusId});return null;}
   if(chanceScaling){const chance=statusApplicationChance(battle.content,source,chanceScaling,battle);if(battle.random()>=chance){write(battle,target.name+' không bị '+definition.name+'.');emitEvent(battle,{type:'status_resisted',sourceId,targetId:target.id,statusId,chance});return null;}}
-  if(definition.kind==='buff'){
+  if(definition.kind==='buff'&&!bypassBuffRejection){
     const seal=target.statuses.find(s=>battle.content.statuses[s.id]?.buffRejection&&(s.charges??1)>0&&(s.remaining==null||s.remaining>0));
     if(seal){
       consumeStatusCharge(target,seal);
@@ -2314,7 +2322,7 @@ function applyStatus(
     }
   }
   duration??=definition.defaultDuration;
-  if (definition.kind === "debuff") {
+  if (definition.kind === "debuff" && !definition.encounterBound) {
     const ward = target.statuses.find((status) => {
       const immunity = battle.content.statuses[status.id].effectImmunity;
       return (

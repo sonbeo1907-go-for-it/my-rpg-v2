@@ -4,6 +4,7 @@ import { loadContent } from '../scripts/load-content.mjs';
 import { ELEMENTS, validateContent } from '../src/core/content.js';
 import { createCampaign } from '../src/core/progression.js';
 import { createBattle, activeActor, getActor, executeAction, executeEnemyTurn, basicAbility, abilityAvailability, targetsFor } from '../src/core/battle.js';
+import { requiredEncounterPartyIds } from '../src/core/party.js';
 import { seededRandom } from '../src/core/random.js';
 
 const content = await loadContent();
@@ -13,13 +14,14 @@ function setup(encounter, party = ['arthur'], random = () => .99) {
   campaign.party = party;
   if (content.encounters[encounter].travelerStory) {
     campaign.claimedFirstClearRewards = content.travelerStories[content.encounters[encounter].travelerStory].chapters.slice(0,-1);
-    const required=content.encounters[encounter].requiredPartyIds??[];campaign.party=[...required,...party.filter(id=>!required.includes(id))].slice(0,4);
     campaign.claimedFirstClearRewards.push(...(content.encounters[encounter].requires?.firstClears??[]));
   }
   if(content.encounters[encounter].category==='bounty')campaign.claimedFirstClearRewards.push(...content.encounters[encounter].requires.firstClears);
   const east=['east_key','east_hunt','north_key'].includes(content.encounters[encounter].category);if(east){campaign.claimedFirstClearRewards=[...Object.keys(content.encounters)];campaign.storyFlags.push('eastern_hunts_unlocked');}
   if(content.encounters[encounter].requires?.firstClear)campaign.claimedFirstClearRewards.push(content.encounters[encounter].requires.firstClear);
   campaign.unlockedCharacterIds = Object.keys(content.characters);
+  const required=requiredEncounterPartyIds(content.encounters[encounter],campaign);
+  campaign.party=[...required,...party.filter(id=>!required.includes(id))].slice(0,4);
   return createBattle(content, campaign, encounter, random,east?{}:{enemyLevel:content.encounters[encounter].fixedEnemyLevel??content.encounters[encounter].superLevels?.[0]??content.encounters[encounter].referenceLevel??content.encounters[encounter].enemyLevel});
 }
 function strike(encounter, element, damageType, shield = 0, source = content) {

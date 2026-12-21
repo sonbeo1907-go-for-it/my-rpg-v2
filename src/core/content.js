@@ -46,6 +46,7 @@ export const ROLE_GROUPS = {
 };
 import {validateNorthKe4,northKe4FormationLimit} from './north-ke4-rules.js';
 import {validateNorthKe5,northKe5FormationAllowed} from './north-ke5-rules.js';
+import {northKe6FormationAllowed} from './north-ke6-campaign.js';
 
 export const EFFECT_TYPES = ['extend_buffs','extend_debuffs','command_moonlight','performance_stage','bind_turns','bound_exposure','selected_ally_exposure','restore_team','steal_base_stat','end_mode','team_resource','damage', 'heal', 'shield', 'status', 'toggle_status', 'resource', 'cleanse', 'grant_extra_turn', 'enter_mode', 'turn_order_field', 'formula_field', 'edit_formula', 'end_formula', 'prepare_mode', 'summon_companion', 'summon_enemy', 'dispel', 'revive', 'reduce_cooldowns', 'increase_cooldowns'];
 
@@ -482,6 +483,7 @@ export function validateContent(content) {
       const debt=status.healingDebt;
       if(status.kind!=='debuff'||status.persistent!==true||status.durationClock||status.defaultDuration||status.maxStacks||status.damageOverTime||status.consumeOnAttack||!Number.isFinite(debt?.maxHpRatio)||debt.maxHpRatio<=0||!Number.isFinite(debt?.capMaxHpRatio)||debt.capMaxHpRatio<=0||debt.capMaxHpRatio>.5||debt.maxHpRatio>debt.capMaxHpRatio)fail(id+': invalid healing debt');
     }
+    if(status.encounterBound!==undefined&&(status.encounterBound!==true||status.kind!=='debuff'||!status.persistent))fail(id+': invalid encounter-bound debuff');
     if(status.defaultDuration!==undefined&&(!Number.isInteger(status.defaultDuration)||status.defaultDuration<1))fail(id+': invalid default duration');
     if(status.buffRejection!==undefined&&(status.kind!=='debuff'||!Number.isInteger(status.buffRejection?.charges)||status.buffRejection.charges<1||!status.persistent))fail(id+': invalid buff rejection');
     if(status.dispelImmune!==undefined&&status.dispelImmune!==true)fail(id+': invalid dispel immunity');
@@ -596,18 +598,19 @@ export function validateContent(content) {
         if (!Array.isArray(wave) || !wave.length || wave.length>4 || wave.some(enemy=>!content.enemies[enemy]) || (wave.length!==1 && wave.some(enemy=>content.enemies[enemy]?.boss))) fail(id+': invalid story wave enemies');
       }
     }
-    if(encounter.victoryEnemyId!==undefined&&(encounter.category!=='north_key'||encounter.waves||!encounter.enemies?.includes(encounter.victoryEnemyId)))fail(id+': invalid surrender condition');
+    if(encounter.victoryEnemyId!==undefined&&(!['north_key','north_super'].includes(encounter.category)||encounter.waves||!encounter.enemies?.includes(encounter.victoryEnemyId)))fail(id+': invalid surrender condition');
     if(encounter.victoryLog!==undefined&&(encounter.category!=='north_key'||typeof encounter.victoryLog!=='string'||!encounter.victoryLog.trim()))fail(id+': invalid northern victory text');
     if (!encounter.enemies?.length) fail(`${id}: requires enemies`);
     for (const enemy of encounter.enemies ?? []) exists('enemies', enemy, id);
     validateEncounterBosses(encounter,content,fail);
     const enemies=encounter.enemies?.map(enemy=>content.enemies[enemy]).filter(Boolean)??[];
-    if (enemies.some(enemy => enemy.boss) && encounter.enemies.length !== 1 && encounter.bossEncounter?.type!=='linked_bosses' && !northKe4FormationLimit(encounter,enemies) && !northKe5FormationAllowed(encounter,enemies)) fail(`${id}: scripted boss requires a solo encounter`);
+    if (enemies.some(enemy => enemy.boss) && encounter.enemies.length !== 1 && encounter.bossEncounter?.type!=='linked_bosses' && !northKe4FormationLimit(encounter,enemies) && !northKe5FormationAllowed(encounter,enemies) && !northKe6FormationAllowed(encounter,enemies)) fail(`${id}: scripted boss requires a solo encounter`);
     if(encounter.rewardTier==='super'&&encounter.enemies?.length===1){const boss=content.enemies[encounter.enemies[0]];if(boss&&!boss.boss&&!boss.controlImmunities?.includes('stun'))fail(id+': superboss requires stun immunity');}
+    if (enemies.some(enemy=>enemy.nirvanaPart||enemy.northKe6Role) && !northKe6FormationAllowed(encounter,enemies)) fail(id+': invalid KE6 formation');
     if (enemies.some(enemy=>['wing','paladinos'].includes(enemy.northKe5)) && !northKe5FormationAllowed(encounter,enemies))
       fail(id+': invalid Paladinos formation');
     exists('music', encounter.bgm ?? 'normal', id);
-    if(encounter.category!==undefined&&!['bounty','chronicle','east_key','east_hunt','east_super','north_key','trial','academy_special'].includes(encounter.category)) fail(id+': invalid quest category');
+    if(encounter.category!==undefined&&!['bounty','chronicle','east_key','east_hunt','east_super','north_key','north_super','trial','academy_special'].includes(encounter.category)) fail(id+': invalid quest category');
     if(encounter.rewardPolicy!==undefined&&!['none'].includes(encounter.rewardPolicy))fail(id+': invalid reward policy');
     if(encounter.superLevels!==undefined&&(encounter.rewardTier!=='super'||!encounter.enemies?.every(key=>content.enemies[key]?.boss||content.enemies[key]?.controlImmunities?.includes('stun'))||JSON.stringify(encounter.superLevels)!=='[60,70,80,90]'))fail(id+': invalid super level selection');
     if(encounter.category==='bounty'&&(encounter.rewardTier!=='boss'||encounter.travelerStory||!encounter.requires?.firstClears?.length)) fail(id+': invalid bounty');

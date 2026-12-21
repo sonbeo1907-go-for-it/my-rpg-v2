@@ -42,10 +42,11 @@ export function moonlightSourceId(team){return 'moonlight_'+team;}
 export function moonlightDefinition(battle,team){const active=battle.moonlight?.[team]?.active;return active?battle.content.moonlightBlessings?.[active.id]:null;}
 export function moonlightStat(battle,team,readStat){
  const d=moonlightDefinition(battle,team);if(!d)return 0;
- const members=battle.actors.filter(a=>a.team===team&&isAlive(a)&&battle.content.characters[a.definitionId??a.id]&&d.elements.includes(a.element));
+ const members=battle.actors.filter(a=>a.team===team&&isAlive(a)&&(battle.content.characters[a.definitionId??a.id]||a.northKe6Role==='lampkeeper')&&d.elements.includes(a.element));
  const debuffs=d.debuffScaling?battle.actors.filter(a=>a.team!==team&&isAlive(a)).reduce((n,a)=>n+debuffTypeCount(battle.content,a),0):0;
  const ratio=d.debuffScaling?Math.min(d.debuffScaling.maxRatio,d.statRatio+debuffs*d.debuffScaling.perDebuff):d.statRatio;
- return members.length?members.reduce((n,a)=>n+readStat(a,d.stat),0)/members.length*ratio*moonlightOffenseMultiplier(battle,team,d.id)*factionBlessingStatMultiplier(battle,team,d.id):0;
+ const enemySongScale=team==='enemy'&&d.id==='nameless_song'&&members.some(actor=>actor.northKe6Role==='lampkeeper') ? .55 : 1;
+ return members.length?members.reduce((n,a)=>n+readStat(a,d.stat),0)/members.length*ratio*moonlightOffenseMultiplier(battle,team,d.id)*factionBlessingStatMultiplier(battle,team,d.id)*enemySongScale:0;
 }
 export function moonlightTargetHits(content,definition,target,fallback=1){return definition.debuffHits?Math.min(definition.debuffHits.max,debuffTypeCount(content,target)):fallback;}
 // Observe real enemy HP/shield damage; never allow a blessing to fuel itself.
