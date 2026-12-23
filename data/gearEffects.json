@@ -1721,5 +1721,44 @@
       "status": "gear_guard_critical",
       "duration": 3
     }
+  },
+  {
+    "id": "north_counter_chalice",
+    "name": "Bình Bạc Tiếp Chiến",
+    "description": "MP +15%. Khi đội phản công, cả đội hồi MP bằng 10% MP tối đa của người mặc. Tối đa 1 lần mỗi vòng cho cả đội. Nếu nhiều người mặc, lấy mức hồi cao nhất.",
+    "costClass": "special",
+    "effectGroup": "gear_north_counter_chalice",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "oncePerTeamRound": true,
+    "effect": {
+      "type": "counter_team_mp",
+      "modifiers": {
+        "maxMp": 0.15
+      },
+      "ratio": 0.1
+    },
+    "requires": {
+      "firstClear": "north_ke_06"
+    }
+  },
+  {
+    "id": "north_counter_edge",
+    "name": "Khuy Bạc Hồi Kích",
+    "description": "ATK +20%. Phản công Bạo Kích tăng thêm 30 điểm phần trăm sát thương Bạo Kích.",
+    "costClass": "special",
+    "effectGroup": "gear_north_counter_edge",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "counter_critical_damage",
+      "modifiers": {
+        "attack": 0.2
+      },
+      "ratio": 0.3
+    },
+    "requires": {
+      "firstClear": "north_ke_06"
+    }
   }
 ]

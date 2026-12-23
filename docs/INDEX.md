@@ -4,6 +4,7 @@
 
 ## Nội dung gần đây
 
+- [Ellen, Sabrina và trang bị Phản Công](VALMONT_STAFF.md)
 - [Xyannua · Luận Chứng và Thấu Hiểu Nguyên Ngữ](XYANNUA.md)
 - [Elma · Điện Tích và Quá Tải](ELMA.md)
 - [Ba trang bị Nguyệt từ Protomut](PROTOMUT_LUNAR_GEAR.md)

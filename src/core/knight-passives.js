@@ -1,3 +1,4 @@
+import {counterModeBaseAttack} from './valmont-staff.js';
 import {syncCriticalSupportAuras} from './critical-support.js';
 import {syncMpDiscountAuras} from './merchant-support.js';
 import {syncLampkeeperAuras} from './lampkeeper.js';
@@ -18,11 +19,13 @@ export function preparedTeamAuras(content,campaign){
 }
 export function syncTeamStatAuras(battle){
  syncMpDiscountAuras(battle);syncMoonlightAuras(battle);syncLunarAuras(battle);syncLampkeeperAuras(battle);
- const teams={},baseAuras={};
+ const teams={},baseAuras={},counterAttackByTeam={};
  const livingByTeam={};
  for(const source of battle.actors){
   if(!isAlive(source))continue;
   livingByTeam[source.team]=(livingByTeam[source.team]??0)+1;
+  const counterAttack=counterModeBaseAttack(source);
+  if(counterAttack)counterAttackByTeam[source.team]=Math.max(counterAttackByTeam[source.team]??0,counterAttack);
   const passive=source.passive;
   if(passive?.type!=='ally_skill_charge_stance'||source.activeMode!==passive.defaultMode)continue;
   const bonuses=baseAuras[source.team]??={};
@@ -35,6 +38,8 @@ export function syncTeamStatAuras(battle){
   actor.teamAuraModifiers={...(teams[actor.team]??{})};
   if(baseAuras[actor.team])actor.teamStanceBaseBonuses=baseAuras[actor.team];
   else delete actor.teamStanceBaseBonuses;
+  if(counterAttackByTeam[actor.team])actor.teamCounterBaseAttack=counterAttackByTeam[actor.team];
+  else delete actor.teamCounterBaseAttack;
   if(actor.exclusiveGear)actor.livingEnemyCount=livingByTeam[actor.team==='party'?'enemy':'party']??0;
  }
  syncShieldGuardAuras(battle);

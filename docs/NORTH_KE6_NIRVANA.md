@@ -1,6 +1,6 @@
 # KE6 · Qua Lằn Ranh Người Giữ Đèn
 
-Sau khi vượt Dấu Vuốt Dưới Tán Thông, Tiếng Gầm Xé Lưng Đèo và Tro Nóng Bên Khe Băng, mở KE6 trong Thảo Phạt Phương Bắc. Cần có Stella trong đội cho đến khi thắng KE6 lần đầu. Sau đó có thể chơi lại với đội hình tự do. Ở Lv55, Phyllis có 35.000 HP và Elsavetta có 30.000 HP. Hai người gắn debuff, dùng đòn Ám và Quang để gọi Bài Ca Vô Danh của phe địch, rồi ra hiệu lệnh Liên kích. Bài Ca dùng 55% ATK thông thường của Chúc Phúc trong trận này. Vượt lần đầu mở thêm một ô trang bị cho Stella nếu còn ô khóa, đồng thời mở Nirvana.
+Sau khi vượt Dấu Vuốt Dưới Tán Thông, Tiếng Gầm Xé Lưng Đèo và Tro Nóng Bên Khe Băng, mở KE6 trong Thảo Phạt Phương Bắc. Cần có Stella trong đội cho đến khi thắng KE6 lần đầu. Sau đó có thể chơi lại với đội hình tự do. Ở Lv55, Phyllis có 35.000 HP và Elsavetta có 30.000 HP. Hai người gắn debuff, dùng đòn Ám và Quang để gọi Bài Ca Vô Danh của phe địch, rồi ra hiệu lệnh Liên kích. Bài Ca dùng 55% ATK thông thường của Chúc Phúc trong trận này. Vượt lần đầu mở thêm một ô trang bị cho Stella nếu còn ô khóa, đồng thời mở Nirvana và hai công thức Phản Công của Hội Quản Gia Valmont.
 
 ## Nirvana · Rồng Cánh Mù
 

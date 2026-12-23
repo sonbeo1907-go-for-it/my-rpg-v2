@@ -12,6 +12,7 @@ import {resolveCritical} from './critical.js';
 import {rewardAlliedCritical} from './critical-support.js';
 import {chosenAlly,eligibleSecondaryAlly,extendBeneficial,markWaningBuff,expireWaningBuffs} from './witch-cycle.js';
 import {supportTurnStart,drainHitMp} from './merchant-support.js';
+import {respondToEnemySkill,refreshCounterSupport} from './valmont-staff.js';
 import {initializeNirvana,nirvanaRoundStart,nirvanaRoundEnd,nirvanaHit,nirvanaDamageMultiplier,nirvanaWingEffect} from './nirvana.js';
 import {debuffBatch,setDebuffBatch,withDebuffBatch,witnessedDebuff,extendHostileDebuffs,lampkeeperRoundEnd} from './lampkeeper.js';
 import {moonlightCyclePhase,moonlightMagicAmplification,advanceMoonlightCycles} from './moonlight-cycle.js';
@@ -61,7 +62,7 @@ import {shieldedDamageBonus} from './exclusive-field.js';
 import {evasionChance,hasTrueStrike} from './evasion.js';
 import {guardianRecipes,gearGuardAfterShield,gearShieldBroken,gearHealingOccurred} from './guardian-gear.js';
 import {exposureStatus} from './weakness.js';
-import {initializeGearEncounter,activateRoundGear,activateEndRoundGear,gearFirstMainTurn,gearMainTurn,gearTurnEnd,gearGuardReduction,gearIncomingMultiplier,gearOutgoingMultiplier,gearShieldExtra,gearHpLoss,gearAfterDirectHit,gearObserveWeakness,gearBuffApplied,prepareGearHealing,gearSkillHealed,gearAfterAction,gearAfterAttack,gearSwordSoulCreated,gearSupportMultiplier,prepareGearShielding,gearSoulVigil} from './gear-effects.js';
+import {initializeGearEncounter,activateRoundGear,activateEndRoundGear,gearFirstMainTurn,gearMainTurn,gearTurnEnd,gearGuardReduction,gearIncomingMultiplier,gearOutgoingMultiplier,gearShieldExtra,gearHpLoss,gearAfterDirectHit,gearObserveWeakness,gearBuffApplied,prepareGearHealing,gearSkillHealed,gearAfterAction,gearAfterAttack,gearSwordSoulCreated,gearAfterCounter,gearSupportMultiplier,prepareGearShielding,gearSoulVigil} from './gear-effects.js';
 import { captureExposures, availableExposureStacks, resolveWeakness, reserveExposure, finishExposures } from './weakness.js';
 import {prepareCombatMode,prepareCompanion,roundSummons,expireRoundSummons} from './combat-summons.js';
 import {periodicPotency} from './periodic-damage.js';
@@ -118,6 +119,7 @@ import { mpCost, hpCost, resourceCost, debuffTypeCount, debuffDamageBonus, buffT
 const modeIO = { announce:announcePassive, write, emit:(b,e)=>{emitEvent(b,e);if(['mode_enter','mode_exit'].includes(e.type))syncTeamStatAuras(b);}, restore: gainResource, outcome:checkOutcome, pulse:companionPulse,
   apply:(battle,actor,effects)=>{for(const effect of effects) applyEffect(battle,actor,[actor],effect,0,false);}
 };
+const valmontSupportIO={status:applyStatus,announce:announcePassive};
 const specialIO={restore:gainResource,heal:healHp,status:applyStatus,stat,emit:emitEvent,write,shield:(b,t,flat,sourceId)=>applyEffect(b,getActor(b,sourceId)??t,[t],{type:'shield',flat},0,false)};
 const teamIO={emit:emitEvent,write,onCreated:(b,a,id)=>gearSoulVigil(b,a,id,gearIO),status:applyStatus,announce:announcePassive,restore:gainResource,checkModes:(b,team)=>{for(const a of b.actors.filter(a=>a.team===team))checkCombatMode(b,a,'team_resource_changed',modeIO);}};
 const moonlightIO={sync:syncTeamStatAuras,onActivate:(b,team,d)=>moonlightActivated(b,team,d,modeIO),stat,emit:emitEvent,write,outcome:checkOutcome,pulse:moonlightPulse,followUp:moonlightFollowUp};
@@ -324,6 +326,7 @@ function emitEvent(battle, event) {
   }
   if((event.type==='ability_cast'&&!event.automaticCast&&event.abilityId&&!event.abilityId.startsWith('$'))||(event.type==='reaction'&&event.kind==='follow_up')){
     const source=getActor(battle,event.sourceId);
+    if(event.type==='ability_cast')respondToEnemySkill(battle,source,valmontSupportIO);
     if(!source||!battle.content.characters[source.definitionId])return;
     for(const owner of battle.actors){
       const passive=owner.passive;
@@ -491,6 +494,12 @@ function finishAttackContextBody(battle, actor, context) {
     }
   }
   gearAfterAttack(battle,actor,context,gearIO);
+  if(context.reactionKind==='counter'){
+    refreshCounterSupport(battle,actor,modeIO);
+    gearAfterCounter(battle,actor,gearIO);
+    syncTeamStatAuras(battle);
+  }
+  triggerValmontHitCounters(battle,actor,context);
   triggerShieldSurvivalFollowups(battle,actor,context);
   triggerAllySkillCounters(battle,actor,context);
   triggerReceivedDamageCounters(battle,actor,context);
@@ -1736,12 +1745,38 @@ function permitsCounter(battle,initiator){
  return !battle.arena||initiator?.passive?.suppressArenaCounters!==true;
 }
 
+function triggerValmontHitCounters(battle,attacker,context){
+  for(const id of context.valmontHitTargets??[]){
+    const owner=getActor(battle,id),passive=owner?.passive;
+    if(passive?.type!=='valmont_hit_counter'||!living(owner)||owner.team===attacker.team)continue;
+    applyStatus(battle,owner,passive.statusId,undefined,owner.id);
+    if(owner.activeMode!==passive.modeId||context.reactionKind==='counter'||!living(attacker)||!permitsCounter(battle,attacker))continue;
+    if(owner.valmontCounterRound!==battle.round){
+      owner.valmontCounterRound=battle.round;
+      owner.valmontCountersUsed=0;
+    }
+    if(owner.valmontCountersUsed>=passive.perRound)continue;
+    const skill=battle.content.abilities[passive.counterAbility];
+    const targets=selectedTargets(battle,owner,skill,attacker.id);
+    if(!targets.length||!reservePvpAutomatic(battle,owner,modeIO))continue;
+    owner.valmontCountersUsed++;
+    const counter={...attackContext(battle,owner),pvpRegistered:true,skillId:skill.id,skill,
+      reaction:true,reactionKind:'counter',primaryTargetId:attacker.id};
+    emitEvent(battle,{type:'reaction',kind:'counter',label:REACTION_LABELS.counter,
+      sourceId:owner.id,targetId:attacker.id,targetIds:targets.map(target=>target.id),abilityId:skill.id,area:true});
+    write(battle,owner.name+' phản công bằng '+skill.name+'.');
+    for(const effect of skill.effects)applyEffect(battle,owner,targets,effect,0,true,counter);
+    finishAttackContext(battle,owner,counter);
+    transitionBossPhases(battle,{write,restoreMp:gainResource,emit:emitEvent});
+  }
+}
+
 function triggerReceivedDamageCounters(battle,attacker,context){
  if(!permitsCounter(battle,attacker)||context.reaction||!context.receivedCounterDamage?.size||!living(attacker))return;
  for(const[id,raw]of context.receivedCounterDamage){const owner=getActor(battle,id),p=owner?.passive;if(p?.type!=='received_damage_counter'||!living(owner)||owner.team===attacker.team||!procAvailable(battle,owner,'received_damage_counter')||!living(attacker))continue;
   if(!reservePvpAutomatic(battle,owner,modeIO))continue;
   markProc(battle,owner,'received_damage_counter');const multiplier=p.minimum+(p.maximum-p.minimum)*clamp(raw/owner.stats.maxHp,0,1),skill=battle.content.abilities[p.counterAbility];
-  const counter={...attackContext(battle,owner),pvpRegistered:true,skillId:skill.id,skill,reaction:true,primaryTargetId:attacker.id};
+  const counter={...attackContext(battle,owner),pvpRegistered:true,skillId:skill.id,skill,reaction:true,reactionKind:'counter',primaryTargetId:attacker.id};
   announcePassive(battle,owner,attacker.id);write(battle,owner.name+' phản công bằng '+skill.name+' ('+Math.round(multiplier*100)+'% HP tối đa).');
   emitEvent(battle,{type:'reaction',kind:'counter',label:REACTION_LABELS.counter,sourceId:owner.id,targetId:attacker.id,abilityId:skill.id,rawDamage:raw,multiplier});
   for(const e of skill.effects)applyEffect(battle,owner,[attacker],{...e,multiplier},0,false,counter);
@@ -1812,7 +1847,7 @@ function triggerAllySkillCounters(battle,attacker,context) {
     if(!reservePvpAutomatic(battle,owner,modeIO))continue;
     markProc(battle,owner,"ally_skill_counter");announcePassive(battle,owner,attacker.id);
     const ability=battle.content.abilities[p.counterAbility],reactionContext=attackContext(battle,owner);
-    reactionContext.pvpRegistered=true;reactionContext.skill=ability;reactionContext.skillId=ability.id;reactionContext.reaction=true;
+    reactionContext.pvpRegistered=true;reactionContext.skill=ability;reactionContext.skillId=ability.id;reactionContext.reaction=true;reactionContext.reactionKind='counter';
     write(battle,owner.name+" phản đòn: "+ability.name+".");
     emitEvent(battle,{type:"reaction",kind:"counter",label:REACTION_LABELS.counter,sourceId:owner.id,targetId:attacker.id,abilityId:ability.id});
     for(const effect of ability.effects) applyEffect(battle,owner,[attacker],effect,0,false,reactionContext);
@@ -1838,7 +1873,7 @@ function triggerSupportSkillCounters(battle,caster,skill,context) {
       write(battle,owner.name+' giải '+cleansed.length+' hiệu ứng bất lợi bằng '+p.name+'.');
     }
     announcePassive(battle,owner,caster.id);
-    const ability=resolveRankedAbility(battle.content,owner,p.counterAbility),reactionContext={...attackContext(battle,owner),pvpRegistered:true,skill:ability,skillId:ability.id,reaction:true};
+    const ability=resolveRankedAbility(battle.content,owner,p.counterAbility),reactionContext={...attackContext(battle,owner),pvpRegistered:true,skill:ability,skillId:ability.id,reaction:true,reactionKind:'counter'};
     write(battle,owner.name+' phản đòn: '+ability.name+'.');
     emitEvent(battle,{type:'reaction',kind:'counter',label:REACTION_LABELS.counter,sourceId:owner.id,targetId:caster.id,abilityId:ability.id});
     for(const effect of ability.effects) applyEffect(battle,owner,[caster],effect,0,false,reactionContext);
@@ -1959,7 +1994,7 @@ function resolveHit(
       const counter = battle.content.abilities[target.passive.counterAbility];
       if (counter) {
         const context = attackContext(battle, target);context.pvpRegistered=true;
-        context.skillId = counter.id;context.skill=counter;context.reaction=true;context.primaryTargetId=attacker.id;
+        context.skillId = counter.id;context.skill=counter;context.reaction=true;context.reactionKind='counter';context.primaryTargetId=attacker.id;
         for (const effect of counter.effects) {
           if (living(attacker) && living(target)) {
             if (effect.type === "damage") hit(battle, target, attacker, effect, 0, { reaction: true, actionContext: context });
@@ -1968,7 +2003,7 @@ function resolveHit(
         }
         finishAttackContext(battle, target, context);
       } else {
-        const context = attackContext(battle, target);context.pvpRegistered=true;
+        const context = attackContext(battle, target);context.pvpRegistered=true;context.reaction=true;context.reactionKind='counter';
         hit(
         battle,
         target,
@@ -2080,7 +2115,7 @@ function resolveHit(
   // Offense snapshot for retaliation excludes DEF/RES, elemental resistance,
   // reduction, cover reduction, incoming gear and shield. Weakness and attacker bonuses remain.
   const counterRawBase=!reaction&&target.passive?.type==='received_damage_counter'&&attacker.team!==target.team?
-    Math.max(0,power*multiplier+flatSkillBonus+speedDamageBonus(attacker,effect.damageType,stat(battle,attacker,'speed',actionContext.automatic),effect.speedMultiplier??0))*lunarMultiplier*hitGrowthMultiplier*weaknessMultiplier*gearOutgoingMultiplier(battle,attacker,target,actionContext)*(1+trialOffenseBonus(battle,attacker))*bossFireMultiplier(attacker,effect)*(attacker.boss?.phases[attacker.bossState.phase-1].damageMultiplier??1)*Math.max(.1,1+skillDamageBonus(battle.content,attacker,target,actionContext.automatic,effect.damageType,damageElements(effect),actionContext.skill)+alteredDefenseBonus(battle.content,attacker,target)+(actionContext.sharedDamageBonus??0)+(effect.spentResourceDamageBonus??0)+exposureBonus+skillWeaknessDamageBonus+targetHpDamageBonus+shieldedDamageBonus(battle,attacker)+debuffDamageBonus(attacker.passive,debuffTypeCount(battle.content,target))+buffDamageBonus(attacker.passive,buffTypeCount(battle.content,target))+intrinsic.damage+lowHpDamageBonus(attacker.passive,attacker.hp/attacker.stats.maxHp)+(actionContext.mortgageDamageBonus??0))*actionMultiplier*(attacker.passive?.type==='hp_difference_damage'?1+Math.min(attacker.passive.cap,Math.abs(attacker.hp/attacker.stats.maxHp-target.hp/target.stats.maxHp)):1):0;
+    Math.max(0,power*multiplier+flatSkillBonus+speedDamageBonus(attacker,effect.damageType,stat(battle,attacker,'speed',actionContext.automatic),effect.speedMultiplier??0))*lunarMultiplier*hitGrowthMultiplier*weaknessMultiplier*gearOutgoingMultiplier(battle,attacker,target,actionContext)*(1+trialOffenseBonus(battle,attacker))*bossFireMultiplier(attacker,effect)*(attacker.boss?.phases[attacker.bossState.phase-1].damageMultiplier??1)*Math.max(.1,1+skillDamageBonus(battle.content,attacker,target,actionContext.automatic,effect.damageType,damageElements(effect),actionContext.skill,actionContext.reactionKind)+alteredDefenseBonus(battle.content,attacker,target)+(actionContext.sharedDamageBonus??0)+(effect.spentResourceDamageBonus??0)+exposureBonus+skillWeaknessDamageBonus+targetHpDamageBonus+shieldedDamageBonus(battle,attacker)+debuffDamageBonus(attacker.passive,debuffTypeCount(battle.content,target))+buffDamageBonus(attacker.passive,buffTypeCount(battle.content,target))+intrinsic.damage+lowHpDamageBonus(attacker.passive,attacker.hp/attacker.stats.maxHp)+(actionContext.mortgageDamageBonus??0))*actionMultiplier*(attacker.passive?.type==='hp_difference_damage'?1+Math.min(attacker.passive.cap,Math.abs(attacker.hp/attacker.stats.maxHp-target.hp/target.stats.maxHp)):1):0;
   const counterRaw=counterRawBase*stageMultiplier*encounterOffenseMultiplier(battle,attacker,target,actionContext)*critical.multiplier;
   const directVulnerability = incomingDamageMultiplier(modifier(battle, target, "directDamageTakenBonus"))
     * damageTakenUseMultiplier(battle, target, actionContext);
@@ -2104,7 +2139,7 @@ function resolveHit(
         Math.max(
           0.1,
           1 +
-            skillDamageBonus(battle.content,attacker,target,actionContext.automatic,effect.damageType,damageElements(effect),actionContext.skill) + alteredDefenseBonus(battle.content,attacker,target) + (actionContext.sharedDamageBonus??0) + (effect.spentResourceDamageBonus??0) + exposureBonus + skillWeaknessDamageBonus + targetHpDamageBonus + shieldedDamageBonus(battle,attacker) + debuffDamageBonus(attacker.passive,debuffTypeCount(battle.content,target)) + buffDamageBonus(attacker.passive,buffTypeCount(battle.content,target)) + intrinsic.damage + lowHpDamageBonus(attacker.passive,attacker.hp/attacker.stats.maxHp)+(actionContext.mortgageDamageBonus??0),
+            skillDamageBonus(battle.content,attacker,target,actionContext.automatic,effect.damageType,damageElements(effect),actionContext.skill,actionContext.reactionKind) + alteredDefenseBonus(battle.content,attacker,target) + (actionContext.sharedDamageBonus??0) + (effect.spentResourceDamageBonus??0) + exposureBonus + skillWeaknessDamageBonus + targetHpDamageBonus + shieldedDamageBonus(battle,attacker) + debuffDamageBonus(attacker.passive,debuffTypeCount(battle.content,target)) + buffDamageBonus(attacker.passive,buffTypeCount(battle.content,target)) + intrinsic.damage + lowHpDamageBonus(attacker.passive,attacker.hp/attacker.stats.maxHp)+(actionContext.mortgageDamageBonus??0),
         ) *
         actionMultiplier *
         (attacker.passive?.type === "hp_difference_damage" ? 1 + Math.min(attacker.passive.cap, Math.abs(attacker.hp / attacker.stats.maxHp - target.hp / target.stats.maxHp)) : 1) *
@@ -2161,6 +2196,8 @@ function resolveHit(
   if(attacker.team!==target.team && vitalityDamage+absorbed>0) actionContext.gearImpacts.push({target,lostHp,absorbed,...copyDamageFlags(effect),damageType:effect.damageType,element:effect.element,elements:damageElements(effect),elementWeakness,weakness});
   if (vitalityDamage + absorbed > 0) {for(const element of damageElements(effect))reserveExposure(target, element, actionContext);}
   if(!reaction && attacker.team!==target.team && vitalityDamage+absorbed>0) actionContext.damagedAllyHits.add(target.id);
+  if(attacker.team!==target.team&&vitalityDamage+absorbed>0&&target.passive?.type==='valmont_hit_counter')
+    (actionContext.valmontHitTargets??=new Set()).add(target.id);
   // Reserve before nested reactions; settle after the whole attack so a later
   // weak target/hit can upgrade 3 MP to 5 MP. Shield damage and kills count.
   if (attacker.team !== target.team && vitalityDamage + absorbed > 0) {

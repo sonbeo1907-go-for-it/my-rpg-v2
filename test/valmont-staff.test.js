@@ -1,0 +1,132 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadContent} from '../scripts/load-content.mjs';
+import {createGameSave} from '../src/core/game-save.js';
+import {activeActor,createBattle,executeAction,getActor,targetsFor,DEFEND} from '../src/core/battle.js';
+import {battleBaseStat,battleMaxMp,battleStat} from '../src/core/stat-values.js';
+import {criticalChance,resolveCritical} from '../src/core/critical.js';
+import {skillDamageBonus} from '../src/core/damage-amplification.js';
+import {activeStatuses} from '../src/core/status-state.js';
+import {resolveCharacter} from '../src/core/progression.js';
+import {gearRecipeUnlocked,gearItemStatBonuses} from '../src/core/gear-rules.js';
+
+const definitions=await loadContent();
+function fixture(party=['ellen','sabrina','lucien','lyon']){
+ const content=structuredClone(definitions);
+ const save=createGameSave(content);
+ save.unlockedCharacterIds=[...new Set([...save.unlockedCharacterIds,...party])];
+ save.party=party;
+ save.partyPresets[0].slots=[...party];
+ const battle=createBattle(content,save,'forest_patrol',()=>.99);
+ const enemies=battle.actors.filter(actor=>actor.team==='enemy');
+ for(const enemy of enemies){enemy.hp=enemy.stats.maxHp=10000;enemy.stats.attack=8;}
+ content.abilities['test.two_hits']={id:'test.two_hits',name:'Đòn kép',target:'enemy',effects:[{
+  type:'damage',damageType:'physical',element:'plain',multiplier:1,hits:2,unavoidable:true,
+ }]};
+ for(const enemy of enemies)enemy.abilities.push('test.two_hits');
+ return {battle,content,save,enemies,ellen:getActor(battle,'ellen'),sabrina:getActor(battle,'sabrina')};
+}
+function cast(battle,actor,abilityId,target=actor){
+ battle.queue=[actor.id,...battle.actors.filter(other=>other.id!==actor.id).map(other=>other.id)];
+ battle.cursor=0;
+ executeAction(battle,{actorId:actor.id,abilityId,targetId:target.id});
+ return battle.events;
+}
+function nextRound(battle){
+ const next=battle.round+1;
+ for(let n=0;n<20&&battle.round<next;n++){
+  const actor=activeActor(battle);
+  executeAction(battle,{actorId:actor.id,abilityId:DEFEND.id,targetId:actor.id});
+ }
+ assert.equal(battle.round,next);
+}
+const status=(actor,id)=>actor.statuses.find(item=>item.id===id);
+const counters=events=>events.filter(event=>event.type==='reaction'&&event.kind==='counter');
+
+test('Valmont stat passives and the Valmont signet recognize both household staff',()=>{
+ const {content,save,ellen,sabrina}=fixture();
+ const withoutStaff=fixture(['arthur','fiona','lucien','lyon']).save;
+ const magic=campaign=>resolveCharacter(content,campaign,'lucien').stats.magic;
+ assert.equal(magic(save),magic(withoutStaff)+4);
+ for(const actor of [ellen,sabrina]){
+  assert.equal(actor.affiliation,'house_valmont');
+  assert.ok(actor.tags.includes('valmont'));
+  assert.equal(gearItemStatBonuses(content,{effectId:'north_valmont_signet'},actor.affiliation).attack,12);
+ }
+});
+
+test('Ellen stacks per action, forces single-target hits and counters twice per round with the actual anchor',()=>{
+ const {battle,content,ellen,enemies}=fixture();
+ cast(battle,enemies[1],'test.two_hits',ellen);
+ assert.equal(status(ellen,'ellen_watchful').stacks,1);
+ assert.equal(status(ellen,'ellen_watchful').expiresAfterRound,4);
+ assert.equal(criticalChance(ellen,false,content),.12);
+ const defense=battleBaseStat(content,ellen,'defense');
+ cast(battle,ellen,'ellen.watch');
+ assert.equal(battleBaseStat(content,ellen,'defense'),defense+8);
+ assert.equal(ellen.modeExpiresAfterRound,5);
+ assert.ok(activeStatuses(ellen).some(item=>item.id==='taunt'&&item.modeBound));
+ assert.deepEqual(targetsFor(battle,enemies[1],content.abilities['test.two_hits']).map(actor=>actor.id),[ellen.id]);
+ const events=cast(battle,enemies[1],'test.two_hits',ellen);
+ assert.equal(counters(events).length,1);
+ const hits=events.filter(event=>event.type==='damage'&&event.abilityId==='ellen.riposte');
+ assert.equal(hits.length,3);
+ assert.equal(hits.filter(event=>event.primary).length,1);
+ assert.equal(hits.find(event=>event.primary).targetId,enemies[1].id);
+ assert.equal(criticalChance(ellen,false,content),.24);
+ assert.equal(counters(cast(battle,enemies[1],'test.two_hits',ellen)).length,1);
+ assert.equal(counters(cast(battle,enemies[1],'test.two_hits',ellen)).length,0);
+ nextRound(battle);
+ assert.equal(counters(cast(battle,enemies[1],'test.two_hits',ellen)).length,1);
+});
+
+test('Sabrina responds to enemy skills, raises and refreshes her aura on counters, and spends amp per counter',()=>{
+ const {battle,content,ellen,sabrina,enemies}=fixture();
+ cast(battle,ellen,'ellen.watch');
+ const baseAttack=battleBaseStat(content,ellen,'attack');
+ cast(battle,sabrina,'sabrina.lead');
+ cast(battle,sabrina,'sabrina.cue',ellen);
+ assert.equal(battleBaseStat(content,ellen,'attack'),baseAttack+4);
+ const charge=()=>status(ellen,'sabrina_counter_orders')?.charges;
+ cast(battle,ellen,'ellen.edge',enemies[1]);
+ assert.equal(charge(),3);
+ assert.equal(skillDamageBonus(content,ellen,enemies[1],false,'physical',['water'],content.abilities['ellen.riposte'],'counter'),.4);
+ nextRound(battle);
+ assert.equal(status(sabrina,'sabrina_team_order'),undefined);
+ cast(battle,enemies[1],'test.two_hits',ellen);
+ assert.equal(status(sabrina,'sabrina_team_order').expiresAfterRound,4);
+ assert.ok(battleStat(content,sabrina,'attack')>battleBaseStat(content,sabrina,'attack'));
+ assert.equal(charge(),2);
+ assert.equal(battleBaseStat(content,ellen,'attack'),baseAttack+8);
+ assert.equal(sabrina.modeExpiresAfterRound,4);
+ cast(battle,enemies[1],'test.two_hits',ellen);
+ assert.equal(charge(),1);
+ assert.equal(battleBaseStat(content,ellen,'attack'),baseAttack+12);
+ nextRound(battle);
+ cast(battle,enemies[1],'test.two_hits',ellen);
+ assert.equal(charge(),undefined);
+ assert.equal(sabrina.modeExpiresAfterRound,5);
+ assert.equal(battleBaseStat(content,ellen,'attack'),baseAttack+12);
+ for(let n=0;n<3;n++)nextRound(battle);
+ assert.equal(sabrina.activeMode,undefined);
+ assert.equal(battleBaseStat(content,ellen,'attack'),baseAttack);
+});
+
+test('the KE6 recipes gate and counter gear keeps one strongest team restore and only boosts counter crit',()=>{
+ const {battle,content,save,ellen,sabrina,enemies}=fixture();
+ const restore=content.gearEffects.north_counter_chalice,crit=content.gearEffects.north_counter_edge;
+ for(const gear of [restore,crit]){
+  assert.equal(gearRecipeUnlocked(save,gear),false);
+  assert.equal(gearRecipeUnlocked({...save,claimedFirstClearRewards:['north_ke_06']},gear),true);
+ }
+ ellen.gearEffects=[restore,crit];sabrina.gearEffects=[restore];
+ cast(battle,ellen,'ellen.watch');
+ for(const actor of battle.actors.filter(actor=>actor.team==='party'))actor.mp=0;
+ cast(battle,enemies[1],'test.two_hits',ellen);
+ assert.equal(ellen.mp,Math.ceil(battleMaxMp(content,sabrina)*.1));
+ cast(battle,enemies[1],'test.two_hits',ellen);
+ assert.equal(ellen.mp,Math.ceil(battleMaxMp(content,sabrina)*.1));
+ const effect=content.abilities['ellen.riposte'].effects[0];
+ assert.equal(resolveCritical(battle,ellen,effect,{reactionKind:'counter'},false,false,true).multiplier,1.8);
+ assert.equal(resolveCritical(battle,ellen,effect,{},false,false,true).multiplier,1.5);
+});

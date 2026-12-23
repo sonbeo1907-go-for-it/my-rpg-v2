@@ -113,7 +113,8 @@ export function compactSkillScaling(skill, actor, target, content, battle) {
       for (const id of effect.linkedStatuses??[]) parts.push(content.statuses[id].name);
       if (status.taunt) parts.push('Khiêu khích');
       if (status.cover) parts.push('Đỡ đòn thay');
-      if(status.damageUses)parts.push(status.damageUses+' lần gây sát thương'+(status.consumeDamageType==='magical'?' phép':'')+'/người');
+      if(status.counterDamageBonus)parts.push('+'+percent(status.counterDamageBonus)+' khuếch đại Phản Công · '+status.damageUses+' lần');
+      else if(status.damageUses)parts.push(status.damageUses+' lần gây sát thương'+(status.consumeDamageType==='magical'?' phép':'')+'/người');
       if (status.effectImmunity) parts.push(`Chặn ${status.effectImmunity.charges} hiệu ứng`);
       if (status.regen) parts.push(`Hồi ${percent(status.regen)} HP/lượt`);
       if (status.turnStartAbility) parts.push(`Tạo ${status.name}`);
@@ -150,6 +151,7 @@ export function statusDetails(status, actor, battle, content) {
   const source = battle.actors.find(item => item.id === status.sourceId) ?? battle.sourceActors?.find(item => item.id === status.sourceId) ?? actor;
   const presentation = skillPresentation({ target: 'self', effects: [{ type: 'status', status: status.id, appliedModifiers:status.appliedModifiers, baseStatModifiers:status.baseStatModifiers, ...(status.remaining !== null ? { duration: status.remaining } : {}) }] }, source, content, { live: true, statusCharges: status.charges,statusPermanent:status.modeBound===true });
   const lines = [...presentation.facts, ...presentation.rules];
+  if(definition.counterDamageBonus)lines.push('+'+percent(definition.counterDamageBonus)+' khuếch đại Phản Công.');
   if(definition.encounterBound&&definition.description)lines.push(definition.description);
   if(status.blastRound!==undefined) {
     return {source:source.name,duration:'Nổ cuối vòng '+status.blastRound,lines:[
@@ -169,7 +171,7 @@ export function statusDetails(status, actor, battle, content) {
   if (status.growth !== undefined) lines.push(`Đã tích ${status.growth} tầng nội tại đám mây.`);
   if(definition.flatMagicSkill)lines.push('Kỹ năng phép kế tiếp: +'+compactNumber(status.flatSkillBonus??0)+' sát thương/mục tiêu, chia đều cho số hit phép, trước khuếch đại.');
   if (definition.exposedElement) lines.push(`Còn ${status.stacks} tầng Sơ hở.`);
-  return { source: source.name, duration: definition.healingDebt ? 'Đến khi thanh toán hết hoặc bị giải' : definition.buffRejection||definition.consumeOnPaidSkill ? `${status.charges} lần còn lại` : definition.damageUses ? status.charges+' lần gây sát thương còn lại' : definition.effectImmunity ? `${status.charges} lần chặn còn lại` : status.remaining === null ? definition.exposedElement ? 'Đến khi hết tầng hoặc bị giải' : definition.consumeOnAttack ? 'Đến đòn tấn công kế tiếp' : definition.expiresOnShieldGain ? 'Đến khi nhận khiên mới' : 'Duy trì' : (status.expiresAfterRound!==undefined||definition.durationClock === "round") ? `${status.remaining} vòng, tính cả vòng hiện tại` : `${status.remaining} lượt${definition.durationClock === "main_turn" ? " chính" : ""} của người mang`, lines };
+  return { source: source.name, duration: definition.healingDebt ? 'Đến khi thanh toán hết hoặc bị giải' : definition.buffRejection||definition.consumeOnPaidSkill ? `${status.charges} lần còn lại` : definition.damageUses ? status.charges+(definition.counterDamageBonus?' lần Phản Công còn lại':' lần gây sát thương còn lại') : definition.effectImmunity ? `${status.charges} lần chặn còn lại` : status.remaining === null ? definition.exposedElement ? 'Đến khi hết tầng hoặc bị giải' : definition.consumeOnAttack ? 'Đến đòn tấn công kế tiếp' : definition.expiresOnShieldGain ? 'Đến khi nhận khiên mới' : 'Duy trì' : (status.expiresAfterRound!==undefined||definition.durationClock === "round") ? `${status.remaining} vòng, tính cả vòng hiện tại` : `${status.remaining} lượt${definition.durationClock === "main_turn" ? " chính" : ""} của người mang`, lines };
 }
 
 // Scoped adapters can retain native Sets; the global publisher exposes arrays.

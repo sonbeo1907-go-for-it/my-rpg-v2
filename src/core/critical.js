@@ -114,6 +114,7 @@ function exclusiveCriticalBonuses(battle,actor,context){
 export function resolveCritical(battle,actor,effect,context,weakness=false,suppressed=false,guaranteed=false) {
  if(!actor||suppressed||!damageFlags(effect).normalDamage||criticalSuppressed(actor,battle.content))return {critical:false,multiplier:1};
  const exclusive=exclusiveCriticalBonuses(battle,actor,context);
+ if(context.reactionKind==='counter')for(const recipe of guardianRecipes(actor,'counter_critical_damage'))exclusive.damageBonus+=recipe.effect.ratio;
  const chance=guaranteed||exclusive.guaranteed?1:criticalChance(actor,weakness,battle.content,exclusive.gearChance,effect.skillCriticalChanceBonus);
  if(chance===0)return {critical:false,multiplier:1};
  if(chance===1)return {critical:true,multiplier:criticalDamageMultiplier(actor,battle.content,effect,exclusive.damageBonus)};

@@ -13,6 +13,10 @@ export function validGearEffect(recipe,content){
  const exact=(object,expected)=>object&&Object.keys(object).length===Object.keys(expected).length&&Object.entries(expected).every(([key,value])=>object[key]===value);
  const flatOffense=amount=>['attack','magic'].some(stat=>exact(e.baseBonuses,{[stat]:amount}));
  const durationBuff=(stats)=>content.statuses[e.status]?.kind==='buff'&&content.statuses[e.status]?.durationClock==='main_turn'&&exact(content.statuses[e.status]?.modifiers,stats)&&e.duration===3;
+ if(e.type==='counter_team_mp')
+  return recipe.oncePerTeamRound===true&&recipe.cooldownRounds===0&&exact(e.modifiers,{maxMp:.15})&&e.ratio===.10;
+ if(e.type==='counter_critical_damage')
+  return recipe.cooldownRounds===0&&exact(e.modifiers,{attack:.20})&&e.ratio===.30;
  if(['effect_damage_vulnerability','first_turn_team_offense'].includes(e.type)){
   const status=content.statuses[e.status];
   if(recipe.cooldownRounds!==0||['hook','condition','oncePerRound','oncePerEncounter','oncePerTeamRound'].some(key=>recipe[key]!==undefined))return false;
@@ -91,7 +95,7 @@ export function validGearEffect(recipe,content){
  if(['ally_buff_mp','emergency_heal','healed_mp','ally_weakness_shield'].includes(e.type)&&recipe.oncePerRound!==true)return false;
  return true;
 }
-export function gearEffectTiming(recipe){if(recipe.effect?.type==='first_turn_team_offense')return 'Lượt chính đầu vòng';if(recipe.effect?.type==='faction_loadout')return ({turn:'Cuối lượt',round:'Cuối vòng'})[recipe.effect.mpRestore?.clock]??'Luôn hoạt động';if(recipe.effect?.type==='moonlight_follow_up')return 'Xóa buff: 1 lần / vòng / đội';if(recipe.effect?.type==='shield_team_resilience')return 'Luôn hoạt động';if(recipe.oncePerTeamRound)return '1 lần / vòng / đội';if(['critical_chance','shielded_offense','crit_tradeoff','element_critical_damage','moonlit_offense','moonlit_vitality','moonlit_recovery','moonlit_protection','moonlit_blessing_damage','paid_mp_damage','skill_shield_boost','skill_heal_boost','full_hp_offense','low_hp_offense'].includes(recipe.effect?.type))return 'Luôn hoạt động';return ['soul_creation_mp','soul_spend_damage'].includes(recipe.effect?.type)||recipe.hook==='base_stats'?'Luôn hoạt động':recipe.oncePerEncounter?'1 lần / trận':recipe.oncePerRound?'1 lần / vòng':recipe.cooldownRounds?`${recipe.cooldownRounds} vòng`:'Không hồi chiêu';}
+export function gearEffectTiming(recipe){if(recipe.effect?.type==='first_turn_team_offense')return 'Lượt chính đầu vòng';if(recipe.effect?.type==='faction_loadout')return ({turn:'Cuối lượt',round:'Cuối vòng'})[recipe.effect.mpRestore?.clock]??'Luôn hoạt động';if(recipe.effect?.type==='moonlight_follow_up')return 'Xóa buff: 1 lần / vòng / đội';if(recipe.effect?.type==='shield_team_resilience')return 'Luôn hoạt động';if(recipe.oncePerTeamRound)return '1 lần / vòng / đội';if(['counter_critical_damage','critical_chance','shielded_offense','crit_tradeoff','element_critical_damage','moonlit_offense','moonlit_vitality','moonlit_recovery','moonlit_protection','moonlit_blessing_damage','paid_mp_damage','skill_shield_boost','skill_heal_boost','full_hp_offense','low_hp_offense'].includes(recipe.effect?.type))return 'Luôn hoạt động';return ['soul_creation_mp','soul_spend_damage'].includes(recipe.effect?.type)||recipe.hook==='base_stats'?'Luôn hoạt động':recipe.oncePerEncounter?'1 lần / trận':recipe.oncePerRound?'1 lần / vòng':recipe.cooldownRounds?`${recipe.cooldownRounds} vòng`:'Không hồi chiêu';}
 export function gearRecipeRequirement(content,recipe){
  if(recipe.requires?.anyBounty)return 'Chiến thắng một Truy Nã bất kỳ để mở.';
  if(recipe.requires?.trialScore)return 'Đạt 12 điểm tại '+content.encounters[recipe.requires.trialScore.encounterId].name+' để mở.';

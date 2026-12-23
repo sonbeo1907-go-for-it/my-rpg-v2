@@ -53,6 +53,22 @@ export function gearTurnEnd(b,actor,io){
  if(!b.outcome)restoreFactionGearMp(b,actor,'turn',io);
 }
 
+export function gearAfterCounter(b,source,io){
+ const allies=b.actors.filter(ally=>ally.team===source.team&&alive(ally));
+ if(!allies.some(ally=>ally.mp<battleMaxMp(b.content,ally)))return;
+ let winner;
+ for(const actor of allies){
+  for(const recipe of recipes(actor,'counter_team_mp')){
+   if(!ready(b,actor,recipe)||b.gearTeamProcRounds?.[actor.team]?.[recipe.effectGroup]===b.round)continue;
+   const amount=Math.ceil(battleMaxMp(b.content,actor)*recipe.effect.ratio);
+   if(amount>(winner?.amount??0))winner={actor,recipe,amount};
+  }
+ }
+ if(!winner)return;
+ activateTeamGear(b,winner.actor,winner.recipe,io);
+ for(const ally of allies)io.restore(b,ally,'mp',winner.amount,winner.actor.id);
+}
+
 export function activateEndRoundGear(b,io){
  const living=b.actors.filter(alive);
  for(const actor of living)restoreFactionGearMp(b,actor,'round',io);

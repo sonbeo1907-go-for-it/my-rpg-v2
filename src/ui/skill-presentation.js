@@ -302,7 +302,8 @@ export function skillScaling(skill, actor, content, choices = {}) {
       }
       if(status.elementDamageBonus)lines.push('+'+percent(status.elementDamageBonus.ratio)+' khuếch đại sát thương '+ELEMENT_NAMES[status.elementDamageBonus.element]+'.');
       if (status.skipTurn) lines.push(`Bỏ qua hành động trong ${duration}; hiệu ứng đầu lượt vẫn xử lý.`);
-      if(status.damageUses)lines.push('Mỗi người: '+status.damageUses+' lần gây sát thương trực tiếp; nhiều hit/diện rộng chỉ tiêu một lần.');
+      if(status.counterDamageBonus)lines.push('+'+percent(status.counterDamageBonus)+' khuếch đại Phản Công · '+status.damageUses+' lần.');
+      else if(status.damageUses)lines.push('Mỗi người: '+status.damageUses+' lần gây sát thương trực tiếp; nhiều hit/diện rộng chỉ tiêu một lần.');
       if (status.regen) lines.push(`Hồi ${percent(status.regen)} HP tối đa của người nhận vào đầu lượt · ${duration}.`);
       if (status.onDamagedResource) lines.push(`Mỗi hit chịu đựng tạo 1 ${actor.resources?.[status.onDamagedResource]?.name ?? status.onDamagedResource} · ${duration}.`);
       if (status.onAttackResource) {

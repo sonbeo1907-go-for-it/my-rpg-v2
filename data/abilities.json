@@ -16578,5 +16578,168 @@
       "damage"
     ],
     "rankable": true
+  },
+  {
+    "id": "ellen.watch",
+    "name": "Trấn Giữ Biệt Thự",
+    "description": "Vào Trấn Giữ Biệt Thự trong 5 vòng. Hồi chiêu tính từ lúc kích hoạt.",
+    "target": "self",
+    "cost": {
+      "mp": 20
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "enter_mode",
+        "mode": "villa_guard"
+      }
+    ],
+    "skillLineId": "ellen.watch",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Hiệu ứng và hệ số cố định."
+  },
+  {
+    "id": "ellen.edge",
+    "name": "Đường Kiếm Chặn Cổng",
+    "description": "Đánh một địch bằng sát thương vật lí Thủy.",
+    "target": "enemy",
+    "cost": {
+      "mp": 5
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "water",
+        "scalingStat": "attack",
+        "multiplier": 1.6
+      }
+    ],
+    "skillLineId": "ellen.edge",
+    "growthProfile": "damage",
+    "rankable": true,
+    "growthGroups": [
+      "damage"
+    ]
+  },
+  {
+    "id": "ellen.wave",
+    "name": "Thủy Triều Qua Bậc Đá",
+    "description": "Đánh mạnh một địch bằng sát thương vật lí Thủy.",
+    "target": "enemy",
+    "cost": {
+      "mp": 10
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "water",
+        "scalingStat": "attack",
+        "multiplier": 3.2
+      }
+    ],
+    "skillLineId": "ellen.wave",
+    "growthProfile": "damage",
+    "rankable": true,
+    "growthGroups": [
+      "damage"
+    ]
+  },
+  {
+    "id": "ellen.riposte",
+    "name": "Thủy Nhận Hồi Kích",
+    "description": "Phản công kẻ tấn công và hai ô kề.",
+    "target": "enemy_splash",
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "water",
+        "scalingStat": "attack",
+        "multiplier": 3.6,
+        "primaryMultiplier": 5.5
+      }
+    ],
+    "skillLineId": "ellen.riposte",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Hiệu ứng và hệ số cố định.",
+    "activation": "passive"
+  },
+  {
+    "id": "sabrina.lead",
+    "name": "Điều Phối Biệt Thự",
+    "description": "Vào Điều Phối Biệt Thự trong 3 vòng. Hồi chiêu tính từ lúc kích hoạt.",
+    "target": "self",
+    "cost": {
+      "mp": 20
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "enter_mode",
+        "mode": "villa_command"
+      }
+    ],
+    "skillLineId": "sabrina.lead",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Hiệu ứng và hệ số cố định."
+  },
+  {
+    "id": "sabrina.sweep",
+    "name": "Lôi Quang Quét Sảnh",
+    "description": "Đánh toàn bộ địch và giảm 25% DEF của mục tiêu trúng đòn trong 3 lượt chính.",
+    "target": "all_enemies",
+    "cost": {
+      "mp": 5
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "thunder",
+        "scalingStat": "attack",
+        "multiplier": 1.5
+      },
+      {
+        "type": "status",
+        "status": "sabrina_def_down",
+        "duration": 3,
+        "requiresDamageHit": true
+      }
+    ],
+    "skillLineId": "sabrina.sweep",
+    "growthProfile": "damage",
+    "rankable": true,
+    "growthGroups": [
+      "damage"
+    ]
+  },
+  {
+    "id": "sabrina.cue",
+    "name": "Hiệu Lệnh Đáp Trả",
+    "description": "Cho một thành viên trong đội +40% khuếch đại cho 3 lần phản công gây sát thương.",
+    "target": "ally",
+    "cost": {
+      "mp": 15
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "status",
+        "status": "sabrina_counter_orders"
+      }
+    ],
+    "skillLineId": "sabrina.cue",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Hiệu ứng và hệ số cố định."
   }
 ]

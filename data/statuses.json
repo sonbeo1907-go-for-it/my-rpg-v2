@@ -2653,5 +2653,46 @@
     "modifiers": {
       "magic": 0.2
     }
+  },
+  {
+    "id": "ellen_watchful",
+    "name": "Kỷ Luật Canh Gác",
+    "kind": "buff",
+    "durationClock": "round",
+    "defaultDuration": 4,
+    "maxStacks": 2,
+    "modifiersPerStack": true,
+    "modifiers": {
+      "attack": 0.3,
+      "criticalChanceBonus": 0.12
+    }
+  },
+  {
+    "id": "sabrina_team_order",
+    "name": "Quy Củ Nhà Valmont",
+    "kind": "buff",
+    "durationClock": "round",
+    "defaultDuration": 3,
+    "modifiers": {
+      "attack": 0.3
+    }
+  },
+  {
+    "id": "sabrina_def_down",
+    "name": "Đội Hình Rạn Vỡ",
+    "kind": "debuff",
+    "durationClock": "main_turn",
+    "modifiers": {
+      "defense": -0.25
+    }
+  },
+  {
+    "id": "sabrina_counter_orders",
+    "name": "Hiệu Lệnh Đáp Trả",
+    "kind": "buff",
+    "persistent": true,
+    "damageUses": 3,
+    "counterDamageBonus": 0.4,
+    "description": "Khuếch đại 40% sát thương Phản Công. Mỗi phản công gây sát thương tiêu một lần."
   }
 ]

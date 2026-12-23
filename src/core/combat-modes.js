@@ -37,7 +37,7 @@ export function leaveCombatMode(battle,actor,reason,io) {
   if (!mode) return false;
   const id=actor.activeMode;
   if(mode.clearResourceOnExit)actor.resourceValues[mode.clearResourceOnExit]=0;
-  delete actor.activeMode;delete actor.modeExpiresAfterRound;delete actor.modeTurnsRemaining;delete actor.modeAppliedModifiers;delete actor.modeFollowUpBonus;
+  delete actor.activeMode;delete actor.modeExpiresAfterRound;delete actor.modeTurnsRemaining;delete actor.modeAppliedModifiers;delete actor.modeFollowUpBonus;delete actor.modeCounterStacks;
   if(mode.exitCooldown){
     const {abilityId,rounds}=mode.exitCooldown;
     // Match ordinary skill cooldowns: skip the next N round starts, available at R+N+1.
