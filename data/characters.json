@@ -6718,13 +6718,14 @@
       "statusId": "ellen_watchful",
       "modeId": "villa_guard",
       "counterAbility": "ellen.riposte",
+      "rankAbilityId": "ellen.watch",
       "perRound": 2
     },
     "combatModes": {
       "villa_guard": {
         "name": "Trấn Giữ Biệt Thự",
-        "description": "Khiêu Khích, +8 DEF/RES căn bản. Sau khi chịu một đòn đánh trúng, phản công 550% ATK vào kẻ tấn công và 360% ATK vào hai ô kề. Tối đa 2 lần mỗi vòng.",
-        "summary": "Khiêu Khích, +8 DEF/RES căn bản. Sau khi chịu một đòn đánh trúng, phản công 550% ATK vào kẻ tấn công và 360% ATK vào hai ô kề. Tối đa 2 lần mỗi vòng.",
+        "description": "Khiêu Khích, +8 DEF/RES căn bản. Sau khi chịu một đòn đánh trúng, phản công kẻ tấn công và hai ô kề. Tối đa 2 lần mỗi vòng.",
+        "summary": "Khiêu Khích, +8 DEF/RES căn bản. Sau khi chịu một đòn đánh trúng, phản công kẻ tấn công và hai ô kề. Tối đa 2 lần mỗi vòng.",
         "lifetime": "rounds",
         "durationRounds": 5,
         "exitMpRatio": 0,
@@ -6780,14 +6781,15 @@
       "description": "Khi địch thi triển kỹ năng, tăng 30% ATK cho cả đội trong 3 vòng. Mỗi lần thi triển làm mới thời hạn.",
       "statusId": "sabrina_team_order",
       "modeId": "villa_command",
+      "rankAbilityId": "sabrina.lead",
       "baseAttack": 4,
       "maxStacks": 2
     },
     "combatModes": {
       "villa_command": {
         "name": "Điều Phối Biệt Thự",
-        "description": "Cả đội +4 ATK căn bản. Mỗi phản công của đồng đội khác tăng thêm 4, tối đa +12, và làm mới dạng thành 3 vòng.",
-        "summary": "Cả đội +4 ATK căn bản. Mỗi phản công của đồng đội khác tăng thêm 4, tối đa +12, và làm mới dạng thành 3 vòng.",
+        "description": "Tăng ATK căn bản cả đội. Phản công của đồng đội khác tăng một tầng và làm mới dạng thành 3 vòng.",
+        "summary": "Tăng ATK căn bản cả đội. Phản công của đồng đội khác tăng một tầng và làm mới dạng thành 3 vòng.",
         "lifetime": "rounds",
         "durationRounds": 3,
         "exitMpRatio": 0,

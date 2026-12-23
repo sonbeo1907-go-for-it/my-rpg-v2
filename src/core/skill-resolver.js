@@ -45,6 +45,14 @@ export function resolveRankedAbility(content,actor,ability,rankOverride){
  return applySpecialSkillModifiers(content,actor,resolved,f05);
 }
 
+export function resolveLinkedPassiveAbility(content,actor,ability,rankOverride){
+ const parent=resolveRankedAbility(content,actor,ability,rankOverride);
+ const passive=content.abilities[parent.linkedPassiveGrowth.abilityId];
+ const factor=coefficientFactor(parent.skillRank,actor.skillProgression??skillRules(content));
+ return {...passive,linkedSkillRank:parent.skillRank,effects:passive.effects.map(effect=>
+  effect.type==='damage'?{...effect,rankDamageFactor:factor}:effect)};
+}
+
 export function modeModifiersForPreview(content,actor,mode){
  if(actor.combatModes?.[actor.activeMode]===mode&&actor.modeAppliedModifiers)return actor.modeAppliedModifiers;
  const cast=(actor.abilities??[]).map(id=>content.abilities[id]).find(skill=>skill?.effects.some(effect=>effect.type==='enter_mode'&&actor.combatModes?.[effect.mode]===mode));

@@ -1,3 +1,4 @@
+import {rankedCounterBaseAttack} from '../core/valmont-staff.js';
 import {moonlightPulseRank} from '../core/moonlight-revelation.js';
 import {rankedSupportFollowup} from '../core/support-charge.js';
 import {damageMultiplier as linkedDamageMultiplier} from '../core/combat-math.js';
@@ -11,7 +12,7 @@ import {selectedTeamCost,spentTeamHits} from '../core/team-resources.js';
 import {nativePenetration,spentSharedDamage,sharedPenetration} from '../core/powder-combat.js';
 import {scaledTeamEffect,teamResourceDefinition,scaledSpentTeamEffect,teamSpendStatBonuses} from '../core/team-resources.js';
 import {SPECIAL_EXCLUSIVE_TYPES,specialSkillStatBonuses} from '../core/exclusive-specials.js';
-import {resolveRankedAbility,modeModifiersForPreview} from '../core/skill-resolver.js';
+import {resolveRankedAbility,modeModifiersForPreview,resolveLinkedPassiveAbility} from '../core/skill-resolver.js';
 import {extendedFieldDuration} from '../core/exclusive-field.js';
 import {nativeEvasion,evasionBaseSpeed} from '../core/evasion.js';
 import {exclusiveDamageEffect,exclusivePassive,exclusivePassives} from '../core/exclusive-hooks.js';
@@ -42,6 +43,10 @@ export function skillPresentation(skill,actor,content,choices={}) {
   skill=resolveRankedAbility(content,actor,skill);
   if(actor.passive?.type==='support_charge_followup'&&actor.passive.followUpAbility===skill.id)skill=rankedSupportFollowup(content,actor);
   const facts=[],rules=[...(skill.rules??[])];
+  if(actor.passive?.type==='valmont_counter_support'&&skill.id===actor.passive.rankAbilityId){
+    const base=rankedCounterBaseAttack(content,actor,skill.skillRank);
+    facts.push('Cả đội +'+number(base)+' ATK căn bản · tối đa +'+number(base*(1+actor.passive.maxStacks)));
+  }
   if(skill.modeVariant&&!choices.live){
     const {mode}=skill.modeVariant;
     const alternate=resolveRankedAbility(content,{...actor,activeMode:mode},skill.rankSource,skill.skillRank);
@@ -70,7 +75,11 @@ export function skillPresentation(skill,actor,content,choices={}) {
   if(skill.targetElements)facts.push('Chỉ đồng đội hệ '+skill.targetElements.map(e=>ELEMENT_NAMES[e]).join(' / '));
   if(skill.targetElement){facts.push('Chỉ đồng đội hệ '+ELEMENT_NAMES[skill.targetElement]);rules.push('Gồm cả bản thân nếu đúng hệ; nhân vật khác hệ không nhận hiệu ứng.');}
   if(skill.excludedTargetElements)facts.push('Đồng đội ngoài hệ '+skill.excludedTargetElements.map(e=>ELEMENT_NAMES[e]).join('/'));
-  if(skill.linkedPassiveGrowth){const linked=rankedSupportFollowup(content,actor,skill.skillRank);facts.push('Liên kích nội tại: '+pct(linkedDamageMultiplier(exclusiveDamageEffect(actor,linked.id,linked.effects[0])))+' MAG diện rộng');}
+  if(skill.linkedPassiveGrowth&&skill.linkedPassiveGrowth.abilityId===actor.passive?.counterAbility){
+    const linked=resolveLinkedPassiveAbility(content,actor,skill);
+    const counter=exclusiveDamageEffect(actor,linked.id,linked.effects[0]);
+    facts.push('Phản công '+pct(counter.primaryMultiplier)+' ATK mục tiêu chính / '+pct(counter.multiplier)+' ATK hai ô kề');
+  }else if(skill.linkedPassiveGrowth){const linked=rankedSupportFollowup(content,actor,skill.skillRank);facts.push('Liên kích nội tại: '+pct(linkedDamageMultiplier(exclusiveDamageEffect(actor,linked.id,linked.effects[0])))+' MAG diện rộng');}
   const sharedCost=(skill.cost?.teamResource??skill.cost?.preferTeamResource),teamSpent=choices.teamSpent??(sharedCost?.all?sharedCost.min:sharedCost?.amount??0);
   const cost=resourceCost(skill,actor);
   const spent=choices.spent??(cost?.all?cost.min??1:cost?.amount??0);
@@ -462,7 +471,8 @@ export function passivePresentation(actor,content) {
     case 'boss_hunter_mode': {summary='Chỉ lao vào thế quyết đấu khi có trùm hoặc siêu trùm.';for(const mode of Object.values(actor.combatModes??{})){for(const [key,n]of Object.entries(mode.baseStatBonuses??{}))facts.push('+'+number(n)+' '+statName(key)+' căn bản khi '+mode.name);for(const [key,n]of Object.entries(modeModifiersForPreview(content,actor,mode)))facts.push(signed(n)+' '+statName(key)+' khi '+mode.name);for(const id of mode.boundStatuses??[])facts.push(content.statuses[id].name+' · luôn hiệu lực cùng dạng');}rules.push('Tự vào dạng khi có ít nhất một trùm hoặc siêu trùm còn sống.','Rời dạng ngay khi toàn bộ trùm hoặc siêu trùm gục; hiệu ứng gắn dạng không thể bị xóa bằng hiệu ứng xóa buff.');break;}
     case 'valmont_hit_counter': {
       const status=content.statuses[p.statusId];
-      const counter=content.abilities[p.counterAbility].effects[0];
+      const linked=resolveLinkedPassiveAbility(content,actor,p.rankAbilityId);
+      const counter=exclusiveDamageEffect(actor,linked.id,linked.effects[0]);
       summary='Tích sức khi chịu đòn và trả đòn trong Trấn Giữ Biệt Thự.';
       facts.push('Mỗi tầng: +'+pct(status.modifiers.attack)+' ATK, +'+pct(status.modifiers.criticalChanceBonus)+' tỷ lệ Bạo Kích',
         'Tối đa '+status.maxStacks+' tầng · '+status.defaultDuration+' vòng',
@@ -472,9 +482,10 @@ export function passivePresentation(actor,content) {
     }
     case 'valmont_counter_support': {
       const status=content.statuses[p.statusId];
+      const base=rankedCounterBaseAttack(content,actor);
       summary='Tiếp sức cả đội khi địch dùng kỹ năng và khi đồng đội phản công.';
       facts.push('Địch thi triển kỹ năng: cả đội +'+pct(status.modifiers.attack)+' ATK trong '+status.defaultDuration+' vòng',
-        'Trong dạng: cả đội +'+p.baseAttack+' ATK căn bản, tối đa +'+(p.baseAttack*(1+p.maxStacks)));
+        'Trong dạng: cả đội +'+number(base)+' ATK căn bản, tối đa +'+number(base*(1+p.maxStacks)));
       rules.push('Mỗi Phản Công của đồng đội khác tăng một tầng và làm mới thời hạn dạng.');
       break;
     }

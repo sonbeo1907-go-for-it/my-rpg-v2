@@ -16595,9 +16595,13 @@
       }
     ],
     "skillLineId": "ellen.watch",
-    "growthProfile": "fixed",
-    "rankable": false,
-    "fixedReason": "Hiệu ứng và hệ số cố định."
+    "growthProfile": "damage",
+    "growthGroups": ["damage"],
+    "growthAdapter": "mode_command",
+    "rankable": true,
+    "linkedPassiveGrowth": {
+      "abilityId": "ellen.riposte"
+    }
   },
   {
     "id": "ellen.edge",
@@ -16687,9 +16691,11 @@
       }
     ],
     "skillLineId": "sabrina.lead",
-    "growthProfile": "fixed",
-    "rankable": false,
-    "fixedReason": "Hiệu ứng và hệ số cố định."
+    "growthProfile": "stat_buff",
+    "growthGroups": ["stat_buff"],
+    "growthAdapter": "mode_command",
+    "rankOnly": true,
+    "rankable": true
   },
   {
     "id": "sabrina.sweep",

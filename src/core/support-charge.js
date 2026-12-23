@@ -1,6 +1,5 @@
 import {isAlive} from './actor-life.js';
-import {resolveRankedAbility} from './skill-resolver.js';
-import {coefficientFactor,skillRules} from './skill-rules.js';
+import {resolveLinkedPassiveAbility} from './skill-resolver.js';
 
 export function supportChargeEligible(owner,source,skill){
  const p=owner.passive;
@@ -14,9 +13,7 @@ export function supportChargeFollowupEligible(owner,source,context){
   &&context.gearImpacts?.some(hit=>hit.damageType==='magical'&&!(hit.elements??[hit.element]).some(e=>p.excludedElements.includes(e)));
 }
 export function rankedSupportFollowup(content,owner,rankOverride){
- const p=owner.passive,source=content.abilities[p.followUpAbility],parent=resolveRankedAbility(content,owner,p.rankAbilityId,rankOverride);
- const factor=coefficientFactor(parent.skillRank,owner.skillProgression??skillRules(content));
- return {...source,linkedSkillRank:parent.skillRank,effects:source.effects.map(e=>e.type==='damage'?{...e,rankDamageFactor:factor}:e)};
+ return resolveLinkedPassiveAbility(content,owner,owner.passive.rankAbilityId,rankOverride);
 }
 export function validateSupportCharges(content,fail,elements){
  for(const actor of Object.values(content.characters))if(actor.passive?.type==='support_charge_followup'){

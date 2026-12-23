@@ -1,3 +1,4 @@
+import {rankedCounterBaseAttack} from '../core/valmont-staff.js';
 import {northKe4Targetable} from '../core/north-ke4-rules.js';
 import {eligibleSecondaryAlly} from '../core/witch-cycle.js';
 import {rankedSupportFollowup} from '../core/support-charge.js';
@@ -12,7 +13,7 @@ import {scaledTeamEffect,teamResourceValue,teamResourceDefinition,scaledSpentTea
 import {alteredDefenseBonus} from '../core/tactical-passives.js';
 import {isAlive} from "../core/actor-life.js";
 import {activeCombatMode,modeLifetime} from '../core/combat-modes.js';
-import {resolveRankedAbility} from '../core/skill-resolver.js';
+import {resolveRankedAbility,resolveLinkedPassiveAbility} from '../core/skill-resolver.js';
 import {exclusiveDamageEffect} from '../core/exclusive-hooks.js';
 import { formulaSnapshot, formulaDamage } from '../core/formula-field.js';
 import { scalingValue, scalingLabel } from '../core/scaling.js';
@@ -131,7 +132,15 @@ export function compactSkillScaling(skill, actor, target, content, battle) {
     else if (effect.type === 'cleanse') parts.push(effect.count!==undefined?'Giải '+effect.count+' hiệu ứng bất lợi/người':'Giải hiệu ứng bất lợi');
   }
   for (const [key,amount] of Object.entries(choices.baseStatBonuses)) parts.push('+'+amount+' '+statNames[key]+' căn bản');
-  if(skill.linkedPassiveGrowth){const linked=rankedSupportFollowup(content,actor,skill.skillRank);parts.push('Liên kích '+percent(damageMultiplier(exclusiveDamageEffect(actor,linked.id,linked.effects[0])))+' MAG diện rộng');}
+  if(skill.linkedPassiveGrowth&&skill.linkedPassiveGrowth.abilityId===actor.passive?.counterAbility){
+    const linked=resolveLinkedPassiveAbility(content,actor,skill);
+    const counter=exclusiveDamageEffect(actor,linked.id,linked.effects[0]);
+    parts.push('Phản công '+percent(counter.primaryMultiplier)+' ATK chính / '+percent(counter.multiplier)+' ATK hai ô kề');
+  }else if(skill.linkedPassiveGrowth){const linked=rankedSupportFollowup(content,actor,skill.skillRank);parts.push('Liên kích '+percent(damageMultiplier(exclusiveDamageEffect(actor,linked.id,linked.effects[0])))+' MAG diện rộng');}
+  if(actor.passive?.type==='valmont_counter_support'&&skill.id===actor.passive.rankAbilityId){
+    const base=rankedCounterBaseAttack(content,actor,skill.skillRank);
+    parts.push('Cả đội +'+compactNumber(base)+' ATK căn bản · tối đa +'+compactNumber(base*(1+actor.passive.maxStacks)));
+  }
   if(skill.excludedTargetElements)parts.push('Trừ Quang/Ám');
   if(skill.target==='random_enemies')parts.push('mục tiêu ngẫu nhiên');
   if(actor.passive?.type==='altered_defense_damage'&&target&&alteredDefenseBonus(content,actor,target)>0&&skill.effects.some(e=>e.type==='damage'))parts.push('+'+percent(actor.passive.ratio)+' ST từ DEF thay đổi');

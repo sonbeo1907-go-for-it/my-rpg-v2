@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';
+import {upgradeSkill,skillUpgradeQuote} from '../src/core/skill-progression.js';
+import {skillPresentation} from '../src/ui/skill-copy.js';
 import {createGameSave} from '../src/core/game-save.js';
 import {activeActor,createBattle,executeAction,getActor,targetsFor,DEFEND} from '../src/core/battle.js';
 import {battleBaseStat,battleMaxMp,battleStat} from '../src/core/stat-values.js';
@@ -11,13 +13,13 @@ import {resolveCharacter} from '../src/core/progression.js';
 import {gearRecipeUnlocked,gearItemStatBonuses} from '../src/core/gear-rules.js';
 
 const definitions=await loadContent();
-function fixture(party=['ellen','sabrina','lucien','lyon']){
+function fixture(party=['ellen','sabrina','lucien','lyon'],prepare=save=>save){
  const content=structuredClone(definitions);
  const save=createGameSave(content);
  save.unlockedCharacterIds=[...new Set([...save.unlockedCharacterIds,...party])];
  save.party=party;
  save.partyPresets[0].slots=[...party];
- const battle=createBattle(content,save,'forest_patrol',()=>.99);
+ const battle=createBattle(content,prepare(save,content),'forest_patrol',()=>.99);
  const enemies=battle.actors.filter(actor=>actor.team==='enemy');
  for(const enemy of enemies){enemy.hp=enemy.stats.maxHp=10000;enemy.stats.attack=8;}
  content.abilities['test.two_hits']={id:'test.two_hits',name:'Đòn kép',target:'enemy',effects:[{
@@ -80,6 +82,35 @@ test('Ellen stacks per action, forces single-target hits and counters twice per 
  assert.equal(counters(cast(battle,enemies[1],'test.two_hits',ellen)).length,1);
 });
 
+test('Ellen Skill 1 can be upgraded and raises both counter coefficients in preview and battle',()=>{
+ const run=(rank)=> {
+  const {battle,content,ellen,enemies}=fixture(undefined,(save,content)=>{
+   save.characters.ellen.level=50;
+   save.characters.ellen.limitBreakRank=3;
+   save.coins=100000;
+   const quote=skillUpgradeQuote(save,content,'ellen','ellen.watch');
+   assert.ok(quote.ok);
+   assert.ok(skillPresentation(quote.next,content.characters.ellen,content).facts.some(fact=>/605%.*396%/.test(fact)));
+   for(let i=1;i<rank;i++)save=upgradeSkill(save,content,'ellen','ellen.watch');
+   return save;
+  });
+  for(const enemy of enemies){
+   enemy.stats.defense=0;
+   if(enemy.baseStats)enemy.baseStats.defense=0;
+  }
+  const info=skillPresentation(content.abilities['ellen.watch'],ellen,content);
+  const coefficients=info.facts.find(fact=>fact.startsWith('Phản công '));
+  cast(battle,ellen,'ellen.watch');
+  const hits=cast(battle,enemies[1],'test.two_hits',ellen)
+    .filter(event=>event.type==='damage'&&event.abilityId==='ellen.riposte');
+  return {coefficients,main:hits.find(event=>event.primary).amount,side:hits.find(event=>!event.primary).amount};
+ };
+ const base=run(1),upgraded=run(5),factor=1.1**4;
+ assert.match(base.coefficients,/550%.*360%/);
+ assert.match(upgraded.coefficients,/805,26%.*527,08%/);
+ for(const key of ['main','side'])assert.ok(Math.abs(upgraded[key]-base[key]*factor)<2,JSON.stringify({key,base,upgraded}));
+});
+
 test('Sabrina responds to enemy skills, raises and refreshes her aura on counters, and spends amp per counter',()=>{
  const {battle,content,ellen,sabrina,enemies}=fixture();
  cast(battle,ellen,'ellen.watch');
@@ -110,6 +141,34 @@ test('Sabrina responds to enemy skills, raises and refreshes her aura on counter
  for(let n=0;n<3;n++)nextRound(battle);
  assert.equal(sabrina.activeMode,undefined);
  assert.equal(battleBaseStat(content,ellen,'attack'),baseAttack);
+});
+
+test('Sabrina Skill 1 uses buff Rank for every counter aura tier',()=>{
+ const {battle,content,ellen,sabrina,enemies}=fixture(undefined,(save,content)=>{
+  save.characters.sabrina.level=50;
+  save.characters.sabrina.limitBreakRank=3;
+  save.coins=100000;
+  const quote=skillUpgradeQuote(save,content,'sabrina','sabrina.lead');
+  assert.ok(quote.ok);
+  assert.ok(skillPresentation(quote.next,content.characters.sabrina,content).facts.some(fact=>/4,2 ATK.*12,6/.test(fact)));
+  for(let rank=1;rank<5;rank++)save=upgradeSkill(save,content,'sabrina','sabrina.lead');
+  return save;
+ });
+ const info=skillPresentation(content.abilities['sabrina.lead'],sabrina,content);
+ assert.ok(info.facts.some(fact=>/4,86 ATK.*14,59/.test(fact)));
+ const initialAttack=battleBaseStat(content,ellen,'attack');
+ const expectedBonus=4*1.05**4;
+ const verifyAura=tier=>assert.ok(Math.abs(battleBaseStat(content,ellen,'attack')-initialAttack-tier*expectedBonus)<1e-9);
+ cast(battle,ellen,'ellen.watch');
+ cast(battle,sabrina,'sabrina.lead');
+ verifyAura(1);
+ cast(battle,enemies[1],'test.two_hits',ellen);
+ verifyAura(2);
+ cast(battle,enemies[1],'test.two_hits',ellen);
+ verifyAura(3);
+ assert.equal(status(ellen,'sabrina_team_order').expiresAfterRound,3);
+ for(let i=0;i<3;i++)nextRound(battle);
+ verifyAura(0);
 });
 
 test('the KE6 recipes gate and counter gear keeps one strongest team restore and only boosts counter crit',()=>{

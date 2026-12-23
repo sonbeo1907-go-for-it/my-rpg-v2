@@ -24,7 +24,7 @@ export function syncTeamStatAuras(battle){
  for(const source of battle.actors){
   if(!isAlive(source))continue;
   livingByTeam[source.team]=(livingByTeam[source.team]??0)+1;
-  const counterAttack=counterModeBaseAttack(source);
+  const counterAttack=counterModeBaseAttack(battle.content,source);
   if(counterAttack)counterAttackByTeam[source.team]=Math.max(counterAttackByTeam[source.team]??0,counterAttack);
   const passive=source.passive;
   if(passive?.type!=='ally_skill_charge_stance'||source.activeMode!==passive.defaultMode)continue;

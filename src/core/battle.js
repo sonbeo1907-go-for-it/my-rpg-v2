@@ -56,7 +56,7 @@ import {isAlive,isInAgony,routesToMaxHp,agonyReduction,applyLifeDamage,maybeGran
 import {supportFollowupReady,supportFollowupBonus} from './support-followup.js';
 import {initializeExclusiveResources,exclusiveBasicResourceChance,exclusiveResourceChanged,exclusiveMpSpent,exclusiveAttackResourceChance,exclusiveHealBonus,exclusiveAfterSkill,exclusiveShieldBreak,exclusiveAutomaticHit,exclusiveWardBlocked,exclusiveEnemyStatusApplied,exclusiveResourceBonus} from './exclusive-runtime.js';
 import {specialPassives,specialSkillStatBonuses,specialHitStatBonus,specialResourcePenetration,specialResourceKeepChance} from './exclusive-specials.js';
-import {resolveRankedAbility,resolveBattleAbility} from './skill-resolver.js';
+import {resolveRankedAbility,resolveBattleAbility,resolveLinkedPassiveAbility} from './skill-resolver.js';
 import {questDifficulty} from './quest-difficulty.js';
 import {shieldedDamageBonus} from './exclusive-field.js';
 import {evasionChance,hasTrueStrike} from './evasion.js';
@@ -1756,7 +1756,7 @@ function triggerValmontHitCounters(battle,attacker,context){
       owner.valmontCountersUsed=0;
     }
     if(owner.valmontCountersUsed>=passive.perRound)continue;
-    const skill=battle.content.abilities[passive.counterAbility];
+    const skill=resolveLinkedPassiveAbility(battle.content,owner,passive.rankAbilityId);
     const targets=selectedTargets(battle,owner,skill,attacker.id);
     if(!targets.length||!reservePvpAutomatic(battle,owner,modeIO))continue;
     owner.valmontCountersUsed++;
