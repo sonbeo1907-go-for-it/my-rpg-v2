@@ -1,5 +1,5 @@
 // Pure, data-driven Trấn Phái adapters. No battle state is mutated here.
-export const SPECIAL_EXCLUSIVE_TYPES=['skill_mp_multiplier','skill_extra_effects','skill_cooldown_reduction','skill_stat_bonus','ally_exposure_self_buff','defend_adjacent_support','brace_chance','resource_skill_stat','resource_stat_status','after_skill_shield','heal_threshold','defend_recovery','skill_status_strength','skill_extra_buff','after_skill_mp','skill_speed_damage','shield_break_mp','automatic_damage_mp','team_tag_power','ward_shield','heal_buff_count','extra_payment_stat','team_mp_magic_guard','marked_ally_ratio','native_passive_override','skill_hp_difference_stat','skill_status_override','enemy_status_self_buff','resource_skill_penetration','resource_chance_bonus','mode_mp_discount','mode_stat_boost','resource_keep_chance','end_round_shielded_mp','on_revive_reset_cooldown','shielded_team_guard','skill_on_hit_dispel','initial_cooldown_zero','exposure_stack_bonus','soul_create_team_base_stat','starting_basic_resource_chance','critical_chance_bonus','critical_damage_bonus','mode_base_stat_bonus','round_team_resource_status','attack_status_upgrade','extra_turn_cooldown_reduction','missing_hp_critical','low_mp_refill','mode_skill_resource','full_spend_critical','mode_guaranteed_critical','skill_heal_regen','spent_resource_critical','team_spent_resource_critical','shield_hit_repeat','weakness_team_mp','mortgage_critical','team_spend_hit_bonus','enemy_count_stat_boost','team_spend_kill_repeat','mode_critical_bonus','skill_critical_damage','round_base_guard_growth','extra_turn_critical_status','skill_current_mp_cost','mode_entry_team_resource','turn_team_resource_mp','follow_up_hit_status','previous_round_spend_critical_damage'];
+export const SPECIAL_EXCLUSIVE_TYPES=['skill_mp_multiplier','skill_extra_effects','skill_cooldown_reduction','skill_cooldown_multiplier','skill_buff_upgrade','mode_bound_status','skill_stat_bonus','ally_exposure_self_buff','defend_adjacent_support','brace_chance','resource_skill_stat','resource_stat_status','after_skill_shield','heal_threshold','defend_recovery','skill_status_strength','skill_extra_buff','after_skill_mp','skill_speed_damage','shield_break_mp','automatic_damage_mp','team_tag_power','ward_shield','heal_buff_count','extra_payment_stat','team_mp_magic_guard','marked_ally_ratio','native_passive_override','skill_hp_difference_stat','skill_status_override','enemy_status_self_buff','resource_skill_penetration','resource_chance_bonus','mode_mp_discount','mode_stat_boost','resource_keep_chance','end_round_shielded_mp','on_revive_reset_cooldown','shielded_team_guard','skill_on_hit_dispel','initial_cooldown_zero','exposure_stack_bonus','soul_create_team_base_stat','starting_basic_resource_chance','critical_chance_bonus','critical_damage_bonus','mode_base_stat_bonus','round_team_resource_status','attack_status_upgrade','extra_turn_cooldown_reduction','missing_hp_critical','low_mp_refill','mode_skill_resource','full_spend_critical','mode_guaranteed_critical','skill_heal_regen','spent_resource_critical','team_spent_resource_critical','shield_hit_repeat','weakness_team_mp','mortgage_critical','team_spend_hit_bonus','enemy_count_stat_boost','team_spend_kill_repeat','mode_critical_bonus','skill_critical_damage','round_base_guard_growth','extra_turn_critical_status','skill_current_mp_cost','mode_entry_team_resource','turn_team_resource_mp','follow_up_hit_status','previous_round_spend_critical_damage'];
 export function specialPassives(actor,type){const p=actor?.exclusiveGear?.template?.passive;return (p?.type==='bundle'?p.effects:p?[p]:[]).filter(p=>!type||p.type===type);}
 export const hasLiveStatus=(actor,id)=>actor?.statuses?.some(s=>s.id===id&&(s.remaining==null||s.remaining>0))??false;
 export function validateSpecialPassive(p,content){
@@ -9,6 +9,8 @@ export function validateSpecialPassive(p,content){
  if(p.stat!==undefined&&!['attack','magic','defense','resistance','speed'].includes(p.stat))return false;
  for(const key of ['ratio','bonusChance','atStat','duration','amount','threshold','hpRatio','extraDuration','mpMultiplier','fullTeamPenetration','atMp','cap','stacks'])if(p[key]!==undefined&&(!Number.isFinite(p[key])||p[key]<=0))return false;
  const required={
+  skill_cooldown_multiplier:['abilityIds','ratio'],skill_buff_upgrade:['abilityIds','statusId','replacementStatusId','duration'],
+  mode_bound_status:['modeId','statusId'],
   team_spend_hit_bonus:['abilityIds','amount'],enemy_count_stat_boost:['stat','ratio'],team_spend_kill_repeat:['abilityIds'],
   mode_critical_bonus:['modeId','chanceRatio','damageRatio'],skill_critical_damage:['abilityIds','ratio'],
   round_base_guard_growth:['initial','amount','maxStacks'],extra_turn_critical_status:['statusId'],
@@ -43,6 +45,13 @@ export function validateSpecialPassive(p,content){
    if(e.type==='status'&&(content.statuses[e.status]?.kind!=='buff'||(e.duration===undefined?!content.statuses[e.status]?.persistent:!Number.isSafeInteger(e.duration)||e.duration<1||e.duration>20)))return false;
   }
  }
+ if(p.pveOnly!==undefined&&(p.pveOnly!==true||!['skill_extra_effects','skill_cooldown_multiplier'].includes(p.type)))return false;
+ if(p.type==='skill_cooldown_multiplier'&&(p.ratio>=1||p.abilityIds.some(id=>!(content.abilities[id].cooldown>0))))return false;
+ if(p.type==='skill_buff_upgrade'&&(p.duration>20||content.statuses[p.statusId]?.kind!=='buff'||
+    content.statuses[p.replacementStatusId]?.kind!=='buff'||
+    p.abilityIds.some(id=>!content.abilities[id].effects.some(e=>e.type==='status'&&e.status===p.statusId))))return false;
+ if(p.type==='mode_bound_status'&&(!content.statuses[p.statusId]?.criticalScaling||
+    !Object.values(content.characters).some(actor=>actor.combatModes?.[p.modeId])))return false;
  if(p.type==='skill_cooldown_reduction'&&(p.amount>10||p.abilityIds.some(id=>!content.abilities[id].cooldown)))return false;
  if(p.type==='attack_status_upgrade'&&p.ratio!==2)return false;
  if(p.type==='extra_turn_cooldown_reduction'&&(p.amount<1||p.amount>10||p.abilityIds.some(id=>!content.abilities[id].effects.some(e=>e.type==='grant_extra_turn'))))return false;
@@ -81,6 +90,12 @@ export function validateSpecialPassive(p,content){
   if(status?.kind!=='buff'||status.durationClock!=='main_turn'||!(status.maxStacks>1)||!Object.keys(p.baseStatPerStack).length||Object.entries(p.baseStatPerStack).some(([key,n])=>!['attack','magic','defense','resistance','speed'].includes(key)||!Number.isFinite(n)||n<=0||n>100))return false;
  }
  if(p.type==='native_passive_override'){
+  if(p.passiveType==='water_ally_mp'){
+   const change=p.changes;
+   return change?.countsSelf===true&&Number.isSafeInteger(change.waterBaseMagic)&&change.waterBaseMagic>0&&
+    change.waterBaseMagic<=100&&Boolean(change.description?.trim())&&
+    Object.keys(change).every(key=>['countsSelf','waterBaseMagic','description'].includes(key));
+  }
   const alternatives={
    mode_support_charge:['amount',n=>Number.isSafeInteger(n)&&n>1&&n<=6],
    element_ally_charge:['elementMatch',mode=>mode==='any'],
@@ -112,6 +127,7 @@ export function validateSpecialPassive(p,content){
 export function specialMpMultiplier(actor,skillId){return specialPassives(actor).filter(p=>['skill_status_strength','skill_mp_multiplier'].includes(p.type)&&p.abilityIds.includes(skillId)).reduce((n,p)=>n*p.mpMultiplier,1);}
 export function applySpecialSkillModifiers(content,actor,skill,statFactor){
  for(const p of specialPassives(actor)){
+  if(p.pveOnly&&actor.pvpCombat)continue;
   if(p.type==='mode_entry_team_resource'){
    const entry=skill.effects.findIndex(effect=>effect.type==='enter_mode'&&effect.mode===p.modeId);
    if(entry>=0)skill.effects.splice(entry+1,0,{type:'team_resource',resource:p.teamResourceId,amount:p.amount});
@@ -121,6 +137,10 @@ export function applySpecialSkillModifiers(content,actor,skill,statFactor){
   if(p.type==='skill_current_mp_cost')skill.cost={currentMp:{ratio:p.ratio}};
   if(p.type==='skill_extra_effects')skill.effects.push(...structuredClone(p.effects));
   if(p.type==='skill_cooldown_reduction')skill.cooldown=Math.max(0,(skill.cooldown??0)-p.amount);
+  if(p.type==='skill_cooldown_multiplier')skill.cooldown=Math.ceil((skill.cooldown??0)*p.ratio);
+  if(p.type==='skill_buff_upgrade')skill.effects=skill.effects.map(effect=>
+   effect.type==='status'&&effect.status===p.statusId?{...effect,status:p.replacementStatusId,duration:p.duration,
+    appliedModifiers:{...content.statuses[p.replacementStatusId].modifiers,...effect.appliedModifiers}}:effect);
   if(p.type==='skill_status_override')skill.effects=skill.effects.map(e=>e.status===p.statusId?{...e,appliedModifiers:{...p.modifiers}}:e);
   if(p.type==='exposure_stack_bonus'&&p.abilityIds.includes(skill.id))skill.effects=skill.effects.map(e=>e.onHitStatus?{...e,onHitStatus:{...e.onHitStatus,stacks:(e.onHitStatus.stacks??1)+p.amount,...(e.onHitStatus.primaryStacks!==undefined?{primaryStacks:e.onHitStatus.primaryStacks+p.amount}:{})}}:e);
   if(p.type==='skill_status_strength')skill.effects=skill.effects.map(effect=>effect.status===p.statusId?{...effect,duration:effect.duration+p.extraDuration,appliedModifiers:Object.fromEntries(Object.entries(content.statuses[effect.status].modifiers??{}).map(([k,n])=>[k,n*p.ratio]))}:effect);
@@ -139,6 +159,10 @@ export function applyNativeExclusiveUpgrades(actor){
  for(const p of specialPassives(actor)){
   if(p.type==='native_passive_override'&&actor.passive?.type===p.passiveType)actor.passive={...actor.passive,...structuredClone(p.changes)};
   if(p.type==='mode_base_stat_bonus'&&actor.combatModes?.[p.modeId]){const mode=actor.combatModes[p.modeId];mode.baseStatBonuses={...mode.baseStatBonuses,[p.stat]:(mode.baseStatBonuses?.[p.stat]??0)+p.amount};mode.summary=p.modeSummary;}
+  if(p.type==='mode_bound_status'&&actor.combatModes?.[p.modeId]){
+   const mode=actor.combatModes[p.modeId];
+   mode.boundStatuses=[...new Set([...(mode.boundStatuses??[]),p.statusId])];
+  }
   if(p.type==='mode_mp_discount'&&actor.combatModes?.[p.modeId]){const mode=actor.combatModes[p.modeId];mode.mpCostReduction=p.ratio;mode.summary=p.modeSummary;}
  }
 }

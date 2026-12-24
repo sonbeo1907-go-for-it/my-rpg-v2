@@ -1932,7 +1932,7 @@
     "passive": {
       "type": "bundle",
       "name": "Còi Lệnh Tiên Phong",
-      "description": "Tiến Lên Một Lần Nữa! giảm còn 18 MP và hồi chiêu 2 vòng. Đầu Lượt Thêm, đồng đội được giảm 3 vòng hồi chiêu đang có.",
+      "description": "Tiến Lên Một Lần Nữa! giảm còn 18 MP. Đầu Lượt Thêm, đồng đội được giảm 2 vòng hồi chiêu đang có.",
       "effects": [
         {
           "type": "skill_mp_multiplier",
@@ -1944,22 +1944,13 @@
           "mpMultiplier": 0.5
         },
         {
-          "type": "skill_cooldown_reduction",
-          "name": "Rút Ngắn Hồi Chiêu",
-          "description": "Tiến Lên Một Lần Nữa! hồi chiêu 2 vòng.",
+          "type": "extra_turn_cooldown_reduction",
+          "name": "Tín Hiệu Xuất Kích",
+          "description": "Đầu Lượt Thêm của người nhận, giảm 2 vòng hồi chiêu đang có.",
           "abilityIds": [
             "lionel.encore"
           ],
           "amount": 2
-        },
-        {
-          "type": "extra_turn_cooldown_reduction",
-          "name": "Tín Hiệu Xuất Kích",
-          "description": "Đầu Lượt Thêm của người nhận, giảm 3 vòng hồi chiêu đang có.",
-          "abilityIds": [
-            "lionel.encore"
-          ],
-          "amount": 3
         }
       ]
     }
@@ -2710,6 +2701,176 @@
       "statusId": "eri_signature_echo",
       "ratio": 0.12,
       "maximum": 0.6
+    }
+  },
+  {
+    "id": "aurora.thunder_conduit",
+    "characterId": "aurora",
+    "name": "Trâm Dẫn Lôi",
+    "description": "Trấn Phái của Aurora.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "name": "Dẫn Lôi",
+      "description": "Truyền dẫn ma lực có hiệu lực 4 lượt và cấp Bạo Kích theo MAG.",
+      "type": "skill_buff_upgrade",
+      "abilityIds": [
+        "aurora.amplify"
+      ],
+      "statusId": "aurora_amplified",
+      "replacementStatusId": "aurora_signature_amplified",
+      "duration": 4
+    }
+  },
+  {
+    "id": "heimdall.ancestral_medallion",
+    "characterId": "heimdall",
+    "name": "Huy Chương Mạch Sống",
+    "description": "Trấn Phái của Heimdall.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "name": "Mạch Sống Kiêu Hãnh",
+      "description": "Mạch Sống Gia Tộc cấp thêm 50 điểm phần trăm tỷ lệ Bạo Kích trong 5 vòng.",
+      "type": "skill_buff_upgrade",
+      "abilityIds": [
+        "heimdall.vitality"
+      ],
+      "statusId": "heimdall_vitality",
+      "replacementStatusId": "heimdall_signature_vitality",
+      "duration": 5
+    }
+  },
+  {
+    "id": "sylva.azurius_scale",
+    "characterId": "sylva",
+    "name": "Vảy Khế Ước Azurius",
+    "description": "Trấn Phái của Sylva.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "name": "Khế Ước Rạng Đông",
+      "description": "Trong dạng Azurius, +60% MAG và Bạo Kích theo MAG.",
+      "type": "mode_bound_status",
+      "modeId": "azurius",
+      "statusId": "sylva_signature_azurius"
+    }
+  },
+  {
+    "id": "sandra.edict_seal",
+    "characterId": "sandra",
+    "name": "Ấn Sáp Cấm Viện",
+    "description": "Trấn Phái của Sandra.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Ấn Sáp Cấm Viện",
+      "description": "Ngoài PvP, Sắc Lệnh — Cấm Viện Dẫn giảm 50% hồi chiêu và cấp cho Sandra +40% MAG trong 4 vòng.",
+      "effects": [
+        {
+          "type": "skill_cooldown_multiplier",
+          "name": "Sắc Lệnh Khẩn",
+          "description": "Ngoài PvP, Sắc Lệnh — Cấm Viện Dẫn giảm 50% hồi chiêu.",
+          "abilityIds": [
+            "sandra.interdict"
+          ],
+          "ratio": 0.5,
+          "pveOnly": true
+        },
+        {
+          "type": "skill_extra_effects",
+          "name": "Uy Quyền Địa Thư",
+          "description": "Ngoài PvP, dùng Sắc Lệnh — Cấm Viện Dẫn cấp +40% MAG trong 4 vòng.",
+          "abilityIds": [
+            "sandra.interdict"
+          ],
+          "pveOnly": true,
+          "effects": [
+            {
+              "type": "status",
+              "to": "self",
+              "status": "sandra_signature_magic",
+              "duration": 4
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "belochkin.expedition_standard",
+    "characterId": "belochkin",
+    "name": "Quân Kỳ Mở Đường",
+    "description": "Trấn Phái của Belochkin.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "type": "bundle",
+      "name": "Quân Kỳ Mở Đường",
+      "description": "Lệnh Tiến Công giảm 1 vòng hồi chiêu và cấp Bạo Kích theo ATK cho hai người. Bão Gươm Viễn Chinh tăng 40 điểm phần trăm sát thương Bạo Kích.",
+      "effects": [
+        {
+          "type": "skill_cooldown_reduction",
+          "name": "Quân Lệnh Khẩn",
+          "description": "Lệnh Tiến Công giảm 1 vòng hồi chiêu.",
+          "abilityIds": [
+            "belochkin.command"
+          ],
+          "amount": 1
+        },
+        {
+          "type": "skill_buff_upgrade",
+          "name": "Dẫn Đầu Xung Kích",
+          "description": "Lệnh Tiến Công cấp Bạo Kích theo ATK cho Belochkin và người được chọn.",
+          "abilityIds": [
+            "belochkin.command"
+          ],
+          "statusId": "belochkin_command",
+          "replacementStatusId": "belochkin_signature_command",
+          "duration": 3
+        },
+        {
+          "type": "skill_critical_damage",
+          "name": "Lưỡi Gió Viễn Chinh",
+          "description": "Bão Gươm Viễn Chinh tăng 40 điểm phần trăm sát thương Bạo Kích.",
+          "abilityIds": [
+            "belochkin.storm"
+          ],
+          "ratio": 0.4
+        }
+      ]
+    }
+  },
+  {
+    "id": "melpiphia.tide_vessel",
+    "characterId": "melpiphia",
+    "name": "Bình Dòng Nước",
+    "description": "Trấn Phái của Melpiphia.",
+    "enabled": true,
+    "requires": {
+      "blueprint": true
+    },
+    "passive": {
+      "name": "Dòng Nước Đầy",
+      "description": "Tiếp Nước tính cả Melpiphia và cấp +8 MAG căn bản cho cả đội hệ Thủy.",
+      "type": "native_passive_override",
+      "passiveType": "water_ally_mp",
+      "changes": {
+        "countsSelf": true,
+        "waterBaseMagic": 8,
+        "description": "Cuối vòng, hồi 2,5% MP tối đa toàn đội mỗi thành viên hệ Thủy còn sống, tính cả Melpiphia. Thành viên hệ Thủy nhận +8 MAG căn bản khi cô còn sống."
+      }
     }
   }
 ]

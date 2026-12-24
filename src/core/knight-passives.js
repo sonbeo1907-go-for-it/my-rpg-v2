@@ -19,7 +19,7 @@ export function preparedTeamAuras(content,campaign){
 }
 export function syncTeamStatAuras(battle){
  syncMpDiscountAuras(battle);syncMoonlightAuras(battle);syncLunarAuras(battle);syncLampkeeperAuras(battle);
- const teams={},baseAuras={},counterAttackByTeam={};
+ const teams={},baseAuras={},counterAttackByTeam={},waterMagicByTeam={};
  const livingByTeam={};
  for(const source of battle.actors){
   if(!isAlive(source))continue;
@@ -27,6 +27,7 @@ export function syncTeamStatAuras(battle){
   const counterAttack=counterModeBaseAttack(battle.content,source);
   if(counterAttack)counterAttackByTeam[source.team]=Math.max(counterAttackByTeam[source.team]??0,counterAttack);
   const passive=source.passive;
+  if(passive?.type==='water_ally_mp'&&passive.waterBaseMagic)waterMagicByTeam[source.team]=Math.max(waterMagicByTeam[source.team]??0,passive.waterBaseMagic);
   if(passive?.type!=='ally_skill_charge_stance'||source.activeMode!==passive.defaultMode)continue;
   const bonuses=baseAuras[source.team]??={};
   for(const [stat,value] of Object.entries(passive.teamBaseBonuses))bonuses[stat]=Math.max(bonuses[stat]??0,value);
@@ -40,6 +41,8 @@ export function syncTeamStatAuras(battle){
   else delete actor.teamStanceBaseBonuses;
   if(counterAttackByTeam[actor.team])actor.teamCounterBaseAttack=counterAttackByTeam[actor.team];
   else delete actor.teamCounterBaseAttack;
+  if(actor.element==='water'&&waterMagicByTeam[actor.team])actor.waterSupportBaseMagic=waterMagicByTeam[actor.team];
+  else delete actor.waterSupportBaseMagic;
   if(actor.exclusiveGear)actor.livingEnemyCount=livingByTeam[actor.team==='party'?'enemy':'party']??0;
  }
  syncShieldGuardAuras(battle);

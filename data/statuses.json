@@ -2694,5 +2694,55 @@
     "damageUses": 3,
     "counterDamageBonus": 0.4,
     "description": "Khuếch đại 40% sát thương Phản Công. Mỗi phản công gây sát thương tiêu một lần."
+  },
+  {
+    "id": "aurora_signature_amplified",
+    "name": "Truyền dẫn ma lực",
+    "kind": "buff",
+    "modifiers": {
+      "magic": 0.25
+    },
+    "criticalScaling": "magic"
+  },
+  {
+    "id": "heimdall_signature_vitality",
+    "name": "Mạch Sống Gia Tộc",
+    "kind": "buff",
+    "modifiers": {
+      "maxHp": 0.35,
+      "criticalChanceBonus": 0.5
+    },
+    "durationClock": "round"
+  },
+  {
+    "id": "sylva_signature_azurius",
+    "name": "Khế Ước Rạng Đông",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "criticalScaling": "magic",
+    "modifiers": {
+      "magic": 0.6
+    }
+  },
+  {
+    "id": "sandra_signature_magic",
+    "name": "Uy Quyền Địa Thư",
+    "kind": "buff",
+    "durationClock": "round",
+    "modifiers": {
+      "magic": 0.4
+    }
+  },
+  {
+    "id": "belochkin_signature_command",
+    "name": "Lệnh Tiến Công",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "defaultDuration": 3,
+    "modifiers": {
+      "attack": 0.4
+    },
+    "description": "Tăng 40% ATK và cấp Bạo Kích theo ATK trong 3 lượt chính.",
+    "criticalScaling": "attack"
   }
 ]

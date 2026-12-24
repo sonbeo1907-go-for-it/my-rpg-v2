@@ -175,11 +175,11 @@ test('Roland halves MP and cooldown, buffs both wrapped neighbors and spends a c
  assert.equal(status(k,'roland_march_amp').charges,1);
 });
 
-test('Lionel lowers live cooldowns by 3 at Lượt Thêm after a save/restore, then clears the pending effect',()=>{
+test('Lionel lowers live cooldowns by 2 at Lượt Thêm after a save/restore, then clears the pending effect',()=>{
  const {b,c}=setup(['lionel','hildegard'],{exclusive:['lionel']});
  const l=target(b,'lionel'),h=target(b,'hildegard');
  const mp=l.mp;
- assert.equal(resolveRankedAbility(c,l,'lionel.encore').cooldown,2);
+ assert.equal(resolveRankedAbility(c,l,'lionel.encore').cooldown,4);
  queue(b,[l.id,h.id,'enemy_0']);
  const preview=forecastBattleAction(b,{actorId:l.id,abilityId:'lionel.encore',targetId:h.id});
  assert.ok(preview);assert.equal(h.pendingExtraTurnCooldown,undefined);
@@ -191,8 +191,8 @@ test('Lionel lowers live cooldowns by 3 at Lượt Thêm after a save/restore, t
  const restored=restoreChronicleBattle(c,snapshotChronicleBattle(b)),recipient=target(restored,h.id);
  act(restored,'$defend');
  assert.equal(restored.phase,'extra');assert.equal(activeActor(restored).id,h.id);
- assert.equal(recipient.cooldowns['hildegard.vanguard'],0);
- assert.equal(recipient.cooldowns['hildegard.gale'],2);
+ assert.equal(recipient.cooldowns['hildegard.vanguard'],1);
+ assert.equal(recipient.cooldowns['hildegard.gale'],3);
  assert.equal(recipient.pendingExtraTurnCooldown,undefined);
  assert.ok(restored.events.some(e=>e.type==='cooldowns_reduced'&&e.sourceId===l.id&&e.targetId===h.id));
 });

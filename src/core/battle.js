@@ -216,6 +216,7 @@ export function createBattle(
       );
     })),
   ];
+  if((opponent&&!options.tournament)||options.pvpRules)for(const actor of actors)actor.pvpCombat=true;
   if(opponent&&!options.tournament?.accountBuild||options.pvpRules)for(const actor of actors){actor.masteryDisabled=true;actor.skillRanks=Object.fromEntries(Object.entries(actor.skillRanks??{}).map(([key,rank])=>[key,Math.min(5,rank)]));}
   if(opponent)for(const actor of actors){
     actor.actorKind='character';actor.characterId=actor.definitionId;actor.characterName=actor.name;if(actor.team==='enemy')actor.name+=' (đối thủ)';
@@ -1246,7 +1247,7 @@ function finishMainRound(battle) {
       gainResource(battle,source,'mp',amount,source.id);
     }
     if(passive?.type==='water_ally_mp'){
-      const waterAllies=battle.actors.filter(ally=>ally.team===source.team&&living(ally)&&ally.id!==source.id&&ally.element==='water').length;
+      const waterAllies=battle.actors.filter(ally=>ally.team===source.team&&living(ally)&&(passive.countsSelf||ally.id!==source.id)&&ally.element==='water').length;
       if(waterAllies>0){
         announcePassive(battle,source);
         const ratio=passive.ratio*waterAllies;
