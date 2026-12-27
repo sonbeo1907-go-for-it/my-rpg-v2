@@ -100,15 +100,15 @@ test('a failed reward save leaves the reward claim retryable and overflow never 
   assert.equal(full.victories, 0);
 });
 
-test('the 3% official boundary unlocks official heroes using only Crimson Prisma', () => {
+test('the 1% official boundary unlocks official heroes using only Crimson Prisma', () => {
   const original = funded();
   const banner = characterBanner(content);
-  const first = pullGacha(original, content, banner.id, 1, sequence([.029999, 0]), summonDate);
+  const first = pullGacha(original, content, banner.id, 1, sequence([.009999, 0]), summonDate);
   assert.equal(first.results[0].characterId, banner.featured[0]);
   assert.equal(first.campaign.crimsonPrisma, 9);
   assert.equal(first.campaign.prisma, 10);
   assert.equal(ownsCharacter(original, banner.featured[0]), false);
-  const filler = pullGacha(original, content, banner.id, 1, sequence([.03, .999]), summonDate);
+  const filler = pullGacha(original, content, banner.id, 1, sequence([.01, .999]), summonDate);
   assert.equal(filler.results[0].characterId, banner.fillerPool.at(-1));
   assert.equal(filler.results[0].filler, true);
   assert.deepEqual(restore(filler.campaign).gacha.lastSummon, filler.campaign.gacha.lastSummon);

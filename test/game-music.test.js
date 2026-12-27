@@ -10,7 +10,7 @@ function fixture() {
     const audio = { currentTime: 0, playing: false, playCalls: 0, addEventListener() {}, pause() { this.playing = false; }, play() { this.playing = true; this.playCalls++; return this.failure ? Promise.reject(this.failure) : Promise.resolve(); } };
     audios.push(audio); return audio;
   }});
-  return { music, battle: audios[0], tavern: audios[1], shop: audios[2] };
+  return { music, audios, battle: audios[0], tavern: audios[1], shop: audios[2] };
 }
 test('tavern loops on home, pauses in menus/hidden tabs and resumes its position without restarting battle music', async () => {
   const { music, tavern, battle } = fixture();
@@ -88,4 +88,17 @@ test('Protomut uses its dedicated looping battle track and restores the menu aft
  music.setRoute('/chronicles/imprisoned/protomut');await flush();assert.equal(music.state().group,'imprisoned_menu');
  music.start(content.encounters.imprisoned_protomut.bgm);music.setRoute('/battle');await flush();assert.equal(battle.src,'/bgm/bgm_protomut.mp3');assert.equal(battle.loop,true);assert.equal(battle.playing,true);
  music.setRoute('/chronicles/imprisoned/protomut');await flush();assert.equal(battle.playing,false);assert.equal(music.state().group,'imprisoned_menu');assert.equal(music.state().playing,true);music.stop();
+});
+
+test('recruitment plays its menu and carries the reveal track into results', async()=>{
+  const {music,audios}=fixture();
+  for(const [route,file] of [['','gacha_menu__bgm'],['/reveal','gacha_reveal_ost'],['/results','gacha_reveal_ost'],['','gacha_menu__bgm']]){
+    music.setRoute('/recruitment'+route);
+    await flush();
+    const playing=audios.filter(a=>a.playing);
+    assert.equal(playing.length,1);
+    assert.equal(playing[0].src,'/bgm/'+file+'.mp3');
+    if(route==='/reveal')playing[0].currentTime=9;
+    if(route==='/results')assert.equal(playing[0].currentTime,9);
+  }
 });

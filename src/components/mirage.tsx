@@ -239,7 +239,7 @@ export function MiragePage(){
               <small>{room.encounter?content.encounters[room.encounter].name+" · "+(run.path.length+1===totalSteps?(practice?"Luyện tập":"Nhận Ấn Gương"):shardGain(run,room.kind)+" Mảnh Gương")
                 :room.kind==="shop"?"Di vật "+supplies.relic+" mảnh · Thuốc "+supplies.potion+" mảnh":room.kind==="rest"?"Hồi sức, hồi sinh hoặc nhặt mảnh"
                 :room.kind==="hidden"?"Chưa rõ điểm đến":Object.hasOwn(DANGERS,room.story)?"Nguy hiểm · Đổi HP, MP hoặc Mảnh Gương":"Chọn phần thưởng và cái giá phải trả"}</small>
-              {room.encounter==="mirage_throne"&&<small>Không có điểm yếu hay kháng hệ. Vạn Kính Tan Vỡ được báo trước một vòng.</small>}
+              {room.encounter==="mirage_throne"&&<small>Không có điểm yếu hay kháng hệ. Vạn Kính Tan Vỡ được báo trước một vòng. Mỗi 4 vòng tăng 20% ATK và MAG, tối đa 100%, không thể xóa.</small>}
               {room.conditions&&<small className="mirage-forecast">{conditionText(content,room.conditions)} Lặp lại mỗi {room.conditions.interval} vòng.</small>}</span>
           </button>)}</div>
         {progressionLocked&&<p className="warning">Hãy kết thúc trận hoặc phiên thám hiểm khác trước khi đi tiếp.</p>}

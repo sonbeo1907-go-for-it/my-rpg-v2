@@ -54,7 +54,7 @@ HP v2 lấy Lv.60 làm mốc, có sai số làm tròn theo quái. Đến Lv.60 d
 
 ## Điện Gương Vô Tận
 
-**Kính Chủ Vô Diện** chỉ xuất hiện ở phòng cuối tầng 5. Trùm hệ Thường có DEF và RES bằng nhau, không có điểm yếu hay kháng nguyên tố. Bất kỳ đội hình hợp lệ nào cũng vào được. HP giữ đường cong v2 của tầng 5, xấp xỉ 50.000 ở Lv.60. Trùm lặp lại chuỗi hành động sau.
+**Kính Chủ Vô Diện** chỉ xuất hiện ở phòng cuối tầng 5. Trùm hệ Thường có DEF và RES bằng nhau, không có điểm yếu hay kháng nguyên tố. Bất kỳ đội hình hợp lệ nào cũng vào được. HP giữ đường cong v2 của tầng 5, xấp xỉ 50.000 ở Lv.60. Đầu các vòng 4, 8, 12, 16 và 20, **Gương Dội Sáng** tăng thêm 20% ATK và MAG, tối đa 5 tầng (+100%). Không thể xóa bằng giải buff. Trùm lặp lại chuỗi hành động sau.
 
 | Lượt của trùm | Kỹ năng | Tác dụng |
 |---|---|---|

@@ -479,3 +479,18 @@ test('A legacy final fight remains resumable and pays out once',()=>{
   assert.equal(mirageWeek(result.mirage,now).remaining,4);
   assert.throws(()=>checkpointMirage(result,restored,now));
 });
+
+test('Gương Dội Sáng survives removal of all statuses and caps at round 20',()=>{
+  const save=throne(20);
+  let battle=createMirageBattle(content,save);
+  for(const ally of battle.actors.filter(a=>a.team==='party'))ally.hp=ally.stats.maxHp=20000;
+  for(let r=1;r<=24;r++){
+    if(r===12)battle=createMirageBattle(content,roundtrip(checkpointMirage(save,battle)));
+    const boss=battle.actors.find(a=>a.team==='enemy');
+    boss.statuses=[];
+    const stacks=Math.min(5,Math.floor(r/4));
+    assert.equal(battle.mirage.mirrorStacks??0,stacks);
+    for(const key of ['attack','magic'])assert.equal(effectiveStat(boss,key),boss.stats[key]*(1+stacks/5));
+    defendRound(battle);
+  }
+});

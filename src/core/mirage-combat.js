@@ -21,6 +21,7 @@ export function createMirageBattle(content,campaign) {
   const conditions=roomConditions(run,index,stepIndex(run),run.lane,node.kind);
   if(run.snapshot){
     const battle=restoreChronicleBattle(content,run.snapshot);
+    battle.mirage.sovereign=battle.encounterId==='mirage_throne';
     battle.mirage.conditions=conditions;
     battle.mirage.forecast=conditionText(content,conditions);
     return battle;
@@ -45,7 +46,7 @@ export function createMirageBattle(content,campaign) {
       mirageStatuses:effects, mirageMembers:members, enemyLevel:run.level, mirageHpProfile:profile,
       enemyScale:{ maxHp:rooms[node.kind][index]/hpAt60,attack:offense,magic:offense,defense,resistance:defense },
     });
-  battle.mirage={ conditions, forecast, seed:run.seed, level:run.level, step:run.path.length, floor:index+1, room:stepIndex(run)+1, name:floor.name };
+  battle.mirage={ sovereign:node.encounter==='mirage_throne', conditions, forecast, seed:run.seed, level:run.level, step:run.path.length, floor:index+1, room:stepIndex(run)+1, name:floor.name };
   return battle;
 }
 

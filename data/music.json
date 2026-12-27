@@ -299,5 +299,21 @@
       "/bgm/bgm_protomut.mp3"
     ],
     "loop": true
+  },
+  {
+    "id": "gacha_menu",
+    "name": "Chiêu Mộ · Sảnh chờ",
+    "tracks": [
+      "/bgm/gacha_menu__bgm.mp3"
+    ],
+    "loop": true
+  },
+  {
+    "id": "gacha_reveal",
+    "name": "Chiêu Mộ · Mở thẻ",
+    "tracks": [
+      "/bgm/gacha_reveal_ost.mp3"
+    ],
+    "loop": true
   }
 ]

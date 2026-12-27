@@ -79,6 +79,16 @@ export function applyRoomEffects(battle,effects,applyStatus,living){
 
 export function refreshMirageRoom(battle,applyStatus,living,write){
   const info=battle.mirage;
+  if(info && battle.encounterId==='mirage_throne'){
+    const boss=battle.actors.find(a=>a.definitionId==='mirror_sovereign'&&living(a));
+    const stacks=Math.min(5,Math.floor(battle.round/4));
+    if(boss && stacks>(info.mirrorStacks??0)){
+      info.mirrorStacks=stacks;
+      // Encounter power survives dispels and is saved with the actor.
+      boss.encounterModifiers={...boss.encounterModifiers,attack:stacks/5,magic:stacks/5};
+      write(battle,'Kính Chủ Vô Diện · Gương Dội Sáng '+stacks+'/5 · ATK và MAG +'+stacks*20+'% (không thể xóa).');
+    }
+  }
   if(!info?.conditions || battle.round<=1)return;
   const {interval}=info.conditions;
   if((battle.round-1)%interval!==0)return;
@@ -88,9 +98,12 @@ export function refreshMirageRoom(battle,applyStatus,living,write){
 
 export function mirageForecast(info,round){
   const interval=info.conditions?.interval;
-  if(!interval)return info.forecast;
+  const stacks=info.mirrorStacks??0;
+  const power=info.sovereign?'Gương Dội Sáng '+stacks+'/5 · ATK/MAG +'+stacks*20+'% · Không thể xóa'+(stacks<5?' · Tầng tiếp ở vòng '+4*(stacks+1):''):'';
+  const forecast=[power,info.forecast].filter(Boolean).join(' · ');
+  if(!interval)return forecast;
   const next=1+interval*(1+Math.floor((round-1)/interval));
-  return info.forecast+' · Làm mới ở vòng '+next;
+  return forecast+' · Làm mới ở vòng '+next;
 }
 
 export function dangerChoices(run,story) {

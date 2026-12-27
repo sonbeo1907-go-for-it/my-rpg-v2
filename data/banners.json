@@ -22,8 +22,8 @@
     "characterWeight": 15,
     "pity": {"characterAt": 100},
     "characterBanner": {
-      "officialWeight": 30,
-      "fillerWeight": 970,
+      "officialWeight": 10,
+      "fillerWeight": 990,
       "pityAt": 100
     },
     "characterPool": [

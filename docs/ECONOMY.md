@@ -9,7 +9,7 @@ Nguồn: economy.json, banners.json, blacksmith.json, gearEffects.json; economy.
 | Loại | Chi phí mỗi lần | Phân bố trước bảo hiểm |
 | --- | --- | --- |
 | Cơ Bản | 1 Prisma | 93,5% trang bị, 5% phổ thông, 1,5% chính thức |
-| Nhân Vật | 1 Crimson Prisma | 97% phổ thông, 3% chính thức |
+| Nhân Vật | 1 Crimson Prisma | 99% phổ thông, 1% chính thức |
 
 Mỗi loại có bảo hiểm ở lượt 100. Ra nhân vật chính thức, kể cả bản trùng, đặt lại bộ đếm tương ứng. Các đợt Nhân Vật dùng chung tiến độ. Quay 10 xử lý tuần tự. Đổi Vé và nhận thưởng truyện giữ nguyên bộ đếm.
 
