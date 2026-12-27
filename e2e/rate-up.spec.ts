@@ -81,12 +81,12 @@ test('all six faction scenes render their own artwork with three live names',asy
  expect(found.size).toBe(6);for(const [group,{date,b}]of found){await page.clock.setFixedTime(date);await page.goto('/recruitment?banner='+b.id);await expect(page.locator('[data-active-banner]')).toHaveAttribute('data-active-banner',b.id);await expect(page.locator('.rateup-stage .faction-scene')).toHaveAttribute('src',b.art);await expect(page.locator('.rateup-featured a')).toHaveCount(3);await page.locator('.rateup-stage').screenshot({path:'test-results/rateup-scene-'+group+'.png'});}
 });
 
-test('pinned offer is visible without developer access and its draw survives reload',async({page})=>{
+test('special offer is visible without developer access and its draw survives reload',async({page})=>{
  await seed(page,sunday);
  const p=activeRecruitmentBanners(c,sunday)[0];
  await page.goto('/recruitment?banner='+p.id);
  await expect(page.locator('[data-active-banner]')).toHaveAttribute('data-active-banner',p.id);
- await expect(page.locator('.rateup-period')).toContainText('Luôn mở');
+ await expect(page.locator('.rateup-period')).toContainText('Chiêu Mộ Đặc Biệt');
  await expect(page.locator('.rateup-stage .faction-scene')).toHaveAttribute('src',p.art);
  await expect(page.locator('.promotion-edit')).toHaveCount(0);
  await page.getByRole('button',{name:'Chiêu mộ 1 lần'}).click();
@@ -116,9 +116,13 @@ test('desktop promotion editor saves the lineup, restores it and rechecks permis
    }
   }});
  },encodeGameSave(save,c));
- await page.goto('/recruitment?banner=characters');
- await page.getByRole('button',{name:'Cấu hình ghim'}).click();
- const modal=page.getByRole('dialog');
+ await page.goto('/home');
+ async function openEditor(){
+  await page.getByRole('button',{name:'Mở Settings',exact:true}).click();
+  await page.getByRole('button',{name:'Chiêu Mộ Đặc Biệt',exact:true}).click();
+ }
+ await openEditor();
+ const modal=page.getByRole('dialog',{name:'Chiêu Mộ Đặc Biệt'});
  await modal.locator('#promotion-group').selectOption('nobles');
  await expect(modal.locator('option[value="bianca"]')).toHaveCount(0);
  await modal.locator('#promotion-group').selectOption('moon');
@@ -127,16 +131,32 @@ test('desktop promotion editor saves the lineup, restores it and rechecks permis
  await modal.locator('select').nth(2).selectOption('luna');
  await modal.locator('select').nth(3).selectOption('chelsea');
  await modal.screenshot({path:'test-results/promotion-editor.png'});
- await modal.getByText('Lưu banner ghim').click();
+ await modal.getByText('Lưu cấu hình').click();
  await expect(modal).toHaveCount(0);
- await page.reload();
+ await page.goto('/recruitment?banner=characters');
+ await expect(page.locator('.promotion-edit')).toHaveCount(0);
  await expect(page.locator('.rateup-featured strong')).toHaveText(['rhett','luna','chelsea'].map(id=>c.characters[id].name));
- await page.getByRole('button',{name:'Cấu hình ghim'}).click();
+ await openEditor();
  await modal.getByRole('checkbox').check();
  await page.evaluate(()=>localStorage.setItem('test.revoked','1'));
- await modal.getByText('Lưu banner ghim').click();
+ await modal.getByText('Lưu cấu hình').click();
  await expect(modal.getByRole('alert')).toContainText('Developer');
  await page.reload();
  await expect(page.locator('.rateup-featured strong').first()).toHaveText(c.characters.rhett.name);
+ await page.getByRole('button',{name:'Mở Settings',exact:true}).click();
  await expect(page.locator('.promotion-edit')).toHaveCount(0);
+});
+test('the special tab keeps focus and drops a stale quote at midnight',async({page})=>{
+ await seed(page,new Date("2026-12-27T16:59:59Z"),0);
+ const group=c.promotion.groupId;
+ test.skip(c.promotion.featured!==null,'Manual special lineup');
+ await page.goto('/recruitment?banner=characters');
+ const stage=page.locator('[data-active-banner]');
+ await expect(stage).toHaveAttribute('data-active-banner','promo_'+group+'_2026-12-27');
+ await page.getByRole('button',{name:'Chiêu mộ 1 lần'}).click();
+ await expect(page.getByRole('dialog')).toBeVisible();
+ await page.clock.setFixedTime(new Date("2026-12-27T17:00:00Z"));
+ await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+ await expect(stage).toHaveAttribute('data-active-banner','promo_'+group+'_2026-12-28');
+ await expect(page.getByRole('dialog')).toHaveCount(0);
 });

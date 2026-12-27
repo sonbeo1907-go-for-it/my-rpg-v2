@@ -8,7 +8,7 @@ Dùng Prisma để quay trang bị và nhóm nhân vật Chiêu Mộ Cơ Bản �
 
 ## Banner Nhân vật
 
-[Banner ghim và các đợt xoay](RATE_UP_BANNERS.md) dùng Crimson Prisma. Mỗi lượt cơ bản có 99% ra nhân vật phổ thông và 1% ra nhân vật chính thức. Trong nhóm chính thức, ba vị trí rate-up lần lượt chiếm 25%, 12,5% và 12,5%. Các nhân vật chính thức khác chia đều 50% còn lại. Tương ứng mỗi lượt chưa tính bảo hiểm, tỷ lệ ba vị trí là 0,25%, 0,125% và 0,125%, còn nhóm chính thức ngoài rate-up là 0,5%.
+[Chiêu Mộ Đặc Biệt và các đợt xoay](RATE_UP_BANNERS.md) dùng Crimson Prisma. Mỗi lượt cơ bản có 99% ra nhân vật phổ thông và 1% ra nhân vật chính thức. Trong nhóm chính thức, ba vị trí rate-up lần lượt chiếm 25%, 12,5% và 12,5%. Các nhân vật chính thức khác chia đều 50% còn lại. Tương ứng mỗi lượt chưa tính bảo hiểm, tỷ lệ ba vị trí là 0,25%, 0,125% và 0,125%, còn nhóm chính thức ngoài rate-up là 0,5%.
 
 Sau 99 lượt liên tiếp chưa ra nhân vật chính thức, lượt 100 bảo đảm ra nhân vật chính thức với cùng phân bổ rate-up. Toàn bộ banner Nhân vật dùng chung pity 100 và mang tiến độ sang đợt sau. Với save cũ, chuyển bộ đếm nhân vật cao nhất còn lưu sang bộ đếm chung. Tiến độ Vé Chiêu Mộ vẫn cộng dồn giữa các đợt.
 

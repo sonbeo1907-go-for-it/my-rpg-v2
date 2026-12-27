@@ -6,6 +6,7 @@ import { useGame } from "../runtime/game-context";
 import { useSettings } from "../runtime/settings-context";
 import { Icon, Modal } from "./ui";
 import { GamepadNavigation } from "./gamepad-navigation";
+import { PromotionEditor } from "./promotion-editor";
 import { GamepadEditor } from "./gamepad-editor";
 import { SwitchProfileButton } from "./profiles";
 import { BrandLogo } from "./brand-logo";
@@ -235,6 +236,7 @@ function SettingsDialog() {
       )}
       {entered && <p>Mã save <code>{campaign.save_id}</code></p>}
       <div className="profile-dialog-actions">
+        {entered && <PromotionEditor />}
         <button onClick={openSaveDirectory}>
           <Icon name="folder" /> Mở thư mục lưu dữ liệu game
         </button>

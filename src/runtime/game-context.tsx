@@ -476,9 +476,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     initializing.current
       .then(async (repository) => {
         if (!alive) return;
-        const pinned = await repository.readPromotion().catch(() => null);
+        const promotion = await repository.readPromotion().catch(() => null);
         if (!alive) return;
-        if (pinned && promotionalBanner(content, pinned)) setLiveContent({...content, promotion:pinned});
+        if (promotion && promotionalBanner(content, promotion)) setLiveContent({...content, promotion});
         setDesktop(repository.native);
         setSaveDirectory(repository.directory);
         syncProfiles();
@@ -1101,7 +1101,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       if (!promotionalBanner(content,config)) throw new Error("Hãy chọn ba nhân vật khác nhau.");
       await store.current.writePromotion(id, saveId, config);
       setLiveContent({...content, promotion:config});
-      notify("Đã lưu banner ghim.");
+      notify("Đã lưu cấu hình Chiêu Mộ Đặc Biệt.");
     },
     buyDeveloperCoreOffer(offerId, id, saveId) {
       return transact(async current => {

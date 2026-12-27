@@ -117,3 +117,32 @@ test('all themes support defaults, moon includes revelations, and nobles never o
  }
  assert.ok(seen.has('moon')&&seen.has('nobles'));
 });
+test('automatic special lineups follow Vietnam resets, a manual lineup stays put and old quotes expire',()=>{
+ const cfg={groupId:'moon',featured:null};
+ const special={...c,promotion:cfg};
+ const offer=iso=>activeRecruitmentBanners(special,date(iso))[0];
+ const mon=offer('2026-12-27T17:00:00Z');
+ assert.equal(mon.startDate,'2026-12-28');
+ assert.equal(mon.endDate,'2026-12-31');
+ assert.deepEqual(offer('2026-12-30T16:59:59Z'),mon);
+ const thu=offer('2026-12-30T17:00:00Z');
+ const sun=offer('2027-01-02T17:00:00Z');
+ const next=offer('2027-01-03T17:00:00Z');
+ assert.equal(sun.endDate,'2027-01-04');
+ for(const [from,to] of [[mon,thu],[thu,sun],[sun,next]]){
+  assert.notEqual(from.featured[0],to.featured[0]);
+  assert.equal(new Set(to.featured).size,3);
+  assert.equal(from.endsAt,to.startsAt);
+  assert.equal(resolveRecruitmentBanner(special,from.id,new Date(to.startsAt)),null);
+ }
+ const s=createGameSave(special);s.crimsonPrisma=2;
+ let rolls=0;
+ assert.throws(()=>pullGacha(s,special,mon.id,1,()=>++rolls,new Date(thu.startsAt)),/thay đổi/);
+ assert.equal(rolls,0);assert.equal(s.crimsonPrisma,2);
+ const out=pullGacha(s,special,mon.id,1,()=>.9,new Date(mon.startsAt));
+ const manual={...c,promotion:{groupId:'moon',featured:mon.featured}};
+ const snapshot=decodeGameSave(encodeGameSave(out.campaign,manual),manual).gacha.lastSummon.rateUp;
+ assert.equal(snapshot.startDate,mon.startDate);
+ assert.deepEqual(snapshot.featured,mon.featured);
+ assert.deepEqual(activeRecruitmentBanners(manual,new Date(next.startsAt))[0].featured,mon.featured);
+});

@@ -323,7 +323,6 @@
           "description": "Trong vườn hoa xanh, ánh trăng soi lối cho những người mang Chúc Phúc và Hé Lộ.",
           "moonlight": true,
           "from": "2026-12-27",
-          "defaultFeatured": ["luna", "bianca", "flynn"],
           "art": "/art/luna-moonfield.svg",
           "accent": "#a5cdff"
         },

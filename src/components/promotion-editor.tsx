@@ -7,8 +7,8 @@ import {FactionArtwork, bannerStyle} from "./rate-up-banner";
 
 type Config = {groupId:string, featured:string[] | null};
 
-export function PromotionEditor({onSaved}:{onSaved:(id:string)=>void}) {
-  const {content, desktop, activeProfile, campaign, checkDeveloperAccess, savePromotion} = useGame();
+export function PromotionEditor() {
+  const {content, desktop, activeProfile, campaign, dailyNow, checkDeveloperAccess, savePromotion} = useGame();
   const id = activeProfile?.id, saveId = campaign.save_id;
   const [allowed, setAllowed] = useState("");
   const [draft, setDraft] = useState<Config|null>(null);
@@ -27,11 +27,11 @@ export function PromotionEditor({onSaved}:{onSaved:(id:string)=>void}) {
   if (!draft) return <button className="promotion-edit" onClick={()=>{
     setDraft(content.promotion);
     setError("");
-  }}>Cấu hình ghim</button>;
+  }}>Chiêu Mộ Đặc Biệt</button>;
 
   const groups = rateUpGroups(content);
   const group = groups.find((g:any)=>g.id===draft.groupId);
-  const preview = promotionalBanner(content,draft);
+  const preview = promotionalBanner(content,draft,new Date(dailyNow));
   if (!preview) return null;
   const names = (key:string)=>content.characters[key].name;
   const options = [...preview.characterPool].sort((a:string,b:string)=>names(a).localeCompare(names(b),"vi"));
@@ -46,24 +46,23 @@ export function PromotionEditor({onSaved}:{onSaved:(id:string)=>void}) {
     setPending(true);
     try {
       await savePromotion(config);
-      onSaved(preview.id);
       setDraft(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally { setPending(false); }
   }
-  return <Modal title="Ghim banner Chiêu Mộ" initialFocus="#promotion-group"
+  return <Modal title="Chiêu Mộ Đặc Biệt" initialFocus="#promotion-group"
     onClose={()=>{if(!pending)setDraft(null);}}
     footer={<>
       <button disabled={pending} onClick={()=>setDraft(null)}>Hủy</button>
-      <button className="gold" disabled={pending} onClick={()=>save(draft)}>Lưu banner ghim</button>
+      <button className="gold" disabled={pending} onClick={()=>save(draft)}>Lưu cấu hình</button>
     </>}>
     <div className="promotion-preview" style={bannerStyle(preview)}>
       <FactionArtwork banner={preview}/>
       <strong>{group.name}</strong>
       <span>{preview.featured.map(names).join(" · ")}</span>
     </div>
-    <p>Hiển thị cho mọi người chơi cùng các đợt xoay định kỳ. Dùng chung bảo hiểm nhân vật.</p>
+    <p>Chủ đề đã chọn luôn mở cho mọi người chơi. Bộ ba tự động đổi lúc 00:00 thứ Hai, thứ Năm và Chủ Nhật theo giờ Việt Nam.</p>
     <fieldset className="promotion-fields" disabled={pending}>
       <label>Chủ đề
         <select id="promotion-group" value={group.id} onChange={e=>setDraft({groupId:e.target.value,featured:null})}>
@@ -73,7 +72,7 @@ export function PromotionEditor({onSaved}:{onSaved:(id:string)=>void}) {
       <label className="promotion-default">
         <input type="checkbox" checked={draft.featured===null} onChange={e=>{
           setDraft({groupId:group.id,featured:e.target.checked ? null : [...preview.featured]});
-        }}/> Dùng bộ ba mặc định
+        }}/> Tự chọn ngẫu nhiên theo lịch (mặc định)
       </label>
       {["Nhân vật chính · 25%", "Đồng hành 1 · 12,5%", "Đồng hành 2 · 12,5%"].map((label,index)=>
         <label key={label}>{label}
@@ -84,7 +83,7 @@ export function PromotionEditor({onSaved}:{onSaved:(id:string)=>void}) {
             </optgroup>)}
           </select>
         </label>)}
-      <small>Tỷ lệ trong nhóm chính thức. Chọn người đã có trong bộ ba để đổi vị trí.</small>
+      <small>{draft.featured ? "Bộ ba giữ nguyên đến khi bạn đổi cấu hình. Chọn người đã có để đổi vị trí." : "Đang xem bộ ba của đợt hiện tại. Bỏ chọn để tự chỉ định nhân vật."}</small>
     </fieldset>
     {error && <p role="alert">{error}</p>}
   </Modal>;

@@ -1,20 +1,20 @@
 # Chiêu Mộ tăng cơ hội theo phe
 
-Lịch do `src/core/rate-up.js` lập từ `data/banners.json`. Cập nhật ngày 27/12/2026.
+Lịch do `src/core/rate-up.js` lập từ `data/banners.json`. Cập nhật ngày 28/12/2026.
 
-## Banner ghim
+## Chiêu Mộ Đặc Biệt
 
-Mọi người chơi thấy một banner ghim ở đầu danh sách và trong băng chuyền màn hình chờ. Banner này luôn mở, dùng Crimson Prisma, chung bảo hiểm và tiến độ Vé Chiêu Mộ với các đợt xoay. Ba người được ghim nằm ngoài hàng đợi của lịch xoay, nên một chủ đề có thể xuất hiện đồng thời ở cả hai vị trí.
+Mọi người chơi thấy Chiêu Mộ Đặc Biệt ở đầu danh sách và trong băng chuyền màn hình chờ. Banner này luôn mở, dùng Crimson Prisma, chung bảo hiểm và tiến độ Vé Chiêu Mộ với các đợt xoay. Bộ ba đặc biệt được chọn độc lập với hàng đợi của lịch xoay, nên một chủ đề có thể xuất hiện đồng thời ở cả hai vị trí.
 
-Trong bản Tauri, dùng save đã đăng ký Developer và mở **Chiêu Mộ → Cấu hình ghim**. Chọn chủ đề rồi dùng bộ ba mặc định hoặc bỏ dấu chọn để đặt một nhân vật chính và hai người đồng hành. Chọn nhân vật đã có trong bộ ba sẽ hoán đổi hai vị trí. Khi lưu, game kiểm tra lại quyền của save.
+Trong bản Tauri, dùng save đã đăng ký Developer và mở **Settings → Chiêu Mộ Đặc Biệt**. Chọn chủ đề và giữ tùy chọn tự động hoặc bỏ dấu chọn để đặt cố định một nhân vật chính và hai người đồng hành. Chọn nhân vật đã có trong bộ ba sẽ hoán đổi hai vị trí. Khi lưu, game kiểm tra lại quyền của save.
 
-- Tệp `data/promotional-banner.json` chứa `groupId` và `featured`. Giá trị `null` của `featured` dùng `defaultFeatured` trong nhóm hoặc ba nhân vật phù hợp đầu tiên. Để đặt riêng, dùng mảng ba ID khác nhau theo thứ tự chính, phụ, phụ.
+- Tệp `data/promotional-banner.json` chứa `groupId` và `featured`. Khi `featured` là `null`, game chọn ngẫu nhiên ba nhân vật thuộc chủ đề vào 00:00 thứ Hai, thứ Năm và Chủ Nhật theo giờ Việt Nam. Chủ đề giữ nguyên. Nhân vật chính luân phiên theo thứ tự xáo trộn, đi hết nhóm rồi mới lặp lại. Mỗi đợt chọn thêm hai người đồng hành. Các save cùng bản game thấy cùng bộ ba trong suốt đợt, kể cả khi mở lại game. Để đặt riêng, dùng mảng ba ID khác nhau theo thứ tự chính, phụ, phụ.
 - Bản chạy trong `src-tauri` của repo ghi trực tiếp vào tệp này. Lần build Tauri tiếp theo đóng gói cấu hình làm mặc định. Khi chạy bản phát hành ngoài repo, thay đổi của Developer lưu tại `%LOCALAPPDATA%\NorthernPrisma\promotional-banner.json` và dùng chung cho các save trên máy.
-- Khi đổi cấu hình, lịch sử vẫn giữ bộ ba ở thời điểm quay. Bản ghi ghim có `promotional: true` và không có ngày kết thúc.
+- Khi đổi cấu hình, lịch sử vẫn giữ bộ ba ở thời điểm quay. Bản ghi có `promotional: true`. Bộ ba tự động lưu cả ngày bắt đầu và ngày kết thúc. Khi chuyển đợt, giao dịch cũ hết hiệu lực. Bộ ba chọn tay giữ nguyên cho đến khi lưu cấu hình khác.
 
 ## Nguyệt
 
-Từ 27/12/2026, chủ đề Nguyệt tham gia lịch xoay, ưu tiên nhân vật Nguyệt Quang Chúc Phúc và Nguyệt Quang Hé Lộ theo cùng quy tắc chọn người với các nhóm khác. Các nhân vật chính thức khác vẫn có thể xuất hiện. Banner dùng nền vườn hoa của Luna và mặc định ghim Luna, Bianca, Flynn. Bianca không xuất hiện ở Liên minh quý tộc, kể cả khi quay ngoài nhóm tăng cơ hội.
+Từ 27/12/2026, chủ đề Nguyệt tham gia lịch xoay, ưu tiên nhân vật Nguyệt Quang Chúc Phúc và Nguyệt Quang Hé Lộ theo cùng quy tắc chọn người với các nhóm khác. Các nhân vật chính thức khác vẫn có thể xuất hiện. Banner dùng nền vườn hoa của Luna. Nguyệt là chủ đề mặc định của Chiêu Mộ Đặc Biệt. Bianca không xuất hiện ở Liên minh quý tộc, kể cả khi quay ngoài nhóm tăng cơ hội.
 
 ## Lịch và hàng đợi
 

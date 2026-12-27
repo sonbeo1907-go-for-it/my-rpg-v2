@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { PromotionEditor } from "./promotion-editor";
 import { useGame } from "../runtime/game-context";
 import {
   pullGacha,
@@ -127,8 +126,10 @@ export function RecruitmentPage() {
   const skipped = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requested = params.get("banner");
-  const banner = banners.find((b:any)=>b.id===bannerId)
-    ?? banners.find((b:any)=>requested==="characters" ? Boolean(b.featured) : b.id===requested)
+  // Keep the special tab selected across a reset, but drop any quote for the old lineup.
+  const matches = (b:any, id:string|null) => b.id===id || (b.promotional && id?.startsWith("promo_"));
+  const banner = banners.find((b:any)=>matches(b,bannerId))
+    ?? banners.find((b:any)=>requested==="characters" ? Boolean(b.featured) : matches(b,requested))
     ?? banners.at(-1);
   const currency = summonCurrency(banner);
   const crimson = currency === "crimsonPrisma";
@@ -292,10 +293,7 @@ export function RecruitmentPage() {
               </div>
             </section>
             <aside className="banner-sidebar">
-              <div className="banner-heading">
-                <h2>Chọn banner</h2>
-                <PromotionEditor onSaved={setBannerId} />
-              </div>
+              <h2>Chọn banner</h2>
               {banners.map((item: any) => (
                 <button
                   className={`banner-card ${item.id === banner.id ? "selected" : ""}`}
@@ -306,7 +304,7 @@ export function RecruitmentPage() {
                 >
                   <FactionArtwork banner={item} compact/>
                   <strong>{item.name}</strong>
-                  <small>{item.promotional ? 'Được ghim · Luôn mở' : item.featured?'Tăng cơ hội · '+bannerWindow(item):'Dùng Prisma'}</small>
+                  <small>{item.promotional ? bannerWindow(item) : item.featured?'Tăng cơ hội · '+bannerWindow(item):'Dùng Prisma'}</small>
                 </button>
               ))}
             </aside>
