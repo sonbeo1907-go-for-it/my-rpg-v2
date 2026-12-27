@@ -7,7 +7,7 @@ Cột **Nguồn** liệt kê đội khởi đầu, Chiêu Mộ Cơ Bản, Chiêu
 [Phe phái](AFFILIATIONS.md) · [Chiêu Mộ](CRIMSON_PRISMA.md) · [Bộ kỹ năng Elma](ELMA.md)
 
 <!-- roster:start -->
-## Nhân vật có tên (142)
+## Nhân vật có tên (143)
 
 | ID | Tên | Hệ | Vai trò | HP | MP | ATK | MAG | DEF | RES | SPD | Nguồn |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -153,6 +153,7 @@ Cột **Nguồn** liệt kê đội khởi đầu, Chiêu Mộ Cơ Bản, Chiêu
 | `ellen` | Ellen | Thủy | Đấu sĩ | 220 | 90 | 32 | 10 | 22 | 20 | 14 | — |
 | `sabrina` | Sabrina | Lôi | Hỗ trợ tấn công | 160 | 150 | 35 | 10 | 18 | 20 | 22 | — |
 | `bryan` | Bryan | Phong | Hỗ trợ phòng thủ | 200 | 100 | 28 | 12 | 24 | 20 | 18 | Nhân Vật, Vé |
+| `nikola` | Nikola Altes | Quang | DPS ma pháp | 155 | 150 | 8 | 35 | 16 | 22 | 16 | Nhân Vật, Vé |
 
 ## Nhân vật phổ thông (64)
 

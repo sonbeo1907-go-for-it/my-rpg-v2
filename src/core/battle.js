@@ -756,7 +756,7 @@ function startRound(battle) {
   battle.categoryUsage = {};
   syncSpeedLocks(battle);
   enterBossHunterModes(battle);
-  for(const actor of battle.actors)if(actor.passive?.type==='ally_skill_charge_stance')checkCombatMode(battle,actor,'round_start',modeIO);
+  for(const actor of battle.actors)if(actor.passive?.type==='ally_skill_charge_stance'||actor.passive?.alternatingModes)checkCombatMode(battle,actor,'round_start',modeIO);
   battle.extraTurnGrants = new Set();
   battle.extraTurnUsed = new Set();
   for(const actor of battle.actors)delete actor.pendingExtraTurnCooldown;

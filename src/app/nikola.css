@@ -1,0 +1,39 @@
+.shared-combat-fx.fx-signature svg.nikola-light {
+ width: 116%; height: 126%; overflow: visible; opacity: 1;
+ filter: drop-shadow(0 0 4px #66baff);
+ animation: nk-fade var(--vfx-duration) linear both;
+}
+.nikola-light .nk-device { animation: nk-charge var(--vfx-duration) ease-out both; }
+.nikola-light .nk-wave { animation: nk-alternate var(--vfx-duration) ease-in-out both; }
+.nikola-light .nk-arc path { stroke-dasharray: 1; animation: nk-strike var(--vfx-duration) ease-out both; }
+.nikola-light .nk-filament { filter: drop-shadow(0 0 5px #ffb341); }
+.nikola-light .nk-bloom { animation: nk-radiate var(--vfx-duration) ease-out both; }
+[data-fx-presentation="nikola_dawn"] .nk-bloom { filter: drop-shadow(0 0 6px #ffb64f); }
+[data-fx-presentation="nikola_ray"] .nk-bloom { transform: scale(.72); }
+@keyframes nk-fade { 0%,100% {opacity:0} 12%,64% {opacity:1} }
+@keyframes nk-charge {
+ 0% { transform: translateY(16px) scale(.66); opacity: 0 }
+ 25% { transform: none; opacity: 1 }
+ 65%,100% { transform: translateY(-7px) scale(1.06); opacity: 0 }
+}
+@keyframes nk-alternate {
+ 0% { transform:scale(0,.1) }
+ 21% { transform:scale(.8,1.65) }
+ 40% { transform:scale(1,-1.35) }
+ 60% { transform:scale(1,.8) }
+ 90%,100% { transform:scale(1.15,0); opacity:0 }
+}
+@keyframes nk-strike {
+ 0%,14% { stroke-dashoffset:1 }
+ 34%,47% { stroke-dashoffset:0; opacity:1 }
+ 73%,100% { stroke-dashoffset:-1; opacity:0 }
+}
+@keyframes nk-radiate {
+ 0%,21% { transform:scale(.08); opacity:0 }
+ 36% { transform:scale(.86); opacity:.95 }
+ 100% { transform:scale(1.27); opacity:0 }
+}
+@media(prefers-reduced-motion:reduce) {
+ .shared-combat-fx.fx-signature svg.nikola-light { opacity:.4; filter:none }
+ .nikola-light .nk-bloom, .nikola-light .nk-arc { display:none }
+}

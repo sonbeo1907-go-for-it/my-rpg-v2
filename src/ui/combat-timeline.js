@@ -79,6 +79,23 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
    }
    Object.assign(action,{frame,cue,contactAt:start+lead+(echo?echoContact:0)});
    casts.push(action);
+   if(['nikola.arc','nikola.coil','nikola.dawn'].includes(event.abilityId)){
+    action.custom=true;
+    action.primary=action.area;
+    const coil=event.abilityId==='nikola.coil',dawn=event.abilityId==='nikola.dawn';
+    const main=coil?event.sourceId:event.targetId;
+    const targets=new Set([main,...(event.targetIds??[])]);
+    for(const targetId of targets){
+     const primary=targetId===main;
+     const presentation=primary?(coil?'nikola_coil':dawn?'nikola_dawn':'nikola_arc'):'nikola_ray';
+     const duration=reduced?80:scaleBeat(primary?(dawn?880:690):530);
+     const delay=scaleBeat(primary?0:145);
+     const contactDelay=reduced?0:Math.round(duration*.35);
+     add(event,'signature',start+lead+delay,{presentation,custom:true,targetId,area:false,duration,contactDelay});
+     action.contacts??=new Map();
+     action.contacts.set(targetId,start+lead+delay+contactDelay);
+    }
+   }
    if(echo){
     add(event,'signature',start+lead,{presentation:action.presentation,area:true,custom:true,contactDelay:echoContact,echoRings,
       duration:reduced?150:scaleBeat(1160)});
@@ -114,6 +131,7 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
   if(!['damage','dodge','heal','mp_restore','shield','status','effect_blocked','cleanse','dispel','hp_spent','revive'].includes(event.type))continue;
   const action=actions.get(event.sourceId);
   let at=Math.max(cursor,action? action.start+lead+(action.presentation?.startsWith('anabel_')?anabelHitDelay(action.presentation,speed,reduced):action.presentation?.startsWith('iaido_')?iaidoHitDelay(action.presentation,event.hitIndex??0,speed,reduced):(event.hitIndex??0)*(action.custom?step:sharedStep)):0);
+  if(action?.contacts&&!event.periodic&&(!event.abilityId||event.abilityId===action.abilityId))at=action.contacts.get(event.targetId)??at;
   const moonHit=isMoonHit(event);
   const lunar=action?.lunar&&event.abilityId===action.abilityId&&!event.periodic&&action.lunar;
   const silverHit=action?.presentation?.startsWith('yinguang_')&&event.abilityId===action.abilityId&&['damage','dodge'].includes(event.type)&&!event.periodic;

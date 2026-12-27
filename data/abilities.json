@@ -16862,5 +16862,72 @@
     "rankable": false,
     "fixedReason": "Hiệu ứng và hệ số cố định.",
     "activation": "passive"
+  },
+  {
+    "id": "nikola.arc",
+    "name": "Tia Hồ Quang",
+    "description": "Phóng một tia sáng vào mục tiêu đã chọn.",
+    "target": "enemy",
+    "cost": {
+      "mp": 6
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "light",
+        "scalingStat": "magic",
+        "multiplier": 2
+      }
+    ],
+    "skillLineId": "nikola.arc",
+    "growthProfile": "damage",
+    "rankable": true
+  },
+  {
+    "id": "nikola.coil",
+    "name": "Cuộn Dây Cộng Hưởng",
+    "description": "Tăng MAG căn bản của bản thân.",
+    "target": "self",
+    "cost": {
+      "mp": 10
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "status",
+        "status": "nikola_resonance",
+        "duration": 5,
+        "baseStatModifiers": {
+          "magic": 15
+        }
+      }
+    ],
+    "skillLineId": "nikola.coil",
+    "growthProfile": "stat_buff",
+    "rankable": true
+  },
+  {
+    "id": "nikola.dawn",
+    "name": "Đêm Thành Phố Lên Đèn",
+    "description": "Dồn năng lượng vào dây tóc, giải phóng một chớp sáng chói lòa.",
+    "target": "enemy",
+    "cost": {
+      "mp": 18
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "light",
+        "scalingStat": "magic",
+        "multiplier": 7.2
+      }
+    ],
+    "skillLineId": "nikola.dawn",
+    "growthProfile": "damage",
+    "rankable": true
   }
 ]

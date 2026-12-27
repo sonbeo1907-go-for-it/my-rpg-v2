@@ -6870,5 +6870,85 @@
         ]
       }
     }
+  },
+  {
+    "id": "nikola",
+    "releaseId": 144,
+    "name": "Nikola Altes",
+    "title": "Nhà Vật Lý Ánh Sáng",
+    "affiliation": "magic_academy",
+    "tags": [
+      "magic_academy"
+    ],
+    "element": "light",
+    "role": "DPS ma pháp",
+    "roleGroup": "magical_dps",
+    "basicDamageType": "magical",
+    "description": "Nhà vật lý của Học Viện Ma Pháp. Luân phiên dồn sáng vào một địch và tán sáng lên cả hàng địch.",
+    "biography": "Đêm đầu tiên Nikola Altes thắp sáng giảng đường bằng dòng điện xoay chiều, ông ngồi quay lưng về phía bóng đèn. Ông muốn nhìn gương mặt học trò khi ánh sáng bật lên.",
+    "stats": {
+      "maxHp": 155,
+      "maxMp": 150,
+      "attack": 8,
+      "magic": 35,
+      "defense": 16,
+      "resistance": 22,
+      "speed": 16
+    },
+    "abilities": [
+      "nikola.arc",
+      "nikola.coil",
+      "nikola.dawn"
+    ],
+    "passive": {
+      "type": "stat_boost",
+      "name": "Nguyên Lý Dao Động Luân Phiên",
+      "description": "MAG +15%. Đầu mỗi vòng luân phiên giữa Hội Tụ và Tán Xạ, bắt đầu ở Hội Tụ. Hội Tụ tăng 60% sát thương kỹ năng lên mục tiêu chính. Tán Xạ đánh thêm mọi địch khác với 40% hệ số gốc.",
+      "modifiers": {
+        "magic": 0.15
+      },
+      "alternatingModes": [
+        "convergence",
+        "dispersion"
+      ],
+      "primaryBonus": 0.6,
+      "scatterRatio": 0.4
+    },
+    "combatModes": {
+      "convergence": {
+        "name": "Hội Tụ",
+        "description": "Kỹ năng gây thêm 60% sát thương lên mục tiêu chính.",
+        "lifetime": "rounds",
+        "durationRounds": 1,
+        "exitMpRatio": 0,
+        "presentationScope": "none",
+        "baseStatBonuses": {},
+        "statModifiers": {},
+        "allowedAbilities": [
+          "$attack",
+          "nikola.arc",
+          "nikola.coil",
+          "nikola.dawn",
+          "$defend"
+        ]
+      },
+      "dispersion": {
+        "name": "Tán Xạ",
+        "description": "Kỹ năng đánh thêm mọi địch khác với 40% hệ số gốc.",
+        "lifetime": "rounds",
+        "durationRounds": 1,
+        "exitMpRatio": 0,
+        "presentationScope": "none",
+        "baseStatBonuses": {},
+        "statModifiers": {},
+        "allowedAbilities": [
+          "$attack",
+          "nikola.arc",
+          "nikola.coil",
+          "nikola.dawn",
+          "$defend"
+        ]
+      }
+    }
   }
 ]

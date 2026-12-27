@@ -89,6 +89,10 @@ export function checkCombatMode(battle,actor,reason,io) {
   }
   const exited=mode&&(ended||expired||empty||bossGone)?leaveCombatMode(battle,actor,reason,io):false;
   const p=actor.passive;
+  if(!ended&&!actor.activeMode&&p?.alternatingModes&&['round_start','turn_start'].includes(reason)){
+    enterCombatMode(battle,actor,p.alternatingModes[(battle.round-1)%p.alternatingModes.length],io);
+    return true;
+  }
   if(!ended&&!actor.activeMode&&p?.type==='ally_skill_charge_stance'){
     enterCombatMode(battle,actor,p.defaultMode,io);
     return true;

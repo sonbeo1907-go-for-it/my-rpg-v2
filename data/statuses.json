@@ -2762,5 +2762,11 @@
       "attack": -0.4,
       "magic": -0.4
     }
+  },
+  {
+    "id": "nikola_resonance",
+    "name": "Cuộn Dây Cộng Hưởng",
+    "kind": "buff",
+    "durationClock": "main_turn"
   }
 ]

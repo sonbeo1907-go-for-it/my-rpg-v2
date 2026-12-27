@@ -1,12 +1,22 @@
 export function mpConversionBonus(actor,maxMp=actor.stats.maxMp){const p=actor.passive;return p?.type==='mp_stat_conversion'?Math.min(p.cap,maxMp*p.ratio):0;}
 export function formationStance(actor){const p=actor.passive;if(p?.type!=='formation_stance')return null;return (actor.formationSlot??0)%2===0?p.odd:p.even;}
 export function formationAbility(skill,actor){
+ const p=actor.passive;
+ if(p?.alternatingModes && !skill.rankResolved && !skill.oscillationMode && skill.target==='enemy' && actor.abilities?.includes(skill.id) && skill.effects.some(e=>e.type==='damage')){
+  const phase=p.alternatingModes.indexOf(actor.activeMode);
+  if(phase>=0)return {...skill,oscillationMode:actor.activeMode,target:phase===0?'enemy':'all_enemies',
+   effects:skill.effects.map(e=>e.type!=='damage'?e:phase===0
+    ? {...e,multiplier:e.multiplier*(1+p.primaryBonus)}
+    : {...e,primaryMultiplier:e.multiplier,multiplier:e.multiplier*p.scatterRatio})};
+ }
  const variant=skill.formationVariants?.[(actor.formationSlot??0)%2===0?'odd':'even'];
  return variant?{...skill,target:variant.target,effects:skill.effects.map(e=>e.type==='damage'?{...e,multiplier:variant.multiplier}:e)}:skill;
 }
 export function validateAdvancedCombat(content){
  const errors=[],fail=m=>errors.push(m);
  for(const a of [...Object.values(content.characters),...Object.values(content.enemies)]){const p=a.passive;
+  if(p?.alternatingModes && (!Array.isArray(p.alternatingModes)||new Set(p.alternatingModes).size!==2||p.alternatingModes.length!==2||
+    p.alternatingModes.some(id=>a.combatModes?.[id]?.durationRounds!==1)||!(p.primaryBonus>0)||!(p.scatterRatio>0&&p.scatterRatio<=1)))fail(a.id+': invalid alternating combat modes');
   if(p?.type==='received_damage_counter'&&(!p.name||!p.description||!Number.isFinite(p.minimum)||p.minimum<=0||!Number.isFinite(p.maximum)||p.maximum<p.minimum||p.maximum>3||content.abilities[p.counterAbility]?.activation!=='passive'||content.abilities[p.counterAbility]?.target!=='enemy'||content.abilities[p.counterAbility]?.cost||content.abilities[p.counterAbility]?.cooldown||content.abilities[p.counterAbility]?.effects.some(e=>e.type!=='damage'||e.scalingStat!=='maxHp')))fail(a.id+': invalid received damage counter');
   if(p?.type==='element_ally_charge'&&(!p.name||!p.description||!a.resources?.[p.resource]||!['plain','fire','water','earth','wind','thunder','light','dark','moon','sword_soul'].includes(p.element)||p.amount!==1||p.elementMatch!==undefined&&!['same','different'].includes(p.elementMatch)||p.elementSource!==undefined&&!['actor','damage'].includes(p.elementSource)))fail(a.id+': invalid elemental ally charge');
   if(p?.type==='mp_stat_conversion'&&(!p.name||!p.description||p.toStat!=='magic'||!Number.isFinite(p.ratio)||p.ratio<=0||!Number.isFinite(p.cap)||p.cap<=0))fail(a.id+': invalid MP conversion');

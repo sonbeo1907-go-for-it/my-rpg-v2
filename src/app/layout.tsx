@@ -10,6 +10,7 @@ import "./bestiary.css";
 import "./arena.css";
 import "./farm.css";
 import "./combat.css";
+import "./nikola.css";
 import "./moonlight.css";
 import "./summon.css";
 import "./shop.css";

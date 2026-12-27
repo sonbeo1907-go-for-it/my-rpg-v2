@@ -218,3 +218,10 @@ Hào quang được đồng bộ theo khiên/nguồn sống trước tính chỉ
 - Kiểm tra lại Elma còn sống, ngoài dạng và có địch hợp lệ trước khi giữ một trong hai lần của vòng. Dùng cùng hạn mức qua Vòng Phụ và qua đổi pha boss. Áp dụng giới hạn phản ứng của Đấu Trường. Đánh thường, Phòng thủ, Phản công, bỏ lượt do Choáng và chính Elma không tạo yêu cầu. Choáng chặn lượt chủ động theo luật chung.
 - Chiêu 1 luôn đánh trước. Khi đủ 4 Điện Tích, trừ 4 rồi vào Quá Tải. Tại vòng R, đặt mốc hết hạn R+3 sau Vòng Phụ. Lượt Thêm và lượt bị bỏ qua không giảm riêng thời hạn. Không làm mới bằng cách dùng lại chiêu 1 trong dạng. Giảm RES của chiêu 2 theo bốn lượt chính của từng mục tiêu, gồm lượt chính bị Choáng.
 - Hết hạn, gục hoặc kết thúc trận độc lập sẽ rời dạng. Các đợt nối tiếp giữ tài nguyên và mốc theo quy tắc chuyển đội hình của chuyến đi. Hàng chờ Liên kích chỉ dùng trong khi xử lý, dọn sau khi giải quyết. Xem [bộ kỹ năng](ELMA.md) và [kiểm thử](../test/elma.test.js).
+
+## Nikola Altes · Nguyên Lý Dao Động Luân Phiên
+
+- Đầu vòng chung, Nikola còn sống vào Hội Tụ ở vòng lẻ hoặc Tán Xạ ở vòng chẵn. Trạng thái hết sau Vòng Phụ. Lượt Thêm, Choáng, hành động của boss và thay đổi mục tiêu không đẩy pha. Khi gục hoặc hết trận, dọn dạng theo luật chung. Nếu hồi sinh giữa vòng, đầu lượt của Nikola khôi phục dạng theo số vòng hiện tại. Trận mới bắt đầu ở Hội Tụ.
+- MAG thường trực +15%. Cuộn Dây Cộng Hưởng tốn 10 MP, hồi chiêu 2 vòng và cộng 15 MAG căn bản ở Rank 1 trong 5 lượt chính của Nikola. Lượt Thêm không trừ thời hạn.
+- Hai kỹ năng công kích dùng hệ số theo Rank. Hội Tụ nhân hệ số với 1,6. Tán Xạ giữ hệ số gốc ở mục tiêu được chọn và dùng 40% hệ số đó trên từng địch khác, tính RES riêng. Đánh thường giữ nguyên. Dự báo dùng cùng pha với lúc thi triển.
+- [Kiểm thử chiến đấu](../test/nikola.test.js) · [Kiểm thử hiệu ứng ánh sáng](../e2e/nikola.spec.ts)

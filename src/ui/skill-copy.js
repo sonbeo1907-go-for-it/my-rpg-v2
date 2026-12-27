@@ -538,6 +538,11 @@ export function passivePresentation(actor,content) {
     case 'stat_boost': {
       summary='Nhận sức mạnh thường trực từ nội tại.';
       facts.push(...Object.entries(p.modifiers).map(([key,n])=>signed(n)+' '+statName(key)));
+      if(p.alternatingModes){
+        summary='Đổi dạng đầu mỗi vòng, bắt đầu ở Hội Tụ.';
+        facts.push('Hội Tụ · +'+pct(p.primaryBonus)+' sát thương kỹ năng lên mục tiêu chính',
+          'Tán Xạ · đánh thêm mọi địch khác với '+pct(p.scatterRatio)+' hệ số gốc');
+      }
       if(p.allySkillFollowUp){
         const rule=p.allySkillFollowUp,follow=content.abilities[rule.abilityId],damage=follow.effects.find(effect=>effect.type==='damage');
         summary='Ngoài Combat Mode, hưởng ứng kỹ năng hoặc Liên kích của đồng đội khác.';
