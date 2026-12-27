@@ -58,6 +58,14 @@ export function DungeonSelectionPage() {
           {battle.dungeon.waveIndex + 1}/{battle.dungeon.totalWaves} →
         </Link>
       )}
+      <Link href="/dungeon/mirage" className="mirage-portal">
+        <div>
+          <span className="eyebrow">7 ĐỘ KHÓ · LV.20–90</span>
+          <h2>Hầm Ngục Ảo Ảnh</h2>
+          <small>Chốt đội hình và vượt 5 tầng để nhận Ấn Gương.</small>
+        </div>
+        <strong>{campaign.mirage?.run ? "Tiếp tục chuyến đi" : "Vào cửa ngục"} →</strong>
+      </Link>
       <div className="dungeon-choices">
         {Object.values(content.dungeons).map((item: any) => {
           const daily:any = dungeonDailyState(campaign, content, item.id, now);

@@ -66,11 +66,17 @@ export function ShopExchange({
               <CurrencyAmount kind={sourceKind} amount={sourceBalance} />
             </div>
             <div className="shop-exchange-quantity">
-              <label className="shop-exchange-input">
-                Số lượng
-                <input type="number" inputMode="numeric" min="1" step="1" max={Math.max(1,max)}
-                  disabled={busy} value={input} onChange={event => setInput(event.target.value)} />
-              </label>
+              <div className="shop-exchange-input">
+                <label htmlFor={formId+"-qty"}>Số lượng</label>
+                <div className="shop-exchange-stepper">
+                  <button type="button" aria-label="Giảm số lượng" disabled={busy || max < 1 || !isPositive || quantity <= 1}
+                    onClick={() => setInput(String(Math.min(max, quantity - 1)))}>−</button>
+                  <input id={formId+"-qty"} type="number" inputMode="numeric" min="1" step="1" max={Math.max(1,max)}
+                    disabled={busy} value={input} onChange={event => setInput(event.target.value)} />
+                  <button type="button" aria-label="Tăng số lượng" disabled={busy || max < 1 || quantity >= max}
+                    onClick={() => setInput(String(isPositive ? quantity + 1 : 1))}>+</button>
+                </div>
+              </div>
               <button type="button" disabled={busy || max < 1} onClick={() => setInput(String(max))}>Tối đa</button>
             </div>
             <small className="muted">Có thể đổi tối đa {fmt(max)} lượt.</small>

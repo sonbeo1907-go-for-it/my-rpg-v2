@@ -22,7 +22,14 @@ export function effectiveStat(actor, key, temporaryModifier = 0, baseBonus = 0) 
   if(key==='maxHp')return actor.stats.maxHp;
   // Equipment percent bonuses stay in effective stats, outside base-stat uses such as Crit.
   let base = Math.max(0,baseStatValue(actor,key)) + (actor.factionGearPercentBonuses?.[key]??0) + baseBonus + conditionalGearBaseBonus(actor,key);
-  if (actor.passive?.type === 'stat_conversion' && actor.passive.toStat === key) base += actor.passive.cap===undefined ? (actor.baseStats?.[actor.passive.fromStat] ?? actor.stats[actor.passive.fromStat]) * actor.passive.ratio : Math.min(actor.passive.cap,Math.max(0,baseStatValue(actor,actor.passive.fromStat))*actor.passive.ratio);
+  const conversion = actor.passive;
+  if (conversion?.type === 'stat_conversion' && conversion.toStat === key) {
+    const {fromStat, ratio, cap} = conversion;
+    const sourceStat = cap === undefined || fromStat === 'maxHp'
+      ? actor.baseStats?.[fromStat] ?? actor.stats[fromStat]
+      : baseStatValue(actor,fromStat);
+    base += Math.min(cap ?? Infinity, Math.max(0,sourceStat) * ratio);
+  }
   if(actor.passive?.type==='defense_average_conversion'&&actor.passive.toStat===key)base+=defenseAverageBonus(actor);
   if(actor.passive?.type==='mp_stat_conversion'&&actor.passive.toStat===key)base+=mpConversionBonus(actor);
   const shieldGear=key==='defense'||key==='resistance'?Math.max(ownShieldGearDefense(actor),actor.sharedShieldGearDefense??0):0;

@@ -167,6 +167,7 @@
 }
 .shop-stock {
   min-width: 0;
+  container: shop-stock / inline-size;
 }
 .shop-page .page-header {
   margin-bottom: 1.8rem;
@@ -859,7 +860,13 @@
   align-items: end;
   gap: .65rem;
 }
-.shop-exchange-input { display: grid; gap: .35rem; margin: 0; }
+.prisma-on-hand { display: flex; gap: .55rem; align-items: center; color: var(--muted); }
+.shop-exchange-stepper { display: grid; grid-template-columns: 2.65rem minmax(0,1fr) 2.65rem; gap: .35rem; }
+.shop-exchange-stepper button { padding: 0; font-size: 1.35rem; }
+.shop-exchange-stepper input { text-align: center; font-variant-numeric: tabular-nums; appearance: textfield; }
+.shop-exchange-stepper input::-webkit-inner-spin-button { appearance: none; }
+.pure-exchange .core-exchange-items { grid-template-columns: repeat(auto-fit,minmax(min(100%,17rem),1fr)); }
+.shop-exchange-input { min-width: 0; display: grid; gap: .35rem; margin: 0; }
 .shop-exchange-input input, .shop-exchange-quantity button { min-height: 2.65rem; min-width: 0; }
 .shop-exchange-quote { display: grid; gap: .55rem; grid-template-columns: repeat(2, minmax(0,1fr)); }
 .shop-exchange-dialog .currency-amount { white-space: normal; }
@@ -887,7 +894,7 @@
 
 .shop-page .shop-tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: .55rem;
 }
 .shop-page .shop-tabs a {
@@ -905,12 +912,26 @@
   height: 1rem;
   flex-shrink: 0;
 }
-@media (max-width: 560px) {
-  .shop-page .shop-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .shop-page .shop-tabs a { grid-column: span 2; }
-  .shop-page .shop-tabs a:nth-child(4) { grid-column: 2 / span 2; }
-  .shop-page .shop-tabs a:nth-child(5) { grid-column: 4 / span 2; }
+@container shop-stock (max-width: 800px) {
+  .shop-page .shop-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@container shop-stock (max-width: 405px) {
+  .shop-page .shop-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.mirage-shop .core-exchange-item {
+  min-height: 0;
+  padding: .8rem;
+}
+@container shop-stock (max-width: 680px) {
+  .mirage-shop .core-exchange-items { grid-template-columns: 1fr; }
+  .mirage-shop .core-exchange-item { grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto auto; gap: .25rem .55rem; }
+  .mirage-shop .core-exchange-item > button { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+}
+@container shop-stock (max-width: 430px) {
+  .mirage-shop .core-exchange-heading { align-items: flex-start; flex-direction: column; }
+}
+.mirage-shop .core-exchange-heading h3 { margin: 0; }
+.mirage-shop .core-exchange-heading small { font: .82rem var(--font-sans, sans-serif); color: #bad2d5; }
 
 .core-wallet a,
 .core-exchange-wallet a,

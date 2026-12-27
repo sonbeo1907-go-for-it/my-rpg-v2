@@ -15,6 +15,7 @@ import "./summon.css";
 import "./shop.css";
 import "./controls.css";
 import "./dungeon.css";
+import "./mirage.css";
 import "./quests.css";
 import "./unrecorded.css";
 import "./stories.css";

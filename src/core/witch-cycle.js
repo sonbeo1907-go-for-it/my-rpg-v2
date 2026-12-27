@@ -42,7 +42,7 @@ export function validateWitchCycle(content){
   if(a.secondaryAllyElements!==undefined&&(!a.secondaryAllyTarget||!Array.isArray(a.secondaryAllyElements)||!a.secondaryAllyElements.length||new Set(a.secondaryAllyElements).size!==a.secondaryAllyElements.length||a.secondaryAllyElements.some(e=>!['plain','fire','water','earth','wind','thunder','light','dark'].includes(e))))errors.push(a.id+': invalid second-target elements');
   for(const e of a.effects){
    if(e.type==='selected_ally_exposure'&&(!a.secondaryAllyTarget||!a.secondaryAllyElements?.every(element=>content.statuses['exposure_'+element]?.exposedElement===element)||!Number.isInteger(e.stacks)||e.stacks<1||e.stacks>3))errors.push(a.id+': invalid second-target exposure');
-   if(e.to==='selected_ally'&&(!a.secondaryAllyTarget||e.type!=='status'||content.statuses[e.status]?.kind!=='buff'))errors.push(a.id+': invalid chosen ally effect');
+   if(e.to==='selected_ally'&&(!a.secondaryAllyTarget||(e.type!=='shield'&&(e.type!=='status'||content.statuses[e.status]?.kind!=='buff'))))errors.push(a.id+': invalid chosen ally effect');
    if(e.recipientElements!==undefined&&(!Array.isArray(e.recipientElements)||!e.recipientElements.length||e.recipientElements.some(x=>!['water','fire'].includes(x))||e.to!=='all_allies'||e.type!=='status'))errors.push(a.id+': invalid recipient elements');
    if(e.targetMaxHpRatio!==undefined&&(e.type!=='heal'||!Number.isFinite(e.targetMaxHpRatio)||e.targetMaxHpRatio<=0||e.targetMaxHpRatio>1||e.multiplier!==undefined||e.flat!==undefined))errors.push(a.id+': invalid target HP heal');
    if(e.type==='extend_buffs'&&(!Number.isInteger(e.turns)||e.turns<1||e.turns>3||a.target!=='all_allies'))errors.push(a.id+': invalid buff extension');

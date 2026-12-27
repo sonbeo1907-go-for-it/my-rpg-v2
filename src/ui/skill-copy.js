@@ -487,6 +487,16 @@ export function passivePresentation(actor,content) {
       rules.push('Mỗi hành động địch gây sát thương vào HP hoặc khiên cho một tầng và làm mới thời hạn.');
       break;
     }
+    case 'valmont_defensive_support': {
+      const status=content.statuses[p.statusId];
+      const [counter,shield]=content.abilities[p.counterAbility].effects;
+      summary='Củng cố phòng thủ cả đội khi địch hành động.';
+      facts.push('Mỗi tầng: +'+p.flatGuard+' DEF và RES căn bản cho cả đội trong '+status.defaultDuration+' lượt chính',
+        'Đủ '+status.maxStacks+' tầng: đầu vòng hồi HP cả đội bằng '+pct(p.healRatio)+' ATK',
+        'Trong dạng: Phản Công '+pct(counter.multiplier)+' ATK và tạo Khiên cả đội bằng '+pct(shield.multiplier)+' ATK · '+p.perRound+' lần/vòng');
+      rules.push('Tầng mới làm mới thời hạn. Phản công khi Bryan hoặc đồng đội Valmont trúng đòn.');
+      break;
+    }
     case 'valmont_counter_support': {
       const status=content.statuses[p.statusId];
       const base=rankedCounterBaseAttack(content,actor);
@@ -548,7 +558,7 @@ export function passivePresentation(actor,content) {
     case 'marked_ally_magic':summary=`Đồng đội khác đánh địch có ${content.statuses[p.statusId].name} được tăng MAG cho hit đó.`;facts.push(`+${pct(p.ratio)} MAG`);rules.push('Tính riêng từng mục tiêu; phần vật lí không hưởng MAG.');break;
     case 'hp_difference_damage':summary='Chênh lệch tỷ lệ HP giữa bản thân và mục tiêu làm tăng sát thương.';facts.push(`Tăng sát thương bằng chênh lệch HP% tuyệt đối · tối đa +${pct(p.cap)}`);rules.push('Tính lại trước mỗi hit.');break;
     case 'ally_heal_mp':summary='Thực nhận HP từ đồng đội khác sẽ hồi thêm MP.';facts.push(`Hồi ${pct(p.ratio)} MP tối đa · 1 lần/vòng`);rules.push('Hồi phục theo lượt của đồng đội được tính; tự hồi và hồi 0 HP không tính.');break;
-    case 'stat_conversion':summary=p.description;facts.push(`+${pct(p.ratio)} ${statName(p.fromStat)} căn bản vào ${statName(p.toStat)} nền`);if(p.cap!==undefined){facts.push('Tối đa +'+p.cap+' '+statName(p.toStat)+' tại '+number(p.cap/p.ratio)+' '+statName(p.fromStat));rules.push('Tính trang bị, điểm phân bổ và thay đổi chỉ số căn bản; buff % không tăng hiệu quả.');}else rules.push('Tính cả trang bị, trước buff ATK%; không phụ thuộc HP hiện tại.');break;
+    case 'stat_conversion':summary=p.description;facts.push(`+${pct(p.ratio)} ${statName(p.fromStat)} căn bản vào ${statName(p.toStat)} nền`);if(p.cap!==undefined){facts.push('Tối đa +'+p.cap+' '+statName(p.toStat)+' tại '+number(p.cap/p.ratio)+' '+statName(p.fromStat));rules.push(p.fromStat==='maxHp'?'Tính HP tối đa khi xuất chiến, gồm trang bị. Cộng trước buff ATK%.':'Tính trang bị, điểm phân bổ và thay đổi chỉ số căn bản; buff % không tăng hiệu quả.');}else rules.push('Tính cả trang bị, trước buff ATK%; không phụ thuộc HP hiện tại.');break;
     case 'end_round_team_mp':summary='Cuối vòng, tiếp MP cho toàn đội mà không cần tích tầng.';facts.push('Hồi '+pct(p.ratio)+' MP tối đa/người');rules.push('Sau toàn bộ Vòng Phụ, đúng một lần mỗi vòng; gồm bản thân và chỉ nhận khi còn sống.','Người cấp nội tại phải còn sống. Làm tròn lên, không vượt MP tối đa.');break;
     case 'shield_break_mp':summary='Khiên hoa hồng vỡ sẽ tiếp MP cho người mang khiên.';facts.push('Hồi '+pct(p.multiplier)+' '+scalingLabel(p,STAT_LABELS)+' → '+Math.ceil(scalingValue(p,key=>battleStat(content,{...actor,statuses:actor.statuses??[]},key))*p.multiplier)+' MP/người · 1 lần/người/vòng');rules.push('Lấy DEF và RES hiện tại của người tạo khiên. Làm tròn lên, không vượt MP tối đa.','Cả người tạo và người nhận phải còn sống. Chỉ khi bị đánh vỡ; thay khiên không kích hoạt.',exclusivePassive(actor,'shield_break_restore_hp')?'Vòng Chính và Vòng Phụ dùng chung hạn mức. Chỉ người đầy cả HP và MP không tiêu hạn mức.':'Vòng Chính và Vòng Phụ dùng chung hạn mức. Người đang đầy MP không tiêu hạn mức.');break;
     case 'end_round_lowest_mp':summary='Cuối vòng, tiếp MP cho đồng minh có tỷ lệ MP thấp nhất.';facts.push(`Hồi ${pct(p.ratio)} MP tối đa · tính cả bản thân`);rules.push('Chỉ kích hoạt sau toàn bộ Vòng Phụ. Hòa tỷ lệ MP thì chọn theo thứ tự đội hình.');break;

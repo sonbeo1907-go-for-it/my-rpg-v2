@@ -26,7 +26,7 @@ Các quy tắc bổ sung được chọn khi tài liệu còn mở:
 - Kyle: Trò quậy 3 lượt mục tiêu; mỗi hit trúng gắn một tầng. Mỗi mục tiêu làm mới tối đa một lần/vòng khi nhận phép từ phe của người gắn dấu; vừa tạo dấu không tiêu quyền làm mới. Kyle chỉ hỗ trợ MAG cho đồng đội khác, theo từng hit và mục tiêu có dấu.
 - Iwayn: người chơi xác nhận dùng chênh lệch HP% tuyệt đối, tối đa +30%, nhân riêng vào sát thương trước làm tròn.
 - Percival: hồi HP thực nhận phải dương và nguồn là đồng đội khác. Hồi phục theo lượt của đồng đội được tính. Hai debuff SPD lấy mức mạnh nhất trong cùng nhóm, không cộng thành −40%.
-- Mandred: 8% maxHP gồm trang bị cộng vào ATK nền trước ATK%; preview và combat dùng cùng công thức, không quy đổi hai lần.
+- Mandred: Chuyển 2% HP tối đa khi xuất chiến, gồm trang bị, thành ATK trước buff ATK%, tối đa +25. Chiến Phủ Huyết Sư nâng lên 5%, tối đa +35.
 - Lionel: người chơi xác nhận bản thân nằm trong danh sách chọn hồi MP. Kỹ năng cấp lượt có thể nhắm chính mình như quy tắc chọn đồng đội chung.
 
 ## 13 Trấn Phái

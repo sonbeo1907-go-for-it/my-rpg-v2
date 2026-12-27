@@ -10,7 +10,7 @@ Cập nhật03/11/2026. Ba nhân vật chính thức trong pool thường; save 
 
 ## Mori — vật lí Lôi
 
-Nội tại chuyển25% SPD căn bản thành ATK căn bản, cap25 tại100SPD. Gear và phân bổ được tính, buff SPD% không tính. Adapter stat_conversion có cap; không thay đường Mandred cũ.
+Nội tại chuyển25% SPD căn bản thành ATK căn bản, cap25 tại100SPD. Gear và phân bổ được tính, buff SPD% không tính. Dùng cùng cơ chế giới hạn chuyển chỉ số với Mandred.
 
 - Nhất Trảm — Rạch Sấm:8MP,200%ATK, giảm20%DEF trong2 lượt chính.
 - Lôi Kiếm Vô Câu:24MP/CD3, Hộ Ấn cả đội, tự tăng40%ATK trong2 lượt chính, nhận Lượt Thêm.

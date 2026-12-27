@@ -16,7 +16,7 @@ Một nhân vật có thể có thêm thẻ thành viên. Ví dụ, Stella thu�
 | `expedition_corps` | Kị sĩ Sư đoàn Viễn Chinh | 10 | Anabel, Angelica, Ardelia, Belochkin, Chen, Hildegard, Melpiphia, Patricia, Stella, Vilgard |
 | `house_marquis` | Gia tộc Marquis | 2 | Kanade Hanasato, Wilson Marquis |
 | `house_ranoc` | Gia tộc Ranoc | 4 | Helena Ranoc, Kyle Ranoc, Leonardo Ranoc, Lisbeth Ranoc |
-| `house_valmont` | Gia tộc Valmont | 8 | Bianca Valmont, Cedric, Ellen, Heimdall Valmont, Lucien Valmont, Lyon, Sabrina, Seraphine Valmont |
+| `house_valmont` | Gia tộc Valmont | 9 | Bianca Valmont, Bryan, Cedric, Ellen, Heimdall Valmont, Lucien Valmont, Lyon, Sabrina, Seraphine Valmont |
 | `hunters_guild` | Hội Thợ Săn | 22 | Brant, Chloe, Clara, Dain, Danisa, Ember, Flammelapis, Freya, Galliard, Gregory Bennett, Henrris, Iris, Joshua, Judy, Karin, Logia, Rowan, Senya, Sylva, Takeshi, Tywin, Yumia |
 | `hunters_guild_magic_academy` | Hội Thợ Săn / Học viện Ma pháp | 2 | Amelia, Yufina |
 | `keijo_mountains` | Núi Keijo | 1 | Izuna |

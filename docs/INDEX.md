@@ -4,8 +4,10 @@
 
 ## Nội dung gần đây
 
+- [Hầm Ngục Ảo Ảnh và đổi Pure Prisma](MIRAGE_DUNGEON.md)
+
 - [Trấn Aurora, Heimdall, Sylva, Sandra, Belochkin, Melpiphia và Lionel](EXPEDITION_SIGNATURES.md)
-- [Ellen, Sabrina và trang bị Phản Công](VALMONT_STAFF.md)
+- [Ellen, Sabrina, Bryan và trang bị Phản Công](VALMONT_STAFF.md)
 - [Xyannua · Luận Chứng và Thấu Hiểu Nguyên Ngữ](XYANNUA.md)
 - [Elma · Điện Tích và Quá Tải](ELMA.md)
 - [Ba trang bị Nguyệt từ Protomut](PROTOMUT_LUNAR_GEAR.md)

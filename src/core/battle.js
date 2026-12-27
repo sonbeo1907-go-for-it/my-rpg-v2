@@ -12,7 +12,7 @@ import {resolveCritical} from './critical.js';
 import {rewardAlliedCritical} from './critical-support.js';
 import {chosenAlly,eligibleSecondaryAlly,extendBeneficial,markWaningBuff,expireWaningBuffs} from './witch-cycle.js';
 import {supportTurnStart,drainHitMp} from './merchant-support.js';
-import {respondToEnemySkill,refreshCounterSupport} from './valmont-staff.js';
+import {respondToEnemyAction,respondToEnemySkill,refreshCounterSupport,healValmontGuards} from './valmont-staff.js';
 import {initializeNirvana,nirvanaRoundStart,nirvanaRoundEnd,nirvanaHit,nirvanaDamageMultiplier,nirvanaWingEffect} from './nirvana.js';
 import {debuffBatch,setDebuffBatch,withDebuffBatch,witnessedDebuff,extendHostileDebuffs,lampkeeperRoundEnd} from './lampkeeper.js';
 import {moonlightCyclePhase,moonlightMagicAmplification,advanceMoonlightCycles} from './moonlight-cycle.js';
@@ -201,13 +201,14 @@ export function createBattle(
       : campaign.party
           .filter(Boolean)
           .map((id) =>
-            makeActor(resolveCharacter(content, campaign, id), "party", opponent?`${options.unitIdPrefix??""}party:${campaign.party.indexOf(id)}:${id}`:id),
+            makeActor(options.mirageMembers?.[id]?.hero ?? resolveCharacter(content, campaign, id), "party", opponent?`${options.unitIdPrefix??""}party:${campaign.party.indexOf(id)}:${id}`:id),
           )),
     ...(opponent ? opponent.party.filter(Boolean).map(id=>makeActor(resolveCharacter(content,opponent,id),'enemy',`${options.unitIdPrefix??''}enemy:${opponent.party.indexOf(id)}:${id}`)) : (encounter.waves?.[options.storyWaveIndex ?? 0] ?? encounter.enemies).map((id, index) => {
       const definition = structuredClone(content.enemies[id]);
       definition.referenceLevel=encounter.referenceLevel??definition.referenceLevel;
       const level=requestedLevel??definition.referenceLevel;
-      definition.stats = levelScaledEnemyStats(definition,level,content,scale,encounter);definition.level=level;
+      definition.stats = levelScaledEnemyStats(definition,level,content,scale,
+        options.mirageMembers ? {...encounter,hpScalingVersion:2,hpScalingProfile:options.mirageHpProfile} : encounter);definition.level=level;
       definition.pendingSuperLevelBalance=level>content.progressionRules.default.enemyStatGrowthTargets.offense.atLevel;
       return makeActor(
         definition,
@@ -225,6 +226,14 @@ export function createBattle(
     for(const companion of Object.values(actor.companions??{}))delete companion.background;
   }
   for (const actor of actors.filter(item=>item.team==='party'&&!opponent)) {
+    const member=options.mirageMembers?.[actor.id];
+    if(member){
+      actor.hp=member.hp;
+      actor.mp=member.mp;
+      actor.shield=member.shield;
+      actor.shieldSourceId=member.shield ? actor.id : null;
+      actor.encounterModifiers=member.modifiers;
+    }
     const slot=campaign.party.indexOf(actor.id);
     actor.formationSlot=slot>=0?slot:actors.filter(item=>item.team==='party').indexOf(actor);
   }
@@ -279,6 +288,12 @@ export function createBattle(
   };
   if(battle.training)for(const actor of actors.filter(a=>a.trainingDummy)){actor.shield=actor.trainingShield;actor.shieldSourceId=actor.shield?actor.id:null;}
   for(const actor of actors)for(const initial of actor.initialStatuses??[])applyStatus(battle,actor,initial.status,initial.duration,actor.id,{stacks:initial.stacks??1,silent:true});
+  if(options.mirageStatuses){
+    for(const actor of actors.filter(living)){
+      for(const effect of options.mirageStatuses[actor.team])
+        applyStatus(battle,actor,effect.status,effect.duration,actor.id,{silent:true});
+    }
+  }
   initializeEncounterBosses(battle);
   initializeNorthKe4(battle,northKe4IO);
   initializeNorthKe5(battle);
@@ -325,6 +340,7 @@ function emitEvent(battle, event) {
     const target=getActor(battle,event.targetId);
     if(target&&living(target))for(const rule of specialPassives(target,'extra_turn_critical_status'))applyStatus(battle,target,rule.statusId,1,target.id);
   }
+  if(event.type==='ability_cast'&&!event.automaticCast)respondToEnemyAction(battle,getActor(battle,event.sourceId),valmontSupportIO);
   if((event.type==='ability_cast'&&!event.automaticCast&&event.abilityId&&!event.abilityId.startsWith('$'))||(event.type==='reaction'&&event.kind==='follow_up')){
     const source=getActor(battle,event.sourceId);
     if(event.type==='ability_cast')respondToEnemySkill(battle,source,valmontSupportIO);
@@ -764,6 +780,7 @@ function startRound(battle) {
   }
   activateRoundExclusiveEffects(battle,teamIO);
   advanceMoonlightCycles(battle,moonlightIO);
+  healValmontGuards(battle,{stat,heal:healHp});
   activateRoundGear(battle,{status:applyStatus,heal:healHp,restore:gainResource,emit:emitEvent,write});
   lunarGearRoundStart(battle,{restore:gainResource,emit:emitEvent,write});
   roundSummons(battle,"start",modeIO);
@@ -1751,25 +1768,43 @@ function triggerValmontHitCounters(battle,attacker,context){
     const owner=getActor(battle,id),passive=owner?.passive;
     if(passive?.type!=='valmont_hit_counter'||!living(owner)||owner.team===attacker.team)continue;
     applyStatus(battle,owner,passive.statusId,undefined,owner.id);
-    if(owner.activeMode!==passive.modeId||context.reactionKind==='counter'||!living(attacker)||!permitsCounter(battle,attacker))continue;
-    if(owner.valmontCounterRound!==battle.round){
-      owner.valmontCounterRound=battle.round;
-      owner.valmontCountersUsed=0;
-    }
-    if(owner.valmontCountersUsed>=passive.perRound)continue;
-    const skill=resolveLinkedPassiveAbility(battle.content,owner,passive.rankAbilityId);
-    const targets=selectedTargets(battle,owner,skill,attacker.id);
-    if(!targets.length||!reservePvpAutomatic(battle,owner,modeIO))continue;
-    owner.valmontCountersUsed++;
-    const counter={...attackContext(battle,owner),pvpRegistered:true,skillId:skill.id,skill,
-      reaction:true,reactionKind:'counter',primaryTargetId:attacker.id};
-    emitEvent(battle,{type:'reaction',kind:'counter',label:REACTION_LABELS.counter,
-      sourceId:owner.id,targetId:attacker.id,targetIds:targets.map(target=>target.id),abilityId:skill.id,area:true});
-    write(battle,owner.name+' phản công bằng '+skill.name+'.');
-    for(const effect of skill.effects)applyEffect(battle,owner,targets,effect,0,true,counter);
-    finishAttackContext(battle,owner,counter);
-    transitionBossPhases(battle,{write,restoreMp:gainResource,emit:emitEvent});
+    executeValmontCounter(battle,owner,attacker,context);
   }
+  for(const owner of battle.actors){
+    const passive=owner.passive;
+    if(passive?.type!=='valmont_defensive_support'||owner.team===attacker.team||!living(owner)||
+       owner.activeMode!==passive.modeId)continue;
+    if(context.gearImpacts?.some(({target})=>target.team===owner.team&&
+       (target.id===owner.id||target.tags?.includes(passive.memberTag))))
+      executeValmontCounter(battle,owner,attacker,context);
+  }
+}
+
+function executeValmontCounter(battle,owner,attacker,context){
+  const passive=owner.passive;
+  if(owner.activeMode!==passive.modeId||context.reactionKind==='counter'||!living(attacker)||!permitsCounter(battle,attacker))return;
+  if(owner.valmontCounterRound!==battle.round){
+    owner.valmontCounterRound=battle.round;
+    owner.valmontCountersUsed=0;
+  }
+  if(owner.valmontCountersUsed>=passive.perRound)return;
+  const skill=passive.rankAbilityId
+    ? resolveLinkedPassiveAbility(battle.content,owner,passive.rankAbilityId)
+    : battle.content.abilities[passive.counterAbility];
+  const area=skill.target==='enemy_splash';
+  const targets=area
+    ? selectedTargets(battle,owner,skill,attacker.id)
+    : [attacker].filter(target=>northKe4Targetable(battle,target)&&northKe5Targetable(target));
+  if(!targets.length||!reservePvpAutomatic(battle,owner,modeIO))return;
+  owner.valmontCountersUsed++;
+  const counter={...attackContext(battle,owner),pvpRegistered:true,skillId:skill.id,skill,
+    reaction:true,reactionKind:'counter',primaryTargetId:attacker.id};
+  emitEvent(battle,{type:'reaction',kind:'counter',label:REACTION_LABELS.counter,
+    sourceId:owner.id,targetId:attacker.id,targetIds:targets.map(target=>target.id),abilityId:skill.id,area});
+  write(battle,owner.name+' phản công bằng '+skill.name+'.');
+  for(const effect of skill.effects)applyEffect(battle,owner,targets,effect,0,area,counter);
+  finishAttackContext(battle,owner,counter);
+  transitionBossPhases(battle,{write,restoreMp:gainResource,emit:emitEvent});
 }
 
 function triggerReceivedDamageCounters(battle,attacker,context){

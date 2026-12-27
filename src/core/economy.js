@@ -37,10 +37,22 @@ export function convertCoinsToPrisma(campaign, content, quantity) {
   return next;
 }
 
+const pureTargets = ['coins', 'prismaFragments'];
+export function exchangePurePrisma(campaign, content, target, quantity) {
+  const rate = economyRules(content).pureExchange?.[target];
+  if (!pureTargets.includes(target) || !positiveInt(rate) || !positiveInt(quantity) || !positiveInt(rate * quantity))
+    throw new Error('Giao dịch Pure Prisma không hợp lệ.');
+  if (!Number.isSafeInteger(campaign.recruitmentShards) || campaign.recruitmentShards < quantity)
+    throw new Error('Không đủ Pure Prisma.');
+  return { ...campaign, recruitmentShards: campaign.recruitmentShards - quantity,
+    [target]: checkedAdd(campaign[target] ?? 0, quantity * rate) };
+}
+
 export function validateEconomyContent(content) {
   const errors = validateRateUpContent(content);
   const rules = content.economy?.default;
   if (!rules || !content.banners || !content.gearTypes) return ['Missing economy, banners or gearTypes'];
+  for (const key of pureTargets) if (!positiveInt(rules.pureExchange?.[key])) errors.push('economy: invalid pureExchange '+key);
   for (const key of ['victoryCoins', 'bossVictoryCoins', 'superVictoryCoins', 'legacyVictoryCoins', 'prismaCoinCost', 'singlePullCost', 'tenPullCost', 'duplicateShards', 'fillerDuplicateShards', 'recruitTicketCost', 'rateUpTicketEvery']) {
     if (!positiveInt(rules[key])) errors.push(`economy: invalid ${key}`);
   }
@@ -118,7 +130,7 @@ export function grantCharacterCopy(campaign, content, characterId) {
 
 // A failed persistence callback leaves both campaign and claim unchanged for a retry.
 export function claimBattleReward(campaign, battle, content, persist = () => {}, now = new Date()) {
-  if(battle.training) return campaign;
+  if(battle.training || battle.mirage) return campaign;
   if(battle.arena)throw Error('Đấu tập không cấp phần thưởng hoặc tiến độ.');
   if (battle.dungeon||content.encounters[battle.encounterId]?.category==='chronicle') return campaign; // Wave clears never grant Quest rewards or first-clear unlocks.
   if (battle.outcome !== 'victory' || battle.rewardClaimed) return campaign;

@@ -31,6 +31,7 @@ import { grantEligibleUpgrades } from "./story-events.js";
 import { normalizeGachaState } from "./gacha-state.js";
 import { normalizeDungeonDaily } from "./dungeon-rules.js";
 import { emptyBlacksmithState, normalizeBlacksmithState, equippedExclusive } from "./blacksmith-state.js";
+import { emptyMirage, normalizeMirage } from './mirage.js';
 import { emptyIllusionState, normalizeIllusionState } from './legacy-illusion-state.js';
 export { grantEligibleUpgrades, completeStoryEvent } from "./story-events.js";
 
@@ -71,6 +72,7 @@ export function createCampaign(content) {
     shopDaily: emptyShopDaily(),
     chronicles:emptyChronicleState(),
     tournaments:emptyTournamentState(),
+    mirage: emptyMirage(),
     illusion: emptyIllusionState(),
     ...emptyBlacksmithState(),
   };
@@ -214,6 +216,7 @@ export function serializeCampaign(campaign) {
     craftedGearSerial: campaign.craftedGearSerial ?? 0,
     tobinCraftCount:campaign.tobinCraftCount??0,
     pendingGearReforge: campaign.pendingGearReforge ?? null,
+    mirage: campaign.mirage ?? emptyMirage(),
     illusion: campaign.illusion ?? emptyIllusionState(),
     chronicles:campaign.chronicles??emptyChronicleState(),
     tournaments:campaign.tournaments??emptyTournamentState(),
@@ -412,6 +415,7 @@ export function deserializeCampaign(raw, content) {
     result.gacha = normalizeGachaState(input.gacha, result, content);
   Object.assign(result, normalizeBlacksmithState(input, content, result));
   result.chronicles=normalizeChronicleState(input.chronicles,content,result);
+  result.mirage=normalizeMirage(input.mirage,content,result);
   result.tournaments=normalizeTournamentState(input.tournaments);
   result.bestiary=input.bestiary===undefined?legacyBestiary(result,content):normalizeBestiary(input.bestiary,content);
   for(const id of Object.keys(result.characters)) result.characters[id].skillRanks=validateCharacterSkillRanks(content,result,id);

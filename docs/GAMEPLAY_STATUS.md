@@ -10,7 +10,7 @@ Cập nhật ngày 21/12/2026. [Mục lục](INDEX.md) dẫn tới luật chi ti
 | Chúc Phúc | [Lôi Sấm Thịnh Nộ](MOONLIGHT_BLESSING.md), [Hạt Giống Bội Thu](BIANCA.md), [Bài Ca Vô Danh](NAMELESS_SONG.md) và [Nguyệt Nhật Hỗn Mang](CHAOTIC_ECLIPSE.md). |
 | Nhiệm vụ | Thảo Phạt, Truy Nã, Hiểm Ác, [Phương Đông](EAST_EXTERMINATION.md) và [Phương Bắc](NORTH_HUNTS.md) đến [KE6 và Nirvana](NORTH_KE6_NIRVANA.md). Một số nhiệm vụ yêu cầu nhân vật riêng, kể cả khi chơi lại nếu màn quy định. |
 | Lữ Hành và Biên Niên Ký | Truyện đồng hành, Quyển I và II, Giải Học viện, Khúc Ca Ngoài Sử Sách, [Protomut](PROTOMUT_IMPLEMENTATION_PLAN.md) và [Khu Luyện Tập](TRAINING_GROUND.md). |
-| Hầm Ngục | Mỏ Vàng, Hiểm Trở, Rèn Luyện và Phá Giới. Dữ liệu Ảo Ảnh cũ chỉ phục vụ tương thích hồ sơ. |
+| Hầm Ngục | Mỏ Vàng, Hiểm Trở, Rèn Luyện, Phá Giới và [Hầm Ngục Ảo Ảnh](MIRAGE_DUNGEON.md). Chốt đội từ đầu, chọn 1 trong 7 độ khó, vượt 5 tầng với 25 chặng. Dùng chung 5 vé thưởng mỗi tuần để nhận Ấn Gương và Bụi Sao nâng cấp tại Đài Quan Tinh. |
 | Tự động | Chọn lối chơi trong Cài Đặt. Farm tối đa 9.999 lượt mỗi phiên. Quét yêu cầu đã vượt đúng độ khó. |
 | Chiêu Mộ | [Cơ Bản và Nhân Vật](CRIMSON_PRISMA.md) có hai bộ đếm bảo hiểm 100 lượt riêng. Tiến độ các đợt Nhân Vật được giữ khi đổi đợt. |
 | Trang bị | 3–6 ô thường và ô Trấn Phái riêng. [Thợ Rèn](T4_FORGE.md) hỗ trợ rèn, tái rèn và rã tối đa 999 món mỗi lần. |

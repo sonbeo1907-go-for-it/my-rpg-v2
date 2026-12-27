@@ -110,7 +110,7 @@ fn section_for(key: &str) -> &'static str {
         | "claimedFirstClearRewards"
         | "dungeonClearedDifficulties"
         | "unrecordedLedger" | "imprisonedLedger" | "bestiary" => "progression",
-        "chronicles" | "tournaments" | "illusion" => "sessions",
+        "chronicles" | "tournaments" | "illusion" | "mirage" => "sessions",
         "version"
         | "save_id"
         | "levelProgressionVersion"

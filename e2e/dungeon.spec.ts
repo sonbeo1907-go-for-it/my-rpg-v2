@@ -37,8 +37,9 @@ for(const [difficulty,waves,reward] of [['easy',3,3000],['medium',4,6000],['hard
     await page.locator('.embark').click();await page.getByRole('dialog').getByRole('button',{name:'Bắt đầu thám hiểm',exact:true}).click();await expect(page).toHaveURL(/battle$/);
     const seen=new Set<number>();let blockedStorage=false;
     for(let turn=0;turn<160;turn++){
-      await expect.poll(async()=>await page.locator('.command-panel h2').filter({hasText:/Hoàn thành thám hiểm|Chuyến đi đã kết thúc/}).count()>0||await page.locator('.execute').isEnabled()).toBe(true);
-      if(await page.locator('.command-panel h2').filter({hasText:/Hoàn thành thám hiểm|Chuyến đi đã kết thúc/}).count())break;
+      const result=page.locator('.battle-results-page #battle-result-title');
+      await expect.poll(async()=>await result.isVisible() || await page.locator('.execute:enabled').count()>0,{timeout:12000}).toBe(true);
+      if(await result.isVisible())break;
       const wave=Number(await page.locator('main').getAttribute('data-dungeon-wave'));seen.add(wave);
       if(wave>1){expect((await saved(page)).coins).toBe(0);const mp=await page.locator('[data-actor-id=lisbeth] .mp-bar').evaluate(node=>({value:(node as HTMLProgressElement).value,max:(node as HTMLProgressElement).max}));expect(mp.value).toBeLessThan(mp.max);}
       if(difficulty==='easy'&&wave>1&&!blockedStorage){blockedStorage=true;await page.evaluate(()=>{(window as any).__originalStorage=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='northern-prisma.profiles.v1')throw new DOMException('Quota exceeded','QuotaExceededError');return (window as any).__originalStorage.call(this,key,value);};});}
@@ -47,7 +48,7 @@ for(const [difficulty,waves,reward] of [['easy',3,3000],['medium',4,6000],['hard
       for(const id of choices){const skill=page.locator(`.skill-command[data-gamepad-skill="${id}"][aria-disabled=false]`);if(await skill.count()){await skill.click();break;}}
       await page.locator('.execute').click();
     }
-    await expect(page.locator('.command-panel h2')).toContainText('Hoàn thành thám hiểm');expect(seen.size).toBe(waves);
+    await expect(page.locator('.battle-results-page #battle-result-title')).toHaveText('Chiến thắng');expect(seen.size).toBe(waves);
     if(blockedStorage){await expect(page.locator('.notice')).toContainText('Quota exceeded');expect((await saved(page)).coins).toBe(0);expect((await saved(page)).dungeonDaily.day).toBeNull();await page.evaluate(()=>{Storage.prototype.setItem=(window as any).__originalStorage;});await page.getByRole('button',{name:'Nhận thưởng chiến thắng'}).click();}
     await expect(page.locator('.battle-outcome')).toContainText(`+${reward} coin đã lưu`);
     const after=await saved(page);expect(after.coins).toBe(reward);expect(after.victories).toBe(1);expect(after.dungeonDaily.clears.gold_mine).toBe(1);expect(after.dailyCommissions.dungeonClears).toBe(1);expect(after.dailyCommissions.questClears).toBe(0);expect(after.claimedFirstClearRewards).toEqual([]);expect(after.unlockedCharacterIds).not.toContain('kai');expect(after.extraGearSlots.arthur).toBeUndefined();

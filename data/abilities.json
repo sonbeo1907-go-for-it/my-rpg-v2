@@ -16565,8 +16565,8 @@
         "damageType": "magical",
         "element": "plain",
         "scalingStat": "magic",
-        "multiplier": 2.4,
-        "perStack": 1.2,
+        "multiplier": 3.2,
+        "perStack": 1.5,
         "consumeStatus": "xyannua_thesis",
         "consumeStatusAfterCast": true,
         "fullStackCriticalChance": 0.25
@@ -16747,5 +16747,120 @@
     "growthProfile": "fixed",
     "rankable": false,
     "fixedReason": "Hiệu ứng và hệ số cố định."
+  },
+  {
+    "id": "bryan.patrol",
+    "name": "Thế Hộ Vệ",
+    "description": "Vào Thế Hộ Vệ trong 5 vòng. Hồi chiêu tính từ lúc kích hoạt.",
+    "target": "self",
+    "cost": {
+      "mp": 18
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "enter_mode",
+        "mode": "villa_patrol"
+      }
+    ],
+    "skillLineId": "bryan.patrol",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Hiệu ứng và hệ số cố định."
+  },
+  {
+    "id": "bryan.sweep",
+    "name": "Cước Gió Hạ Thế",
+    "description": "Đá một địch và giảm 40% ATK/MAG trong 3 lượt chính.",
+    "target": "enemy",
+    "cost": {
+      "mp": 5
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "wind",
+        "scalingStat": "attack",
+        "multiplier": 1.5
+      },
+      {
+        "type": "status",
+        "status": "bryan_broken_stance",
+        "duration": 3
+      }
+    ],
+    "skillLineId": "bryan.sweep",
+    "growthProfile": "damage",
+    "rankable": true,
+    "growthGroups": [
+      "damage"
+    ]
+  },
+  {
+    "id": "bryan.intercept",
+    "name": "Cước Chặn Bão",
+    "description": "Đá một địch. Tạo Khiên và cấp 1 Hộ Ấn cho đồng đội được chọn.",
+    "target": "enemy",
+    "secondaryAllyTarget": true,
+    "cost": {
+      "mp": 14
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "wind",
+        "scalingStat": "attack",
+        "multiplier": 4.8
+      },
+      {
+        "type": "shield",
+        "to": "selected_ally",
+        "scalingStat": "attack",
+        "multiplier": 2.4
+      },
+      {
+        "type": "status",
+        "status": "effect_ward",
+        "to": "selected_ally"
+      }
+    ],
+    "skillLineId": "bryan.intercept",
+    "growthProfile": "damage",
+    "rankable": true,
+    "growthGroups": [
+      "damage",
+      "shield"
+    ]
+  },
+  {
+    "id": "bryan.reprisal",
+    "name": "Hồi Cước Hộ Viện",
+    "description": "Đá trả kẻ tấn công và tạo Khiên cho cả đội.",
+    "target": "enemy",
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "wind",
+        "scalingStat": "attack",
+        "multiplier": 2.4
+      },
+      {
+        "type": "shield",
+        "to": "all_allies",
+        "scalingStat": "attack",
+        "multiplier": 1.2
+      }
+    ],
+    "skillLineId": "bryan.reprisal",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Hiệu ứng và hệ số cố định.",
+    "activation": "passive"
   }
 ]

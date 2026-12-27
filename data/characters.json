@@ -1096,10 +1096,11 @@
     "passive": {
       "type": "stat_conversion",
       "name": "Huyết lực cuồng sư",
-      "description": "Cộng ATK nền bằng 8% HP tối đa, gồm trang bị, trước buff ATK%. Không phụ thuộc HP hiện tại.",
+      "description": "Chuyển 2% HP tối đa khi xuất chiến thành ATK, tối đa +25 ATK.",
       "fromStat": "maxHp",
       "toStat": "attack",
-      "ratio": 0.08
+      "ratio": 0.02,
+      "cap": 25
     },
     "description": "Chuyển HP tối đa thành ATK, dùng chiến phủ đánh một hoặc nhiều địch.",
     "tags": [
@@ -6800,6 +6801,71 @@
           "sabrina.lead",
           "sabrina.sweep",
           "sabrina.cue",
+          "$defend"
+        ]
+      }
+    }
+  },
+  {
+    "id": "bryan",
+    "releaseId": 143,
+    "name": "Bryan",
+    "title": "Gót Phong Biệt Thự",
+    "affiliation": "house_valmont",
+    "tags": [
+      "valmont",
+      "valmont_household_staff"
+    ],
+    "element": "wind",
+    "description": "Quản gia hệ Phong bảo vệ đồng đội bằng những cú đá phản công.",
+    "biography": "Bryan là thành viên Đội Quản Gia nhà Valmont. Anh dùng những cú đá để đánh bật kẻ địch và bảo vệ đồng đội.",
+    "role": "Hỗ trợ phòng thủ",
+    "roleGroup": "defensive_support",
+    "basicDamageType": "physical",
+    "stats": {
+      "maxHp": 200,
+      "maxMp": 100,
+      "attack": 28,
+      "magic": 12,
+      "defense": 24,
+      "resistance": 20,
+      "speed": 18
+    },
+    "abilities": [
+      "bryan.patrol",
+      "bryan.sweep",
+      "bryan.intercept"
+    ],
+    "passive": {
+      "type": "valmont_defensive_support",
+      "name": "Nề Nếp Biệt Thự",
+      "description": "Mỗi hành động chủ động của địch cho cả đội +6 DEF và RES căn bản trong 4 lượt chính. Tối đa 2 tầng, nhận thêm làm mới thời hạn. Khi Bryan có đủ 2 tầng, đầu vòng hồi HP cả đội bằng 80% ATK.",
+      "statusId": "bryan_vigilance",
+      "flatGuard": 6,
+      "healRatio": 0.8,
+      "modeId": "villa_patrol",
+      "counterAbility": "bryan.reprisal",
+      "memberTag": "valmont",
+      "perRound": 1
+    },
+    "combatModes": {
+      "villa_patrol": {
+        "name": "Thế Hộ Vệ",
+        "description": "Tăng 35% ATK. Mỗi vòng một lần, khi Bryan hoặc đồng đội Valmont trúng đòn, phản công kẻ tấn công bằng 240% ATK và tạo Khiên bằng 120% ATK cho cả đội.",
+        "summary": "Tăng 35% ATK. Mỗi vòng một lần, khi Bryan hoặc đồng đội Valmont trúng đòn, phản công kẻ tấn công bằng 240% ATK và tạo Khiên bằng 120% ATK cho cả đội.",
+        "lifetime": "rounds",
+        "durationRounds": 5,
+        "exitMpRatio": 0,
+        "presentationScope": "none",
+        "baseStatBonuses": {},
+        "statModifiers": {
+          "attack": 0.35
+        },
+        "allowedAbilities": [
+          "$attack",
+          "bryan.patrol",
+          "bryan.sweep",
+          "bryan.intercept",
           "$defend"
         ]
       }

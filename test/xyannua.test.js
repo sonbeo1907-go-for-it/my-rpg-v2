@@ -187,7 +187,7 @@ test('Final Theorem scales both coefficients with rank, pierces RES before spend
   const mp=actor.mp;
   const [hit]=cast(theorem);
   const factor=coefficientFactor(rank,skillRules(content));
-  const expected=Math.floor(Math.floor(38*1.6*(2.4+6*1.2)*factor-55*.7)*1.5);
+  const expected=Math.floor(Math.floor(38*1.6*(3.2+6*1.5)*factor-55*.7)*1.5);
   assert.equal(hit.amount,expected);
   assert.equal(hit.critical,true);
   assert.equal(actor.mp,mp-42);

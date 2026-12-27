@@ -269,7 +269,7 @@ Với task liên quan thời hạn, lượt hoặc phản ứng, đọc [COMBAT_
 
 ## Những quyết định phải giữ
 
-- Hầm Ngục Ảo Ảnh đã gỡ. Không khôi phục node/roguelike/loot/weight từ tài liệu cũ. `legacy-illusion-*`, trường illusion và flag cũ tồn tại để load save, không chứng minh chế độ còn chơi được.
+- [Hầm Ngục Ảo Ảnh](MIRAGE_DUNGEON.md) dùng đường dẫn `/dungeon/mirage` và trường `mirage`. Giữ `legacy-illusion-*`, trường `illusion` và cờ cũ để đọc hồ sơ trước đây.
 - Alice được mở qua Biên Niên Ký I; Miraebolis qua finale Quyển II. Legacy flag có thể vẫn tồn tại; tra quest-catalog.js, không tự mở khóa toàn bộ siêu trùm.
 - Mọi enemy template hiện dùng chỉ số nền Lv 1. HP curve chọn theo encounter, không theo từng enemy. Không trở lại ref 25/ref 60, không chồng hệ số dungeon cũ lên curve Level.
 - Level không tự tăng stat: điểm phân bổ và Rank là tiến trình riêng. Truyện ba chương Lv 10/20/30; epilogue Arthur Dễ/Thường/Khó Lv1/30/60. Skill Rank tăng tất cả nhóm hợp lệ; damage/heal/shield 10%, stat buff hợp lệ 5%, không tự tăng damage amp.

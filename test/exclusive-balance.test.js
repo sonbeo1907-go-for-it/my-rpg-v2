@@ -16,7 +16,7 @@ test('mastery tier products are exact, mixed groups grow once, utility and MP-on
 });
 test('thirteen recipes buy/craft through Blueprints, round-trip saves and never alter unequipped data',()=>{
  let s=createGameSave(c);s.unlockedCharacterIds=Object.keys(c.characters);Object.assign(s,{blueprints:130,coins:200000,prismaFragments:40000,recruitmentShards:100,originalPrisma:20});for(const id of ids){const t=c.exclusiveGear[id+'.signature'];assert.equal(t.characterId,id);s=buyExclusiveRecipe(s,c,t.id);s=craftExclusive(s,c,t.id,()=>0);assert.ok(s.exclusiveGear.some(x=>x.templateId===t.id));}assert.equal(s.blueprints,0);assert.deepEqual(decodeGameSave(encodeGameSave(s,c),c),s);
- assert.equal(c.characters.logia.passive.ratio,.25);assert.equal(c.characters.mandred.passive.ratio,.08);assert.equal(c.characters.tobin.passive.ratio,.08);assert.equal(c.characters.rivia.passive.odd.modifiers.attack,.2);assert.equal(c.characters.yufina.combatModes.radiant_fists.mpCostReduction,.12);
+ assert.equal(c.characters.logia.passive.ratio,.25);assert.equal(c.characters.mandred.passive.ratio,.02);assert.equal(c.characters.tobin.passive.ratio,.08);assert.equal(c.characters.rivia.passive.odd.modifiers.attack,.2);assert.equal(c.characters.yufina.combatModes.radiant_fists.mpCostReduction,.12);
 });
 test('Iwayn exclusive copy tolerates a skill without an id and still applies only to damage',()=>{
  const b=fixture(['iwayn','iris']),actor=a(b,'iwayn');
@@ -34,7 +34,7 @@ test('Percival strengthens only Sea slow and amplifies its damage, retaining sha
  use(b,p.id,'percival.undertow','enemy_1');near(statusModifier(b.content,a(b,'enemy_1'),'speed'),c.statuses.undertow_slow.modifiers.speed);
 });
 test('Mandred/Tobin/Rivia/Bennett update the exact native values once, before percentage buffs',()=>{
- const s=save(['mandred','rivia','tobin','bennett']);const m=resolveCharacter(c,s,'mandred');near(m.stats.attack,m.baseStats.attack+m.baseStats.maxHp*.15);assert.equal(m.passive.ratio,.15);assert.deepEqual(resolveCharacter(c,s,'mandred').stats,m.stats);
+ const s=save(['mandred','rivia','tobin','bennett']);const m=resolveCharacter(c,s,'mandred');near(m.stats.attack,m.baseStats.attack+Math.min(35,m.baseStats.maxHp*.05));assert.equal(m.passive.ratio,.05);assert.equal(m.passive.cap,35);assert.deepEqual(resolveCharacter(c,s,'mandred').stats,m.stats);
  for(const [slot,attack]of [[0,.45],[1,.2],[2,.45],[3,.2]]){const q=structuredClone(s);q.party=['mandred','tobin','bennett',null];q.party[slot]='rivia';const unit=resolveCharacter(c,q,'rivia');near(unit.stats.attack,unit.baseStats.attack*(1+attack));}
  const b=fixture(['tobin','bennett'],['tobin','bennett']),t=a(b,'tobin');t.resourceValues.forge_heat=3;near(battleStat(b.content,t,'attack'),t.stats.attack*1.36);const bennett=a(b,'bennett');near(battleStat(b.content,bennett,'attack'),bennett.baseStats.attack*1.25);assert.equal(bennett.passive.ratio,.5);
 });
@@ -80,4 +80,19 @@ test('Elise ignores blocked and friendly buff grants, while successful enemy ref
 test('Judy failure state carries across dungeon rooms but a new independent run starts clean',async()=>{
  const {createDungeonRun,advanceDungeonWave}=await import('../src/core/dungeon.js');const source=structuredClone(c),s=save(['judy','iris'],['judy'],source),run=createDungeonRun(source,s,'gold_mine','easy',{random:()=>.99});
  const j=a(run.battle,'judy'),enemy=run.battle.actors.find(a=>a.team==='enemy');enemy.hp=enemy.stats.maxHp=100000;use(run.battle,'judy','judy.sparks',enemy.id);assert.equal(j.exclusiveResourceFailures.storm_charge,2);run.battle.outcome='victory';advanceDungeonWave(source,run);assert.equal(a(run.battle,'judy').exclusiveResourceFailures.storm_charge,2);const fresh=createBattle(source,s,'forest_patrol');assert.equal(a(fresh,'judy').exclusiveResourceFailures,undefined);
+});
+
+test('Mandred caps HP to ATK conversion both with and without his signature',()=>{
+ const content=structuredClone(c);
+ content.characters.mandred.stats.maxHp=2000;
+ for(const equipped of [false,true]){
+  const s=save(['mandred'],equipped?['mandred']:[],content);
+  const unit=resolveCharacter(content,s,'mandred');
+  const cap=equipped?35:25;
+  near(unit.stats.attack,unit.baseStats.attack+cap);
+  const battle=createBattle(content,s,'forest_patrol');
+  const mandred=a(battle,'mandred');
+  mandred.hp=1;
+  near(battleStat(content,mandred,'attack'),unit.baseStats.attack+cap);
+ }
 });

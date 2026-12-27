@@ -28,10 +28,10 @@ function fixture(party=['ellen','sabrina','lucien','lyon'],prepare=save=>save){
  for(const enemy of enemies)enemy.abilities.push('test.two_hits');
  return {battle,content,save,enemies,ellen:getActor(battle,'ellen'),sabrina:getActor(battle,'sabrina')};
 }
-function cast(battle,actor,abilityId,target=actor){
+function cast(battle,actor,abilityId,target=actor,allyTargetId){
  battle.queue=[actor.id,...battle.actors.filter(other=>other.id!==actor.id).map(other=>other.id)];
  battle.cursor=0;
- executeAction(battle,{actorId:actor.id,abilityId,targetId:target.id});
+ executeAction(battle,{actorId:actor.id,abilityId,targetId:target.id,allyTargetId});
  return battle.events;
 }
 function nextRound(battle){
@@ -188,4 +188,75 @@ test('the KE6 recipes gate and counter gear keeps one strongest team restore and
  const effect=content.abilities['ellen.riposte'].effects[0];
  assert.equal(resolveCritical(battle,ellen,effect,{reactionKind:'counter'},false,false,true).multiplier,1.8);
  assert.equal(resolveCritical(battle,ellen,effect,{},false,false,true).multiplier,1.5);
+});
+
+test('Bryan stacks guard once per enemy action and heals at round start while the buff lasts',()=>{
+ const {battle,content,enemies,sabrina}=fixture(['bryan','sabrina','lucien','arthur']);
+ const bryan=getActor(battle,'bryan');
+ const base=battleBaseStat(content,sabrina,'defense');
+ assert.equal(bryan.affiliation,'house_valmont');
+ assert.ok(content.banners.standard.characterPool.includes(bryan.definitionId));
+ assert.ok(!content.banners.standard.standardDrawPool.includes(bryan.definitionId));
+ assert.ok(bryan.tags.includes('valmont')&&bryan.tags.includes('valmont_household_staff'));
+ assert.equal(gearItemStatBonuses(content,{effectId:'north_valmont_signet'},bryan.affiliation).attack,12);
+ cast(battle,enemies[0],'test.two_hits',sabrina);
+ assert.equal(battleBaseStat(content,sabrina,'defense'),base+6);
+ assert.equal(status(sabrina,'bryan_vigilance').stacks,1);
+ cast(battle,enemies[0],DEFEND.id);
+ assert.equal(battleBaseStat(content,sabrina,'defense'),base+12);
+ assert.equal(status(sabrina,'bryan_vigilance').stacks,2);
+ cast(battle,enemies[1],DEFEND.id);
+ assert.equal(battleBaseStat(content,sabrina,'defense'),base+12);
+ sabrina.hp=50;
+ // Finish the last main turn without refreshing the guard at the end of the round.
+ battle.queue=[bryan.id];battle.cursor=0;
+ executeAction(battle,{actorId:bryan.id,abilityId:DEFEND.id});
+ assert.equal(battle.round,2);
+ assert.equal(sabrina.hp,50+Math.round(battleStat(content,bryan,'attack')*.8));
+ assert.equal(status(bryan,'bryan_vigilance').remaining,3);
+ for(let i=0;i<3;i++)cast(battle,bryan,DEFEND.id);
+ assert.equal(status(bryan,'bryan_vigilance'),undefined);
+ assert.equal(status(sabrina,'bryan_vigilance').remaining,4);
+});
+
+test('Bryan counters damage to a Valmont ally once per round and creates a team shield',()=>{
+ const {battle,content,enemies,sabrina}=fixture(['bryan','sabrina','lucien','arthur']);
+ const bryan=getActor(battle,'bryan'),arthur=getActor(battle,'arthur');
+ assert.equal(battleStat(content,bryan,'attack'),28);
+ cast(battle,bryan,'bryan.patrol');
+ assert.equal(bryan.modeExpiresAfterRound,5);
+ assert.equal(bryan.mp,82);
+ assert.equal(bryan.cooldowns['bryan.patrol'],4);
+ assert.ok(Math.abs(battleStat(content,bryan,'attack')-37.8)<1e-9);
+ assert.equal(counters(cast(battle,enemies[0],'test.two_hits',arthur)).length,0);
+ const events=cast(battle,enemies[0],'test.two_hits',sabrina);
+ const [counter]=counters(events);
+ assert.equal(counters(events).length,1);
+ assert.equal(counter.sourceId,bryan.id);
+ assert.equal(counter.targetId,enemies[0].id);
+ assert.equal(events.filter(e=>e.type==='shield'&&e.sourceId===bryan.id).length,4);
+ assert.equal(sabrina.shield,Math.round(1.2*battleStat(content,bryan,'attack')));
+ assert.equal(counters(cast(battle,enemies[1],'test.two_hits',bryan)).length,0);
+ nextRound(battle);
+ assert.equal(counters(cast(battle,enemies[0],'test.two_hits',bryan)).length,1);
+ for(let i=0;i<4;i++)nextRound(battle);
+ assert.equal(bryan.activeMode,undefined);
+ assert.equal(counters(cast(battle,enemies[0],'test.two_hits',bryan)).length,0);
+});
+
+test('Bryan can attack one enemy and shield and ward a separate ally',()=>{
+ const {battle,content,enemies,sabrina}=fixture(['bryan','sabrina','lucien','arthur']);
+ const bryan=getActor(battle,'bryan'),target=enemies[0];
+ assert.throws(()=>cast(battle,bryan,'bryan.intercept',target),/đồng đội hợp lệ/);
+ assert.equal(bryan.mp,100);
+ const events=cast(battle,bryan,'bryan.intercept',target,sabrina.id);
+ const damage=events.find(e=>e.type==='damage'&&e.sourceId===bryan.id);
+ assert.equal(damage.targetId,target.id);
+ assert.equal(sabrina.shield,Math.round(battleStat(content,bryan,'attack')*2.4));
+ assert.equal(status(sabrina,'effect_ward').charges,1);
+ assert.equal(status(bryan,'effect_ward'),undefined);
+ assert.equal(bryan.mp,86);
+ cast(battle,bryan,'bryan.sweep',target);
+ assert.equal(status(target,'bryan_broken_stance').remaining,3);
+ assert.equal(bryan.mp,81);
 });

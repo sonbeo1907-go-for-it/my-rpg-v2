@@ -2744,5 +2744,23 @@
     },
     "description": "Tăng 40% ATK và cấp Bạo Kích theo ATK trong 3 lượt chính.",
     "criticalScaling": "attack"
+  },
+  {
+    "id": "bryan_vigilance",
+    "name": "Nề Nếp Biệt Thự",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "defaultDuration": 4,
+    "maxStacks": 2
+  },
+  {
+    "id": "bryan_broken_stance",
+    "name": "Phá Thế",
+    "kind": "debuff",
+    "durationClock": "main_turn",
+    "modifiers": {
+      "attack": -0.4,
+      "magic": -0.4
+    }
   }
 ]

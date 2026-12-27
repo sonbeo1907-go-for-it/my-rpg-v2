@@ -949,10 +949,11 @@
       "type": "native_passive_override",
       "passiveType": "stat_conversion",
       "changes": {
-        "ratio": 0.15,
-        "description": "Cộng ATK căn bản bằng 15% HP tối đa, trước buff ATK%."
+        "ratio": 0.05,
+        "cap": 35,
+        "description": "Chuyển 5% HP tối đa khi xuất chiến thành ATK, tối đa +35 ATK."
       },
-      "description": "Huyết lực cuồng sư chuyển 15% HP tối đa thành ATK căn bản, thay mức 8%.",
+      "description": "Huyết Lực Cuồng Sư chuyển 5% HP tối đa thành ATK, tối đa +35 ATK.",
       "name": "Chiến Phủ Huyết Sư",
       "rules": []
     }

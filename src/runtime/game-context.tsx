@@ -14,6 +14,8 @@ import {saveArenaSession,takeAbandonedArena} from './arena-session.js';
 import {ARENA_PACING,arenaSkillName,arenaActionSummary} from '../ui/arena-experience.js';
 import {assertFortressLoadoutUnchanged} from '../core/fortress-session.js';
 import {enterFortress,moveFortress,leaveFortress,beginFortressEvent,performFortressService,actFortressEvent} from '../core/fortress.js';
+import { selectMirageRoom, leaveMirage } from '../core/mirage.js';
+import { createMirageBattle, checkpointMirage } from '../core/mirage-combat.js';
 import {beginChronicleEvent,actChronicle} from '../core/chronicles.js';
 import {activeChronicleSnapshot,createChronicleBattle,restoreChronicleBattle,snapshotChronicleBattle,checkpointChronicleBattle,advanceChronicleWave,finishChronicleBattle} from '../core/chronicle-combat.js';
 import {changeRevelation} from '../core/moonlight-revelation.js';
@@ -74,6 +76,7 @@ type DailyCoreReward = { saveId: string; amount: number; claimedDays: number; da
 type GameContextValue = {
   dailyCoreReward: DailyCoreReward | null;
   abandonBattle:()=>Promise<boolean>;
+  enterMirageRoom:(lane:number)=>Promise<boolean>;
   startTraining:(config:any)=>boolean;
   finishTraining:()=>void;
   resetTraining:()=>boolean;
@@ -306,6 +309,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
             actionTurn,
             arena:structuredClone(current.arena??null),
             chronicle:structuredClone(current.chronicle??null),
+            mirage:structuredClone(current.mirage??null),
             trial:structuredClone(current.trial??null),
             questDifficulty:current.questDifficulty,enemyLevel:current.enemyLevel,xpAwards:structuredClone(current.xpAwards??[]),
             sessionId: battleSerial.current,
@@ -425,7 +429,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     }catch(error){notify((error as Error).message);return false;}
   }
   function recoverAbandonedArena(profile:any){
-    if(!profile||runtime.current?.chronicle)return;
+    if(!profile||runtime.current?.chronicle||runtime.current?.mirage)return;
     const record=takeAbandonedArena(localStorage,profile.id);
     if(!record||record.matchId||record.party.some((id:string)=>!content.characters[id]))return;
     try{const saved={...profile.campaign,party:record.party};
@@ -587,7 +591,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   },[ready,entered,busy,activeProfile?.id,dailyNow,campaign?.arenaProgress?.pending?.id]);
 
   function restoreChronicleRuntime(current:any){
-    const snapshot=activeChronicleSnapshot(current);
+    const snapshot=activeChronicleSnapshot(current) ?? current.mirage?.run?.snapshot;
     if(snapshot){runtime.current=restoreChronicleBattle(content,snapshot);dungeonRun.current=null;battleSerial.current++;publish();music.current?.start(content.encounters[runtime.current.encounterId].bgm??'normal');}
   }
   async function fortressCommand(kind:string,payload:any={}){
@@ -618,10 +622,38 @@ export function GameProvider({ children }: { children: ReactNode }) {
     try{const b=restoreChronicleBattle(content,snapshotChronicleBattle(runtime.current));b.outcome='defeat';const next=checkpointChronicleBattle(campaignRef.current,content,b);await persist(next);campaignRef.current=next;setCampaign(next);clearRuntime();return true;}
     catch(error){notify((error as Error).message);return false;}finally{saveLock.current=false;setBusy(false);}
   }
+  async function enterMirageRoom(lane:number){
+    if(inAdventure() || campaignRef.current?.chronicles?.activeSession){
+      notify('Hãy kết thúc trận hoặc phiên pháo đài đang diễn ra trước.');
+      return false;
+    }
+    let fight:any=null;
+    const saved=await transact(current=>{
+      const next=selectMirageRoom(current,lane);
+      if(next.mirage.run.phase!=='battle')return next;
+      fight=createMirageBattle(content,next);
+      return checkpointMirage(next,fight);
+    },'');
+    if(!saved || !fight)return false;
+    farmRef.current=null;
+    setFarm(null);
+    dungeonRun.current=null;
+    runtime.current=fight;
+    battleSerial.current++;
+    setBattleUI({allyId:'',enemyId:'',skillId:'$attack'});
+    publish();
+    music.current?.start(content.encounters[fight.encounterId].bgm??'normal');
+    return true;
+  }
   async function performCombatStep(operation:(b:any)=>void){
-    if(!runtime.current.chronicle){operation(runtime.current);return;}
+    if(!runtime.current.chronicle && !runtime.current.mirage){operation(runtime.current);return;}
     const trial=restoreChronicleBattle(content,snapshotChronicleBattle(runtime.current));operation(trial);
-    const next=checkpointChronicleBattle(campaignRef.current,content,trial);await persist(next);campaignRef.current=next;setCampaign(next);runtime.current=trial;
+    const next=trial.mirage ? checkpointMirage(campaignRef.current,trial)
+      : checkpointChronicleBattle(campaignRef.current,content,trial);
+    await persist(next);
+    campaignRef.current=next;
+    setCampaign(next);
+    runtime.current=trial;
   }
   async function claimChronicleFight(){
     if(!runtime.current?.chronicle||runtime.current.outcome!=='victory'||runtime.current.rewardClaimed||saveLock.current)return;
@@ -631,7 +663,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }
 
   async function claimReward() {
-    if(runtime.current?.training)return;
+    if(runtime.current?.training || runtime.current?.mirage)return;
     if(runtime.current?.arena){await settleCompetition();return;}
     if(runtime.current?.chronicle){await claimChronicleFight();return;}
     if (
@@ -826,7 +858,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     if(campaignRef.current?.arenaProgress?.pending){notify('Hãy hoàn tất trận Đấu Trường trước.');return false;}
     if(campaignRef.current?.chronicles?.activeSession){notify('Hãy rời phiên pháo đài qua cổng trước khi bắt đầu nội dung khác.');return false;}
     if(content.encounters[id]?.category==='chronicle'){notify('Hãy bắt đầu từ địa điểm trong Biên Niên Ký.');return false;}
-    if(runtime.current?.chronicle&&!runtime.current.outcome){notify('Hãy tiếp tục hoặc rút khỏi trận đang diễn ra.');return false;}
+    if((runtime.current?.chronicle || runtime.current?.mirage) && !runtime.current.outcome){notify('Hãy tiếp tục hoặc rút khỏi trận đang diễn ra.');return false;}
     if (lock.current || saveLock.current || activeProfileId.current === null)
       return false;
     if (!isQuestUnlocked(content.encounters[id], campaignRef.current)) {
@@ -875,7 +907,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   function startDungeon(id: string, difficultyId: string, confirmed = false) {
     if(campaignRef.current?.arenaProgress?.pending){notify('Hãy hoàn tất trận Đấu Trường trước.');return false;}
     if(campaignRef.current?.chronicles?.activeSession){notify('Hãy rời phiên pháo đài qua cổng trước khi bắt đầu nội dung khác.');return false;}
-    if(runtime.current?.chronicle&&!runtime.current.outcome){notify('Hãy tiếp tục hoặc rút khỏi trận đang diễn ra.');return false;}
+    if((runtime.current?.chronicle || runtime.current?.mirage) && !runtime.current.outcome){notify('Hãy tiếp tục hoặc rút khỏi trận đang diễn ra.');return false;}
     if (lock.current || saveLock.current || activeProfileId.current === null)
       return false;
     if (
@@ -932,6 +964,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
       forfeitArenaBattle(runtime.current);publish();
       if(!await settleCompetition())return false;
     }else if(runtime.current.chronicle)return retreatChronicleFight();
+    else if(runtime.current.mirage && !runtime.current.outcome){
+      if(!await transact(leaveMirage,'Đã rời Hầm Ngục Ảo Ảnh.'))return false;
+    }
     clearRuntime();return true;
   }
   function clearRuntime() {
@@ -1010,7 +1045,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   function finishTraining(){if(lock.current||saveLock.current||!runtime.current?.training)return;stopFarming();runtime.current.outcome='training_complete';runtime.current.rewardClaimed=true;publish();}
   function resetTraining(){return runtime.current?.training?startTraining(runtime.current.training.config):false;}
   const value: GameContextValue = {
-    abandonBattle,startTraining,finishTraining,resetTraining,
+    abandonBattle,enterMirageRoom,startTraining,finishTraining,resetTraining,
     tournamentAudio:group=>{music.current?.setTournament(group);},
     farm,startFarming,stopFarming:()=>stopFarming(),toggleAutoBattle,
     sweepResult,dismissSweepResult:()=>setSweepResult(null),

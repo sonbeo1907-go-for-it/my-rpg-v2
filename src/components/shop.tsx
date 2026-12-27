@@ -10,6 +10,7 @@ import { useState } from "react";
 import { useGame } from "../runtime/game-context";
 import {
   convertCoinsToPrisma,
+  exchangePurePrisma,
   recruitCharacter,
   economyRules,
 } from "../core/economy.js";
@@ -25,6 +26,7 @@ import {
 } from "./ui";
 import { MerchantScene } from "./merchant-scene";
 import { ShopExchange } from "./shop-exchange";
+import { MIRAGE_SEALS, MIRAGE_TRADES, exchangeMirage } from "../core/mirage-rewards.js";
 
 const keeperGreetings = [
   "Chào mừng… Tiệm vẫn mở. Còn mắt tôi thì đang cố gắng.",
@@ -37,11 +39,46 @@ const keeperGreetings = [
   "Cảm ơn đã ghé. Nếu gặp chủ tiệm… nói giúp tôi hai chữ: nghỉ phép.",
 ];
 
+function MirageShop(){
+  const { campaign, transact, busy } = useGame();
+  const { wallet } = campaign.mirage;
+  return <section className="mirage-shop">
+    <div className="mirage-bar">
+      <h2>Quầy đổi Ấn Gương</h2>
+      <Link className="button" href="/dungeon/mirage">Hầm Ngục Ảo Ảnh →</Link>
+    </div>
+    {(Object.keys(MIRAGE_SEALS) as (keyof typeof MIRAGE_SEALS)[]).map((source,i)=>
+      <section key={source} className="core-exchange pure-exchange">
+        <div className="core-exchange-heading">
+          <h3>{MIRAGE_SEALS[source]} <small>· Lv.{["20–60","50–90","75–90"][i]}</small></h3>
+          <CurrencyAmount kind={source} amount={wallet[source]}/>
+        </div>
+        <div className="core-exchange-items">
+          {MIRAGE_TRADES.filter(t=>t.source===source).map(({target,kind,cost,amount,name})=>{
+            const currency=kind as React.ComponentProps<typeof CurrencyAmount>["kind"];
+            return <article key={target} className="core-exchange-item">
+              <h3>{name}</h3>
+              <div className="exchange-rate">
+                <CurrencyAmount kind={source} amount={cost}/><span>→</span>
+                <CurrencyAmount kind={currency} amount={amount}/>
+              </div>
+              <ShopExchange label="Đổi" accessibleLabel={"Đổi "+MIRAGE_SEALS[source]+" lấy "+name}
+                title={"Xác nhận đổi "+name} sourceKind={source} sourceBalance={wallet[source]} unitCost={cost}
+                targetKind={currency} targetBalance={campaign[target]} unitReward={amount} busy={busy}
+                onExchange={n=>transact(c=>exchangeMirage(c,target,n),"Đã đổi "+MIRAGE_SEALS[source]+" lấy "+name+".")}/>
+            </article>;
+          })}
+        </div>
+      </section>
+    )}
+  </section>;
+}
+
 export function ShopPage() {
   const { content, campaign, transact, busy } = useGame();
   const params=useSearchParams();
   const requestedTab = params.get('tab');
-  const tab = requestedTab==='crimson'?'core': ['honor','blueprints','recruitment','core'].includes(requestedTab??'')?requestedTab:'prisma';
+  const tab = requestedTab==='crimson'?'core': ['honor','blueprints','recruitment','core','mirage'].includes(requestedTab??'')?requestedTab:'prisma';
   const rules = economyRules(content);
   const [selectedCharacter, setSelectedCharacter] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -74,8 +111,8 @@ export function ShopPage() {
             title="Tiệm Prisma"
             subtitle="Ánh đèn còn sáng. Người bán thì sắp ngủ."
           />
-          <nav className="shop-tabs" aria-label="Các mục Shop">{[{id:'prisma',name:'Đổi thông thường',icon:'prism'},{id:'honor',name:'Đổi danh dự',icon:'shield'},{id:'blueprints',name:'Công thức Trấn Phái',icon:'scroll'},{id:'recruitment',name:'Chiêu Mộ',icon:'party'},{id:'core',name:'Prisma Core',icon:'prism'}].map(t=><Link key={t.id} href={t.id==='prisma'?'/shop':'/shop?tab='+t.id} className={tab===t.id?'selected':''} aria-current={tab===t.id?'page':undefined}><Icon name={t.icon}/>{t.name}</Link>)}</nav>
-          {tab === "honor" ? <HonorShop/> : tab === "blueprints" ? <BlueprintShop/> : tab === "core" ? <PrismaCoreShop/> : tab === "prisma" ? (
+          <nav className="shop-tabs" aria-label="Các mục Shop">{[{id:'prisma',name:'Đổi thông thường',icon:'prism'},{id:'honor',name:'Đổi danh dự',icon:'shield'},{id:'blueprints',name:'Công thức Trấn Phái',icon:'scroll'},{id:'recruitment',name:'Chiêu Mộ',icon:'party'},{id:'mirage',name:'Đổi Ảo Ảnh',icon:'moon'},{id:'core',name:'Prisma Core',icon:'prism'}].map(t=><Link key={t.id} href={t.id==='prisma'?'/shop':'/shop?tab='+t.id} className={tab===t.id?'selected':''} aria-current={tab===t.id?'page':undefined}><Icon name={t.icon}/>{t.name}</Link>)}</nav>
+          {tab === "mirage" ? <MirageShop/> : tab === "honor" ? <HonorShop/> : tab === "blueprints" ? <BlueprintShop/> : tab === "core" ? <PrismaCoreShop/> : tab === "prisma" ? (
             <>
             <section className="panel prisma-exchange">
               <div className="shop-prisma-art" aria-hidden="true">
@@ -85,6 +122,7 @@ export function ShopPage() {
               <div>
                 <span className="eyebrow">NHỮNG MẢNH SÁNG DẪN ĐƯỜNG</span>
                 <h2>Chuyển đổi Prisma</h2>
+                <div className="prisma-on-hand">Đang có <CurrencyAmount kind="prisma" amount={campaign.prisma} /></div>
                 <p>Dùng Prisma để quay trang bị và nhân vật trong Chiêu Mộ Cơ Bản.</p>
                 <div className="exchange-rate">
                   <CurrencyAmount kind="coin" amount={rules.prismaCoinCost} />
@@ -102,6 +140,29 @@ export function ShopPage() {
               </div>
             </section>
             <PrismaCoreExchange/>
+            <section className="core-exchange pure-exchange" aria-labelledby="pure-exchange-title">
+              <div className="core-exchange-heading">
+                <h2 id="pure-exchange-title">Đổi Pure Prisma</h2>
+                <CurrencyAmount kind="pure" amount={campaign.recruitmentShards} />
+              </div>
+              <div className="core-exchange-items">
+                {([["coins","coin","Coin"],["prismaFragments","fragments","Vụn Prisma"]] as const).map(([key,kind,name]) => {
+                  const amount = rules.pureExchange[key];
+                  return <article key={key} className="core-exchange-item">
+                    <h3>{name}</h3>
+                    <div className="exchange-rate">
+                      <CurrencyAmount kind="pure" amount={1} /><span>→</span>
+                      <CurrencyAmount kind={kind} amount={amount} />
+                    </div>
+                    <ShopExchange label="Đổi" accessibleLabel={"Đổi Pure Prisma lấy "+name} title={"Xác nhận đổi "+name}
+                      sourceKind="pure" sourceBalance={campaign.recruitmentShards} unitCost={1}
+                      targetKind={kind} targetBalance={campaign[key] ?? 0} unitReward={amount} busy={busy}
+                      onExchange={quantity => transact(current => exchangePurePrisma(current,content,key,quantity),
+                        "Đã đổi Pure Prisma lấy "+name+".")} />
+                  </article>;
+                })}
+              </div>
+            </section>
             <ProgressionShop/>
             <ProgressionShop books/>
             <OriginalPrismaExchange/>

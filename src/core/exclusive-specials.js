@@ -109,9 +109,10 @@ export function validateSpecialPassive(p,content){
    return Boolean(p.changes&&!Array.isArray(p.changes)&&Object.keys(p.changes).every(k=>k===key||k==='description')&&valid(p.changes[key])&&p.changes.description?.trim()&&Object.values(content.characters).some(a=>a.passive?.type===p.passiveType));
   }
   if(!['dot_potency_bonus','stat_conversion','resource_stat_boost','formation_stance'].includes(p.passiveType)||!p.changes||Array.isArray(p.changes))return false;
-  const keys=Object.keys(p.changes);if(!keys.length||keys.some(k=>!(p.passiveType==='formation_stance'?['odd','even','description']:['ratio','description']).includes(k)))return false;
+  const keys=Object.keys(p.changes);if(!keys.length||keys.some(k=>!(p.passiveType==='formation_stance'?['odd','even','description']:p.passiveType==='stat_conversion'?['ratio','cap','description']:['ratio','description']).includes(k)))return false;
   if(p.passiveType==='formation_stance'){if(['odd','even'].some(k=>!p.changes[k]?.name?.trim()||!p.changes[k].modifiers||!Object.keys(p.changes[k].modifiers).length||Object.entries(p.changes[k].modifiers).some(([s,n])=>!['attack','magic','defense','resistance','speed'].includes(s)||!Number.isFinite(n)||n<=0||n>1)))return false;}
   else if(!Number.isFinite(p.changes.ratio)||p.changes.ratio<=0||p.changes.ratio>1)return false;
+  if(p.changes.cap!==undefined&&(!Number.isFinite(p.changes.cap)||p.changes.cap<=0))return false;
   if(p.changes.description!==undefined&&!p.changes.description?.trim())return false;
  }
  if(p.type==='skill_hp_difference_stat'&&(p.stat!=='attack'||p.ratio>2))return false;

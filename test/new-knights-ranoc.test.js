@@ -76,9 +76,9 @@ test('Percival MP requires actual healing by another ally; external HoT counts o
 });
 test('Mandred converts geared max HP before ATK buffs once, identical preview/battle and independent of current HP',()=>{
  const c=createCampaign(content);c.unlockedCharacterIds.push('mandred');c.party=['mandred'];c.gear=[{id:'gear_1',typeId:'t3_focused',stats:{maxHp:25}}];c.gacha.totalPulls=1;c.equipment.mandred=['gear_1',null,null];
- const preview=resolveCharacter(content,c,'mandred');assert.ok(Math.abs(preview.stats.attack-50.2)<1e-9);
+ const preview=resolveCharacter(content,c,'mandred');assert.ok(Math.abs(preview.stats.attack-34.3)<1e-9);
  const b=createBattle(content,c,'forest_patrol');const a=getActor(b,'mandred');assert.equal(battleStat(content,a,'attack'),preview.stats.attack);a.hp=10;assert.equal(battleStat(content,a,'attack'),preview.stats.attack);
- use(b,a.id,'mandred.roar');assert.ok(Math.abs(battleStat(content,a,'attack')-60.24)<1e-9);
+ use(b,a.id,'mandred.roar');assert.ok(Math.abs(battleStat(content,a,'attack')-41.16)<1e-9);
 });
 test('new data-driven fields reject malformed ratios, references, marks and groups; extra-turn preview explains restrictions',()=>{
  for(const mutate of [c=>c.characters.lionel.passive.ratio=2,c=>c.characters.mandred.passive.fromStat='currentHp',c=>c.characters.kyle.passive.statusId='missing',c=>c.statuses.mischief.magicRefresh.duration=0,c=>c.statuses.sea_slow.modifierGroup=[],c=>c.abilities['kyle.mischief'].effects[0].onHitStatus.duration=-1]){const c=structuredClone(content);mutate(c);assert.ok(validateContent(c).length);}

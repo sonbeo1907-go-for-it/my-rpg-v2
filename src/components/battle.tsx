@@ -53,7 +53,7 @@ import {
   liveSkillChoices,
   compactNumber,
 } from "../ui/combat-presentation.js";
-import { ElementBadge, EmptyState, Icon, PageHeader, Modal } from "./ui";
+import { ElementBadge, EmptyState, Icon, PageHeader, Modal, MirageSeals } from "./ui";
 import { SkillBody } from "./skill-details";
 import { CombatPopover } from "./combat-popover";
 import {victoryRewardText} from '../core/quest-rewards.js';
@@ -796,8 +796,30 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
     : (target?.name ?? "");
   const secondaryAlly = skill?.secondaryAllyTarget ? battle.actors.find((item:any)=>item.id===targets.allyId&&targets.secondaryAllyIds.includes(item.id)) : null;
   const usesAllyElement = skill?.effects.some((effect:any)=>effect.type==='selected_ally_exposure');
-  const secondaryEffectLabel = usesAllyElement ? 'Lấy hệ từ' : [...new Set((skill?.effects??[]).filter((effect:any)=>effect.to==='selected_ally').map((effect:any)=>content.statuses[effect.status]?.name).filter(Boolean))].join(' / ') || 'Hỗ trợ';
+  const secondaryEffectLabel = usesAllyElement ? 'Lấy hệ từ' : [...new Set((skill?.effects??[]).filter((effect:any)=>effect.to==='selected_ally').map((effect:any)=>effect.type==='shield'?'Khiên':content.statuses[effect.status]?.name).filter(Boolean))].join(' / ') || 'Hỗ trợ';
   const executionTargetLabel = skill?.secondaryAllyTarget ? `${usesAllyElement?'Địch':'Đánh'}: ${targetLabel} · ${secondaryEffectLabel}: ${secondaryAlly?.name??'Chưa chọn đồng đội'}` : targetLabel;
+  if(battle.mirage && battle.outcome && !busy){
+    const info=battle.mirage, won=battle.outcome==='victory';
+    return <main className="page battle-page battle-results-page">
+      <PageHeader title={info.complete?'Vượt qua Hầm Ngục Ảo Ảnh':won?'Vượt qua căn phòng':'Chuyến đi kết thúc'}
+        subtitle={info.name+' · Phòng '+info.room+' · '+battle.round+' vòng'} back="/dungeon/mirage"/>
+      <section className="panel">
+        <h2>{content.encounters[battle.encounterId].name}</h2>
+        {info.complete ? <div className="mirage-payout">
+          <p>Đã vượt 5 tầng ở Lv.{info.level}. {Object.keys(info.rewards).length
+            ? "Đã dùng 1 vé nhận thưởng. Tuần này còn "+info.tickets+" vé."
+            : "Đã hết vé nhận thưởng tuần này."}</p>
+          <MirageSeals amounts={info.rewards}/>
+          {info.dust>0&&<strong className="mirage-dust"><Icon name="prism"/> {info.dust} Bụi Sao</strong>}
+          <Link className="button" href="/shop?tab=mirage">Đổi Ấn Gương →</Link>
+        </div> : <p>{won ? 'Nhận '+info.gain+' Mảnh Gương. Hãy chọn một di vật trước khi đi tiếp.'
+          : 'Đội đã dừng chân ở tầng '+info.floor+'. Di vật và Mảnh Gương tan theo ảo ảnh.'}</p>}
+        <Link className="button gold" href="/dungeon/mirage">{won&&!info.complete?'Chọn di vật →':'Trở về cửa ngục'}</Link>
+      </section>
+      <div className="ally-grid">{battle.actors.filter((a:any)=>a.team==='party').map(renderActor)}</div>
+      {preferences.battleLogs&&<BattleLog/>}
+    </main>;
+  }
   if(battle.training&&battle.outcome&&!busy)return <TrainingFinished/>;
   if(battle.tournament&&isBattleFinished(battle)&&!busy)return <main className="page battle-page"><PageHeader title={battle.outcome==='victory'?'Tỷ thí kết thúc · Chiến thắng':'Tỷ thí kết thúc · Thất bại'} back="/chronicles/academy"/><section className="panel">{tournamentResult}</section><div className="ally-grid">{battle.actors.filter((a:any)=>a.team==='party').map(renderActor)}</div>{preferences.battleLogs&&<BattleLog/>}</main>;
   if(battle.arena&&isBattleFinished(battle)&&!busy)return <main className="page battle-page battle-results-page"><PageHeader title="Kết quả Đấu Trường" subtitle={battle.arena.opponentName} back="/arena"/><section className="panel arena-result"><h2>{battle.outcome==='victory'?'Chiến thắng':battle.outcome==='defeat'?'Thất bại':'Hòa'}</h2><p>{battle.round} vòng · {battle.arena.matchType==="ranked"?"Đấu Hạng với AI":battle.arena.mode==="match"?"Đấu Thường với AI":"Luyện Tập"}</p><BattleResultControls/></section><details className="result-team-review"><summary>Xem lại hai đội sau trận</summary>{['party','enemy'].map(team=><div className="ally-grid" key={team}>{battle.actors.filter((a:any)=>a.team===team).map(renderActor)}</div>)}</details>{preferences.battleLogs&&<BattleLog/>}</main>;
@@ -816,17 +838,17 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
       <PageHeader
         onBack={openBattleMenu} backDisabled={busy}
         title={
-          battle.dungeon
+          battle.mirage ? battle.mirage.name+' · Phòng '+battle.mirage.room : battle.dungeon
             ? `${content.dungeons[battle.dungeon.typeId].name} · ${content.dungeons[battle.dungeon.typeId].difficulties.find((item: any) => item.id === battle.dungeon.difficultyId).name}`
             : battle.tournament?(battle.tournament.specialEncounter?content.encounters[battle.encounterId].name:"Tỷ thí học viện"):battle.arena?"Đấu Trường":content.encounters[battle.encounterId].name
         }
         subtitle={
-          battle.dungeon
+          battle.mirage ? content.encounters[battle.encounterId].name+' · '+roundLabel+(battle.mirage.forecast?' · '+battle.mirage.forecast:'') : battle.dungeon
             ? `${battle.dungeon.stageLabel ?? "Đợt"} ${battle.dungeon.waveIndex + 1}/${battle.dungeon.totalWaves}${battle.dungeon.revealRooms ? "" : ` · ${content.encounters[battle.encounterId].name}`} · ${roundLabel}`
             : `${battle.storyWave ? 'Đợt '+(battle.storyWave.waveIndex+1)+'/'+battle.storyWave.totalWaves+' · ' : ''}${roundLabel}${arenaVersion}`
         }
         back={
-          battle.dungeon
+          battle.mirage ? '/dungeon/mirage' : battle.dungeon
             ? `/dungeon/${battle.dungeon.typeId}?selected=${battle.dungeon.difficultyId}`
             : battle.tournament?"/chronicles/academy":battle.arena?"/arena":encounterReturnPath(content, battle.encounterId,battle.questDifficulty,battle.enemyLevel,battle.trial?.selection)
         }
@@ -850,7 +872,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
         </div>
       </PageHeader>
       {menuOpen&&<Modal title={confirmExit?'Thoát trận?':'Menu trận đấu'} onClose={()=>{if(!busy){setMenuOpen(false);setConfirmExit(false);}}} className="battle-pause-menu">
-        {confirmExit?<><p>{battle.arena?'Rời Đấu Trường được tính là thua.':'Kết thúc trận đang dở và bỏ phần thưởng chưa nhận.'}</p><div className="stack-actions"><button className="danger" disabled={busy} onClick={async()=>{const destination=battle.training?'/chronicles/training':battle.tournament?'/chronicles/academy':battle.arena?'/arena':battle.dungeon?'/dungeon/'+battle.dungeon.typeId:encounterReturnPath(content,battle.encounterId,battle.questDifficulty,battle.enemyLevel,battle.trial?.selection);if(await abandonBattle()){setMenuOpen(false);router.push(destination);}}}>Xác nhận thoát trận</button><button disabled={busy} onClick={()=>setConfirmExit(false)}>Quay lại menu</button></div></>:<div className="stack-actions"><button className="gold" onClick={()=>setMenuOpen(false)}>Tiếp tục</button><button disabled={Boolean(battle.arena)} onClick={()=>router.push('/home')}>Tạm thoát</button><p className="muted">{battle.arena?'Đấu Trường không hỗ trợ tạm thoát. Rời trận được tính là thua.':'Về màn hình chờ. Trận được giữ khi phiên game này còn mở.'}</p><button className="danger" onClick={()=>setConfirmExit(true)}>Thoát trận</button></div>}
+        {confirmExit?<><p>{battle.mirage?'Thoát trận sẽ kết thúc cả chuyến đi và mất toàn bộ di vật.':battle.arena?'Rời Đấu Trường được tính là thua.':'Kết thúc trận đang dở và bỏ phần thưởng chưa nhận.'}</p><div className="stack-actions"><button className="danger" disabled={busy} onClick={async()=>{const destination=battle.mirage?'/dungeon/mirage':battle.training?'/chronicles/training':battle.tournament?'/chronicles/academy':battle.arena?'/arena':battle.dungeon?'/dungeon/'+battle.dungeon.typeId:encounterReturnPath(content,battle.encounterId,battle.questDifficulty,battle.enemyLevel,battle.trial?.selection);if(await abandonBattle()){setMenuOpen(false);router.push(destination);}}}>Xác nhận thoát trận</button><button disabled={busy} onClick={()=>setConfirmExit(false)}>Quay lại menu</button></div></>:<div className="stack-actions"><button className="gold" onClick={()=>setMenuOpen(false)}>Tiếp tục</button><button disabled={Boolean(battle.arena)} onClick={()=>router.push('/home')}>Tạm thoát</button><p className="muted">{battle.mirage?'Trận đấu được lưu sau mỗi hành động. Bạn có thể quay lại từ Hầm Ngục Ảo Ảnh.':battle.arena?'Đấu Trường không hỗ trợ tạm thoát. Rời trận được tính là thua.':'Về màn hình chờ. Trận được giữ khi phiên game này còn mở.'}</p><button className="danger" onClick={()=>setConfirmExit(true)}>Thoát trận</button></div>}
       </Modal>}
       <TrialCombatNotice/><FarmPanel/>
       {battle.storyWave && <section className="dungeon-wave-progress" aria-label="Tiến độ chương truyện"><div aria-live="polite"><strong>Đợt {battle.storyWave.waveIndex+1}/{battle.storyWave.totalWaves}</strong><span>Giữ HP, MP và trạng thái qua các đợt · Thắng toàn chương mới nhận thưởng</span></div></section>}

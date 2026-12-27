@@ -84,13 +84,13 @@ test("Shop is accessible from tavern/header, currencies have distinct colors and
   await page.goto("/home");
   await expect(page.locator(".header-shop")).toBeVisible();
   await expect(page.locator('.home-menu-link[href="/shop"]')).toBeVisible();
-  const pure = await page
-    .locator(".utility-wallet [data-currency=pure]")
+  const crimson = await page
+    .locator(".utility-wallet [data-currency=crimson]")
     .boundingBox();
   const coin = await page
     .locator(".utility-wallet [data-currency=coin]")
     .boundingBox();
-  expect(pure!.x).toBeLessThan(coin!.x);
+  expect(coin!.x).toBeLessThan(crimson!.x);
   const colors = await page
     .locator(".utility-wallet")
     .evaluate((node) =>
@@ -160,7 +160,7 @@ test("Shop converts at 600 Coin per Prisma and recruits for one ticket without c
   expect((await saved(page)).prisma).toBe(2);
   await page.reload();
   await expect(
-    page.locator(".utility-wallet [data-currency=prisma]"),
+    page.locator(".prisma-on-hand [data-currency=prisma]"),
   ).toContainText("2");
   await page.screenshot({
     path: "test-results/visual-prisma-shop.png",
@@ -341,7 +341,7 @@ test("Prisma Core shows packs, the monthly pass and a saved whole-unit exchange"
   await expect(page).toHaveURL(/\/shop#core-exchange$/);
   await expect(page.locator(".shop-tabs [aria-current=page]")).toHaveText("Đổi thông thường");
   expect(await tabWidths()).toEqual(coreWidths);
-  const exchangeCards = page.locator(".core-exchange-item");
+  const exchangeCards = page.locator("#core-exchange .core-exchange-item");
   await expect(exchangeCards).toHaveCount(3);
   await expect(page.locator("#core-exchange").getByRole("spinbutton")).toHaveCount(0);
   for (const [kind, name, amount] of [
@@ -373,7 +373,7 @@ test("Prisma Core shows packs, the monthly pass and a saved whole-unit exchange"
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1), "Overflow at " + width + " px").toBe(true);
     const widths = await tabWidths();
     expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
-    if (width===390) await page.locator(".core-exchange").screenshot({path:"test-results/prisma-core-exchange-mobile.png"});
+    if (width===390) await page.locator("#core-exchange").screenshot({path:"test-results/prisma-core-exchange-mobile.png"});
   }
   await page.getByRole("link",{name:"Xem banner nhân vật →"}).click();
   await expect(page.locator(".rateup-stage")).toBeVisible();

@@ -22,7 +22,7 @@ Mỗi mẫu mở vĩnh viễn bằng10 Bản Thiết Kế trong Shop, chế tạ
 | --- | --- | --- |
 | Iwayn | Quang Thương Bất Thoái | Kỹ năng tấn công: +1,5% ATK mỗi1% chênh lệch **tỷ lệ HP hiện tại**, cap75% ATK. Lấy chênh tuyệt đối, tính riêng mỗi mục tiêu/hit trước hit. Không tính HP thô của boss, không tăng thường/phản công. Giữ native damage bonus tối đa30%. |
 | Percival | Hàn Chùy Trấn Hải | Nhất chùy trấn hải giảm40% SPD trong2 lượt như clock cũ; damage ×1,35. Không đổi chiêu Chùy đập sóng ngầm hoặc status chung. |
-| Mandred | Chiến Phủ Huyết Sư | Native chuyển HP tối đa sang ATK căn bản từ8% lên15%, trước ATK%. Không cộng thành23%. |
+| Mandred | Chiến Phủ Huyết Sư | Bản hiện tại tăng chuyển HP tối đa khi xuất chiến thành ATK từ 2% lên 5% và nâng trần từ +25 lên +35 ATK. Áp dụng trước buff ATK%. |
 | Kreider | Đũa Chỉ Huy Nghịch Âm | Địch thực nhận debuff: tự nhận25% MAG trong4 lượt, tối đa2 tầng, làm mới thời hạn chung. |
 | Logia | Nanh Xà Tử Dạ | Native tăng potency Nọc độc từ25% lên50%, không cộng thành75%; snapshot khi gắn độc. |
 | Yufina | Găng Tay Ngày Ra Trường | Trong mode: ba chiêu công kích giảm24% MP thay12%; **không giảm CD**. Người dùng đổi yêu cầu do các chiêu hiện không có CD. |
