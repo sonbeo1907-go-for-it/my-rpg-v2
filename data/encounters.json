@@ -2340,5 +2340,21 @@
     "requires": {
       "firstClear": "north_ke_02"
     }
+  },
+  {
+    "id": "mirage_throne",
+    "name": "Kính Chủ Vô Diện",
+    "description": "Kẻ canh giữ Điện Gương Vô Tận. Sau một đòn đơn và một đợt sóng phép, Kính Chủ vận sức một vòng rồi vỡ thành hàng nghìn mảnh kính. Phòng thủ trước khi gương vỡ.",
+    "category": "mirage",
+    "dungeonEligible": false,
+    "enemies": [
+      "mirror_sovereign"
+    ],
+    "bgm": "boss",
+    "rewardTier": "boss",
+    "enemyLevel": 60,
+    "referenceLevel": 1,
+    "hpScalingVersion": 2,
+    "hpScalingProfile": "boss"
   }
 ]

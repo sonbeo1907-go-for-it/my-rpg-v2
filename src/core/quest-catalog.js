@@ -14,7 +14,7 @@ export function questUnlockFlag(encounter) {
         && !encounter.travelerStory && encounter.category!=='chronicle' ? SINISTER_UNLOCK_FLAG : null);
 }
 export function isQuestUnlocked(encounter, campaign) {
-  if (!encounter) return false;
+  if (!encounter || encounter.category==='mirage') return false;
   if(encounter.category==='academy_special'){const r=campaign?.tournaments?.activeRun;return Boolean(r?.firstClearAtCreation&&!r.outcome&&['available','active'].includes(r.specialEncounter?.status)&&encounter.id==='academy_trial_'+r.specialEncounter.characterId);}
   if(encounter.category==='east_super')return eastSuperUnlocked(campaign);
   if(encounter.category==='north_super'&&!encounter.requires?.firstClear)return false;

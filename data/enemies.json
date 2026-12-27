@@ -2670,5 +2670,39 @@
     "role": "Siêu trùm",
     "bossClass": "super",
     "portrait": "/art/protomut.svg"
+  },
+  {
+    "id": "mirror_sovereign",
+    "bossClass": "super",
+    "name": "Kính Chủ Vô Diện",
+    "role": "Trùm Điện Gương Vô Tận",
+    "element": "plain",
+    "stats": {
+      "maxHp": 750,
+      "maxMp": 200,
+      "attack": 32,
+      "magic": 32,
+      "defense": 23,
+      "resistance": 23,
+      "speed": 17
+    },
+    "weaknesses": [],
+    "abilities": [
+      "enemy.mirror_edge",
+      "enemy.mirror_chorus",
+      "enemy.mirror_collapse"
+    ],
+    "referenceLevel": 1,
+    "controlImmunities": [
+      "stun"
+    ],
+    "ai": {
+      "priorities": [],
+      "rotation": [
+        "enemy.mirror_edge",
+        "enemy.mirror_chorus",
+        "enemy.mirror_collapse"
+      ]
+    }
   }
 ]

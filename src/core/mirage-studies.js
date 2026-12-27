@@ -1,3 +1,5 @@
+import { requireMirageAccess } from './story-gates.js';
+
 // Each study is bought once per rank for the whole save. Only new expeditions read the ranks.
 export const STUDY_COSTS = [15,25,35,45,55];
 export const STUDY_GROUPS = [
@@ -27,7 +29,7 @@ export const STUDY_GROUPS = [
     ['ward','Bùa hộ mệnh','Giảm HP và MP mất ở biến cố nguy hiểm',10,'%'],
     ['choice','Lựa chọn thứ tư','Thêm một di vật để chọn ở các tầng đầu',1,' tầng'],
     ['fracture','Kính phân cực','Kéo dài bất lợi của quái một lượt ở các tầng đầu',1,' tầng'],
-    ['purify','Nến thanh tẩy','Chặn bất lợi đầu trận trùm ở các tầng đầu',1,' tầng'],
+    ['purify','Nến thanh tẩy','Chặn bất lợi của phòng suốt trận trùm ở các tầng đầu',1,' tầng'],
   ]},
 ];
 const studies = new Map(STUDY_GROUPS.flatMap(group=>group.entries.map(entry=>[entry[0],entry])));
@@ -43,6 +45,7 @@ export function studyBonus(run,id) {
   return (run.studies?.[id]??0) * studies.get(id)[3];
 }
 export function buyMirageStudy(campaign,id) {
+  requireMirageAccess(campaign);
   const state=campaign.mirage;
   if(!studies.has(id)||state.run)throw Error('Chỉ nâng cấp tại cửa ngục trước chuyến đi.');
   const ranks=normalizeStudies(state.studies);

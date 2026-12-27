@@ -147,7 +147,7 @@ test('enemy AI can select every new move with its authored cost and effect', () 
 });
 
 test('every new encounter runs legal enemy AI to a bounded outcome with finite HP and MP', () => {
-  const newEncounters = Object.keys(content.encounters).filter(id => content.encounters[id].category!=='chronicle'&&!['forest_patrol', 'ogre_trial'].includes(id));
+  const newEncounters = Object.keys(content.encounters).filter(id => !['chronicle','mirage'].includes(content.encounters[id].category)&&!['forest_patrol', 'ogre_trial'].includes(id));
   for (const encounter of newEncounters) {
     const battle = setup(encounter, ['arthur', 'fiona', 'elaine', 'garrek'], seededRandom(42));
     while (!battle.outcome && battle.actionCount < 2000) {

@@ -2,13 +2,14 @@ import { test, expect } from '@playwright/test';
 import { loadContent } from '../scripts/load-content.mjs';
 import { createGameSave, encodeGameSave } from '../src/core/game-save.js';
 
+import {unlockedMirageSave} from '../scripts/fixtures/mirage.mjs';
 import {startMirage, createMirageBattle, checkpointMirage} from '../src/core/mirage-combat.js';
 import {WEEKLY_MIRAGE_TICKETS} from '../src/core/mirage-rewards.js';
 import {selectMirageRoom} from '../src/core/mirage.js';
 
 const content=await loadContent();
 test.beforeEach(async({page},info)=>{
-  let save=createGameSave(content);
+  let save=info.title.startsWith('locked')?createGameSave(content):unlockedMirageSave(content);
   if(info.title.startsWith('studies'))save.mirage.dust=100;
   if(info.title.startsWith('difficulty')) save.mirage.wallet.mirage3=8;
   if(info.title.startsWith('victory')||info.title.startsWith('final boss')){
@@ -171,4 +172,14 @@ test('studies use a separate persistent balance and scout hidden rooms',async({p
   await page.locator('.mirage-node:enabled').click();
   await expect(page.locator('.battle-page .page-header')).toContainText('Quái được');
   await page.screenshot({path:'test-results/mirage-battle.png',fullPage:true});
+});
+
+test('locked dungeon shows story links and blocks direct study access',async({page})=>{
+  await page.goto('/dungeon');
+  await expect(page.locator('.mirage-portal')).toContainText('0/3');
+  await page.goto('/dungeon/mirage?upgrades=1');
+  for(const id of ['takeshi','iris','fiona'])
+    await expect(page.locator('.mirage-story-list a[href="/stories/'+id+'"]')).toBeVisible();
+  await expect(page.locator('.study-tabs')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Bắt đầu thám hiểm'})).toHaveCount(0);
 });

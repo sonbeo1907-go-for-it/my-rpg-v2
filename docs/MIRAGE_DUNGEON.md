@@ -2,6 +2,8 @@
 
 ## Cách chơi
 
+Hoàn thành chương cuối của cả ba Câu chuyện lữ hành **Takeshi, Iris và Fiona** để mở cửa ngục và Đài Quan Tinh. Nếu chưa đủ điều kiện, màn hình khóa có đường dẫn đến từng câu chuyện. Chuyến đi cũ được giữ để tiếp tục sau khi mở khóa.
+
 Vào **Khám Phá Hầm Ngục → Hầm Ngục Ảo Ảnh**. Chọn độ khó và chỉnh đội trước khi bắt đầu. Cấp hiển thị là cấp quái và mức khuyến nghị. Mọi đội hợp lệ có thể chọn cả bảy mức. Đội hình, vị trí, kỹ năng, trang bị và nâng cấp Đài Quan Tinh được chốt lúc vào hầm. HP và MP theo đội qua từng phòng.
 
 Mỗi tầng có 9 vị trí xếp thành 5 chặng (1–2–3–2–1). Chọn một phòng ở mỗi chặng theo đường nối. Sau 25 chặng, hạ trùm cuối để kết toán. Tạm thoát giữ chuyến đi. Thua, hòa hoặc rút lui kết thúc chuyến và giữ nguyên vé.
@@ -49,6 +51,30 @@ HP v2 lấy Lv.60 làm mốc, có sai số làm tròn theo quái. Đến Lv.60 d
 - Khi tạo trận, quái nhận 1 buff và 1 debuff ngẫu nhiên, mỗi đồng đội còn sống chịu 1 debuff. Lv.75 thêm 1 buff ở tinh anh và trùm. Lv.90 mọi trận có 2 buff khác nhau. Thời hạn buff và debuff trên đội là 2, 3, 4 lượt tương ứng. Debuff trên quái kéo dài 2 lượt gốc. Dùng đồng hồ trạng thái sẵn có của người nhận, tính cả lượt thêm và lượt bị choáng. Có thể giải bằng kỹ năng. Mỗi phòng tạo lại hiệu ứng, tải trận đã lưu giữ thời hạn còn lại.
 - Lv.75 và Lv.90 nhân ATK/MAG địch thêm 1,05 và 1,10, DEF/RES thêm 1,08 và 1,15. Sau mỗi trận thắng trước trùm cuối, đồng đội còn đứng vững mất 6% hoặc 10% HP và MP tối đa trước khi nhận hồi phục. HP thấp nhất còn 1.
 - Mảnh Gương và 26 di vật chỉ tồn tại trong chuyến. Giao tranh cho 25 mảnh, tinh anh cho 45. Thương nhân bán di vật giá 45, thuốc giá 20. Trại hồi 45% HP, MP và vực dậy đồng đội.
+
+## Điện Gương Vô Tận
+
+**Kính Chủ Vô Diện** chỉ xuất hiện ở phòng cuối tầng 5. Trùm hệ Thường có DEF và RES bằng nhau, không có điểm yếu hay kháng nguyên tố. Bất kỳ đội hình hợp lệ nào cũng vào được. HP giữ đường cong v2 của tầng 5, xấp xỉ 50.000 ở Lv.60. Trùm lặp lại chuỗi hành động sau.
+
+| Lượt của trùm | Kỹ năng | Tác dụng |
+|---|---|---|
+| 1 | Vệt Cắt Trong Gương | 135% ATK vào một mục tiêu |
+| 2 | Tiếng Vọng Ngàn Mặt | 75% MAG lên toàn đội |
+| 3 | Vạn Kính Tan Vỡ | Báo trước và vận sức một vòng |
+| 4 | Vạn Kính Tan Vỡ | 90% ATK rồi 90% MAG lên toàn đội. Có thể dùng Phòng thủ trước khi trùm ra đòn |
+
+Nếu hồ sơ đã lưu giữa trận Hắc Long ở tầng 5, người chơi hoàn tất trận cũ và nhận thưởng như trước. Kính Chủ xuất hiện từ lần mở phòng cuối tiếp theo.
+
+## Nhịp làm mới hiệu ứng phòng
+
+| Cấp | Chu kỳ | Áp dụng đầu các vòng |
+|---|---|---|
+| 20–50 | Không có | — |
+| 60 | 4 vòng | 1, 5, 9, … |
+| 75 | 3 vòng | 1, 4, 7, … |
+| 90 | 2 vòng | 1, 3, 5, … |
+
+Hiệu ứng phòng đã giải sẽ được áp lại lên người còn sống. Hiệu ứng cùng loại còn tồn tại được làm mới, giữ thời hạn dài hơn nếu có. Chỉ lặp lại bộ hiệu ứng được chọn khi mở phòng. Nến thanh tẩy chặn bất lợi cho đội suốt trận trùm ở các tầng được bảo vệ. Vòng Phụ và tải lại trận giữ nguyên lịch. Màn hình chiến đấu hiển thị vòng làm mới kế tiếp.
 
 ## Lưu và kiểm thử
 

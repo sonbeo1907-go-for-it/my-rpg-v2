@@ -14,6 +14,7 @@ import {saveArenaSession,takeAbandonedArena} from './arena-session.js';
 import {ARENA_PACING,arenaSkillName,arenaActionSummary} from '../ui/arena-experience.js';
 import {assertFortressLoadoutUnchanged} from '../core/fortress-session.js';
 import {enterFortress,moveFortress,leaveFortress,beginFortressEvent,performFortressService,actFortressEvent} from '../core/fortress.js';
+import { mirageUnlocked } from '../core/story-gates.js';
 import { selectMirageRoom, leaveMirage } from '../core/mirage.js';
 import { createMirageBattle, checkpointMirage } from '../core/mirage-combat.js';
 import {beginChronicleEvent,actChronicle} from '../core/chronicles.js';
@@ -591,8 +592,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   },[ready,entered,busy,activeProfile?.id,dailyNow,campaign?.arenaProgress?.pending?.id]);
 
   function restoreChronicleRuntime(current:any){
-    const snapshot=activeChronicleSnapshot(current) ?? current.mirage?.run?.snapshot;
-    if(snapshot){runtime.current=restoreChronicleBattle(content,snapshot);dungeonRun.current=null;battleSerial.current++;publish();music.current?.start(content.encounters[runtime.current.encounterId].bgm??'normal');}
+    const snapshot=activeChronicleSnapshot(current);
+    const resumeMirage=!snapshot && current.mirage?.run?.snapshot && mirageUnlocked(current);
+    if(snapshot||resumeMirage){runtime.current=resumeMirage?createMirageBattle(content,current):restoreChronicleBattle(content,snapshot);dungeonRun.current=null;battleSerial.current++;publish();music.current?.start(content.encounters[runtime.current.encounterId].bgm??'normal');}
   }
   async function fortressCommand(kind:string,payload:any={}){
     if(inAdventure()){notify('Hãy tiếp tục hoặc rút khỏi trận đang diễn ra.');return false;}
@@ -623,6 +625,14 @@ export function GameProvider({ children }: { children: ReactNode }) {
     catch(error){notify((error as Error).message);return false;}finally{saveLock.current=false;setBusy(false);}
   }
   async function enterMirageRoom(lane:number){
+    const current=campaignRef.current;
+    if(!mirageUnlocked(current))return false;
+    if(current.mirage.run?.snapshot){
+      if(runtime.current?.mirage&&!runtime.current.outcome)return true;
+      if(inAdventure()||current.chronicles?.activeSession)return false;
+      restoreChronicleRuntime(current);
+      return true;
+    }
     if(inAdventure() || campaignRef.current?.chronicles?.activeSession){
       notify('Hãy kết thúc trận hoặc phiên pháo đài đang diễn ra trước.');
       return false;

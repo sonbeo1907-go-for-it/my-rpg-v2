@@ -1,3 +1,4 @@
+import { requireMirageAccess } from './story-gates.js';
 import { normalizeStudies, studyBonus } from './mirage-studies.js';
 import { DANGERS, dangerChoices, dangerStories, foggedRooms, mirageHazard, roomConditions } from './mirage-hazards.js';
 import { seededRandom } from './random.js';
@@ -10,7 +11,7 @@ export const FLOORS = [
   { name: 'Hẻm Núi Vọng Âm', fights: ['bat_roost','flickering_woods','beetle_orchard'], elites: ['ogre_trial','giant_spider_lair'], boss: 'giant_pangolin_lair' },
   { name: 'Đỉnh Trời Nứt Vỡ', fights: ['wolf_pack','ogre_trial','giant_boar_trial'], elites: ['wyvern_trial_5','wyvern_trial_6'], boss: 'wyvern_trial_10' },
   { name: 'Thành Trì Đảo Ngược', fights: ['giant_spider_lair','giant_pangolin_lair','ogre_trial'], elites: ['wyvern_trial_1','wyvern_trial_4'], boss: 'wyvern_trial_9' },
-  { name: 'Điện Gương Vô Tận', fights: ['wyvern_trial_1','wyvern_trial_2','wyvern_trial_3'], elites: ['wyvern_trial_8','wyvern_trial_9'], boss: 'wyvern_trial_7' },
+  { name: 'Điện Gương Vô Tận', fights: ['wyvern_trial_1','wyvern_trial_2','wyvern_trial_3'], elites: ['wyvern_trial_8','wyvern_trial_9'], boss: 'mirage_throne' },
 ];
 export const ROOM_NAMES = { fight:'Giao tranh', elite:'Tinh anh', boss:'Trùm tầng', event:'Biến cố', rest:'Nghỉ chân', shop:'Thương nhân' };
 export const RELICS = {
@@ -92,6 +93,9 @@ export function reachable(run, lane) {
   return validCount(lane) && Boolean(mirageMap(run)[col][lane]) && (col===0 || connected(run.path.at(-1),lane,col));
 }
 export function currentRoom(run) {
+  // A battle already in progress keeps its original boss until settlement.
+  if(run.path.length===totalSteps-1 && run.snapshot?.encounterId==='wyvern_trial_7')
+    return {kind:'boss',encounter:run.snapshot.encounterId};
   return mirageMap(run)[stepIndex(run)][run.lane];
 }
 export function mirageOffers(run) {
@@ -100,6 +104,7 @@ export function mirageOffers(run) {
 }
 
 export function newMirage(campaign, content, seed, resolve, level=20) {
+  requireMirageAccess(campaign);
   mirageDifficulty(level);
   check(!campaign.mirage?.run && validCount(seed) && seed <= 0xffffffff);
   check(isValidParty(campaign.party,content.characters));
@@ -114,6 +119,7 @@ export function newMirage(campaign, content, seed, resolve, level=20) {
   return { ...campaign, mirage:{ ...(campaign.mirage ?? emptyMirage()), run } };
 }
 export function selectMirageRoom(campaign, lane) {
+  requireMirageAccess(campaign);
   const run = campaign.mirage.run;
   check(run?.phase==='map' && reachable(run,lane));
   const selected = { ...run, lane };
@@ -171,6 +177,7 @@ export function mirageChoices(run) {
   ];
 }
 export function chooseMirage(campaign, id) {
+  requireMirageAccess(campaign);
   const state = structuredClone(campaign.mirage), run=state.run;
   check(run && ['choice','relic'].includes(run.phase));
   const choice = mirageChoices(run).find(c=>c.id===id);
@@ -228,6 +235,7 @@ export function leaveMirage(campaign) {
 
 // Victory, reward receipt and room transition belong to one save operation.
 export function resolveMirageRoom(campaign, battle, now=new Date()) {
+  requireMirageAccess(campaign);
   const state = structuredClone(campaign.mirage), run=state.run;
   check(run?.phase==='battle' && battle.mirage?.seed===run.seed && battle.mirage.step===run.path.length
     && currentRoom(run).encounter===battle.encounterId && battle.outcome);

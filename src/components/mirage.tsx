@@ -12,6 +12,7 @@ import {
 } from "../core/mirage.js";
 import { STUDY_GROUPS, STUDY_COSTS, buyMirageStudy } from "../core/mirage-studies.js";
 import { DANGERS, conditionText, mirageHazard } from "../core/mirage-hazards.js";
+import { INTRO_STORY_FINALS, mirageUnlocked } from "../core/story-gates.js";
 import { startMirage } from "../core/mirage-combat.js";
 import { PartyLink } from "./party-link";
 import { MirageSeals, Icon, Modal, PageHeader, fmt } from "./ui";
@@ -131,6 +132,26 @@ export function MiragePage(){
     const clock=window.setInterval(()=>setNow(new Date()),30000);
     return ()=>window.clearInterval(clock);
   },[]);
+  if(!mirageUnlocked(campaign))return <main className="page mirage">
+    <PageHeader title="Hầm Ngục Ảo Ảnh" back="/dungeon" subtitle="Chưa mở khóa"/>
+    <section className="mirage-gate">
+      <div className="mirage-intro">
+        <span className="eyebrow">CÂU CHUYỆN LỮ HÀNH</span>
+        <h2>Hoàn thành ba câu chuyện để mở cửa ngục</h2>
+        {run&&<p>Chuyến đi đang dở đã được lưu. Bạn có thể tiếp tục sau khi mở khóa.</p>}
+      </div>
+      <div className="mirage-story-list">
+        {INTRO_STORY_FINALS.map(final=>{
+          const id=content.encounters[final].travelerStory;
+          const done=campaign.claimedFirstClearRewards.includes(final);
+          return <Link className="button" key={id} href={"/stories/"+id}>
+            <strong>{content.characters[content.travelerStories[id].characterId].name}</strong>
+            <span>{done?"Đã hoàn thành ✓":"Đến câu chuyện →"}</span>
+          </Link>;
+        })}
+      </div>
+    </section>
+  </main>;
   const weekly=mirageWeek(state,now);
   const practice=weekly.remaining===0;
   const ready=!busy && !progressionLocked;
@@ -162,7 +183,7 @@ export function MiragePage(){
           </div>
         </div>
         {hazard&&<div className="mirage-danger" aria-live="polite">
-          <strong>Biến cố nguy hiểm</strong> Các biến cố có thể tốn HP, MP hoặc Mảnh Gương. {hazard.description}
+          <strong>Biến cố nguy hiểm</strong> Các biến cố có thể tốn HP, MP hoặc Mảnh Gương. {hazard.description} Hiệu ứng phòng lặp lại mỗi {hazard.interval} vòng.
           {!!hazard.fatigue&&" Sau mỗi trận, mất "+hazard.fatigue+"% HP và MP tối đa trước khi hồi, HP còn ít nhất 1."}
           {state.studies.scout>0&&" La bàn hé lộ "+Math.min(hazard.fog,state.studies.scout)+" phòng mỗi tầng."}
         </div>}
@@ -203,12 +224,12 @@ export function MiragePage(){
     <section className="mirage-route" data-floor={index}>
       <div className="mirage-bar">
         <span className="eyebrow">CHẶNG {col+1} / {MIRAGE_STEPS}</span>
-        <span><Icon name="skull"/> {content.encounters[floor.boss].name}</span>
+        <span><Icon name="skull"/> {content.encounters[run.phase==="battle"&&col===MIRAGE_STEPS-1?node.encounter:floor.boss].name}</span>
       </div>
       <RouteMap run={run} map={map} onPick={enter} locked={!ready}/>
     </section>
     <section className="mirage-decisions" aria-live="polite">
-      {run.phase==="battle"?<Link className="button gold" href="/battle">Tiếp tục trận đấu →</Link>:run.phase==="map"?<>
+      {run.phase==="battle"?<button className="gold" disabled={busy} onClick={()=>enter(run.lane)}>Tiếp tục trận đấu →</button>:run.phase==="map"?<>
         <h2>Chọn lối đi</h2>
         {!!fatigue&&run.path.length+1<totalSteps&&<small>Hao hụt sau trận · {fatigue}% HP và MP tối đa trước hồi phục.</small>}
         {map[col].some((room:any)=>room.kind==="hidden")&&<p className="muted">Chọn một lối mờ sương sẽ đưa đội vào phòng ngay.</p>}
@@ -218,7 +239,8 @@ export function MiragePage(){
               <small>{room.encounter?content.encounters[room.encounter].name+" · "+(run.path.length+1===totalSteps?(practice?"Luyện tập":"Nhận Ấn Gương"):shardGain(run,room.kind)+" Mảnh Gương")
                 :room.kind==="shop"?"Di vật "+supplies.relic+" mảnh · Thuốc "+supplies.potion+" mảnh":room.kind==="rest"?"Hồi sức, hồi sinh hoặc nhặt mảnh"
                 :room.kind==="hidden"?"Chưa rõ điểm đến":Object.hasOwn(DANGERS,room.story)?"Nguy hiểm · Đổi HP, MP hoặc Mảnh Gương":"Chọn phần thưởng và cái giá phải trả"}</small>
-              {room.conditions&&<small className="mirage-forecast">{conditionText(content,room.conditions)}</small>}</span>
+              {room.encounter==="mirage_throne"&&<small>Không có điểm yếu hay kháng hệ. Vạn Kính Tan Vỡ được báo trước một vòng.</small>}
+              {room.conditions&&<small className="mirage-forecast">{conditionText(content,room.conditions)} Lặp lại mỗi {room.conditions.interval} vòng.</small>}</span>
           </button>)}</div>
         {progressionLocked&&<p className="warning">Hãy kết thúc trận hoặc phiên thám hiểm khác trước khi đi tiếp.</p>}
       </>:<>

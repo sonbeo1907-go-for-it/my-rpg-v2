@@ -1,4 +1,5 @@
-import { conditionText, mirageHazard, roomConditions } from './mirage-hazards.js';
+import { requireMirageAccess } from './story-gates.js';
+import { conditionText, mirageEffects, mirageHazard, roomConditions } from './mirage-hazards.js';
 import { mirageWeek } from './mirage-rewards.js';
 import { createBattle } from './battle.js';
 import { snapshotChronicleBattle, restoreChronicleBattle } from './chronicle-combat.js';
@@ -13,10 +14,17 @@ export function startMirage(campaign,content,seed,level=20) {
 
 // Use the existing enemy kits, but balance room HP independently of quest rewards and difficulty.
 export function createMirageBattle(content,campaign) {
+  requireMirageAccess(campaign);
   const run=campaign.mirage.run;
   if(run?.phase!=='battle') throw Error('Chưa chọn phòng chiến đấu.');
-  if(run.snapshot) return restoreChronicleBattle(content,run.snapshot);
   const node=currentRoom(run), index=floorIndex(run), floor=FLOORS[index];
+  const conditions=roomConditions(run,index,stepIndex(run),run.lane,node.kind);
+  if(run.snapshot){
+    const battle=restoreChronicleBattle(content,run.snapshot);
+    battle.mirage.conditions=conditions;
+    battle.mirage.forecast=conditionText(content,conditions);
+    return battle;
+  }
   // Anchor each room at Lv.60. Only the V2 superboss curve extends beyond that point.
   const profile=run.level>60?'superboss':node.kind==='fight'?'normal':'boss';
   const encounter={...content.encounters[node.encounter],hpScalingVersion:2,hpScalingProfile:profile};
@@ -27,14 +35,9 @@ export function createMirageBattle(content,campaign) {
     return sum+levelScaledEnemyStats(enemy,60,content,1,encounter).maxHp;
   },0);
   const hazard=mirageHazard(run.level);
-  const conditions=roomConditions(run,index,stepIndex(run),run.lane,node.kind);
   const offense=([1,1.05,1.1,1.15,1.2][index] + (node.kind==='boss' ? .25 : node.kind==='elite' ? .12 : 0))*(hazard?.offense??1);
   const defense=hazard?.defense??1;
-  const effects=conditions ? {
-    enemy:[...conditions.buffs.map(status=>({status,duration:conditions.turns})),
-      {status:conditions.weakness,duration:conditions.weaknessTurns}],
-    party:conditions.curse?[{status:conditions.curse,duration:conditions.turns}]:[],
-  } : null;
+  const effects=mirageEffects(conditions);
   const forecast=conditionText(content,conditions);
   const members=Object.fromEntries(run.members.map(m=>[m.hero.id,mirageBonuses(run,m,node.kind)]));
   const battle=createBattle(content,{...campaign,party:run.party},node.encounter,
@@ -42,7 +45,7 @@ export function createMirageBattle(content,campaign) {
       mirageStatuses:effects, mirageMembers:members, enemyLevel:run.level, mirageHpProfile:profile,
       enemyScale:{ maxHp:rooms[node.kind][index]/hpAt60,attack:offense,magic:offense,defense,resistance:defense },
     });
-  battle.mirage={ forecast, seed:run.seed, level:run.level, step:run.path.length, floor:index+1, room:stepIndex(run)+1, name:floor.name };
+  battle.mirage={ conditions, forecast, seed:run.seed, level:run.level, step:run.path.length, floor:index+1, room:stepIndex(run)+1, name:floor.name };
   return battle;
 }
 

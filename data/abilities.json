@@ -16929,5 +16929,72 @@
     "skillLineId": "nikola.dawn",
     "growthProfile": "damage",
     "rankable": true
+  },
+  {
+    "id": "enemy.mirror_edge",
+    "name": "Vệt Cắt Trong Gương",
+    "description": "Cắt một mục tiêu bằng mảnh gương, gây sát thương vật lí.",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "plain",
+        "multiplier": 1.35
+      }
+    ],
+    "skillLineId": "enemy.mirror_edge",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Kỹ năng của Kính Chủ Vô Diện.",
+    "growthGroups": []
+  },
+  {
+    "id": "enemy.mirror_chorus",
+    "name": "Tiếng Vọng Ngàn Mặt",
+    "description": "Tiếng vọng dội qua điện gương, gây sát thương phép lên cả đội.",
+    "target": "all_enemies",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "plain",
+        "multiplier": 0.75
+      }
+    ],
+    "skillLineId": "enemy.mirror_chorus",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Kỹ năng của Kính Chủ Vô Diện.",
+    "growthGroups": []
+  },
+  {
+    "id": "enemy.mirror_collapse",
+    "name": "Vạn Kính Tan Vỡ",
+    "description": "Vận sức một vòng rồi gây sát thương vật lí và sát thương phép lên cả đội.",
+    "target": "all_enemies",
+    "windup": {
+      "rounds": 1,
+      "message": "Gương sắp vỡ! Phòng thủ để giảm cả hai đợt sát thương."
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "plain",
+        "multiplier": 0.9
+      },
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "plain",
+        "multiplier": 0.9
+      }
+    ],
+    "skillLineId": "enemy.mirror_collapse",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Kỹ năng của Kính Chủ Vô Diện.",
+    "growthGroups": []
   }
 ]

@@ -10,11 +10,14 @@ import {createGameSave,encodeGameSave,decodeGameSave} from '../src/core/game-sav
 import {claimBattleReward,exchangePurePrisma} from '../src/core/economy.js';
 import {startMirage,createMirageBattle,checkpointMirage} from '../src/core/mirage-combat.js';
 import {chooseMirage,selectMirageRoom,mirageMap,mirageChoices,reachable,stepIndex,leaveMirage,mirageOffers} from '../src/core/mirage.js';
-import {activeActor,executeAction,executeEnemyTurn,planAutoBattleTurn} from '../src/core/battle.js';
+import {isQuestUnlocked} from '../src/core/quest-catalog.js';
+import {createBattle,activeActor,executeAction,executeEnemyTurn,planAutoBattleTurn} from '../src/core/battle.js';
 import {effectiveStat} from '../src/core/combat-math.js';
 
+import {INTRO_STORY_FINALS,mirageUnlocked} from '../src/core/story-gates.js';
+import {unlockedMirageSave} from '../scripts/fixtures/mirage.mjs';
 const content=await loadContent();
-const fresh=()=>createGameSave(content);
+const fresh=()=>unlockedMirageSave(content);
 const roundtrip=c=>decodeGameSave(encodeGameSave(c,content),content);
 const now=new Date('2026-12-27T16:59:59Z');
 const start=(seed=42)=>startMirage(fresh(),content,seed);
@@ -177,7 +180,7 @@ test('seven levels, five bosses, distinct relics and clear rewards survive persi
     assert.deepEqual(Object.keys(c.mirage.wallet).map(k=>c.mirage.wallet[k]-save.mirage.wallet[k]),[bronze,silver,gold]);
     assert.equal(c.recruitmentShards,0);
     assert.equal(c.coins,0);
-    assert.deepEqual(c.claimedFirstClearRewards,[]);
+    assert.deepEqual(c.claimedFirstClearRewards,save.claimedFirstClearRewards);
   }
 });
 
@@ -357,4 +360,122 @@ test('hazard choices are deterministic and affordable, ward reduces costs withou
     assert.deepEqual(resolved.mirage.run.members.slice(0,2).map(m=>m.hp),[1,0]);
   }
   assert.deepEqual(found,new Set(Object.keys(DANGERS)));
+});
+
+test('Mirage requires all three story finales and keeps the sovereign out of ordinary quests',()=>{
+  for(const missing of INTRO_STORY_FINALS){
+    const save=fresh();
+    save.claimedFirstClearRewards=save.claimedFirstClearRewards.filter(id=>id!==missing);
+    assert.equal(mirageUnlocked(save),false);
+    assert.throws(()=>startMirage(save,content,1),/Takeshi/);
+    assert.throws(()=>buyMirageStudy(save,'purse'),/Takeshi/);
+  }
+  assert.equal(mirageUnlocked(fresh()),true);
+  assert.equal(isQuestUnlocked(content.encounters.mirage_throne,fresh()),false);
+  assert.throws(()=>createBattle(content,fresh(),'mirage_throne'),/Điện Gương/);
+});
+
+function throne(level){
+  const save=startMirage(fresh(),content,5,level);
+  save.mirage.run.path=Array(24).fill(0);
+  return selectMirageRoom(save,0);
+}
+function defendRound(battle){
+  const round=battle.round,events=[];
+  for(let i=0;i<20&&battle.round===round&&!battle.outcome;i++){
+    const unit=activeActor(battle);
+    if(unit.team==='enemy')executeEnemyTurn(battle);
+    else executeAction(battle,{actorId:unit.id,abilityId:'$defend',targetId:unit.id});
+    events.push(...battle.events);
+  }
+  assert.equal(battle.round,round+1);
+  return events;
+}
+
+test('The final boss telegraphs a neutral physical and magical burst and remembers it on reload',()=>{
+  const save=throne(20);
+  let battle=createMirageBattle(content,save);
+  assert.equal(battle.encounterId,'mirage_throne');
+  const boss=battle.actors.find(a=>a.team==='enemy');
+  assert.deepEqual(boss.weaknesses,[]);
+  assert.equal(boss.stats.defense,boss.stats.resistance);
+  assert.ok(defendRound(battle).some(e=>e.abilityId==='enemy.mirror_edge'));
+  assert.ok(defendRound(battle).some(e=>e.abilityId==='enemy.mirror_chorus'));
+  const warning=defendRound(battle);
+  assert.ok(warning.some(e=>e.type==='enemy_windup'&&e.readyRound===4));
+  assert.ok(!warning.some(e=>e.type==='damage'));
+  battle=createMirageBattle(content,roundtrip(checkpointMirage(save,battle)));
+  const burst=defendRound(battle).filter(e=>e.type==='damage'&&e.abilityId==='enemy.mirror_collapse');
+  for(const ally of battle.actors.filter(a=>a.team==='party'))
+    assert.deepEqual(burst.filter(e=>e.targetId===ally.id).map(e=>e.damageType),['physical','magical']);
+});
+
+test('Mirage reapplies dispelled room effects on the scheduled round across reloads',()=>{
+  for(const [level,interval] of [[60,4],[75,3],[90,2]]){
+    const save=throne(level);
+    let battle=createMirageBattle(content,save);
+    const conditions=battle.mirage.conditions;
+    assert.equal(conditions.interval,interval);
+    const ids=a=>a.team==='enemy'?[...conditions.buffs,conditions.weakness]:[conditions.curse];
+    for(const a of battle.actors){
+      a.hp=a.stats.maxHp=5000;
+      a.statuses=a.statuses.filter(s=>!ids(a).includes(s.id));
+    }
+    for(let i=1;i<=interval;i++){
+      for(const a of battle.actors)assert.ok(!a.statuses.some(s=>ids(a).includes(s.id)));
+      if(i===interval)battle=createMirageBattle(content,roundtrip(checkpointMirage(save,battle)));
+      defendRound(battle);
+    }
+    assert.deepEqual(battle.mirage.conditions,conditions);
+    for(const a of battle.actors)for(const id of ids(a)){
+      const matches=a.statuses.filter(s=>s.id===id);
+      assert.equal(matches.length,1);
+      assert.equal(matches[0].remaining,id===conditions.weakness&&a.team==='enemy'?conditions.weaknessTurns:conditions.turns);
+    }
+    for(let i=0;i<interval;i++)defendRound(battle);
+    for(const a of battle.actors)for(const id of ids(a))assert.equal(a.statuses.filter(s=>s.id===id).length,1);
+  }
+});
+
+test('Nến thanh tẩy protects the party from repeated boss curses',()=>{
+  const save=throne(90);
+  save.mirage.run.studies.purify=5;
+  const battle=createMirageBattle(content,save);
+  assert.equal(battle.mirage.conditions.curse,null);
+  for(const a of battle.actors)a.hp=a.stats.maxHp=5000;
+  defendRound(battle);
+  defendRound(battle);
+  for(const a of battle.actors.filter(a=>a.team==='party'))
+    assert.ok(!a.statuses.some(s=>content.statuses[s.id].kind==='debuff'));
+});
+
+test('Mirage boss AI resolves all seven levels through the dungeon entry point',()=>{
+  for(const {level} of MIRAGE_DIFFICULTIES){
+    const battle=createMirageBattle(content,throne(level));
+    assert.equal(battle.enemyLevel,level);
+    const enemy=battle.actors.find(a=>a.team==='enemy');
+    assert.equal(enemy.definitionId,'mirror_sovereign');
+    assert.equal(enemy.level,level);
+    assert.equal(enemy.stats.defense,enemy.stats.resistance);
+    for(let i=0;i<2000&&!battle.outcome;i++)turn(battle);
+    assert.ok(['victory','defeat','draw'].includes(battle.outcome));
+    for(const actor of battle.actors)assert.ok(Number.isFinite(actor.hp)&&Number.isFinite(actor.mp));
+  }
+});
+
+test('A legacy final fight remains resumable and pays out once',()=>{
+  const save=throne(60);
+  const battle=createMirageBattle(content,save);
+  const previous=checkpointMirage(save,battle);
+  const snapshot=previous.mirage.run.snapshot;
+  snapshot.encounterId='wyvern_trial_7';
+  snapshot.state=JSON.stringify({...JSON.parse(snapshot.state),encounterId:snapshot.encounterId});
+  const old=roundtrip(previous);
+  const restored=createMirageBattle(content,old);
+  assert.equal(restored.encounterId,'wyvern_trial_7');
+  restored.outcome='victory';
+  const result=checkpointMirage(old,restored,now);
+  assert.equal(result.mirage.clears,1);
+  assert.equal(mirageWeek(result.mirage,now).remaining,4);
+  assert.throws(()=>checkpointMirage(result,restored,now));
 });

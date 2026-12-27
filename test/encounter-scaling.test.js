@@ -108,7 +108,7 @@ test('all authored encounters and five selectable difficulties wire the same imm
  save.claimedFirstClearRewards=Object.keys(content.encounters);
  save.chronicles.aliceFirstEncounterCleared=true;save.chronicles.eventClearIds.push('book1.j04');
  save.storyFlags.push('illusion.sinister_unlocked','eastern_hunts_unlocked',...Object.values(content.encounters).map(e=>e.requires?.storyFlag).filter(Boolean));
- for(const encounter of Object.values(content.encounters).filter(e=>e.category!=='chronicle')){
+ for(const encounter of Object.values(content.encounters).filter(e=>!['chronicle','mirage'].includes(e.category))){
   save.party=encounter.requiredPartyIds?.length?[...encounter.requiredPartyIds]:['arthur','iris','elaine','garrek'];
   const selectable=!encounter.travelerStory&&encounter.rewardTier!=='super';
   const east=['east_key','east_hunt','north_key'].includes(encounter.category);
@@ -131,7 +131,7 @@ test('Superboss HP extension is available to 90 and new authored Arthur chapters
 test('every non-story Boss and Bounty uses encounter reference 1 for all seven stats without affecting shared normal/story enemies',()=>{
  const save=createGameSave(content);save.claimedFirstClearRewards=Object.keys(content.encounters);
  const before=JSON.stringify(content.enemies);
- for(const e of Object.values(content.encounters).filter(e=>e.rewardTier==='boss'&&!e.travelerStory&&e.category!=='chronicle'&&!['east_key','east_hunt','north_key'].includes(e.category))){
+ for(const e of Object.values(content.encounters).filter(e=>e.rewardTier==='boss'&&!e.travelerStory&&!['chronicle','mirage','east_key','east_hunt','north_key'].includes(e.category))){
   assert.equal(e.referenceLevel,1,e.id);
   const raw=createBattle(content,save,e.id,()=>.99,{enemyLevel:1});
   for(const actor of raw.actors.filter(a=>a.team==='enemy')){assert.equal(actor.referenceLevel,1);assert.deepEqual(actor.stats,content.enemies[actor.definitionId].stats);}

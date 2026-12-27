@@ -1,6 +1,7 @@
 "use client";
 import {TrainingControls,TrainingFinished} from "./training-ground";
 import {MoonlightBoard,MoonlightSeedMark} from './moonlight-board';
+import {mirageForecast} from '../core/mirage-hazards.js';
 import {combatModeCountdown,enemyTurnAction,hasExtraTurnGrant} from '../ui/combat-presentation.js';
 import {GreatYokaiNotices} from './great-yokai';
 import {bossActionCount} from '../core/encounter-rituals.js';
@@ -843,7 +844,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
             : battle.tournament?(battle.tournament.specialEncounter?content.encounters[battle.encounterId].name:"Tỷ thí học viện"):battle.arena?"Đấu Trường":content.encounters[battle.encounterId].name
         }
         subtitle={
-          battle.mirage ? content.encounters[battle.encounterId].name+' · '+roundLabel+(battle.mirage.forecast?' · '+battle.mirage.forecast:'') : battle.dungeon
+          battle.mirage ? content.encounters[battle.encounterId].name+' · '+roundLabel+(battle.mirage.forecast?' · '+mirageForecast(battle.mirage,battle.round):'') : battle.dungeon
             ? `${battle.dungeon.stageLabel ?? "Đợt"} ${battle.dungeon.waveIndex + 1}/${battle.dungeon.totalWaves}${battle.dungeon.revealRooms ? "" : ` · ${content.encounters[battle.encounterId].name}`} · ${roundLabel}`
             : `${battle.storyWave ? 'Đợt '+(battle.storyWave.waveIndex+1)+'/'+battle.storyWave.totalWaves+' · ' : ''}${roundLabel}${arenaVersion}`
         }

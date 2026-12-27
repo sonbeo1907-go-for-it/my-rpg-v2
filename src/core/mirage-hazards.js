@@ -2,9 +2,9 @@ import { seededRandom } from './random.js';
 import { studyBonus } from './mirage-studies.js';
 
 const hazards = {
-  60:{ fog:3, fatigue:0, turns:2, offense:1, defense:1, blood:18, mana:25, description:'Sương che 3 phòng mỗi tầng. Quái nhận một buff và một debuff ngẫu nhiên. Đội chịu một debuff đầu trận trong 2 lượt.' },
-  75:{ fog:5, fatigue:6, turns:3, offense:1.05, defense:1.08, blood:24, mana:32, description:'Sương che 5 phòng mỗi tầng. Tinh anh và trùm có 2 buff. Mỗi phe nhận một debuff ngẫu nhiên. Buff và bất lợi của đội kéo dài 3 lượt.' },
-  90:{ fog:6, fatigue:10, turns:4, offense:1.10, defense:1.15, blood:30, mana:40, description:'Sương che 6 phòng mỗi tầng. Mọi quái có 2 buff. Mỗi phe nhận một debuff ngẫu nhiên. Buff và bất lợi của đội kéo dài 4 lượt.' },
+  60:{ interval:4, fog:3, fatigue:0, turns:2, offense:1, defense:1, blood:18, mana:25, description:'Sương che 3 phòng mỗi tầng. Quái nhận một buff và một debuff ngẫu nhiên. Đội chịu một debuff trong 2 lượt.' },
+  75:{ interval:3, fog:5, fatigue:6, turns:3, offense:1.05, defense:1.08, blood:24, mana:32, description:'Sương che 5 phòng mỗi tầng. Tinh anh và trùm có 2 buff. Mỗi phe nhận một debuff ngẫu nhiên. Buff và bất lợi của đội kéo dài 3 lượt.' },
+  90:{ interval:2, fog:6, fatigue:10, turns:4, offense:1.10, defense:1.15, blood:30, mana:40, description:'Sương che 6 phòng mỗi tầng. Mọi quái có 2 buff. Mỗi phe nhận một debuff ngẫu nhiên. Buff và bất lợi của đội kéo dài 4 lượt.' },
 };
 export const mirageHazard = level=>hazards[level];
 export const DANGERS = {
@@ -44,7 +44,7 @@ export function roomConditions(run,index,col,lane,kind){
   return {
     buffs:Array.from({length:count},()=>take(buffs,rand)),
     weakness:take(weaknesses,rand), curse:protectedTeam?null:take(curses,rand),
-    turns:hazard.turns, weaknessTurns:2+Number(index<studyBonus(run,'fracture')),
+    interval:hazard.interval, turns:hazard.turns, weaknessTurns:2+Number(index<studyBonus(run,'fracture')),
   };
 }
 export function conditionText(content,conditions) {
@@ -53,6 +53,44 @@ export function conditionText(content,conditions) {
   const {buffs,weakness,turns,weaknessTurns,curse}=conditions;
   return 'Quái được '+buffs.map(name).join(', ')+' ('+turns+' lượt), chịu '+name(weakness)+' ('+weaknessTurns+' lượt). '+
     (curse?'Đội chịu '+name(curse)+' ('+turns+' lượt).':'Nến thanh tẩy bảo vệ đội.');
+}
+
+
+// Reuse the room's original draw on every pulse, including after restoring a checkpoint.
+export function mirageEffects(conditions){
+  if(!conditions)return null;
+  return {
+    enemy:[...conditions.buffs.map(status=>({status,duration:conditions.turns})),
+      {status:conditions.weakness,duration:conditions.weaknessTurns}],
+    party:conditions.curse?[{status:conditions.curse,duration:conditions.turns}]:[],
+  };
+}
+
+export function applyRoomEffects(battle,effects,applyStatus,living){
+  if(!effects)return;
+  for(const actor of battle.actors.filter(living)){
+    for(const {status,duration} of effects[actor.team]){
+      const current=actor.statuses.find(s=>s.id===status);
+      if(current && (current.remaining===null || current.remaining>=duration))continue;
+      applyStatus(battle,actor,status,duration,actor.id,{silent:true});
+    }
+  }
+}
+
+export function refreshMirageRoom(battle,applyStatus,living,write){
+  const info=battle.mirage;
+  if(!info?.conditions || battle.round<=1)return;
+  const {interval}=info.conditions;
+  if((battle.round-1)%interval!==0)return;
+  applyRoomEffects(battle,mirageEffects(info.conditions),applyStatus,living);
+  write(battle,'Ảo Ảnh lặp lại hiệu ứng phòng ở vòng '+battle.round+'.');
+}
+
+export function mirageForecast(info,round){
+  const interval=info.conditions?.interval;
+  if(!interval)return info.forecast;
+  const next=1+interval*(1+Math.floor((round-1)/interval));
+  return info.forecast+' · Làm mới ở vòng '+next;
 }
 
 export function dangerChoices(run,story) {

@@ -11,6 +11,9 @@
 }
 .mirage-portal { padding: 1.35rem clamp(1rem,3vw,2.5rem); margin-bottom: 1.25rem; text-decoration: none; color: var(--text); }
 .mirage-portal:hover, .mirage-portal:focus-visible { border-color: #eed298; }
+.mirage-story-list { padding:0 clamp(1rem,2.8vw,2.5rem) 2rem; max-width:39rem; display:grid; gap:.75rem; align-content:center; }
+.mirage-story-list .button { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.65rem; }
+.mirage-story-list span { color:#ffe7b9; }
 .mirage-portal h2 { margin: .3rem 0; }
 .mirage-portal strong { padding: .6rem 1rem; color: #ffe7b9; background: #0b1329e0; }
 .mirage { max-width: 1420px; }

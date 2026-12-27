@@ -1,4 +1,5 @@
 "use client";
+import {INTRO_STORY_FINALS,mirageUnlocked} from '../core/story-gates.js';
 import {FarmLaunch} from './farm';
 import {BattleResult} from './battle-result';
 import {DungeonReward,XpCapWarning} from "./dungeon-rewards";
@@ -45,6 +46,7 @@ function useDungeonClock() {
 }
 export function DungeonSelectionPage() {
   const { content, campaign, battle } = useGame();
+  const unlocked=mirageUnlocked(campaign);
   const now = useDungeonClock();
   return (
     <main className="page dungeon-selection">
@@ -62,9 +64,9 @@ export function DungeonSelectionPage() {
         <div>
           <span className="eyebrow">7 ĐỘ KHÓ · LV.20–90</span>
           <h2>Hầm Ngục Ảo Ảnh</h2>
-          <small>Chốt đội hình và vượt 5 tầng để nhận Ấn Gương.</small>
+          <small>{unlocked?"Chốt đội hình và vượt 5 tầng để nhận Ấn Gương.":"Hoàn thành câu chuyện của Takeshi, Iris và Fiona."}</small>
         </div>
-        <strong>{campaign.mirage?.run ? "Tiếp tục chuyến đi" : "Vào cửa ngục"} →</strong>
+        <strong>{!unlocked?"Đang khóa · "+INTRO_STORY_FINALS.filter(id=>campaign.claimedFirstClearRewards.includes(id)).length+"/3":campaign.mirage?.run ? "Tiếp tục chuyến đi" : "Vào cửa ngục"} →</strong>
       </Link>
       <div className="dungeon-choices">
         {Object.values(content.dungeons).map((item: any) => {

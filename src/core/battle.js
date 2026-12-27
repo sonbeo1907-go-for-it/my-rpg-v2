@@ -12,6 +12,7 @@ import {resolveCritical} from './critical.js';
 import {rewardAlliedCritical} from './critical-support.js';
 import {chosenAlly,eligibleSecondaryAlly,extendBeneficial,markWaningBuff,expireWaningBuffs} from './witch-cycle.js';
 import {supportTurnStart,drainHitMp} from './merchant-support.js';
+import {applyRoomEffects,refreshMirageRoom} from './mirage-hazards.js';
 import {respondToEnemyAction,respondToEnemySkill,refreshCounterSupport,healValmontGuards} from './valmont-staff.js';
 import {initializeNirvana,nirvanaRoundStart,nirvanaRoundEnd,nirvanaHit,nirvanaDamageMultiplier,nirvanaWingEffect} from './nirvana.js';
 import {debuffBatch,setDebuffBatch,withDebuffBatch,witnessedDebuff,extendHostileDebuffs,lampkeeperRoundEnd} from './lampkeeper.js';
@@ -148,7 +149,9 @@ export function createBattle(
   if (options.storyWaveIndex !== undefined && (!encounter.waves || !Number.isInteger(options.storyWaveIndex) || options.storyWaveIndex < 0 || options.storyWaveIndex >= encounter.waves.length)) throw new Error('Đợt truyện không hợp lệ.');
   if(encounter.category==='chronicle'&&encounter.bookId!=='book2'&&campaign.chronicles?.activeSession)throw Error('Hãy rời phiên pháo đài trước.');
   if(campaign.chronicles?.activeSession&&encounter.bookId!=='book2')throw Error('Hãy rời phiên pháo đài trước khi bắt đầu nội dung khác.');
-  assertQuestUnlocked(encounter, campaign);
+  if(encounter.category==='mirage'){
+    if(!options.mirageMembers||campaign.mirage?.run?.phase!=='battle')throw Error('Chỉ có thể gặp Kính Chủ tại Điện Gương Vô Tận.');
+  }else assertQuestUnlocked(encounter, campaign);
   if(encounter.bookId==='book2'&&(!campaign.chronicles?.firstClearIds.includes('book1.intro.f10')||campaign.chronicles.activeSession?.currentLocation!==content.chronicleEvents[encounter.chronicleEventId]?.steps.find(s=>s.battle)?.locationId))throw Error('Hãy đến đúng khu vực trong phiên pháo đài.');
   if(encounter.category==='chronicle'&&![...Object.values(campaign.chronicles.pendingByLocation),campaign.chronicles.activeSession?.activeEvent].filter(Boolean).some(p=>p.instanceId===options.chronicleInstanceId&&p.eventId===encounter.chronicleEventId&&p.level===options.enemyLevel&&p.stepId===p.battleStepId))throw Error('Hãy bắt đầu trận từ địa điểm đang khám phá.');
   if(encounter.travelerStory&&encounter.fixedEnemyLevel!==undefined&&options.enemyLevel!==undefined&&options.enemyLevel!==encounter.fixedEnemyLevel)throw Error('Thử thách này dùng cấp cố định Lv'+encounter.fixedEnemyLevel+'.');
@@ -172,7 +175,7 @@ export function createBattle(
     if(encounter.fixedEnemyLevel!==undefined&&difficulty?.level!==encounter.fixedEnemyLevel)throw Error('Nhiệm vụ chính dùng cấp cố định.');
     if(options.enemyLevel!==undefined&&options.enemyLevel!==difficulty?.level)throw Error('Cấp đối thủ không khớp độ khó.');
   }
-  const requestedLevel=difficulty?(Object.hasOwn(options,"enemyLevel")?options.enemyLevel:difficulty.level):encounter.superLevels?(options.enemyLevel??encounter.superLevels[0]):encounter.category==='chronicle'?options.enemyLevel:encounter.enemyLevel;
+  const requestedLevel=difficulty?(Object.hasOwn(options,"enemyLevel")?options.enemyLevel:difficulty.level):encounter.superLevels?(options.enemyLevel??encounter.superLevels[0]):['chronicle','mirage'].includes(encounter.category)?options.enemyLevel:encounter.enemyLevel;
   if (
     !Number.isSafeInteger(options.roundOffset ?? 0) ||
     (options.roundOffset ?? 0) < 0
@@ -288,12 +291,7 @@ export function createBattle(
   };
   if(battle.training)for(const actor of actors.filter(a=>a.trainingDummy)){actor.shield=actor.trainingShield;actor.shieldSourceId=actor.shield?actor.id:null;}
   for(const actor of actors)for(const initial of actor.initialStatuses??[])applyStatus(battle,actor,initial.status,initial.duration,actor.id,{stacks:initial.stacks??1,silent:true});
-  if(options.mirageStatuses){
-    for(const actor of actors.filter(living)){
-      for(const effect of options.mirageStatuses[actor.team])
-        applyStatus(battle,actor,effect.status,effect.duration,actor.id,{silent:true});
-    }
-  }
+  applyRoomEffects(battle,options.mirageStatuses,applyStatus,living);
   initializeEncounterBosses(battle);
   initializeNorthKe4(battle,northKe4IO);
   initializeNorthKe5(battle);
@@ -748,6 +746,7 @@ function startRound(battle) {
   }
   battle.round += 1;
   battle.phase = "main";
+  refreshMirageRoom(battle,applyStatus,living,write);
   northKe4RoundStart(battle,northKe4IO);
   northKe5RoundStart(battle,northKe5IO);
   nirvanaRoundStart(battle,nirvanaIO);
