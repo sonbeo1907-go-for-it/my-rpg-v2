@@ -1,4 +1,5 @@
 "use client";
+import { promotionalBanner } from "../core/rate-up.js";
 import { getContent } from "./content";
 import {northernArtNotice} from "../core/north-combat.js";
 import {battleDiscoveries,mergeBestiary} from "../core/bestiary.js";
@@ -119,6 +120,8 @@ type GameContextValue = {
   activeProfile: any;
   profileError: string;
   desktop: boolean;
+  savePromotion: (config: {groupId:string, featured:string[]|null}) => Promise<void>;
+  startSummonAudio: () => void;
   checkDeveloperAccess: (id: number, saveId: string) => Promise<boolean>;
   buyDeveloperCoreOffer: (offerId: string, id: number, saveId: string) => Promise<boolean>;
   saveDirectory: string;
@@ -182,6 +185,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
     const visible=()=>{if(!document.hidden){dailyAttempt.current="";tick();}};tick();window.addEventListener("focus",visible);document.addEventListener("visibilitychange",visible);
     return()=>{clearTimeout(timer);window.removeEventListener("focus",visible);document.removeEventListener("visibilitychange",visible);};
   },[]);
+  const [liveContent, setLiveContent] = useState(content);
   const campaignRef = useRef<any>(null);
   const sweepRewardAttempt = useRef<any>(null);
   const store = useRef<ReturnType<typeof createProfileStore> | null>(null);
@@ -472,6 +476,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     initializing.current
       .then(async (repository) => {
         if (!alive) return;
+        const pinned = await repository.readPromotion().catch(() => null);
+        if (!alive) return;
+        if (pinned && promotionalBanner(content, pinned)) setLiveContent({...content, promotion:pinned});
         setDesktop(repository.native);
         setSaveDirectory(repository.directory);
         syncProfiles();
@@ -1078,13 +1085,24 @@ export function GameProvider({ children }: { children: ReactNode }) {
     dailyNow,refreshCommissions,
     claimCommissions: keys=>transact(current=>claimDailyCommissions(current,keys),"Đã nhận thưởng Ủy Thác Hằng Ngày."),
     startArena,reserveCompetition,beginCompetition,settleCompetition,abandonCompetition,
-    content:path==='/battle'&&(runtime.current?.arena||runtime.current?.training)?runtime.current.content:content,
+    content:path==='/battle'&&(runtime.current?.arena||runtime.current?.training)?runtime.current.content:liveContent,
     profiles,
     saveDirectory,
     activeProfile,
     profileError,
     desktop,
     checkDeveloperAccess,
+    startSummonAudio: () => music.current?.setRoute("/recruitment/awakening"),
+    async savePromotion(config) {
+      const id = activeProfileId.current, saveId = campaignRef.current?.save_id;
+      if (!store.current || id === null || !saveId || !await checkDeveloperAccess(id,saveId)
+          || activeProfileId.current !== id || campaignRef.current?.save_id !== saveId)
+        throw new Error("Save chưa được đăng ký Developer.");
+      if (!promotionalBanner(content,config)) throw new Error("Hãy chọn ba nhân vật khác nhau.");
+      await store.current.writePromotion(id, saveId, config);
+      setLiveContent({...content, promotion:config});
+      notify("Đã lưu banner ghim.");
+    },
     buyDeveloperCoreOffer(offerId, id, saveId) {
       return transact(async current => {
         if (activeProfileId.current !== id || current.save_id !== saveId ||

@@ -90,15 +90,15 @@ test('Protomut uses its dedicated looping battle track and restores the menu aft
  music.setRoute('/chronicles/imprisoned/protomut');await flush();assert.equal(battle.playing,false);assert.equal(music.state().group,'imprisoned_menu');assert.equal(music.state().playing,true);music.stop();
 });
 
-test('recruitment plays its menu and carries the reveal track into results', async()=>{
+test('the awakening flash starts the reveal track and carries it through cards and results', async()=>{
   const {music,audios}=fixture();
-  for(const [route,file] of [['','gacha_menu__bgm'],['/reveal','gacha_reveal_ost'],['/results','gacha_reveal_ost'],['','gacha_menu__bgm']]){
+  for(const [route,file] of [['','gacha_menu__bgm'],['/awakening','gacha_reveal_ost'],['/reveal','gacha_reveal_ost'],['/results','gacha_reveal_ost'],['','gacha_menu__bgm']]){
     music.setRoute('/recruitment'+route);
     await flush();
     const playing=audios.filter(a=>a.playing);
     assert.equal(playing.length,1);
     assert.equal(playing[0].src,'/bgm/'+file+'.mp3');
-    if(route==='/reveal')playing[0].currentTime=9;
-    if(route==='/results')assert.equal(playing[0].currentTime,9);
+    if(route==='/awakening')playing[0].currentTime=9;
+    if(route==='/reveal'||route==='/results')assert.equal(playing[0].currentTime,9);
   }
 });

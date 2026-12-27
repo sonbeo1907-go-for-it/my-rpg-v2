@@ -1,3 +1,4 @@
+import {isMoonlightCharacter} from './moonlight-roster.js';
 import {seededRandom} from './random.js';
 import {dungeonDay} from './dungeon-rules.js';
 
@@ -11,7 +12,37 @@ const dayText=ms=>new Date(ms).toISOString().slice(0,10);
 export const CHARACTER_PITY_KEY = 'character';
 export const rateUpPityKey=banner=>banner.featured?CHARACTER_PITY_KEY:banner.id;
 export function rateUpGroups(content){return content.banners.standard.rateUpRotation?.groups??[];}
-export function inRateUpGroup(actor,group){return Boolean(actor&&(group.tag?actor.tags?.includes(group.tag):group.affiliations?.includes(actor.affiliation)));}
+const allowed = (id, group) => !group.excluded?.includes(id);
+export function inRateUpGroup(actor, group) {
+ if (!actor || !allowed(actor.id, group)) return false;
+ if (group.moonlight) return isMoonlightCharacter(actor);
+ return Boolean(group.tag ? actor.tags?.includes(group.tag) : group.affiliations?.includes(actor.affiliation));
+}
+
+function characterOffer(content, group) {
+ const base = content.banners.standard, rules = base.characterBanner;
+ return {
+  ...base, baseBannerId:base.id, pityKey:CHARACTER_PITY_KEY, groupId:group.id,
+  name:group.name, title:group.title, description:group.description, art:group.art, accent:group.accent,
+  scheduleVersion:base.rateUpRotation.version, gearWeight:0, gearRates:[],
+  characterWeight:rules.officialWeight, fillerWeight:rules.fillerWeight, fillerPool:fillerRoster(content),
+  pity:{characterAt:rules.pityAt},
+  characterPool:base.characterPool.filter(id=>allowed(id,group)&&!content.economy.default.starterCharacters.includes(id)),
+ };
+}
+
+// A pinned lineup never advances the calendar RNG or consumes a slot in its exclusion queue.
+export function promotionalBanner(content, config = content.promotion) {
+ const group = rateUpGroups(content).find(g=>g.id===config?.groupId);
+ if (!group) return null;
+ const offer = characterOffer(content,group);
+ const featured = config.featured === null
+  ? group.defaultFeatured ?? offer.characterPool.filter(id=>inRateUpGroup(content.characters[id],group)).slice(0,3)
+  : config.featured;
+ if (!Array.isArray(featured) || featured.length!==3 || new Set(featured).size!==3 ||
+     !featured.every(id=>offer.characterPool.includes(id))) return null;
+ return {...offer, id:'promo_'+group.id, promotional:true, featured:[...featured]};
+}
 
 // Calendar replay is profile-independent: opening the game or pulling never rerolls its lineup.
 // The versioned roster is pinned in content so simply adding a character does not rewrite history.
@@ -22,12 +53,6 @@ export function rotationSchedule(content,now=new Date()){
  let memo=cache.get(content);if(memo?.day===day)return structuredClone(memo.value);
  const random=seededRandom(hash(cfg.seed+':'+cfg.version)),queue=[];
  const pinned=cfg.roster.filter(id=>base.characterPool.includes(id));
- const characterRules=base.characterBanner;
- const characterBanner={
-  ...base, gearWeight:0, gearRates:[], characterWeight:characterRules.officialWeight,
-  characterPool:base.characterPool.filter(id=>!content.economy.default.starterCharacters.includes(id)),
-  fillerWeight:characterRules.fillerWeight, fillerPool:fillerRoster(content), pity:{characterAt:characterRules.pityAt},
- };
  let active=[];
  for(let week=epoch;week<=target;week+=7*DAY){
   let firstGroup=null;
@@ -37,16 +62,16 @@ export function rotationSchedule(content,now=new Date()){
    for(let slot=0;slot<period.slots;slot++){
     const roster=[...pinned,...(cfg.rosterAdditions??[]).filter(a=>atDay(a.from)<=start).map(a=>a.id)];
     const available=roster.filter(id=>!queue.includes(id));
-    const groups=cfg.groups.filter(g=>!excluded.includes(g.id)&&available.filter(id=>inRateUpGroup(content.characters[id],g)).length>=3);
+    const groups=cfg.groups.filter(g=>(!g.from||atDay(g.from)<=start)&&!excluded.includes(g.id)&&available.filter(id=>inRateUpGroup(content.characters[id],g)).length>=3);
     if(!groups.length)throw Error('Chưa đủ nhân vật để lập đợt Chiêu Mộ không trùng.');
     const group=pick(groups,random);excluded.push(group.id);if(period.offset===0)firstGroup=group.id;
     const own=available.filter(id=>inRateUpGroup(content.characters[id],group)),featured=[];
     for(let i=0;i<2;i++){const id=pick(own,random);featured.push(id);own.splice(own.indexOf(id),1);}
-    const outside=available.filter(id=>!inRateUpGroup(content.characters[id],group));
+    const outside=available.filter(id=>allowed(id,group)&&!inRateUpGroup(content.characters[id],group));
     featured.push(pick(random()<.5&&outside.length?outside:own,random));
     queue.push(...featured);queue.splice(0,Math.max(0,queue.length-cfg.queueLimit));
     const end=start+period.length*DAY;
-    current.push({...characterBanner,id:'rateup_'+dayText(start)+'_'+slot,baseBannerId:base.id,pityKey:CHARACTER_PITY_KEY,groupId:group.id,name:group.name,title:group.title,description:group.description,art:group.art,accent:group.accent,featured,startDate:dayText(start),endDate:dayText(end),startsAt:start-OFFSET,endsAt:end-OFFSET,scheduleVersion:cfg.version});
+    current.push({...characterOffer(content,group),id:'rateup_'+dayText(start)+'_'+slot,featured,startDate:dayText(start),endDate:dayText(end),startsAt:start-OFFSET,endsAt:end-OFFSET});
    }
    if(target>=start&&target<start+period.length*DAY)active=current;
   }
@@ -58,10 +83,14 @@ export function standardRecruitmentBanner(content) {
  const base = content.banners.standard;
  return {...base,characterPool:drawPool(base),fillerPool:fillerRoster(content)};
 }
-export function activeRecruitmentBanners(content,now=new Date()){return [...rotationSchedule(content,now).banners,standardRecruitmentBanner(content)];}
+export function activeRecruitmentBanners(content,now=new Date()){const promo=promotionalBanner(content);
+ return [...(promo?[promo]:[]),...rotationSchedule(content,now).banners,standardRecruitmentBanner(content)];
+}
 export function resolveRecruitmentBanner(content,id,now=new Date()){
  const fixed=Object.hasOwn(content.banners,id)?content.banners[id]:null;
  if(fixed)return id==="standard"?standardRecruitmentBanner(content):fixed;
+ const promo=promotionalBanner(content);
+ if(promo && promo.id===id)return promo;
  return rotationSchedule(content,now).banners.find(b=>b.id===id)??null;
 }
 export function characterDrawChance(banner,id){
@@ -77,9 +106,11 @@ export function drawBannerCharacter(banner,value){
  if(value<.25)return banner.featured[0];if(value<.375)return banner.featured[1];if(value<.5)return banner.featured[2];
  const off= banner.characterPool.filter(id=>!banner.featured.includes(id));return off[Math.floor((value-.5)*2*off.length)];
 }
-export function rateUpSnapshot(banner){return banner.featured?{id:banner.id,groupId:banner.groupId,featured:[...banner.featured],startDate:banner.startDate,endDate:banner.endDate,version:banner.scheduleVersion}:null;}
+export function rateUpSnapshot(banner){return banner.featured?{id:banner.id,groupId:banner.groupId,featured:[...banner.featured],...(banner.promotional?{promotional:true}:{startDate:banner.startDate,endDate:banner.endDate}),version:banner.scheduleVersion}:null;}
 export function validateRateUpSnapshot(value,banner){
- if(!value||!Number.isInteger(value.version)||value.version<1||!/^rateup_\d{4}-\d{2}-\d{2}_[01]$/.test(value.id)||value.id.slice(7,17)!==value.startDate||!rateUpGroups({banners:{standard:banner}}).some(g=>g.id===value.groupId)||!Array.isArray(value.featured)||value.featured.length!==3||new Set(value.featured).size!==3||value.featured.some(id=>!banner.characterPool.includes(id)))return false;
+ if(!value||!Number.isInteger(value.version)||value.version<1||!rateUpGroups({banners:{standard:banner}}).some(g=>g.id===value.groupId)||!Array.isArray(value.featured)||value.featured.length!==3||new Set(value.featured).size!==3||value.featured.some(id=>!banner.characterPool.includes(id)))return false;
+ if(value.promotional===true)return value.id==='promo_'+value.groupId && value.startDate===undefined && value.endDate===undefined;
+ if(!/^rateup_\d{4}-\d{2}-\d{2}_[01]$/.test(value.id)||value.id.slice(7,17)!==value.startDate)return false;
  const start=atDay(value.startDate),end=atDay(value.endDate);return Number.isFinite(start)&&Number.isFinite(end)&&dayText(start)===value.startDate&&dayText(end)===value.endDate&&[DAY,3*DAY].includes(end-start);
 }
 export function validateRateUpContent(content){
@@ -90,8 +121,9 @@ export function validateRateUpContent(content){
  if(cfg.version!==1||cfg.queueLimit!==15||typeof cfg.seed!=='string'||!cfg.seed||!Number.isFinite(atDay(cfg.epoch))||new Date(atDay(cfg.epoch)).getUTCDay()!==1)fail('invalid calendar');
  if(!Array.isArray(cfg.roster)||new Set(cfg.roster).size!==cfg.roster.length||cfg.roster.length<24||cfg.roster.some(id=>!eligible(id)))fail('invalid pinned roster');
  if(cfg.rosterAdditions!==undefined&&(!Array.isArray(cfg.rosterAdditions)||new Set(cfg.rosterAdditions.map(a=>a.id)).size!==cfg.rosterAdditions.length||cfg.rosterAdditions.some(a=>cfg.roster.includes(a.id)||!eligible(a.id)||!Number.isFinite(atDay(a.from))||dayText(atDay(a.from))!==a.from)))fail('invalid roster additions');
- if(!Array.isArray(cfg.groups)||cfg.groups.length!==5||new Set(cfg.groups.map(g=>g.id)).size!==cfg.groups.length)fail('invalid groups');
- for(const g of cfg.groups??[]){if(!/^[a-z_]+$/.test(g.id)||!g.name||!g.title||!g.description||!/^\/art\/rateup-[a-z]+\.svg$/.test(g.art)||!/^#[a-fA-F0-9]{6}$/.test(g.accent)||Boolean(g.tag)===Boolean(g.affiliations)||(cfg.roster?.filter(id=>inRateUpGroup(content.characters[id],g)).length??0)<3)fail('invalid group '+g.id);}
+ if(!Array.isArray(cfg.groups)||!cfg.groups.length||new Set(cfg.groups.map(g=>g.id)).size!==cfg.groups.length)fail('invalid groups');
+ for(const g of cfg.groups??[]){if(!/^[a-z_]+$/.test(g.id)||!g.name||!g.title||!g.description||!/^\/art\/(rateup-[a-z]+|luna-moonfield)\.svg$/.test(g.art)||!/^#[a-fA-F0-9]{6}$/.test(g.accent)||[g.tag,g.affiliations,g.moonlight].filter(Boolean).length!==1 || (g.from && !Number.isFinite(atDay(g.from)))||(cfg.roster?.filter(id=>inRateUpGroup(content.characters[id],g)).length??0)<3)fail('invalid group '+g.id);}
+ if(content.promotion && !promotionalBanner(content))fail('invalid promotional banner');
  return errors;
 }
 

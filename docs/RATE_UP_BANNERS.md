@@ -1,11 +1,25 @@
 # Chiêu Mộ tăng cơ hội theo phe
 
-Lịch do `src/core/rate-up.js` lập từ `data/banners.json`. Quy tắc bảo hiểm hiện hành cập nhật ngày 19/12/2026.
+Lịch do `src/core/rate-up.js` lập từ `data/banners.json`. Cập nhật ngày 27/12/2026.
+
+## Banner ghim
+
+Mọi người chơi thấy một banner ghim ở đầu danh sách và trong băng chuyền màn hình chờ. Banner này luôn mở, dùng Crimson Prisma, chung bảo hiểm và tiến độ Vé Chiêu Mộ với các đợt xoay. Ba người được ghim nằm ngoài hàng đợi của lịch xoay, nên một chủ đề có thể xuất hiện đồng thời ở cả hai vị trí.
+
+Trong bản Tauri, dùng save đã đăng ký Developer và mở **Chiêu Mộ → Cấu hình ghim**. Chọn chủ đề rồi dùng bộ ba mặc định hoặc bỏ dấu chọn để đặt một nhân vật chính và hai người đồng hành. Chọn nhân vật đã có trong bộ ba sẽ hoán đổi hai vị trí. Khi lưu, game kiểm tra lại quyền của save.
+
+- Tệp `data/promotional-banner.json` chứa `groupId` và `featured`. Giá trị `null` của `featured` dùng `defaultFeatured` trong nhóm hoặc ba nhân vật phù hợp đầu tiên. Để đặt riêng, dùng mảng ba ID khác nhau theo thứ tự chính, phụ, phụ.
+- Bản chạy trong `src-tauri` của repo ghi trực tiếp vào tệp này. Lần build Tauri tiếp theo đóng gói cấu hình làm mặc định. Khi chạy bản phát hành ngoài repo, thay đổi của Developer lưu tại `%LOCALAPPDATA%\NorthernPrisma\promotional-banner.json` và dùng chung cho các save trên máy.
+- Khi đổi cấu hình, lịch sử vẫn giữ bộ ba ở thời điểm quay. Bản ghi ghim có `promotional: true` và không có ngày kết thúc.
+
+## Nguyệt
+
+Từ 27/12/2026, chủ đề Nguyệt tham gia lịch xoay, ưu tiên nhân vật Nguyệt Quang Chúc Phúc và Nguyệt Quang Hé Lộ theo cùng quy tắc chọn người với các nhóm khác. Các nhân vật chính thức khác vẫn có thể xuất hiện. Banner dùng nền vườn hoa của Luna và mặc định ghim Luna, Bianca, Flynn. Bianca không xuất hiện ở Liên minh quý tộc, kể cả khi quay ngoài nhóm tăng cơ hội.
 
 ## Lịch và hàng đợi
 
 - Giờ Việt Nam, đổi đợt lúc 00:00. Thứ Hai–Tư: một banner; thứ Năm–Bảy: một banner thuộc nhóm khác đợt đầu tuần. Chủ Nhật: hai banner thuộc hai nhóm khác nhau. **Mỗi banner luôn có ba nhân vật: một chính, hai phụ.** Quy tắc Chủ Nhật hai người đã được người dùng thay bằng ba người.
-- Năm nhóm: Hội Thợ Săn, Học viện Ma pháp, Kị sĩ đoàn Thủ đô, Liên minh quý tộc (Valmont/Vertosse/Ranoc/Hoa Hồng Đen gộp chung), Hồn Kiếm. Phe kép Hội Thợ Săn/Học viện thuộc cả hai nhóm. Hồn Kiếm xét tag, không xét nguyên tố chính hoặc tên.
+- Sáu nhóm gồm Hội Thợ Săn, Học viện Ma pháp, Kị sĩ đoàn Thủ đô, Liên minh quý tộc, Hồn Kiếm và Nguyệt. Phe kép Hội Thợ Săn/Học viện thuộc cả hai nhóm. Hồn Kiếm xét tag, không xét nguyên tố chính hoặc tên.
 - Chính + một phụ thuộc nhóm. Với xác suất 50%, phụ còn lại lấy từ ngoài nhóm; nếu không, lấy trong nhóm. Mọi lựa chọn không trùng và đều là nhân vật gacha chính thức. Danh sách tăng cơ hội lấy từ `roster` và `rosterAdditions` đã đến ngày hiệu lực.
 - FIFO chung giữ **15 ID nhân vật**, không phải 15 banner hay 15 ngày. Chọn ba người khi hàng đợi cũ vẫn còn nguyên, sau đó nối vào cuối và bỏ đầu dư. Không dequeue trước để lấy lại người cũ ngay trong cùng đợt. Hai banner Chủ Nhật xét nối tiếp, nên không thể trùng nhau. Hàng đợi tính từ lịch, không từ việc người chơi có đăng nhập hoặc quay hay không.
 - Chỉ chọn nhóm còn ít nhất ba ứng viên chưa trong queue; không phá luật chống lặp nếu nhóm nhỏ chưa đủ người. Không đảm bảo mỗi nhóm xuất hiện đều nhau; Hồn Kiếm hiện có ít thành viên hơn, có thể vắng nhiều đợt.
@@ -20,7 +34,7 @@ Trang đang mở cập nhật khi qua nửa đêm, trở lại tab hoặc focus 
 
 ## Tỷ lệ, bảo hiểm và lịch sử
 
-Mỗi lượt tốn 1 Crimson Prisma. Nhánh chính thức chiếm 3% trước bảo hiểm. Trong nhánh này, nhân vật chính chiếm 25%, mỗi nhân vật phụ chiếm 12,5%, các nhân vật còn lại chia đều 50%. Xem [bảng tỷ lệ và nguồn nhận](CRIMSON_PRISMA.md).
+Mỗi lượt tốn 1 Crimson Prisma. Nhánh chính thức chiếm 1% trước bảo hiểm. Trong nhánh này, nhân vật chính chiếm 25%, mỗi nhân vật phụ chiếm 12,5%, các nhân vật còn lại chia đều 50%. Xem [bảng tỷ lệ và nguồn nhận](CRIMSON_PRISMA.md).
 
 Bộ đếm `character` dùng chung cho hai banner Chủ Nhật và các đợt kế tiếp. Sau 99 lượt liên tiếp chưa nhận nhân vật chính thức, lượt 100 bảo đảm nhân vật chính thức với cùng tỷ lệ tăng cơ hội. Chiêu Mộ Cơ Bản có bộ đếm `standard` riêng. Cả hai đặt lại khi ra nhân vật chính thức, kể cả bản trùng.
 
@@ -28,7 +42,9 @@ Hồ sơ cũ chuyển tiến độ Nhân Vật cao nhất còn lưu sang bộ đ
 
 ## Hình và thao tác
 
-Năm SVG gốc: rừng/cung, thiên văn/sách, thành lũy/cờ, mặt nạ/nhung, torii/hồ. Dùng silhouette theo role đang có cho ba người được chọn; đây là hình tượng vai trò, chưa phải chân dung riêng. Bố cục phân cấp lấy cảm hứng banner Arknights, không sao chép artwork của trò chơi đó. Giữ palette/font/Prisma của dự án.
+Khi lượt quay được lưu thành công, nhạc `gacha_reveal_ost.mp3` bắt đầu cùng hiệu ứng lóe sáng của tinh thể và tiếp tục qua các thẻ đến màn kết quả.
+
+Sáu cảnh nền gồm rừng, đài thiên văn, thành lũy, vũ hội, cổng đền và vườn hoa của Luna. Dùng silhouette theo role đang có cho ba người được chọn; đây là hình tượng vai trò, chưa phải chân dung riêng. Bố cục phân cấp lấy cảm hứng banner Arknights, không sao chép artwork của trò chơi đó. Giữ palette/font/Prisma của dự án.
 
 Tavern luôn hiện splash theo đợt. Chủ Nhật carousel trượt sau mỗi10giây, có chấm chọn trực tiếp (chấm đang xem tô đậm) và dừng, dừng khi hover/focus/tabẩn và tôn trọng reduced-motion. Click mở đúng banner; đổi banner trong Chiêu Mộ không tiêu tiền. Nhân vật và tỷ lệ lấy cùng dữ liệu với transaction. Danh sách đầy đủ nằm trong disclosure, cuộn riêng để hạn chế trang dài trên điện thoại. Art không che chữ/nút.
 

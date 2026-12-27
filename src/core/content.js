@@ -693,13 +693,16 @@ function expandFillerCharacters(professions) {
   return { characters, abilities };
 }
 
-/** @param {{ [collection: string]: any[] }} input */
-export function assembleContent({ fillerCharacters = [], ...collections }) {
+/**
+ * @param {{ [collection: string]: any[] }} input
+ * @param {{groupId:string, featured:string[]|null}} [promotion]
+ */
+export function assembleContent({ fillerCharacters = [], ...collections }, promotion) {
   const filler = expandFillerCharacters(fillerCharacters);
   for (const collection of ["characters", "abilities"]) {
     if (filler[collection].length) collections[collection] = [...collections[collection], ...filler[collection]];
   }
-  const content = {};
+  const content = promotion ? {promotion} : {};
   for (const [name, items] of Object.entries(collections)) {
     const ids = new Set();
     for (const item of items) {

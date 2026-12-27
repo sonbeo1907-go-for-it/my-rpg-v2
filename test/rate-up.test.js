@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';
-import {rotationSchedule,resolveRecruitmentBanner,characterDrawChance,drawBannerCharacter,inRateUpGroup,validateRateUpSnapshot} from '../src/core/rate-up.js';
+import {promotionalBanner,activeRecruitmentBanners,rotationSchedule,resolveRecruitmentBanner,characterDrawChance,drawBannerCharacter,inRateUpGroup,validateRateUpSnapshot} from '../src/core/rate-up.js';
 import {pullGacha} from '../src/core/economy.js';
 import {createGameSave,encodeGameSave,decodeGameSave} from '../src/core/game-save.js';
 import {validateContent} from '../src/core/content.js';
@@ -69,4 +69,51 @@ test('ten pulls settle pity sequentially and historical rate-up survives a calen
 });
 test('rate-up roster excludes starters, developer and free recruitment-only characters; definitions validate',()=>{
  assert.deepEqual(validateContent(c),[]);for(const id of c.banners.standard.rateUpRotation.roster){assert.ok(!c.characters[id].developerOnly);assert.ok(!c.characters[id].recruitmentOnly);assert.ok(!c.economy.default.starterCharacters.includes(id));}
+});
+
+test('a promotion coexists with Sunday, shares pity, and retains history after replacing the lineup',()=>{
+ const now=day('2026-12-27');
+ const custom={...c,promotion:{groupId:'moon',featured:['bianca','luna','rhett']}};
+ const [p,...rest]=activeRecruitmentBanners(custom,now);
+ assert.equal(p.id,'promo_moon');
+ assert.deepEqual(rest.slice(0,-1),rotationSchedule(c,now).banners);
+ assert.equal(rest.at(-1).id,'standard');
+ assert.deepEqual(p.featured,custom.promotion.featured);
+ assert.equal(p.art,'/art/luna-moonfield.svg');
+ assert.ok(p.characterPool.includes('dain'));
+ assert.deepEqual(p.featured.map(id=>characterDrawChance(p,id)),[.25,.125,.125]);
+ const s=createGameSave(c);
+ s.crimsonPrisma=2;
+ s.gacha.pity={character:98};
+ s.gacha.totalPulls=98;
+ const first=pullGacha(s,custom,rest[0].id,1,()=>.9,now);
+ const result=pullGacha(first.campaign,custom,p.id,1,()=>0,now);
+ assert.equal(result.results[0].characterId,'bianca');
+ assert.equal(result.results[0].guaranteed,true);
+ assert.equal(result.campaign.gacha.rateUpMileage,2);
+ const changed={...c,promotion:{groupId:'academy',featured:null}};
+ assert.equal(resolveRecruitmentBanner(changed,p.id,now),null);
+ assert.deepEqual(decodeGameSave(encodeGameSave(result.campaign,changed),changed).gacha.lastSummon.rateUp.featured,p.featured);
+});
+test('all themes support defaults, moon includes revelations, and nobles never offer Bianca',()=>{
+ for(const group of c.banners.standard.rateUpRotation.groups){
+  const b=promotionalBanner(c,{groupId:group.id,featured:null});
+  assert.equal(b.featured.length,3);
+  assert.ok(b.featured.every(id=>inRateUpGroup(c.characters[id],group)));
+ }
+ const moon=c.banners.standard.rateUpRotation.groups.find(g=>g.id==='moon');
+ for(const id of ['luna','bianca','rhett','chelsea','noelle'])assert.ok(inRateUpGroup(c.characters[id],moon));
+ const noble=promotionalBanner(c,{groupId:'nobles',featured:null});
+ assert.equal(characterDrawChance(noble,'bianca'),0);
+ assert.equal(promotionalBanner(c,{groupId:'nobles',featured:['bianca','luna','rhett']}),null);
+ assert.equal(promotionalBanner(c,{groupId:'moon',featured:['luna','luna','rhett']}),null);
+ assert.equal(promotionalBanner(c,{groupId:'moon',featured:['luna','arthur','rhett']}),null);
+ const seen=new Set();
+ for(let i=0;i<160;i+=3){
+  for(const b of rotationSchedule(c,new Date(day('2026-12-27').getTime()+86400000*i)).banners){
+   seen.add(b.groupId);
+   if(b.groupId==='nobles')assert.ok(!b.characterPool.includes('bianca')&&!b.featured.includes('bianca'));
+  }
+ }
+ assert.ok(seen.has('moon')&&seen.has('nobles'));
 });

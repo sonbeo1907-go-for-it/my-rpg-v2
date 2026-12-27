@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { PromotionEditor } from "./promotion-editor";
 import { useGame } from "../runtime/game-context";
 import {
   pullGacha,
@@ -114,7 +115,7 @@ function RecruitmentInfo({ banner }: { banner: any }) {
 }
 
 export function RecruitmentPage() {
-  const { content, campaign, transact, busy } = useGame();
+  const { content, campaign, transact, busy, startSummonAudio } = useGame();
   const router = useRouter();
   const {banners,now}=useRecruitmentSchedule();
   const params=useSearchParams();
@@ -186,6 +187,7 @@ export function RecruitmentPage() {
     if (ok) {
       setConversion(null);
       skipped.current = false;
+      startSummonAudio();
       setAwakening(outcome.campaign.gacha.lastSummon);
     } else {
       inFlight.current = false;
@@ -240,7 +242,7 @@ export function RecruitmentPage() {
             <section className={"summon-stage recruitment-stage "+(banner.featured?"rateup-stage":"standard-stage")} style={bannerStyle(banner)} data-active-banner={banner.id}>
               <FactionArtwork banner={banner}/>
               <div className="summon-stage-content">
-                <span className="rateup-period">{banner.featured ? bannerWindow(banner) + " · Kết thúc 23:59" : "Luôn mở"}</span>
+                <span className="rateup-period">{banner.featured ? bannerWindow(banner) + (banner.promotional ? "" : " · Kết thúc 23:59") : "Luôn mở"}</span>
                 <h2>{banner.title ?? banner.name}</h2>
                 <p>{banner.description}</p>
                 {banner.featured ? (
@@ -290,7 +292,10 @@ export function RecruitmentPage() {
               </div>
             </section>
             <aside className="banner-sidebar">
-              <h2>Chọn banner</h2>
+              <div className="banner-heading">
+                <h2>Chọn banner</h2>
+                <PromotionEditor onSaved={setBannerId} />
+              </div>
               {banners.map((item: any) => (
                 <button
                   className={`banner-card ${item.id === banner.id ? "selected" : ""}`}
@@ -301,7 +306,7 @@ export function RecruitmentPage() {
                 >
                   <FactionArtwork banner={item} compact/>
                   <strong>{item.name}</strong>
-                  <small>{item.featured?'Tăng cơ hội · '+bannerWindow(item):'Dùng Prisma'}</small>
+                  <small>{item.promotional ? 'Được ghim · Luôn mở' : item.featured?'Tăng cơ hội · '+bannerWindow(item):'Dùng Prisma'}</small>
                 </button>
               ))}
             </aside>

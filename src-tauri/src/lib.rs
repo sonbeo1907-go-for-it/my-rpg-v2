@@ -1,4 +1,5 @@
 mod developer;
+mod promotion;
 mod saves;
 
 use saves::{ProfileMeta, SaveEntry, SaveStore};
@@ -31,6 +32,19 @@ fn developer_access(store: State<Store>, id: u32, save_id: String) -> bool {
     let Ok(store) = store.lock() else { return false };
     let Ok(entry) = store.read(id) else { return false };
     developer::access(developer::config_location().as_deref(), entry.text.as_deref(), &save_id)
+}
+#[tauri::command]
+fn read_promotion(store: State<Store>) -> Option<promotion::Promotion> {
+    promotion::read(store.lock().ok()?.directory())
+}
+#[tauri::command]
+fn write_promotion(store: State<Store>, id: u32, save_id: String, config: promotion::Promotion) -> Result<(), String> {
+    let store = store.lock().map_err(|e| e.to_string())?;
+    let entry = store.read(id)?;
+    if !developer::access(developer::config_location().as_deref(), entry.text.as_deref(), &save_id) {
+        return Err("Save chưa được đăng ký Developer.".into());
+    }
+    promotion::write(store.directory(), config)
 }
 #[tauri::command]
 fn create_profile(
@@ -105,6 +119,8 @@ pub fn run() {
             list_profiles,
             read_profile,
             developer_access,
+            read_promotion,
+            write_promotion,
             create_profile,
             write_profile,
             rename_profile,

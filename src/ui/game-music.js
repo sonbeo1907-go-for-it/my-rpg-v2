@@ -56,7 +56,7 @@ export function createGameMusic({ content, audioFactory = () => document.createE
     },
     stop() { arenaScore = null; arenaSession = null; override = null; for (const player of Object.values(players)) player.stop(); },
     setRoute(path) {
-      const reveal = path === '/recruitment/reveal' || path === '/recruitment/results';
+      const reveal = path === '/recruitment/awakening' || path === '/recruitment/reveal' || path === '/recruitment/results';
       if(scene==='gacha_reveal'&&!reveal)players.gacha_reveal.stop();
       scene = reveal ? 'gacha_reveal' : path === '/recruitment' ? 'gacha_menu' : path.startsWith('/chronicles/imprisoned/')&&content.music.imprisoned_menu?'imprisoned_menu':path.startsWith('/chronicles/academy')&&content.music.tournament_first_half?'tournament':path.startsWith('/chronicles/unrecorded/')&&content.music.song_menu?'song_menu':path === '/home' ? 'tavern' : path === '/shop' ? 'shop' : path === '/battle' ? 'battle' : (path === '/arena' || path.startsWith('/arena/')) && content.music.arena_menu ? 'arena_menu' : null;
       if(scene==='tournament'&&!players.tournament.state().active)players.tournament.start('tournament_first_half');

@@ -11,5 +11,6 @@ export async function loadContent() {
   collections.encounters = [...northEncounters, ...collections.encounters, ...eastEncounters,...eastSuperEncounters];
   collections.music = [...northMusic, ...collections.music, ...eastMusic,...eastSuperMusic];
   collections.statuses = [...collections.statuses,...northStatuses,...eastSuperStatuses];
-  return assembleContent(collections);
+  const promotion = JSON.parse(await readFile(new URL('../data/promotional-banner.json', import.meta.url), 'utf8'));
+  return assembleContent(collections, promotion);
 }

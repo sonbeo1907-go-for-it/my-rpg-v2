@@ -155,6 +155,14 @@ export function createProfileStore({ content, storage, nativeInvoke = null }) {
       }
       return entry;
     },
+    async readPromotion() {
+      return native ? nativeInvoke("read_promotion") : null;
+    },
+    async writePromotion(id, saveId, config) {
+      if (!native || !entries.some(entry => entry.id === id && entry.campaign?.save_id === saveId))
+        throw new Error("Save chưa được đăng ký Developer.");
+      await nativeInvoke("write_promotion", { id, saveId, config });
+    },
     async developerAccess(id, saveId) {
       if (!native || !entries.some(entry => entry.id === id && entry.campaign?.save_id === saveId)) return false;
       return (await nativeInvoke("developer_access", { id, saveId })) === true;

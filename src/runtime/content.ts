@@ -22,6 +22,7 @@ import enemies from "../../data/enemies.json";
 import encounters from "../../data/encounters.json";
 import economy from "../../data/economy.json";
 import gearTypes from "../../data/gearTypes.json";
+import promotion from "../../data/promotional-banner.json";
 import banners from "../../data/banners.json";
 import music from "../../data/music.json";
 import dungeons from "../../data/dungeons.json";
@@ -52,5 +53,5 @@ export function getContent(): any {
     gearEffects,
     items,
     travelerStories,
-  });
+  }, promotion);
 }

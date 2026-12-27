@@ -302,6 +302,7 @@
         },
         {
           "id": "nobles",
+          "excluded": ["bianca"],
           "name": "Liên minh quý tộc",
           "title": "Vũ hội sau màn nhung",
           "description": "Gia huy, lời thề và những giao ước trong bóng tối.",
@@ -314,6 +315,17 @@
           ],
           "art": "/art/rateup-nobles.svg",
           "accent": "#d6a3af"
+        },
+        {
+          "id": "moon",
+          "name": "Nguyệt",
+          "title": "Lời ca dưới ánh trăng",
+          "description": "Trong vườn hoa xanh, ánh trăng soi lối cho những người mang Chúc Phúc và Hé Lộ.",
+          "moonlight": true,
+          "from": "2026-12-27",
+          "defaultFeatured": ["luna", "bianca", "flynn"],
+          "art": "/art/luna-moonfield.svg",
+          "accent": "#a5cdff"
         },
         {
           "id": "souls",
