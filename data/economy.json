@@ -70,7 +70,7 @@
     "superVictoryCoins": 1000,
     "legacyVictoryCoins": 100,
     "prismaCoinCost": 600,
-    "pureExchange": { "coins": 100, "prismaFragments": 10 },
+    "pureExchange": { "coins": 300, "prismaFragments": 30 },
     "coinRewardChance": 0.5,
     "normalFragmentReward": 5,
     "bossFragmentReward": 15,

@@ -49,6 +49,7 @@ export function criticalChance(actor,weakness=false,content,actionGearBonus=0,ac
  const stage=actor?.teamCriticalStage;
  let gearStatusChance=0;
  let statChance=stage?bestStatCritical(content,actor,stage.atStat):0;
+ if(actor?.passive?.criticalScaling==='attack')statChance=Math.max(statChance,criticalAtStat(content,actor,'attack',150));
  for(const recipe of actor?.gearEffects??[]){
   const effect=recipe.effect;
   // In-progress battles can carry the old name for the same scaling effect.

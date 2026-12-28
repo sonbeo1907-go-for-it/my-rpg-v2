@@ -2435,5 +2435,23 @@
     "dungeonEligible": false,
     "hpReferenceLevel": 55,
     "rewardTier": "normal"
+  },
+  {
+    "id": "blair_midnight",
+    "name": "Cinderella — Bên kia tấm kính",
+    "description": "Bảo vệ người mang gót phải và phá giáp dẫn nhiệt của Ashlyn.",
+    "category": "casebook",
+    "rewardPolicy": "none",
+    "rewardTier": "super",
+    "dungeonEligible": false,
+    "enemyLevel": 90,
+    "fixedEnemyLevel": 90,
+    "referenceLevel": 1,
+    "hpScalingVersion": 2,
+    "hpReferenceLevel": 90,
+    "enemies": [
+      "cinder_ash"
+    ],
+    "bgm": "cinderella_boss"
   }
 ]

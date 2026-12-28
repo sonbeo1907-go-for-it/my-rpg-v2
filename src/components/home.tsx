@@ -113,7 +113,7 @@ export function HomePage() {
           </div>
           <div className="home-profile-details">
             <span className="eyebrow">LỮ KHÁCH PHƯƠNG BẮC</span>
-            <h1 className={'name-frame '+(campaign.imprisonedLedger?.selectedFrame?'name-frame-'+campaign.imprisonedLedger.selectedFrame:'')}>{activeProfile?.username ?? "Người lữ hành"}</h1>
+            <h1 className={'name-frame '+(campaign.storyFlags.includes('blair.window_selected')?'name-frame-window':campaign.imprisonedLedger?.selectedFrame?'name-frame-'+campaign.imprisonedLedger.selectedFrame:'')}>{activeProfile?.username ?? "Người lữ hành"}</h1>
             <p>
               {preset.name} <span>·</span> {fmt(campaign.victories)} chiến thắng
             </p>

@@ -31,7 +31,7 @@ test('Pure Prisma exchanges are atomic, bounded and survive save/load',()=>{
   c.recruitmentShards=9;
   const first=exchangePurePrisma(c,content,'coins',4);
   const result=roundtrip(exchangePurePrisma(first,content,'prismaFragments',5));
-  assert.deepEqual([result.coins,result.prismaFragments,result.recruitmentShards],[400,50,0]);
+  assert.deepEqual([result.coins,result.prismaFragments,result.recruitmentShards],[1200,150,0]);
   assert.equal(c.recruitmentShards,9);
   for(const q of [0,-1,1.5,NaN,10,Number.MAX_SAFE_INTEGER])
     assert.throws(()=>exchangePurePrisma(c,content,'coins',q));

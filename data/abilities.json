@@ -16596,7 +16596,9 @@
     ],
     "skillLineId": "ellen.watch",
     "growthProfile": "damage",
-    "growthGroups": ["damage"],
+    "growthGroups": [
+      "damage"
+    ],
     "growthAdapter": "mode_command",
     "rankable": true,
     "linkedPassiveGrowth": {
@@ -16692,7 +16694,9 @@
     ],
     "skillLineId": "sabrina.lead",
     "growthProfile": "stat_buff",
-    "growthGroups": ["stat_buff"],
+    "growthGroups": [
+      "stat_buff"
+    ],
     "growthAdapter": "mode_command",
     "rankOnly": true,
     "rankable": true
@@ -17144,5 +17148,278 @@
     "growthProfile": "fixed",
     "rankable": false,
     "fixedReason": "Kỹ năng của kẻ địch."
+  },
+  {
+    "id": "ashlyn.mend",
+    "name": "Mũi Khâu Cuối",
+    "description": "Hồi HP bản thân. Đủ 12 giờ, đặt lại đồng hồ và hóa thành Cinderella trong 8 vòng, hồi đầy MP.",
+    "target": "self",
+    "cost": {
+      "mp": 18
+    },
+    "effects": [
+      {
+        "type": "heal",
+        "scalingStat": "attack",
+        "multiplier": 0.5
+      },
+      {
+        "type": "enter_mode",
+        "mode": "cinderella",
+        "to": "self",
+        "entryResource": {
+          "id": "hours",
+          "amount": 12
+        }
+      }
+    ],
+    "skillLineId": "ashlyn.mend",
+    "rankable": true,
+    "growthProfile": "heal",
+    "growthAdapter": "mode_command"
+  },
+  {
+    "id": "ashlyn.share",
+    "name": "Phần Bánh Để Dành",
+    "description": "Hồi HP cho các đồng đội khác và đẩy đồng hồ thêm 3 giờ.",
+    "target": "all_allies",
+    "cost": {
+      "mp": 15
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "heal",
+        "scalingStat": "attack",
+        "multiplier": 0.8
+      },
+      {
+        "type": "resource",
+        "to": "self",
+        "resource": "hours",
+        "amount": 3
+      }
+    ],
+    "skillLineId": "ashlyn.share",
+    "rankable": true,
+    "growthProfile": "heal",
+    "excludeSelf": true
+  },
+  {
+    "id": "ashlyn.awl",
+    "name": "Mũi Dùi Xuyên Da",
+    "description": "Đánh một địch, xóa một buff và đẩy đồng hồ thêm 3 giờ.",
+    "target": "enemy",
+    "cost": {
+      "mp": 10
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 1
+      },
+      {
+        "type": "dispel",
+        "count": 1
+      },
+      {
+        "type": "resource",
+        "to": "self",
+        "resource": "hours",
+        "amount": 3
+      }
+    ],
+    "skillLineId": "ashlyn.awl",
+    "rankable": true,
+    "growthProfile": "damage"
+  },
+  {
+    "id": "ashlyn.pendulum",
+    "name": "Kim Giờ Xuyên Giáp",
+    "description": "Đánh một địch và giảm 30% DEF trong 5 vòng.",
+    "target": "enemy",
+    "cost": {
+      "mp": 6
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 3.2
+      },
+      {
+        "type": "status",
+        "status": "ashlyn_sunder",
+        "duration": 5,
+        "requiresDamageHit": true
+      }
+    ],
+    "skillLineId": "ashlyn.pendulum",
+    "rankable": true,
+    "growthProfile": "damage",
+    "requiresMode": "cinderella",
+    "presentation": "ashlyn_pendulum"
+  },
+  {
+    "id": "ashlyn.chime",
+    "name": "Dây Xích Điểm Chuông",
+    "description": "Đánh toàn địch và gắn 3 Sơ Hở Hỏa.",
+    "target": "all_enemies",
+    "cost": {
+      "mp": 12
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 2.2
+      },
+      {
+        "type": "status",
+        "status": "exposure_fire",
+        "stacks": 3,
+        "requiresDamageHit": true
+      }
+    ],
+    "skillLineId": "ashlyn.chime",
+    "rankable": true,
+    "growthProfile": "damage",
+    "requiresMode": "cinderella",
+    "presentation": "ashlyn_chime"
+  },
+  {
+    "id": "ashlyn.midnight",
+    "name": "Đúng Nửa Đêm",
+    "description": "Cỗ xe và đôi kim quét qua toàn địch, rồi kim giờ giáng xuống mục tiêu chính.",
+    "target": "all_enemies",
+    "cost": {
+      "mp": 24
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 2
+      },
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 4.2
+      },
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 7.5,
+        "to": "primary"
+      }
+    ],
+    "skillLineId": "ashlyn.midnight",
+    "rankable": true,
+    "growthProfile": "damage",
+    "requiresMode": "cinderella",
+    "presentation": "ashlyn_midnight"
+  },
+  {
+    "id": "cinder.step",
+    "name": "Vệt Than Đỏ",
+    "description": "Vệt Than Đỏ",
+    "target": "enemy",
+    "presentation": "ashlyn_pendulum",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 1.06
+      }
+    ],
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Đòn đánh của Cinderella.",
+    "skillLineId": "cinder.step"
+  },
+  {
+    "id": "cinder.chain",
+    "name": "Vòng Xích Nóng",
+    "description": "Vòng Xích Nóng",
+    "target": "all_enemies",
+    "presentation": "ashlyn_chime",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 0.64
+      }
+    ],
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Đòn đánh của Cinderella.",
+    "skillLineId": "cinder.chain"
+  },
+  {
+    "id": "cinder.coach",
+    "name": "Bánh Xe Tro Tàn",
+    "description": "Bánh Xe Tro Tàn",
+    "target": "all_enemies",
+    "presentation": "ashlyn_midnight",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 0.84
+      }
+    ],
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Đòn đánh của Cinderella.",
+    "skillLineId": "cinder.coach"
+  },
+  {
+    "id": "cinder.heat",
+    "name": "Nhiệt Hoàn Lưu",
+    "description": "Nhiệt Hoàn Lưu",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 1
+      }
+    ],
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Đòn đánh của Cinderella.",
+    "skillLineId": "cinder.heat"
+  },
+  {
+    "id": "cinder.cinders",
+    "name": "Tám Nhịp Tàn Tro",
+    "description": "Tám Nhịp Tàn Tro",
+    "target": "all_enemies",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 1
+      }
+    ],
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Đòn đánh của Cinderella.",
+    "skillLineId": "cinder.cinders"
   }
 ]

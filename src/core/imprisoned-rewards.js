@@ -28,4 +28,7 @@ export function settleGodReward(campaign,battle,now=new Date()){
  next.imprisonedLedger={week:s.week,earned:s.earned+amount,lastSerial:serial,best:{...s.best,[battle.encounterId]:Math.max(s.best[battle.encounterId]??0,score)},selectedFrame:s.selectedFrame};
  return {campaign:next,reward:amount?{originalPrisma:amount}:{},duplicate:false};
 }
-export function selectNameFrame(campaign,id){const next=structuredClone(campaign),s=normalizeGodLedger(campaign.imprisonedLedger);next.imprisonedLedger=normalizeGodLedger({...s,selectedFrame:id});return next;}
+export function selectNameFrame(campaign,id){const next=structuredClone(campaign),s=normalizeGodLedger(campaign.imprisonedLedger);if(id==='window'&&!next.storyFlags.includes('blair.after'))throw Error('Chưa khép hồ sơ Blair.');
+ next.storyFlags=next.storyFlags.filter(f=>f!=='blair.window_selected');
+ if(id==='window')next.storyFlags.push('blair.window_selected');
+ next.imprisonedLedger=normalizeGodLedger({...s,selectedFrame:id==='window'?null:id});return next;}

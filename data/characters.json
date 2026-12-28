@@ -6742,7 +6742,9 @@
           "ellen.wave",
           "$defend"
         ],
-        "boundStatuses": ["taunt"]
+        "boundStatuses": [
+          "taunt"
+        ]
       }
     }
   },
@@ -6982,6 +6984,100 @@
       "blair.trace",
       "blair.reload",
       "blair.verdict"
-    ]
+    ],
+    "passive": {
+      "type": "critical_breaker",
+      "name": "Đường Đạn Suy Định",
+      "description": "Bạo Kích theo ATK. Đòn vật lý Bạo Kích xuyên 20% DEF.",
+      "criticalScaling": "attack",
+      "penetration": 0.2,
+      "damageBonus": 0
+    }
+  },
+  {
+    "id": "ashlyn",
+    "name": "Ashlyn",
+    "releaseId": 146,
+    "title": "Cô Thợ Sửa Giày",
+    "role": "DPS vật lí",
+    "roleGroup": "physical_dps",
+    "element": "fire",
+    "basicDamageType": "physical",
+    "description": "Tích giờ bằng hành động của đồng đội và hai kỹ năng. Đúng 12 giờ, dùng Mũi Khâu Cuối để hóa thành Cinderella.",
+    "biography": "Ashlyn từng sàng tro kiếm than vụn, rồi học nghề sửa giày. Trong túi chiếc váy xanh có một tờ giấy nhận sửa bốn đôi ủng, tiền công đã lĩnh trước.",
+    "stats": {
+      "maxHp": 160,
+      "maxMp": 120,
+      "attack": 38,
+      "magic": 9,
+      "defense": 18,
+      "resistance": 22,
+      "speed": 18
+    },
+    "resources": {
+      "hours": {
+        "name": "Giờ",
+        "max": 12
+      }
+    },
+    "abilities": [
+      "ashlyn.mend",
+      "ashlyn.share",
+      "ashlyn.awl",
+      "ashlyn.pendulum",
+      "ashlyn.chime",
+      "ashlyn.midnight"
+    ],
+    "normalAbilities": [
+      "ashlyn.mend",
+      "ashlyn.share",
+      "ashlyn.awl"
+    ],
+    "passive": {
+      "type": "ally_damage_clock",
+      "name": "Trước Hồi Chuông Cuối",
+      "description": "Ở dạng Ashlyn, lần đầu mỗi vòng một đồng đội khác gây sát thương lên địch, đồng hồ tiến 3 giờ. Tối đa 12 giờ."
+    },
+    "combatModes": {
+      "cinderella": {
+        "name": "Lời Nguyền Lọ Lem",
+        "displayName": "Cinderella",
+        "summary": "Hồi đầy MP khi biến hình. +12 ATK căn bản, +60% ATK và Bạo Kích theo ATK trong 8 vòng.",
+        "lifetime": "rounds",
+        "durationRounds": 8,
+        "baseStatBonuses": {
+          "attack": 12
+        },
+        "statModifiers": {
+          "attack": 0.6
+        },
+        "boundStatuses": [
+          "ashlyn_crit"
+        ],
+        "entryEffects": [
+          {
+            "type": "resource",
+            "resource": "mp",
+            "maxMpRatio": 1
+          }
+        ],
+        "allowedAbilities": [
+          "$attack",
+          "ashlyn.pendulum",
+          "ashlyn.chime",
+          "ashlyn.midnight",
+          "$defend"
+        ],
+        "commandAbilities": [
+          "$attack",
+          "ashlyn.pendulum",
+          "ashlyn.chime",
+          "ashlyn.midnight",
+          "$defend"
+        ],
+        "exitMpRatio": 0,
+        "presentationScope": "actor"
+      }
+    }
   }
 ]

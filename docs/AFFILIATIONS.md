@@ -7,7 +7,7 @@ Một nhân vật có thể có thêm thẻ thành viên. Ví dụ, Stella thu�
 <!-- roster:start -->
 | Mã phe | Tên hiển thị | Số lượng | Thành viên |
 | --- | --- | ---: | --- |
-| `—` | Chưa gắn phe | 64 | [Nhân vật phổ thông](CHARACTER_CATALOG.md) · 8 nghề, 64 biến thể |
+| `—` | Chưa gắn phe | 65 | Ashlyn, [Nhân vật phổ thông](CHARACTER_CATALOG.md) · 8 nghề, 64 biến thể |
 | `black_rose_mafia` | Băng đảng Mafia Hoa Hồng Đen | 2 | Isabelle D'vorak, Viktor |
 | `capital_knights` | Kị sĩ đoàn Thủ đô | 22 | Albedo Dragun, Benard, Cerise, Charlemagnes, Cyrus, Gahallad, Gawain, Geoffrey, Iwayn, Lanceveil, Lionel, Magaret, Mandred, Nikita, Percival, Rivia, Roland, Sandra, Sieg, Siesta, Valery, Victorina |
 | `capital_theater` | Nhà Hát Thủ Đô | 1 | Robina |
@@ -27,7 +27,7 @@ Một nhân vật có thể có thêm thẻ thành viên. Ví dụ, Stella thu�
 | `mikaielis_order` | Giáo đoàn Mikaielis | 1 | Elise |
 | `moonlight_bloodline` | Dòng máu Nguyệt Quang | 2 | Luna, Shashthi |
 | `northern_forest` | Khu rừng phương Bắc | 1 | Minerva |
-| `northern_village` | Làng Phía Bắc | 10 | Armie, Arthur, Astraea, Benedict, Elaine, Fiona, Garrek, Kai, Remulia, Tobin Ironroot |
+| `northern_village` | Làng Phía Bắc | 11 | Armie, Arthur, Astraea, Benedict, Blair, Elaine, Fiona, Garrek, Kai, Remulia, Tobin Ironroot |
 | `orphanage` | Cô nhi viện | 1 | Verena |
 | `rhett_research_facility` | Viện Nghiên Cứu Tự Xưng của Rhett | 5 | Aisha, Amaryllis, Arden, Noelle Model 4.0, Rhett |
 | `time_travelers` | Lữ khách thời không | 1 | Astoria |

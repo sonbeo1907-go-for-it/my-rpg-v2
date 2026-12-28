@@ -2827,5 +2827,95 @@
       "glass.bell",
       "glass.heel"
     ]
+  },
+  {
+    "id": "cinder_ash",
+    "name": "Cinderella",
+    "element": "fire",
+    "role": "Người bên kia tấm kính",
+    "bossClass": "super",
+    "stats": {
+      "maxHp": 160000,
+      "maxMp": 120,
+      "attack": 29,
+      "magic": 10,
+      "defense": 29,
+      "resistance": 26,
+      "speed": 19
+    },
+    "referenceLevel": 1,
+    "weaknesses": [],
+    "abilities": [
+      "cinder.step",
+      "cinder.chain",
+      "cinder.coach"
+    ],
+    "boss": {
+      "type": "phased",
+      "heatLock": "cinder_lock",
+      "restorePartyMpOnTransition": false,
+      "phases": [
+        {
+          "name": "Thí nghiệm của Mara",
+          "atHpRatio": 1,
+          "actionsPerTurn": 1,
+          "rotation": [
+            [
+              "cinder.step"
+            ],
+            [
+              "cinder.chain"
+            ]
+          ]
+        },
+        {
+          "name": "Đổi người",
+          "atHpRatio": 0.7,
+          "actionsPerTurn": 1,
+          "rotation": [
+            [
+              "cinder.chain"
+            ],
+            [
+              "cinder.step"
+            ]
+          ]
+        },
+        {
+          "name": "Tám nhịp bỏ trống",
+          "atHpRatio": 0.35,
+          "actionsPerTurn": 1,
+          "rotation": [
+            [
+              "cinder.coach"
+            ],
+            [
+              "cinder.step"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "cinder_lock",
+    "name": "Khóa dẫn nhiệt",
+    "element": "plain",
+    "role": "Cơ cấu đổi người",
+    "stats": {
+      "maxHp": 6000,
+      "maxMp": 10,
+      "attack": 5,
+      "magic": 5,
+      "defense": 18,
+      "resistance": 18,
+      "speed": 1
+    },
+    "referenceLevel": 1,
+    "weaknesses": [],
+    "abilities": [
+      "glass.spark"
+    ],
+    "heatRelay": true
   }
 ]

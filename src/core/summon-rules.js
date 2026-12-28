@@ -59,6 +59,7 @@ export function validateSummonDefinition(actor,content,fail) {
   if (mode.music!==undefined&&!content.music[mode.music]) fail(id+': invalid mode music');
   if (mode.commandAbilities!==undefined&&(!Array.isArray(mode.commandAbilities)||!mode.commandAbilities.length||new Set(mode.commandAbilities).size!==mode.commandAbilities.length||mode.commandAbilities.some(skill=>!mode.allowedAbilities.includes(skill)))) fail(id+': invalid transformed commands');
   if (mode.entryEffects!==undefined&&(!Array.isArray(mode.entryEffects)||!mode.entryEffects.length||mode.entryEffects.some(e=>{
+   if(e.type==='resource')return e.resource!=='mp'||e.maxMpRatio!==1||Object.keys(e).some(k=>!['type','resource','maxMpRatio'].includes(k));
    if(e.type==='shield')return e.scalingStat!=='maxHp'||!Number.isFinite(e.multiplier)||e.multiplier<=0||e.multiplier>2||Object.keys(e).some(k=>!['type','scalingStat','multiplier'].includes(k));
    if(e.type==='status'){const definition=content.statuses?.[e.status];return !definition||definition.healingDebt||Object.keys(e).some(k=>!['type','status','duration','durationClock'].includes(k))||(e.durationClock!==undefined&&(e.durationClock!=='round'||life!=='rounds'||e.duration!==mode.durationRounds||definition.kind!=='buff'||definition.damageOverTime||definition.consumeOnAttack||definition.turnStartAbility))||(e.duration!==undefined?(!Number.isInteger(e.duration)||e.duration<1):!definition.persistent);}
    return true;

@@ -298,6 +298,11 @@ export function chooseBattleAction(b,actor,io,{auto=false,tactic}={}){
    catch{/* If the follow-up cannot be simulated, keep the original score. */}
   }
  }
+ // Prefer breaking the relay unless the recipient has already grounded the heat.
+ const heat=auto&&b.actors.find(unit=>unit.heat)?.heat;
+ if(heat?.lock&&!heat.guarded&&!heat.fallen&&!heat.broken){
+  for(const option of shortlist)if(option.command.targetId===heat.lock&&option.damage>0)option.score+=500;
+ }
  shortlist.sort((a,b)=>b.score-a.score);const best=shortlist.find(c=>Number.isFinite(c.score));if(!best)throw Error('AI không tìm được hành động hợp lệ.');
  return {...best.command,aiReason:best.reason??'chỉ dẫn chung',aiScore:Math.round(best.score)};
 }

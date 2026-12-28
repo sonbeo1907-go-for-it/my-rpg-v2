@@ -2786,5 +2786,22 @@
     "coverTeam": true,
     "persistent": true,
     "taunt": true
+  },
+  {
+    "id": "ashlyn_crit",
+    "name": "Bạo Kích Theo ATK",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "description": "Tỷ lệ Bạo Kích theo ATK căn bản, đạt 100% tại 150 ATK.",
+    "criticalScaling": "attack"
+  },
+  {
+    "id": "ashlyn_sunder",
+    "name": "Vết Rạn Trên Giáp",
+    "kind": "debuff",
+    "durationClock": "round",
+    "modifiers": {
+      "defense": -0.3
+    }
   }
 ]

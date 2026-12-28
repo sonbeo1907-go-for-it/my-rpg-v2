@@ -5,6 +5,14 @@ import {teamResourceState,teamResourceSpent} from '../core/team-resources.js';
 import {CombatPopover} from './combat-popover';
 import {SilverTaiji} from './yinguang-glyph';
 
+function MidnightDial(){
+ return <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+  <circle cx="32" cy="32" r="29"/><circle cx="32" cy="32" r="24" strokeDasharray="1.4 2.79"/>
+  {Array.from({length:12},(_,i)=><path key={i} transform={'rotate('+i*30+' 32 32)'} d="M32 4v7"/>)}
+  <path d="M32 33L29 21L32 7L35 21Z M32 32L19 44" fill="currentColor"/><circle cx="32" cy="32" r="3"/>
+ </svg>;
+}
+
 export function MasqueradeMask({className=''}:{className?:string}){
  return <svg className={className} viewBox="0 0 64 44" fill="none" aria-hidden="true"><path d="M3 9C15 16 20 4 32 14 44 4 49 16 61 9L55 31C47 41 38 37 32 27 26 37 17 41 9 31Z" fill="currentColor" fillOpacity=".15" stroke="currentColor" strokeWidth="2"/><path d="M11 21Q20 13 27 23 17 30 11 21ZM37 23Q44 13 53 21 47 30 37 23Z" fill="currentColor"/><path d="M32 15V25M7 10L2 2M57 10L62 2M18 9L16 2M46 9L48 2" stroke="currentColor" strokeWidth="1.5"/></svg>;
 }
@@ -26,8 +34,8 @@ export function LocalCombatMode({actor}:{actor:any}){
  const mode=actor.combatModes?.[displayedMode];
  if(mode?.presentationScope==='none')return <span className="local-mode-label">{mode.name}{mode.summary ? ' · '+mode.summary : ''}</span>;
  if(mode?.presentationScope!=='actor'&&!last)return null;
- const Mark=displayedMode==='silver_form'?SilverTaiji:MasqueradeMask;
- const Burst=last?.mode==='silver_form'?SilverTaiji:MasqueradeMask;
+ const Mark=displayedMode==='cinderella'?MidnightDial:displayedMode==='silver_form'?SilverTaiji:MasqueradeMask;
+ const Burst=last?.mode==='cinderella'?MidnightDial:last?.mode==='silver_form'?SilverTaiji:MasqueradeMask;
  const local=mode?.presentationScope==='actor';
  return <>
   <div className={silverRelease?"local-mode-veil silver-release-hold":"local-mode-veil"} data-local-mode={local?displayedMode:undefined} aria-hidden="true">{local&&<><Mark/><i/><i/></>}</div>

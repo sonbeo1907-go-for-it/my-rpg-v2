@@ -1,6 +1,6 @@
 // Pure presentation plan. Reads resolved outcomes; never rolls RNG or changes combat.
 export const COMBAT_COLORS={plain:'#e4d5b0',fire:'#ff9861',water:'#69caff',earth:'#c4b17b',wind:'#8ce4bc',thunder:'#d8a3ff',light:'#fff0a3',dark:'#bf91ed',moon:'#d5edff',sword_soul:'#83caff'};
-const custom=skill=>/^(cosmic|academic|hero|nature|edict|iaido|angelica|anabel|moonlight|fairytale|yinguang)_/.test(skill?.presentation??'');
+const custom=skill=>/^(ashlyn|cosmic|academic|hero|nature|edict|iaido|angelica|anabel|moonlight|fairytale|yinguang)_/.test(skill?.presentation??'');
 // Presentation clocks only: hit feedback and its cut share exactly one timestamp.
 export function iaidoHitDelay(presentation,index,speed='normal',reduced=false){
  if(reduced)return 0;
@@ -79,6 +79,13 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
    }
    Object.assign(action,{frame,cue,contactAt:start+lead+(echo?echoContact:0)});
    casts.push(action);
+   if(!reduced&&presentation?.startsWith('ashlyn_')){
+    const scene=event.abilityId==='cinder.coach'?'ashlyn_coach':presentation;
+    const duration=scaleBeat(scene==='ashlyn_midnight'?2400:scene==='ashlyn_pendulum'?940:1150);
+    add(event,'cinema',start+lead,{presentation:scene,duration});
+    action.strikes=new Map();
+    action.contactAt=start+lead+Math.round(duration*(scene==='ashlyn_midnight'?.81:.55));
+   }
    if(['nikola.arc','nikola.coil','nikola.dawn'].includes(event.abilityId)){
     action.custom=true;
     action.primary=action.area;
@@ -122,6 +129,12 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
    }
    continue;
   }
+  if(!reduced&&event.type==='mode_enter'&&event.mode==='cinderella'){
+   const duration=scaleBeat(1920);
+   add(event,'cinema',cursor,{presentation:'ashlyn_transform',duration});
+   cursor+=Math.round(duration*.76);
+   continue;
+  }
   const exitAction=event.type==='mode_exit'&&event.mode==='silver_form'?actions.get(event.sourceId):null;
   if(exitAction?.presentation==='yinguang_echo'){
    add(event,'silver_exit',exitAction.contactAt+scaleBeat(285),{duration:reduced?80:scaleBeat(420)});
@@ -132,6 +145,12 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
   const action=actions.get(event.sourceId);
   let at=Math.max(cursor,action? action.start+lead+(action.presentation?.startsWith('anabel_')?anabelHitDelay(action.presentation,speed,reduced):action.presentation?.startsWith('iaido_')?iaidoHitDelay(action.presentation,event.hitIndex??0,speed,reduced):(event.hitIndex??0)*(action.custom?step:sharedStep)):0);
   if(action?.contacts&&!event.periodic&&(!event.abilityId||event.abilityId===action.abilityId))at=action.contacts.get(event.targetId)??at;
+  if(action?.strikes&&!event.periodic&&event.abilityId===action.abilityId){
+   const n=action.strikes.get(event.targetId)??0;
+   const impact=event.abilityId==='ashlyn.midnight'?(event.primaryOnly?1944:n?1120:405):520;
+   if(['damage','dodge'].includes(event.type))action.strikes.set(event.targetId,n+1);
+   at=Math.max(at,action.start+lead+scaleBeat(impact));
+  }
   const moonHit=isMoonHit(event);
   const lunar=action?.lunar&&event.abilityId===action.abilityId&&!event.periodic&&action.lunar;
   const silverHit=action?.presentation?.startsWith('yinguang_')&&event.abilityId===action.abilityId&&['damage','dodge'].includes(event.type)&&!event.periodic;

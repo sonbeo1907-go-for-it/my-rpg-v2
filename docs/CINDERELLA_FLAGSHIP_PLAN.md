@@ -9,7 +9,7 @@ Tài liệu dành cho đội kịch bản và thiết kế. Có tiết lộ toà
 
 Arthur khéo xử lý việc thường ngày và hay hiểu tình ý của Ash theo nghĩa đen. Blair đảm nhiệm suy luận. Ashlyn giữ khoảng cách với cả hai lúc nhận việc, sau đó mới thân dần. Chỉ dùng liên tưởng cổ tích qua hình ảnh và tên màn. Những lời thoại đề xuất cũ bên dưới nhường ưu tiên cho bản trong `data/blair-cases.js`.
 
-[True Ending — Người còn lại trên hóa đơn](CINDERELLA_TRUE_ENDING.md) là kế hoạch riêng sau kết thường, chưa có trong game.
+[True Ending — Người còn lại trên hóa đơn](CINDERELLA_TRUE_ENDING.md) đã mở sau kết thường. Đánh thắng Cinderella ở cấp 90 rồi đọc lời khai để nhận khung tên Bên cửa sổ. Ashlyn thuộc nhóm Chiêu Mộ Nhân Vật.
 
 Từ **Biên Niên Ký → Hồ sơ Blair**, chọn chương rồi chọn màn. Mở đầu yêu cầu chiến thắng Bát Kỳ Xà — Đêm Nuốt Trời (`east_ke_08`). Khép trang cuối của Mở đầu sẽ trao Blair một lần và mở vụ Lọ Lem.
 

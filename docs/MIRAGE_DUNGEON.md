@@ -84,4 +84,4 @@ Hiệu ứng phòng đã giải sẽ được áp lại lên người còn sốn
 
 ## Cập nhật Shop
 
-Thanh tài nguyên hiển thị Coin, Crimson Prisma, Prisma Core và lối vào Shop. Prisma thường hiển thị tại quầy chuyển đổi. Trong **Đổi thông thường**, mỗi Pure Prisma đổi 100 Coin hoặc 10 Vụn Prisma theo `pureExchange` trong `data/economy.json`. Hộp xác nhận có nút giảm, ô nhập số, nút tăng và Tối đa.
+Thanh tài nguyên hiển thị Coin, Crimson Prisma, Prisma Core và lối vào Shop. Prisma thường hiển thị tại quầy chuyển đổi. Trong **Đổi thông thường**, mỗi Pure Prisma đổi 300 Coin hoặc 30 Vụn Prisma theo `pureExchange` trong `data/economy.json`. Hộp xác nhận có nút giảm, ô nhập số, nút tăng và Tối đa.

@@ -104,3 +104,46 @@ export const cinderella = {
       '“Cô ấy cũng thích bánh có nho,” tôi bảo Blair. “Thế mà lần nào cũng nhường anh phần nhiều nhất.”\n\nBlair gấp mảnh giấy theo nếp cũ rồi trả lại tôi.\n\n“Sáng mai đến lượt tôi đi mua bánh, Arthur ạ.”\n\nTôi đến văn phòng sớm hơn thường lệ. Chiếc bàn kê dưới cửa sổ vẫn ngổn ngang những tập báo. Tôi buộc chúng lại, mang cất lên gác, lấy giẻ lau sạch mặt bàn rồi kéo một chiếc ghế lại gần.\n\nTôi đã làm xong ngần ấy việc trước khi chợt nhớ ra vì sao mình lại dọn chỗ ấy.')
   ]
 };
+
+
+// Marginalia only become readable when Blair makes enlarged copies.
+export const enlargements = {
+  batch:'Mặt sau · Đơn 17, người đặt là hầu tước. Triện quỹ phát chẩn, khuyết một góc ở tia thứ tư.',
+  order:'Mặt sau · Đơn 01. Veyr ký. Triện quỹ phát chẩn cũng khuyết tia thứ tư.',
+  last:'Dưới đế · Ngày 3 tháng Ba, 7 tháng Tư. Cột phí ghi “đo lại”.',
+  die:'Dưới ánh xiên · Mười ba biệt danh khác nhau cạnh mười ba vạch, mỗi vạch có một ngày.',
+  names:'Cột bàn giao · 3 tháng Ba, 7 tháng Tư. Thợ số 12 chuyển đi, ô khai tử bỏ trống.',
+  transfer:'Gấp mép giấy ra · Bến P4 thuộc nhà phát chẩn. Xe rỗng cũng phải qua cân.',
+};
+export const comparisons = [
+  {id:'fund', question:'Ai đặt hài, ai ký nhận?', keys:['batch','order'], hint:'Tìm hai đơn khác số có cùng chỗ khuyết trên triện.',
+    result:'Hầu tước đặt đôi số 17. Veyr nhận đôi đầu tiên cho con gái. Hai nhà, hai đơn, cùng một quỹ trả tiền.'},
+  {id:'sizes',question:'Tại sao một người lại có mười ba cỡ chân?',keys:['last','die','names'],hint:'Xếp lần đo, biệt danh và ngày bàn giao cạnh nhau.',
+    result:'Ngày đo lại chính là ngày thay người. Tess đã cho từng vạch một cái tên. Người thứ mười hai được chuyển đi khi vẫn còn sống.'},
+  {id:'payee',question:'Ai còn lĩnh tiền sau đám cháy?',keys:['invoice','names','transfer'],hint:'Theo số thợ từ chỗ trống trong sổ tới mã bến trên biên lai.',
+    result:'Thợ số 12 vừa điểm chỉ ở P4. Arthur, nếu ta đi bộ ngay bây giờ, ta sẽ kịp chuyến xe rỗng đầu tiên.'}
+];
+
+export const reopened = [
+  {...story('review','Chiếc ghế bên cửa sổ','Bà khách đầu tiên mang tới ba mươi sáu tờ hóa đơn.',
+    'Tôi vừa kê xong chiếc ghế thì bà cụ xin đổi chỗ với tôi. Bà phải ngồi quay lưng về phía sáng mới đọc được chữ nhỏ. Blair nhường bà cả cái kính lúp.\n\n“Arthur, khi một bà mẹ trả tiền mua giày cho con, anh cho rằng bà sẽ còn phải trả tiền gì vào tháng sau?”\n\n“Con bé lớn nhanh lắm à?”\n\n“Trong ba năm liền, cứ đến ngày mồng một là chân cô bé lại dài ra đúng hai đồng bạc.”',
+    '“Sáu tháng nay nó ngồi xe lăn, thưa ông. Chính tôi đem trả giày. Ông thủ quỹ bảo vẫn phải giữ cỡ, nếu thôi thì có một đứa sẽ mất cơm. Xin ông tìm đứa ấy cho tôi.”\n\nBà lần ra biên lai mới nhất. Dấu biên nhận đóng hôm qua, khi Viện Bạch Kính đã thành một cái hố đen.\n\nBlair kéo rèm. Suốt buổi sáng, dưới ngọn đèn đọc sách, anh phóng lại bằng tay từng con dấu.'),
+    clues:[clue('invoice','Tập hóa đơn giữ cỡ',0,0,'note','Hai đồng mỗi tháng. Sau đêm cháy, đổi nơi lĩnh sang P4. Dưới dấu tay còn ướt mực ghi số thợ 12.','')]},
+  {id:'compare',kind:'arrange',title:'Một đôi giày, hai người trả giá',brief:'Đặt các bản sao cạnh nhau trên bàn Blair. Có thể dùng lại giấy đã đối chiếu.'},
+  inspect('cart','Chuyến xe chở tro','Xem lại chứng từ ở bàn cân sau nhà phát chẩn.','ash',[
+    clue('weight','Phiếu cân bị bác',23,62,'note','Quá tải bốn mươi bảy cân. Niêm đỏ ghi đúng đêm cháy viện.','Trước lúc trở về, xe tro nặng thêm bằng một cô gái.'),
+    clue('shift','Bảng chấm công',51,46,'book','Số 12. Trước thông máng xỉ, nay kéo xe. Dấu ngón cái chẻ đôi.','Vết sẹo in rất rõ trên cả biên lai của bà cụ.'),
+    clue('witness','Tờ khai của người kéo xe',78,71,'sheet','“Tôi phá chì cửa vét tro. Xin trừ vào lương tôi.”','Viên gác hỏi về cái niêm. Giá mà ông ta hỏi thêm một câu về người ở dưới sàn!')]),
+  story('twelve','Người thứ mười hai','Tại bến P4, Blair cất sổ tay đi.',
+    '“Tôi tên Della. Ông cứ viết đi, miễn trước khi in ông đọc lại cho tôi. Đọc cả chỗ tôi nói về Ash.”\n\n“Chốt trên sập, tôi nghe Nell gọi nó. Cửa vét nằm dưới chân lò, kéo ra thì xỉ xuống trước. Tôi thọc tay vào, vớ phải cái tay áo. Chỉ lôi được người gần nhất thôi. Viện trưởng chết rồi. Tôi giấu nó dưới tấm bạt xe, kéo một mạch về đây.”',
+    '“Tỉnh dậy nó hỏi sao tôi giận. Ông xem, nó đốt cả kho thư. Mười năm nữa mẹ tôi có dọn đi đâu, biết tìm nhà bằng gì? Tôi muốn cuốn sổ lương. Trong đó còn địa chỉ.”\n\nBlair đọc lại. Della sửa chữ “muốn” thành “đòi”, rồi chỉ lên phòng kính. Ash đã lấy sổ từ sáng. Cô còn nán lại chờ người đến thu nó.',
+    'Elaine dắt người cuối cùng qua lối giao hàng. Tôi chèn một bánh xe dưới cánh cổng nặng và chạy lên gác. Đằng sau tôi, Della đang đếm lại số người, bắt từng người một phải lên tiếng.'),
+  story('glass','Bên kia tấm kính','Trong phòng trình diễn, thanh kiếm đã rơi khỏi tay hầu tước.',
+    'Một cuốn sổ đóng da trượt đến chân Blair. Bên kia kính, trên nền áo dạ hội cháy đỏ, hai sợi xích chùng xuống. Đầu kim thép kề cổ ông già.\n\n“Anh đã có sổ. Tôi cũng chẳng còn gì phải giấu anh, Blair ạ. Anh đưa mọi người ra đi.”\n\n“Còn cô?”\n\n“Tôi xin anh đừng viết rằng tôi làm việc này thay họ. Tôi đã hỏi rồi. Chẳng ai nhờ tôi cả.”',
+    '“Ash, ông ta bỏ kiếm xuống rồi.”\n\n“Em biết. Thế nên em mới xin anh tránh ra.”\n\nTôi bước vào giữa. Môi cô run lên. Tôi tưởng bàn tay bỏng lại đau, bèn bảo cô cứ buông xích, tôi sẽ đỡ lấy cho.\n\n“Đến giờ này anh vẫn thế.”\n\nChiếc gót dưới chân tôi đỏ rực. Blair đã kịp ép cuốn sổ vào ngực áo.'),
+  fight('blair_midnight','Cinderella','Phá giáp dẫn nhiệt. Theo dõi gót phải, bảo vệ người nhận và dập tám vạch nhiệt cuối cùng.'),
+  story('after','Ngày ra làm chứng','Lời khai cuối cùng. Khép hồ sơ để nhận khung tên Bên cửa sổ.',
+    'Khi giáp vỡ, Ash vẫn còn đủ sức nhặt thanh kiếm. Tôi đã giơ tay lên. Cô lách qua tôi, luồn mũi kiếm vào chốt cửa phòng nhân chứng, bẩy một cái. Cánh cửa mở. Cô đặt kiếm xuống.\n\nNgười đánh xe nghe hết lời xin lỗi, rồi khép bàn tay băng trắng lại. “Tôi không tha cho cô đâu.”\n\n“Vâng.”',
+    'Nell ra làm chứng về viện. Đến đoạn kho xe, cô yêu cầu người thư ký chấm lại mực. Blair nộp hai bản khai riêng. Trong bản thứ hai, Ashlyn tự tay ghi tên Oren, rồi ký trọn tên mình dưới lời thú nhận.\n\nNgày tôi chép những dòng này, tòa vẫn chưa tuyên án.',
+    'Trước buổi lấy lời khai, tôi được vào thăm. Ash nhìn hai chiếc bánh nho trên bàn cạnh cửa sổ.\n\n“Anh dậy từ lúc nào thế?”\n\n“Năm giờ. Lần trước anh nói nhầm. Sáu giờ rưỡi là họ bán hết rồi.”\n\n“Mai anh lại đến được không?”\n\n“Anh hỏi rồi. Ở đây họ cho gửi đồ ăn cả tuần một lần đấy.”\n\n“Thế thì mai anh cứ đến tay không.”')
+];

@@ -1,6 +1,17 @@
 # Hồ sơ Blair 01 · True Ending — Người còn lại trên hóa đơn
 
-**Đề xuất biên kịch và thiết kế trận cuối. Chưa triển khai vào game. Có tiết lộ kết thường.**
+**Đã triển khai. Có tiết lộ kết thường và hậu cảnh.**
+
+## Nhân vật và nhịp chiến đấu
+
+- Ashlyn thuộc nhóm Chiêu Mộ Nhân Vật và có thể nhận bằng Vé Chiêu Mộ theo quy tắc chung. Kết truyện trao khung tên **Bên cửa sổ**. Chiêu Mộ Cơ Bản giữ nguyên danh sách.
+- Đầu trận, đồng hồ chỉ 0 giờ. Khi một đồng đội khác gây sát thương lên HP hoặc khiên địch, Ashlyn còn sống được cộng 3 giờ một lần mỗi vòng chung. Sát thương định kỳ có chủ sở hữu cũng được tính. Nhiều hit, Lượt Thêm và Vòng Phụ cùng dùng hạn mức đó. Hai kỹ năng thứ hai và ba tăng riêng 3 giờ mỗi lần thi triển. Trần 12 giờ.
+- Mũi Khâu Cuối luôn hồi 50% ATK. Đủ 12 giờ thì đặt lại đồng hồ, hồi đầy MP và đổi tên hiển thị thành Cinderella. Tám vòng tính cả vòng biến hình, không phụ thuộc số lượt hành động hay choáng. Trong dạng, đồng hồ ngừng chạy, ATK căn bản +12, ATK +60%, Bạo Kích theo ATK. Hết dạng, gục hoặc kết thúc trận thì quy tắc kết thúc dạng chung có hiệu lực. Khi chuyển phòng trong chuỗi liên tục áp dụng quy tắc giữ dạng chung.
+- Kim Giờ Xuyên Giáp giảm DEF 30% trong 5 vòng. Chiêu thứ hai gắn 3 Sơ Hở Hỏa. Đúng Nửa Đêm gây 200% và 420% ATK toàn địch, sau đó 750% ATK vào đúng mục tiêu đã chọn. VFX toàn màn hình theo tốc độ trận, bỏ qua khi giảm chuyển động.
+- Blair có Bạo Kích theo ATK căn bản. Đòn vật lý bạo kích bỏ qua 20% DEF.
+- Nhạc riêng của trận là `public/bgm/cinderella_boss.mp3`. Cơ chế hai gót nằm ở `src/core/cinderella.js`. Xả đơn bằng 45% HP tối đa. Xả diện rộng bằng 7,5% HP tối đa mỗi vạch, tối đa 60% trước khiên. Kiểm thử ở `test/cinderella.test.js` và `e2e/blair.spec.ts`.
+
+## Mở lại hồ sơ
 
 Điều kiện duy nhất là khép trang cuối **Xin đính chính** của vụ Lọ Lem (`blair.end`). Giữ nguyên kết thường và cho đọc lại cả hai kết. Vụ án tiếp tục vào sáng hôm Arthur dọn bàn cạnh cửa sổ. Lần này, người thuê Blair là gia đình một người đã mua hài.
 
@@ -102,5 +113,5 @@ Khép bằng tiếng ghế kéo sát cửa sổ. Không thêm lời giải thíc
 1. Thêm nhóm màn hậu truyện trong hồ sơ hiện tại, tách khỏi danh sách 18 màn và tiến độ kết thường. Kiểm tra quyền mở ở cả trang, ghi tiến độ và tạo trận. Save mới và cũ có `blair.end` đều mở được. Chỉ cờ kết vụ Lọ Lem hợp lệ mới mở, không dùng tên màn vì Prologue cũng có **Xin đính chính**.
 2. Tạo bảng đối chiếu, lưu từng hàng đúng cùng tiến độ hồ sơ. Xác thực đủ chứng cứ và kết luận trước khi mở địa điểm. Kiểm tra thoát giữa chừng, đọc lại, thao tác sai và điều hướng tay cầm.
 3. Khai báo một trận `casebook` cố định Lv.90, không vào danh sách Thảo Phạt, farm hoặc hầm ngẫu nhiên. Victory mở hậu cảnh. Thua cho thử lại từ trước trận, không phải giải lại. Sau chiến thắng, tải lại vào thẳng hậu cảnh nếu chưa đọc hết.
-4. Kiểm thử hai mốc HP với nhiều hit, đổi người, mục tiêu gục, Phòng Thủ, khiên, choáng, Vòng Phụ, Lượt Thêm, tạm thoát và kết liễu đúng vòng xả. Kiểm tra không lộ boss qua Bách Khoa trước lần gặp. Đề xuất thưởng một khung hồ sơ **Bên cửa sổ** khi khép truyện lần đầu. Chưa chốt phần thưởng hay cân bằng.
+4. Kiểm thử hai mốc HP với nhiều hit, đổi người, mục tiêu gục, Phòng Thủ, khiên, choáng, Vòng Phụ, Lượt Thêm, tạm thoát và kết liễu đúng vòng xả. Kiểm tra không lộ boss qua Bách Khoa trước lần gặp. Mở khung tên **Bên cửa sổ** khi khép truyện lần đầu. Thời gian hạ boss còn cần đo trên nhiều đội hình.
 

@@ -5,14 +5,14 @@ import {useEffect, useRef, useState} from 'react';
 import {useGame} from '@/runtime/game-context';
 import {Icon, Modal, PageHeader} from './ui';
 import {PartyLink} from './party-link';
-import {blairBooks, caseAvailable, caseEvidence, deskOpen, fileCaseAction, onFile} from '@/core/blair-cases.js';
+import {reopened,comparisons,enlargements,blairBooks, caseAvailable, caseEvidence, deskOpen, fileCaseAction, onFile} from '@/core/blair-cases.js';
 
 type Clue = {id:string; title:string; detail:string; thought:string; x:number; y:number; object:string};
 type Entry = {id:string; title:string; kind:string; brief:string; scene?:string; pages?:string[]; clues?:Clue[]; questions?:string[][]};
 type Book = {id:string; title:string; label:string; summary:string; nodes:Entry[]};
 const path = '/chronicles/blair';
-const labels:Record<string,string> = {story:'Truyện', search:'Khám nghiệm', combat:'Chiến đấu', deduction:'Suy luận'};
-const icons:Record<string,string> = {story:'book', search:'scroll', combat:'sword', deduction:'prism'};
+const labels:Record<string,string> = {arrange:'Đối chiếu',story:'Truyện', search:'Khám nghiệm', combat:'Chiến đấu', deduction:'Suy luận'};
+const icons:Record<string,string> = {arrange:'scroll',story:'book', search:'scroll', combat:'sword', deduction:'prism'};
 const folio = (i:number) => String(i+1).padStart(2,'0');
 
 export function BlairLibrary(){
@@ -28,7 +28,7 @@ export function BlairLibrary(){
       const copy=<><img src={i?'/art/blair-archive.svg':'/art/chronicles/book1/scene-a-gate.svg'} alt=""/>
         <div><small>{b.label}　·　{through} / {b.nodes.length} màn</small>
           <h2>{b.title}</h2><p>{b.summary}</p>
-          <strong>{!open ? i?'Đọc xong Mở đầu để mở khóa':'Hoàn thành Bát Kỳ Xà — Đêm Nuốt Trời' : through===b.nodes.length?'Đọc lại hồ sơ →':through?'Đọc tiếp →':i?'Mở hồ sơ →':'Bắt đầu · Nhận Blair khi hoàn tất →'}</strong>
+          <strong>{!open ? i?'Đọc xong Mở đầu để mở khóa':'Hoàn thành Bát Kỳ Xà — Đêm Nuốt Trời' : i&&onFile(campaign,'end')&&!onFile(campaign,'after')?'Blair đề nghị xét lại →':through===b.nodes.length?'Đọc lại hồ sơ →':through?'Đọc tiếp →':i?'Mở hồ sơ →':'Bắt đầu · Nhận Blair khi hoàn tất →'}</strong>
         </div></>;
       return open?<Link key={b.id} href={path+'?book='+b.id}>{copy}</Link>:<article key={b.id} aria-disabled="true">{copy}</article>;
     })}</div>
@@ -36,11 +36,14 @@ export function BlairLibrary(){
   </main>;
 }
 
-function Desk({book}:{book:Book}){
+function Desk({book:original}:{book:Book}){
   const {campaign,busy,content,transact,battle,startBattle}=useGame();
   const router=useRouter();
   const [selected,setSelected]=useState<Entry|null>(null);
   const [evidence,setEvidence]=useState(false);
+  const review=original.id==='cinderella'&&onFile(campaign,'end');
+  const book:Book=review?{...original,nodes:[...original.nodes,...reopened]}:original;
+  const itinerary=book.nodes.filter(n=>n.id!=='after');
   const current=book.nodes.find(n=>!onFile(campaign,n.id));
   const active=useRef<HTMLButtonElement>(null);
   const list=useRef<HTMLDivElement>(null);
@@ -50,6 +53,9 @@ function Desk({book}:{book:Book}){
     const box=list.current, row=active.current;
     if(box && row)box.scrollTop=row.offsetTop-box.clientHeight*.32;
   },[current]);
+  useEffect(()=>{
+    if(current?.id==='after'&&!battle)setSelected(current);
+  },[current,battle]);
   const inBattle=battle&&(!battle.outcome||(battle.outcome==='victory'&&!battle.rewardClaimed));
   const save=(input:object={})=>transact(c=>fileCaseAction(c,content,selected!.id,input),'');
   const close=()=>setSelected(null);
@@ -67,32 +73,59 @@ function Desk({book}:{book:Book}){
         <button className="bl-index" onClick={()=>setEvidence(true)}><Icon name="scroll"/><span>Chứng cứ<small>{clues.length} vật chứng đã ghi</small></span><b>↗</b></button>
       </aside>
       <section className="bl-itinerary">
-        <header><h2>Diễn biến</h2><span>{current?book.nodes.indexOf(current):book.nodes.length} / {book.nodes.length} màn</span></header>
-        <div ref={list}>{book.nodes.map((n,i)=>{
+        <header><h2>Diễn biến</h2><span>{itinerary.filter(n=>onFile(campaign,n.id)).length} / {itinerary.length} màn</span></header>
+        <div ref={list}>{book.nodes.filter(n=>n.id!=='after'||onFile(campaign,'blair_midnight')).map((n,i)=>{
           const open=caseAvailable(campaign,n.id);
           const done=onFile(campaign,n.id);
           return <button key={n.id} disabled={!open||busy} aria-current={current===n?'step':undefined}
             ref={current===n?active:undefined} onClick={()=>setSelected(n)}>
-            <span>{folio(i)}</span><Icon name={icons[n.kind]}/>
-            <span><small>{open?labels[n.kind]:'Hồ sơ niêm phong'}{open&&n.kind==='combat'?' · Lv.55':''}</small>{open?n.title:'Chưa mở'}</span>
+            <span>{n.id==='after'?'✧':folio(i)}</span><Icon name={icons[n.kind]}/>
+            <span><small>{n.id==='review'?'Blair đề nghị xét lại · ':''}{n.id==='after'?'Hậu cảnh':open?labels[n.kind]:'Hồ sơ niêm phong'}{open&&n.kind==='combat'?' · Lv.'+content.encounters[n.id].enemyLevel:''}</small>{open?n.title:'Chưa mở'}</span>
             <b>{done?'✓':open?'→':'·'}</b></button>;
         })}</div>
       </section>
     </div>
     {selected?.kind==='story'&&<Manuscript entry={selected} close={close} complete={async()=>onFile(campaign,selected.id)||await save()}/>}
     {selected?.kind==='search'&&<Investigation entry={selected} close={close} save={save}/>}
+    {selected?.kind==='arrange'&&<Arrange close={close} save={save} clues={clues}/>}
     {selected?.kind==='deduction'&&<Deduction entry={selected} close={close} save={save} clues={clues} view={()=>setEvidence(true)}/>}
     {selected?.kind==='combat'&&<Modal title={selected.title} onClose={close} className="bl-modal" footer={<>
       <PartyLink className="button">Chỉnh đội hình</PartyLink>
       <button className="gold" disabled={busy} onClick={()=>{if(inBattle||startBattle(selected.id))router.push('/battle');}}>
         {inBattle?'Tiếp tục trận đang dở':'Vào trận'}</button></>}>
-      <p>{selected.brief}</p><p>Lv.55　·　{content.encounters[selected.id].enemies.map((id:string)=>content.enemies[id].name).join(' · ')}</p>
+      <p>{selected.brief}</p><p>Lv.{content.encounters[selected.id].enemyLevel}　·　{content.encounters[selected.id].enemies.map((id:string)=>content.enemies[id].name).join(' · ')}</p>
     </Modal>}
     {evidence&&<Modal title={'Chứng cứ · '+book.label} className="bl-modal" onClose={()=>setEvidence(false)}>
       {!clues.length&&<p>Chưa thu được vật chứng. Khám nghiệm hiện trường để bổ sung hồ sơ.</p>}
-      {clues.map(c=><article className="bl-proof" key={c.id}><ObjectArt type={c.object}/><div><h3>{c.title}</h3>{c.detail}</div></article>)}
+      {clues.map(c=><article className="bl-proof" key={c.id}><ObjectArt type={c.object}/><div>{c.id==='invoice'&&<small>Tài liệu bổ sung</small>}<h3>{c.title}</h3>{c.detail}{onFile(campaign,'review')&&<p>{(enlargements as Record<string,string>)[c.id]}</p>}</div></article>)}
     </Modal>}
   </main>;
+}
+
+function Arrange({clues,close,save}:{clues:Clue[];close:()=>void;save:(input:object)=>Promise<boolean>}){
+  const {campaign,busy}=useGame();
+  const [picked,setPicked]=useState<string[]>([]);
+  const [hint,setHint]=useState('');
+  const row=comparisons.find(r=>!onFile(campaign,r.id));
+  const check=async()=>{
+    if(!row)return;
+    if(!row.keys.every(k=>picked.includes(k)))return setHint(row.hint);
+    if(await save({row:row.id,items:picked})){setPicked([]);setHint('');}
+  };
+  return <Modal title="Một đôi giày, hai người trả giá" className="bl-modal" onClose={close}
+    footer={<><button onClick={close}>{row?'Trở về':'Khép hồ sơ'}</button>
+      {row&&<button className="gold" disabled={busy||picked.length!==row.keys.length} onClick={check}>Đối chiếu {picked.length} / {row.keys.length}</button>}</>}>
+    {comparisons.filter(r=>onFile(campaign,r.id)).map(r=><div key={r.id} className="bl-linked">
+      <small>{r.keys.map(id=>clues.find(c=>c.id===id)?.title).join(' ── ')}</small><p>{r.result}</p></div>)}
+    {row&&<><h3>{row.question}</h3><p role="status">{hint||'Chọn '+row.keys.length+' bản sao để ghép. Chọn lại để nhấc ra.'}</p>
+      <div className="bl-copies">{clues.filter(c=>c.id in enlargements||c.id==='invoice').map(c=>{
+        const active=picked.includes(c.id);
+        return <button key={c.id} disabled={busy} aria-pressed={active} onClick={()=>{
+          if(!active&&picked.length===row.keys.length)return setHint('Nhấc một bản sao ra trước.');
+          setHint('');setPicked(active?picked.filter(id=>id!==c.id):[...picked,c.id]);
+        }}><strong>{active?'✓ ':''}{c.title}</strong><br/>{(enlargements as Record<string,string>)[c.id]??c.detail}</button>
+      })}</div></>}
+  </Modal>;
 }
 
 function Manuscript({entry,close,complete}:{entry:Entry;close:()=>void;complete:()=>Promise<boolean>}){

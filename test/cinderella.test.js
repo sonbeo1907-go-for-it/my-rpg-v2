@@ -1,0 +1,137 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadContent} from '../scripts/load-content.mjs';
+import {createGameSave,encodeGameSave,decodeGameSave} from '../src/core/game-save.js';
+import {createBattle,activeActor,executeAction,executeEnemyTurn} from '../src/core/battle.js';
+import {criticalChance} from '../src/core/critical.js';
+import {commandAbilityIds} from '../src/core/combat-modes.js';
+import {battleStat} from '../src/core/stat-values.js';
+import {combatTimeline} from '../src/ui/combat-timeline.js';
+import {selectNameFrame} from '../src/core/imprisoned-rewards.js';
+import {claimBattleReward} from '../src/core/economy.js';
+import {fileCaseAction,blairBooks,comparisons,reopened,caseAvailable,onFile} from '../src/core/blair-cases.js';
+
+const d=await loadContent();
+function save(){
+ const c=createGameSave(d);
+ c.storyFlags.push('east_campaign_completed');
+ for(const n of blairBooks.flatMap(b=>b.nodes))for(const k of [n,...n.clues??[]])c.storyFlags.push('blair.'+k.id);
+ return c;
+}
+function arena(id='forest_patrol'){
+ const c=save();
+ c.storyFlags.push(...reopened.slice(0,5).map(n=>'blair.'+n.id));
+ c.party=['ashlyn','blair',null,null];c.partyPresets[0].slots=[...c.party];
+ c.unlockedCharacterIds.push('ashlyn','blair');
+ const b=createBattle(d,c,id,()=>.98);
+ for(const a of b.actors)a.hp=a.stats.maxHp=a.team==='party'?5000:id==='forest_patrol'?50000:a.hp;
+ b.actors[1].stats.speed=10;
+ return b;
+}
+function act(b,skill='$defend',target){
+ const a=activeActor(b);
+ if(a.team==='enemy')executeEnemyTurn(b);
+ else executeAction(b,{actorId:a.id,abilityId:skill,targetId:(target??a).id});
+}
+function until(b,a,round=b.round){
+ for(let i=0;i<70;i++){
+  if(activeActor(b)===a&&b.round>=round)return;
+  act(b);
+ }
+ assert.fail('actor not reached');
+}
+test('Clock, ally damage, independent skill advances, eight rounds and midnight target',()=>{
+ const b=arena(),[a,ally,t,main]=b.actors;
+ assert.ok(d.banners.standard.characterPool.includes('ashlyn'));
+ assert.ok(!d.banners.standard.standardDrawPool.includes('ashlyn'));
+ assert.equal(criticalChance(ally,false,d),ally.stats.attack/150);
+ assert.equal(a.resourceValues.hours,0);
+ until(b,a);
+ a.hp=100;ally.hp=100;
+ act(b,'ashlyn.share');
+ assert.equal(a.hp,100);assert.equal(ally.hp,130);a.hp=ally.hp=5000;assert.equal(a.resourceValues.hours,3);
+ until(b,ally);act(b,'$attack',t);assert.equal(a.resourceValues.hours,6);
+ until(b,a);act(b,'ashlyn.awl',t);assert.equal(a.resourceValues.hours,9);
+ until(b,ally);act(b,'$attack',t);assert.equal(a.resourceValues.hours,12);
+ until(b,a);const entered=b.round;
+ act(b,'ashlyn.mend');
+ assert.equal(a.activeMode,'cinderella');assert.equal(a.mp,120);assert.equal(a.resourceValues.hours,0);
+ assert.equal(battleStat(d,a,'attack'),80);assert.equal(criticalChance(a,false,d),50/150);
+ assert.ok(commandAbilityIds(a).includes('ashlyn.midnight'));
+ assert.ok(combatTimeline(b.events,d,{}).frames.some(f=>f.presentation==='ashlyn_transform'));
+ until(b,ally);act(b,'$attack',t);assert.equal(a.resourceValues.hours,0);
+ until(b,a);act(b,'ashlyn.midnight',main);
+ const damage=b.events.filter(e=>e.type==='damage'&&e.sourceId===a.id);
+ assert.equal(damage.length,7);assert.equal(damage.at(-1).targetId,main.id);
+ const plan=combatTimeline(b.events,d,{});
+ assert.equal(plan.frames.filter(f=>f.kind==='cinema').length,1);
+ assert.equal(new Set(plan.frames.filter(f=>f.kind==='hurt').map(f=>f.at)).size,3);
+ assert.ok(!combatTimeline(b.events,d,{reduced:true}).frames.some(f=>f.kind==='cinema'));
+ until(b,a);act(b,'ashlyn.chime');assert.equal(t.statuses.find(s=>s.id==='exposure_fire').stacks,3);
+ until(b,a);act(b,'ashlyn.pendulum',t);assert.ok(t.statuses.some(s=>s.id==='ashlyn_sunder'));
+ until(b,a,entered+7);assert.equal(a.activeMode,'cinderella');
+ until(b,a,entered+8);assert.ok(!a.activeMode);assert.equal(criticalChance(a,false,d),0);
+});
+test('Review saves each comparison, unlocks case boss and frame, never awards Ashlyn',()=>{
+ const reload=c=>decodeGameSave(encodeGameSave(c,d),d);
+ let c=save();
+ assert.throws(()=>selectNameFrame(c,'window'));
+ assert.throws(()=>createBattle(d,c,'blair_midnight'));
+ c=fileCaseAction(c,d,'review');
+ assert.throws(()=>fileCaseAction(c,d,'compare',{row:'fund',items:['batch','batch']}));
+ for(const r of comparisons){
+  c=reload(fileCaseAction(c,d,'compare',{row:r.id,items:r.keys}));
+  assert.ok(onFile(c,r.id));
+ }
+ for(const item of reopened[2].clues)c=fileCaseAction(c,d,'cart',{clue:item.id});
+ c=fileCaseAction(fileCaseAction(c,d,'twelve'),d,'glass');
+ assert.ok(!caseAvailable(c,'after'));
+ const b=createBattle(d,c,'blair_midnight');assert.equal(b.enemyLevel,90);
+ b.outcome='victory';c=reload(claimBattleReward(c,b,d));
+ c=reload(selectNameFrame(fileCaseAction(c,d,'after'),'window'));
+ assert.ok(c.storyFlags.includes('blair.window_selected'));assert.ok(!c.unlockedCharacterIds.includes('ashlyn'));
+});
+test('Both HP stops, heat redirect, lock retirement and eight accumulated pips',()=>{
+ const b=arena('blair_midnight'),[a,ally,boss]=b.actors;
+ assert.equal(boss.hp,160000);assert.equal(boss.stats.speed,22);
+ until(b,a,3);assert.equal(boss.exposedRound,3);
+ boss.hp=112001;act(b,'$attack',boss);assert.equal(boss.hp,112000);assert.ok(!boss.heat);
+ until(b,a,4);
+ const lock=b.actors.find(x=>x.heatRelay);
+ assert.equal(lock.hp,6000);assert.ok(!b.queue.includes(lock.id));
+ assert.notEqual(boss.heat.first,boss.heat.last);
+ lock.hp=1;act(b,'$attack',lock);assert.ok(boss.heat.broken);
+ until(b,a,6);assert.equal(boss.exposedRound,6);assert.ok(!b.actors.includes(lock));
+ boss.hp=56001;act(b,'$attack',boss);assert.equal(boss.hp,56000);
+ until(b,a,7);assert.equal(boss.heat.phase,3);assert.equal(b.actors.length,3);
+ a.stats.attack=9000;act(b,'$attack',boss);assert.ok(boss.heat.damage>=8000);
+ until(b,a,9);assert.ok(ally.hp>3000);assert.equal(boss.heat.damage,0);
+});
+
+test('Two allies hitting in one round share one clock advance, guarding does not advance it',()=>{
+ const c=save();
+ c.party=['ashlyn','arthur','iris',null];c.partyPresets[0].slots=[...c.party];c.unlockedCharacterIds.push('ashlyn');
+ const b=createBattle(d,c,'forest_patrol',()=>.98),[a,,,target]=b.actors;
+ target.hp=target.stats.maxHp=20000;
+ let strikes=0;
+ while(b.round===1){
+  const actor=activeActor(b);
+  if(actor.team==='party'&&actor!==a){act(b,'$attack',target);strikes++;}
+  else act(b);
+ }
+ assert.equal(strikes,2);
+ assert.equal(a.resourceValues.hours,3);
+ while(b.round===2)act(b);
+ assert.equal(a.resourceValues.hours,3);
+});
+
+test('Unanswered heat hits the named recipient once and does not bypass shield',()=>{
+ const b=arena('blair_midnight'),[a,,boss]=b.actors;
+ a.shield=9000;
+ until(b,a);act(b,'$attack',boss);
+ until(b,a,2);act(b,'$attack',boss);
+ until(b,a,3);
+ assert.equal(a.hp,5000);
+ assert.ok(a.shield<=6750&&a.shield>6000);
+ assert.equal(boss.exposedRound,undefined);
+});

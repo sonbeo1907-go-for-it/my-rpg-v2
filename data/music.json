@@ -293,6 +293,12 @@
     "loop": true
   },
   {
+    "id": "cinderella_boss",
+    "name": "Cinderella · Bên kia tấm kính",
+    "tracks": ["/bgm/cinderella_boss.mp3"],
+    "loop": true
+  },
+  {
     "id": "protomut",
     "name": "Protomut · Hiện Thân Huyết Nguyệt",
     "tracks": [

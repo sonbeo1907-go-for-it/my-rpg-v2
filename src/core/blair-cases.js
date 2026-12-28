@@ -1,8 +1,10 @@
 import { unlockCharacter } from './ownership.js';
-import { prologue, cinderella } from '../../data/blair-cases.js';
+import { prologue, cinderella, reopened, comparisons } from '../../data/blair-cases.js';
 
 export const blairBooks = [prologue, cinderella];
-const nodes = blairBooks.flatMap(book => book.nodes);
+export {reopened,comparisons};
+export {enlargements} from '../../data/blair-cases.js';
+const nodes = [...blairBooks.flatMap(book => book.nodes), ...reopened];
 const flag = id => 'blair.' + id;
 // Earlier saves went straight to the ball. Keep the added fitting replayable without relocking the case.
 export const onFile = (campaign, id) => campaign.storyFlags.includes(flag(id))
@@ -30,6 +32,15 @@ export function fileCaseAction(campaign, content, id, input = {}) {
       throw Error('Lời giải chưa khớp với vật chứng. Hãy đối chiếu lại.');
   }
   if (onFile(campaign,id)) return campaign;
+  if (node.kind === 'arrange') {
+    const row=comparisons.find(r=>r.id===input.row);
+    if (!row || !Array.isArray(input.items) || row.keys.length!==input.items.length ||
+        !row.keys.every(key=>onFile(campaign,key)&&input.items.includes(key))) throw Error('Cần kiểm tra lại bản đối chiếu.');
+    if(onFile(campaign,row.id))return campaign;
+    const next=record(campaign,row.id);
+    if(comparisons.every(r=>onFile(next,r.id)))next.storyFlags.push(flag(id));
+    return next;
+  }
   if (node.kind === 'search') {
     if (!node.clues.some(item => item.id === input.clue)) throw Error('Vật chứng không thuộc hiện trường này.');
     if (onFile(campaign,input.clue)) return campaign;
@@ -38,6 +49,7 @@ export function fileCaseAction(campaign, content, id, input = {}) {
     return next;
   }
   const next = record(campaign,id);
+  if(id==='review')next.storyFlags.push(flag('invoice'));
   if (node === prologue.nodes.at(-1)) unlockCharacter(next,content,'blair');
   return next;
 }

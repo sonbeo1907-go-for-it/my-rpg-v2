@@ -75,3 +75,5 @@
 .bl-thought p{font:italic 1.08rem/1.55 var(--bl-font);margin:.3rem 0}
 @media(max-width:760px){.bl-books,.bl-desk{grid-template-columns:1fr}.bl-seal{display:none}.bl-index{padding:.8rem 1.2rem}.bl-brief p{margin:0 0 .5rem}.bl-modal.modal>footer{padding:.75rem;gap:.5rem;flex-wrap:wrap}.bl-modal.modal>header{padding:.65rem 1rem}.bl-modal.modal h2{font-size:1.2rem}.bl-itinerary button{padding:.8rem}}
 @media(prefers-reduced-motion:reduce){.bl-modal.modal,.bl-modal.modal *,.bl-modal.modal::after{animation:none!important;transition:none!important}}
+
+.bl-copies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:.6rem}.bl-copies button{display:block;text-align:left;line-height:1.55;padding:1rem;white-space:normal;height:auto}.bl-copies button[aria-pressed=true]{color:#351f17;background:#edd7ac}.bl-linked{border-left:2px solid #c08c51;padding-left:1rem;margin:.8rem 0}.bl-linked small{color:#efc48b}

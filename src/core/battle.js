@@ -14,6 +14,7 @@ import {chosenAlly,eligibleSecondaryAlly,extendBeneficial,markWaningBuff,expireW
 import {supportTurnStart,drainHitMp} from './merchant-support.js';
 import {applyRoomEffects,refreshMirageRoom} from './mirage-hazards.js';
 import {respondToEnemyAction,respondToEnemySkill,refreshCounterSupport,healValmontGuards} from './valmont-staff.js';
+import {clearHeat,heatStart,heatEnd,heatDefend,heatDamage,heatAuto} from './cinderella.js';
 import {initializeNirvana,nirvanaRoundStart,nirvanaRoundEnd,nirvanaHit,nirvanaDamageMultiplier,nirvanaWingEffect} from './nirvana.js';
 import {debuffBatch,setDebuffBatch,withDebuffBatch,witnessedDebuff,extendHostileDebuffs,lampkeeperRoundEnd} from './lampkeeper.js';
 import {moonlightCyclePhase,moonlightMagicAmplification,advanceMoonlightCycles} from './moonlight-cycle.js';
@@ -750,6 +751,7 @@ function startRound(battle) {
   northKe4RoundStart(battle,northKe4IO);
   northKe5RoundStart(battle,northKe5IO);
   nirvanaRoundStart(battle,nirvanaIO);
+  heatStart(battle,northKe5IO);
   trialRoundStart(battle,{write,emit:emitEvent});
   delete battle.shieldAuraSnapshot;
   battle.categoryUsage = {};
@@ -797,7 +799,7 @@ function startRound(battle) {
   settleMoonlight(battle,moonlightIO);
   if (checkOutcome(battle)) return;
   cleanupTurnDelegations(battle);grantDelegationExtraTurns(battle,{write,emit:emitEvent});
-  battle.queue = orderActorIds(battle,battle.actors.filter(actor=>living(actor)&&actor.northKe4!=='tail_part'&&actor.northKe5!=='thicket').map(actor=>actor.id));
+  battle.queue = orderActorIds(battle,battle.actors.filter(actor=>living(actor)&&actor.northKe4!=='tail_part'&&actor.northKe5!=='thicket'&&!actor.heatRelay).map(actor=>actor.id));
   encounterBossRoundStart(battle,{write,emit:emitEvent});
   battle.mainTurnOrder = [...battle.queue];
   battle.cursor = 0;
@@ -908,6 +910,16 @@ function incomingDamageByKind(battle,target,effect){
  return incomingDamageKindMultiplier(target,effect)*effectDamageVulnerability(battle,target,effect);
 }
 
+function advanceAllyClock(battle,source,target){
+  if(!source||source.team===target.team||!battle.content.characters[source.definitionId])return;
+  for(const owner of battle.actors){
+    if(owner.passive?.type!=='ally_damage_clock'||owner.team!==source.team||owner.id===source.id||
+      !living(owner)||owner.activeMode||owner.clockRound===battle.round||owner.resourceValues.hours>=12)continue;
+    owner.clockRound=battle.round;
+    gainResource(battle,owner,'hours',3,source.id);
+  }
+}
+
 function beginActorTurn(battle,actor,delegating=false) {
   if (!actor) return false;
   checkCombatMode(battle,actor,"turn_start",modeIO);
@@ -925,6 +937,8 @@ function beginActorTurn(battle,actor,delegating=false) {
     const periodicCap=applyPvpDamageCap(battle,getActor(battle,status.sourceId),actor,periodicPower,battle.pvpRules?pvpPeriodicContext(battle,getActor(battle,status.sourceId),actor):{},false,modeIO);
     const life=applyLifeDamage(battle,actor,periodicCap.amount>0?periodicCap.amount:status.potency>0&&isInAgony(actor)?1:0,{element:periodicEffect.element,elements:damageElements(periodicEffect),healthFloor:bossHealthFloor(actor)},{write,emit:emitEvent});
     const amount=life.hpLost+life.maxHpLost;
+    heatDamage(battle,actor,amount);
+    if(amount>0)advanceAllyClock(battle,periodicSource,actor);
     observeNorthKe4Hit(battle,periodicSource,actor,periodicEffect,{power:periodicCap.amount,actual:amount,absorbed:0},null,northKe4IO);
     nirvanaHit(battle,periodicSource,actor,periodicEffect,periodicCap.amount,nirvanaIO);
     maybeEnterContingency(battle,actor,life.hpLost);
@@ -1201,7 +1215,11 @@ function checkOutcome(battle) {
     checkCombatMode(battle,actor,battle.outcome ? "battle_end" : "owner_state",modeIO);
     if (!living(actor) || (battle.outcome && !(battle.outcome==='victory' && battle.continuesOnVictory))) closeFormula(battle,actor,modeIO,!living(actor)?'owner_ko':'battle_end');
   }
-  if(battle.outcome)finishEncounterBosses(battle);
+  if(battle.outcome){
+    for(const actor of battle.actors)if(actor.heat)clearHeat(battle,actor);
+    retireDefeatedSummons(battle);
+    finishEncounterBosses(battle);
+  }
   return battle.outcome;
 }
 
@@ -1323,6 +1341,7 @@ function finishMainRound(battle) {
   settleMoonlight(battle,moonlightIO);
   if(followed&&checkOutcome(battle))return;
   nirvanaRoundEnd(battle,nirvanaIO);
+  if(heatEnd(battle,northKe5IO,releaseHeat)&&checkOutcome(battle))return;
   emitEvent(battle, { type: "round_end", round: battle.round });
   write(battle, `— Kết thúc Vòng Chính ${battle.round} —`);
   if(judgeTournamentLimit(battle))return;
@@ -2191,6 +2210,7 @@ function resolveHit(
     ?Math.floor(amount*critical.multiplier*northKe5WingDamage(attacker)*(shieldedRoar?2:1))
     :Math.floor(fixedDamage*effectDamageVulnerability(battle,target,effect)*directVulnerability);
   amount=Math.floor(amount*nirvanaDamageMultiplier(attacker,target));
+  if(target.exposedRound===battle.round)amount=Math.floor(amount*1.2);
   const cappedHit=applyPvpDamageCap(battle,attacker,target,amount,actionContext,area,modeIO);amount=cappedHit.amount;
   if (!reaction && attacker.team!==target.team && target.shield>0) actionContext.shieldedAllyHits.add(target.id);
   const maxHpRoute=routesToMaxHp(target,damageElements(effect));
@@ -2210,12 +2230,14 @@ function resolveHit(
   observeTrialHit(battle,attacker,effect,amount+baseAbsorbed);
   const life=applyLifeDamage(battle,target,amount,{element:effect.element,elements:damageElements(effect),healthFloor:bossHealthFloor(target)},{write,emit:emitEvent});
   const lostHp=life.hpLost,vitalityDamage=life.hpLost+life.maxHpLost;
+  heatDamage(battle,target,vitalityDamage);
   observeNorthernHit(battle,attacker,target,effect,vitalityDamage+absorbed,{applyStatus,write});
   godObserveHit(battle,attacker,target,effect,vitalityDamage+baseAbsorbed);
   observeNorthKe4Hit(battle,attacker,target,effect,{power:amount+baseAbsorbed,actual:vitalityDamage+absorbed,absorbed},actionContext,northKe4IO);
   const hpAfter=target.hp;
   recordMoonlightDamage(battle,attacker,target,effect,vitalityDamage+absorbed,moonlightIO);
   if(attacker.team!==target.team&&vitalityDamage+absorbed>0){
+    advanceAllyClock(battle,attacker,target);
     if(!living(target)){actionContext.directDefeats??=new Set();actionContext.directDefeats.add(target.id);}
     for(const owner of battle.actors){const p=owner.passive;if(living(owner)&&owner.team===target.team&&p?.type==='blessed_team_resource'&&activeStatuses(target).some(s=>s.id===p.blessingStatus&&(s.remaining==null||s.remaining>0))){actionContext.blessedResourceOwners??=new Set();actionContext.blessedResourceOwners.add(owner.id);}}
   }
@@ -2488,6 +2510,19 @@ function applyStatus(
   return applied;
 }
 
+function releaseHeat(battle,source,targets,ratio,skillId){
+  if(!targets.length)return;
+  const context={...attackContext(battle,source),skillId,automatic:true,primaryTargetId:targets[0].id};
+  write(battle,'Cinderella · '+battle.content.abilities[skillId].name);
+  emitEvent(battle,{type:'ability_cast',sourceId:source.id,abilityId:skillId,targetId:targets[0].id,automaticCast:true,attack:true,area:targets.length>1});
+  for(const victim of targets){
+    if(!living(source)||!living(victim))continue;
+    hit(battle,source,victim,{type:'damage',damageType:'physical',element:'fire',multiplier:0,unavoidable:true},0,
+      {area:targets.length>1,reaction:true,actionContext:context,fixedDamage:Math.floor(victim.stats.maxHp*ratio)});
+  }
+  finishAttackContext(battle,source,context);
+}
+
 function detonateNorthKe5Blast(battle,source,target) {
   const context={...attackContext(battle,source),skillId:'north5.blast_detonation',automatic:true,primaryTargetId:target.id};
   const effect={type:'damage',damageType:'magical',damageKind:'effect',element:'plain',multiplier:0,unavoidable:true};
@@ -2527,7 +2562,7 @@ function spawnSummonedEnemy(battle,owner,effect){
       let formationSlot=0;while(occupied.has(formationSlot))formationSlot++;
       Object.assign(add,{removeOnDefeat:true,formationSlot});
     }
-    battle.actors.push(add);if(add.northKe5!=='thicket'&&Array.isArray(battle.queue))battle.queue.push(id);
+    battle.actors.push(add);if(add.northKe5!=='thicket'&&!add.heatRelay&&Array.isArray(battle.queue))battle.queue.push(id);
     for(const initial of add.initialStatuses??[])applyStatus(battle,add,initial.status,initial.duration,add.id,{stacks:initial.stacks??1,silent:true});
     emitEvent(battle,{type:'summon_enemy',sourceId:owner.id,targetId:add.id,enemyId:definition.id,addTag:tag});
     write(battle,owner.name+' triệu hồi '+definition.name+'.');
@@ -2986,6 +3021,7 @@ function resolveActionBody(
   prepareGearShielding(battle,actor,actionContext,gearIO);
   northKe4BossCast(battle,actor,skill,northKe4IO);
   northKe5Cast(battle,actor,skill,northKe5IO);
+  if(actor.heat&&actor.abilities.includes(skill.id))actor.heat.charged=true;
   for (const effect of effectiveEffects)
     applyEffect(battle, actor, targets, effect, spent, area, actionContext);
   for (const effect of effectiveEffects) {
@@ -3082,6 +3118,7 @@ function resolveActionBody(
   if(skill.id==='$defend'){
     chargeSupportModes(battle,actor,actionContext);
     northKe5Defend(battle,actor,northKe5IO);
+    heatDefend(battle,actor);
   }
   gearAfterAction(battle,actor,skill,gearIO,mpBeforeAction);
   if(skill.id==='$defend')switchDefenseStance(battle,actor,modeIO);
@@ -3189,6 +3226,8 @@ export function forecastBattleAction(battle,command){
 export const forecastArenaAction=forecastBattleAction;
 export function planAutoBattleTurn(battle, tactic){
  const actor=activeActor(battle);if(battle.arena||battle.chronicle||battle.outcome||actor?.team!=='party')return null;
+ const guard=heatAuto(battle,actor);
+ if(guard&&abilityAvailability(battle,actor,DEFEND).ok)return guard;
  return chooseBattleAction(battle,actor,{abilityAvailability,targetsFor,basicAbility,forecast:forecastBattleAction,refreshTrialAuras:syncTeamStatAuras},{auto:!battle.tournament,tactic});
 }
 export function planArenaEnemyTurn(battle){

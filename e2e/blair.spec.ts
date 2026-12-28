@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {loadContent} from '../scripts/load-content.mjs';
 import {createGameSave, encodeGameSave} from '../src/core/game-save.js';
-import {blairBooks} from '../src/core/blair-cases.js';
+import {blairBooks,reopened} from '../src/core/blair-cases.js';
 const content=await loadContent();
 test('Blair opens after Orochi. Investigate, read evidence, save, unlock and enter the case', async({page})=>{
   const save=createGameSave(content);
@@ -40,12 +40,12 @@ test('Blair opens after Orochi. Investigate, read evidence, save, unlock and ent
   }
 });
 
-async function seed(page:import("@playwright/test").Page,save:ReturnType<typeof createGameSave>){
-  await page.addInitScript(raw=>{
+async function seed(page:import("@playwright/test").Page,save:ReturnType<typeof createGameSave>,musicEnabled=false){
+  await page.addInitScript(({raw,musicEnabled})=>{
     if(!localStorage.getItem('northern-prisma.campaign.v7'))localStorage.setItem('northern-prisma.campaign.v7',raw);
     sessionStorage.setItem('northern-prisma.entered','1');
-    localStorage.setItem('northern-prisma.settings.v1',JSON.stringify({musicEnabled:false,controlMode:'mouse'}));
-  },encodeGameSave(save,content));
+    localStorage.setItem('northern-prisma.settings.v1',JSON.stringify({musicEnabled,controlMode:'mouse'}));
+  },{raw:encodeGameSave(save,content),musicEnabled});
 }
 
 test('Ashlyn disclosure requires all three matching exhibits', async({page})=>{
@@ -102,4 +102,55 @@ test('Ash can choose her dress before the ball and reread her story', async({pag
   await expect(active).toContainText('Một đôi găng trắng');
   await page.getByRole('button',{name:/Ba bà tiên/}).click();
   await expect(page.locator('.bl-letter')).toContainText('Fiona');
+});
+
+test('New evidence appears only after the last page and matched rows survive reload', async({page})=>{
+  const save=createGameSave(content);
+  save.claimedFirstClearRewards.push('east_ke_08');
+  for(const n of blairBooks.flatMap(b=>b.nodes))for(const k of [n,...n.clues??[]])save.storyFlags.push('blair.'+k.id);
+  await seed(page,save);
+  await page.goto('/chronicles/blair?book=cinderella');
+  const active=page.locator('.bl-itinerary [aria-current=step]');
+  await expect(active).toContainText('Chiếc ghế bên cửa sổ');
+  await expect(page.getByText(/Cinderella/)).toHaveCount(0);
+  await active.click();
+  await page.getByRole('button',{name:'Trang sau →'}).click();
+  await page.getByRole('button',{name:'Khép trang'}).click();
+  await expect(page.locator('.bl-paper')).toHaveCount(0);
+  await active.click();
+  await page.locator('.bl-copies button').filter({hasText:'Biên nhận số 17'}).click();
+  await page.locator('.bl-copies button').filter({hasText:'Đơn mua Ban Ơn'}).click();
+  await page.getByRole('button',{name:'Đối chiếu 2 / 2'}).click();
+  await expect(page.locator('.bl-linked')).toContainText('Hai nhà');
+  await page.reload();
+  await active.click();
+  await expect(page.locator('.bl-linked')).toContainText('Hai nhà');
+});
+
+test('Midnight loads its soundtrack and the full-screen enemy attack',async({page})=>{
+  const save=createGameSave(content);
+  save.claimedFirstClearRewards.push('east_ke_08');
+  for(const n of [...blairBooks.flatMap(b=>b.nodes),...reopened.slice(0,5)])save.storyFlags.push('blair.'+n.id);
+  // Keep the opening action with the boss, even when Iris rolls ahead at equal speed.
+  save.party=['arthur','elaine',null,null];
+  save.partyPresets[0].slots=[...save.party];
+  await seed(page,save,true);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.addInitScript(()=>{
+    const play=HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play=function(){
+      this.muted=true;
+      this.addEventListener('playing',()=>{if(this.src.endsWith('/bgm/cinderella_boss.mp3'))document.body.dataset.midnight='playing';});
+      return play.call(this);
+    };
+    new MutationObserver(()=>{
+      if(document.querySelector('canvas[data-cinderella]'))document.body.dataset.heels='seen';
+    }).observe(document,{childList:true,subtree:true});
+  });
+  await page.goto('/chronicles/blair?book=cinderella');
+  await page.locator('.bl-itinerary [aria-current=step]').click();
+  await page.getByRole('button',{name:'Vào trận'}).click();
+  await expect(page.locator('[data-enemy-telegraph]').first()).toContainText('Gót phải');
+  await expect(page.locator('body')).toHaveAttribute('data-midnight','playing');
+  await expect(page.locator('body')).toHaveAttribute('data-heels','seen');
 });

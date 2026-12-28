@@ -43,14 +43,14 @@ test('header, stepper bounds, numeric quote and exchange persistence',async({pag
   await modal.getByRole('button',{name:'Tối đa'}).click();
   await expect(plus).toBeDisabled();
   await minus.click();
-  await expect(modal.locator('[data-currency="coin"]')).toHaveAttribute('aria-label','700 Coin');
+  await expect(modal.locator('[data-currency="coin"]')).toHaveAttribute('aria-label','2.100 Coin');
   await page.screenshot({path:'test-results/mirage-exchange.png'});
   await modal.getByRole('button',{name:'Xác nhận đổi'}).click();
   await expect(modal).toHaveCount(0);
   await page.reload();
-  await expect(wallet.locator('[data-currency="coin"]')).toHaveAttribute('aria-label','1.045 Coin');
+  await expect(wallet.locator('[data-currency="coin"]')).toHaveAttribute('aria-label','2.445 Coin');
   await page.getByRole('button',{name:'Đổi Pure Prisma lấy Vụn Prisma'}).click();
-  await expect(modal.locator('[data-currency="fragments"]')).toHaveAttribute('aria-label','10 Vụn Prisma');
+  await expect(modal.locator('[data-currency="fragments"]')).toHaveAttribute('aria-label','30 Vụn Prisma');
   await modal.getByRole('button',{name:'Xác nhận đổi'}).click();
   await expect(modal).toHaveCount(0);
   await expect(page.locator('.pure-exchange .core-exchange-heading [data-currency="pure"]')).toHaveAttribute('aria-label','0 Pure Prisma');

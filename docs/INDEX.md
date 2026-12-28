@@ -77,7 +77,7 @@
 - [Khúc Ca Ngoài Sử Sách — siêu trùm và điều kiện thử thách](UNRECORDED_PAST.md)
 - [Biên Niên Ký — Quyển I](CHRONICLES.md)
 - [Hồ sơ Blair 01 — Lời Nguyền Của Lọ Lem](CINDERELLA_FLAGSHIP_PLAN.md)
-- [Kế hoạch True Ending — Người còn lại trên hóa đơn](CINDERELLA_TRUE_ENDING.md)
+- [True Ending và Ashlyn — Người còn lại trên hóa đơn](CINDERELLA_TRUE_ENDING.md)
 - [Quyển II — Những Phiên Gác Không Yên](FORTRESS_SESSION.md)
 - [Ủy Thác Hằng Ngày](DAILY_COMMISSIONS.md)
 - [Thợ Rèn, Túi đồ và nền Trấn Phái](BLACKSMITH.md)
