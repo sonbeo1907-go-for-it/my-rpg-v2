@@ -7,6 +7,10 @@ Tài liệu dành cho đội kịch bản và thiết kế. Có tiết lộ toà
 
 ## Phạm vi đã triển khai
 
+Arthur khéo xử lý việc thường ngày và hay hiểu tình ý của Ash theo nghĩa đen. Blair đảm nhiệm suy luận. Ashlyn giữ khoảng cách với cả hai lúc nhận việc, sau đó mới thân dần. Chỉ dùng liên tưởng cổ tích qua hình ảnh và tên màn. Những lời thoại đề xuất cũ bên dưới nhường ưu tiên cho bản trong `data/blair-cases.js`.
+
+[True Ending — Người còn lại trên hóa đơn](CINDERELLA_TRUE_ENDING.md) là kế hoạch riêng sau kết thường, chưa có trong game.
+
 Từ **Biên Niên Ký → Hồ sơ Blair**, chọn chương rồi chọn màn. Mở đầu yêu cầu chiến thắng Bát Kỳ Xà — Đêm Nuốt Trời (`east_ke_08`). Khép trang cuối của Mở đầu sẽ trao Blair một lần và mở vụ Lọ Lem.
 
 - Mở đầu có hai màn truyện và một hiện trường. Vụ Lọ Lem có 18 màn theo tuyến cố định, gồm chín màn truyện, bốn hiện trường với 12 vật chứng, một màn suy luận và bốn trận Lv.55. Các nhánh và phần thưởng đề xuất bên dưới chưa thuộc bản này.
