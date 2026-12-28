@@ -59,6 +59,7 @@ export function createGameMusic({ content, audioFactory = () => document.createE
       const reveal = path === '/recruitment/awakening' || path === '/recruitment/reveal' || path === '/recruitment/results';
       if(scene==='gacha_reveal'&&!reveal)players.gacha_reveal.stop();
       scene = reveal ? 'gacha_reveal' : path === '/recruitment' ? 'gacha_menu' : path.startsWith('/chronicles/imprisoned/')&&content.music.imprisoned_menu?'imprisoned_menu':path.startsWith('/chronicles/academy')&&content.music.tournament_first_half?'tournament':path.startsWith('/chronicles/unrecorded/')&&content.music.song_menu?'song_menu':path === '/home' ? 'tavern' : path === '/shop' ? 'shop' : path === '/battle' ? 'battle' : (path === '/arena' || path.startsWith('/arena/')) && content.music.arena_menu ? 'arena_menu' : null;
+      if (scene === 'gacha_menu' && content.music.gacha_reveal) players.gacha_reveal.prepare('gacha_reveal');
       if(scene==='tournament'&&!players.tournament.state().active)players.tournament.start('tournament_first_half');
       if ((scene === 'gacha_menu' || scene === 'gacha_reveal' || scene === 'tavern' || scene === 'shop' || scene === 'arena_menu' || scene === 'song_menu' || scene === 'imprisoned_menu') && !players[scene].state().active) players[scene].start(scene==='tavern'?homeGroup:scene);
       sync();

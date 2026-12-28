@@ -98,7 +98,15 @@ test('the awakening flash starts the reveal track and carries it through cards a
     const playing=audios.filter(a=>a.playing);
     assert.equal(playing.length,1);
     assert.equal(playing[0].src,'/bgm/'+file+'.mp3');
-    if(route==='/awakening')playing[0].currentTime=9;
+    if(route==='') {
+      const queued=audios.find(a=>a.src==='/bgm/gacha_reveal_ost.mp3');
+      assert.equal(queued.preload,'auto');
+      assert.equal(queued.playing,false);
+    }
+    if(route==='/awakening'){
+      assert.equal(playing[0].currentTime,1.65);
+      playing[0].currentTime=9;
+    }
     if(route==='/reveal'||route==='/results')assert.equal(playing[0].currentTime,9);
   }
 });

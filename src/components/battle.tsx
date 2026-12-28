@@ -491,7 +491,7 @@ function BattleResultControls() {
               : encounterReturnPath(content, battle.encounterId,battle.questDifficulty,battle.enemyLevel,battle.trial?.selection)
           }
         >
-          {battle.trial?"Chọn lại điều kiện thử thách":dungeon ? "↑ Trở về chọn mức độ" : "↑ Trở về chọn trận"}
+          {content.encounters[battle.encounterId]?.category==="casebook"?"Trở lại hồ sơ Blair":battle.trial?"Chọn lại điều kiện thử thách":dungeon ? "↑ Trở về chọn mức độ" : "↑ Trở về chọn trận"}
         </Link>
       </div>
       {dungeon && remaining <= 0 && (

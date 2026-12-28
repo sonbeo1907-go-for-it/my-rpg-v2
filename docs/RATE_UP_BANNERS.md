@@ -42,7 +42,9 @@ Hồ sơ cũ chuyển tiến độ Nhân Vật cao nhất còn lưu sang bộ đ
 
 ## Hình và thao tác
 
-Khi lượt quay được lưu thành công, nhạc `gacha_reveal_ost.mp3` bắt đầu cùng hiệu ứng lóe sáng của tinh thể và tiếp tục qua các thẻ đến màn kết quả.
+Khi vào Chiêu Mộ, game nạp trước `gacha_reveal_ost.mp3` nếu đã bật nhạc. Khi lưu lượt quay thành công, màn “Prisma đang thức giấc…” phát từ mốc 1,65 giây của tệp để bỏ khoảng lặng đầu bài. Nhạc tiếp tục qua các thẻ đến màn kết quả. Nếu thay tệp, kiểm tra lại `startAt` trong `data/music.json`.
+
+Khi thiếu Prisma hoặc Crimson Prisma, hộp xác nhận hiển thị chi phí đổi phần thiếu và số dư sau đổi. Nếu không đủ Prisma Core, nút **Xem gói Core** mở Tiệm. Hủy hoặc mở Tiệm đều giữ nguyên tài nguyên.
 
 Sáu cảnh nền gồm rừng, đài thiên văn, thành lũy, vũ hội, cổng đền và vườn hoa của Luna. Dùng silhouette theo role đang có cho ba người được chọn; đây là hình tượng vai trò, chưa phải chân dung riêng. Bố cục phân cấp lấy cảm hứng banner Arknights, không sao chép artwork của trò chơi đó. Giữ palette/font/Prisma của dự án.
 

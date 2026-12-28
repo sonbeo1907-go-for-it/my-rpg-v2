@@ -145,6 +145,7 @@ export function RecruitmentPage() {
   const remaining = draft ? Math.max(0, summonPrice(draft.count) - campaign[currency]) : 0;
   const batches = Math.ceil(remaining / funding.unitAmount);
   const fundingCost = batches * funding.unitCost;
+  const fundingLeft = funding.balance - fundingCost;
   useEffect(() => { setConversion(null); }, [banner.id]);
   useEffect(() => {
     if (!awakening) return;
@@ -313,33 +314,40 @@ export function RecruitmentPage() {
         </>
       )}
       {draft && (
-        <Modal title={crimson ? "Đổi Crimson Prisma để chiêu mộ?" : "Đổi Prisma để chiêu mộ?"}
+        <Modal className="summon-exchange" title={`Chiêu mộ ${draft.count} lần`}
           onClose={() => !busy && setConversion(null)}
           footer={
             <>
               <button disabled={busy} onClick={() => setConversion(null)}>Hủy</button>
-              <button className="gold" disabled={busy || funding.balance < fundingCost}
-                onClick={() => summon(draft.count, true)}>
-                {remaining ? "Đổi và quay" : "Quay"} {draft.count} lần
-              </button>
+              {crimson && fundingLeft < 0 ? (
+                <Link className="button gold" href="/shop?tab=core">Xem gói Core →</Link>
+              ) : (
+                <button className="gold" disabled={busy || fundingLeft < 0}
+                  onClick={() => summon(draft.count, true)}>
+                  {remaining ? "Đổi và quay" : "Quay"} {draft.count} lần
+                </button>
+              )}
             </>
           }>
           {remaining > 0 ? (
             <>
-              <p>Còn thiếu <CurrencyAmount kind={costKind} amount={remaining} /> cho {draft.count} lượt chiêu mộ.</p>
+              <p className="summon-shortfall">
+                Bạn có <strong>{fmt(campaign[currency])}/{fmt(summonPrice(draft.count))}</strong> {crimson ? "Crimson Prisma" : "Prisma"}.
+              </p>
               <div className="conversion-quote">
-                <CurrencyAmount kind={funding.kind} amount={fundingCost} /><span>→</span>
-                <CurrencyAmount kind={costKind} amount={batches * funding.unitAmount} />
+                <div><span>Chi phí</span><CurrencyAmount kind={funding.kind} amount={fundingCost} /></div>
+                <span aria-hidden="true">→</span>
+                <div><span>Đổi thêm</span><CurrencyAmount kind={costKind} amount={batches * funding.unitAmount} /></div>
               </div>
-              <p>Số dư <CurrencyAmount kind={funding.kind} amount={funding.balance} />.</p>
-              {funding.balance < fundingCost && (
-                <p className="warning">Không đủ {crimson ? "Prisma Core" : "Coin"}. Cần thêm{" "}
-                  <CurrencyAmount kind={funding.kind} amount={fundingCost - funding.balance} />.
-                  {crimson && <> <Link href="/shop?tab=core">Xem gói Core →</Link></>}
-                </p>
-              )}
+              <dl className="summon-balance">
+                <div><dt>Số dư hiện tại</dt><dd><CurrencyAmount kind={funding.kind} amount={funding.balance} /></dd></div>
+                <div className={fundingLeft < 0 ? "warning" : ""}>
+                  <dt>{fundingLeft < 0 ? "Còn thiếu" : "Số dư sau đổi"}</dt>
+                  <dd><CurrencyAmount kind={funding.kind} amount={Math.abs(fundingLeft)} /></dd>
+                </div>
+              </dl>
             </>
-          ) : <p>Bạn đã có đủ Prisma cho {draft.count} lượt chiêu mộ.</p>}
+          ) : <p>Bạn đã đủ {crimson ? "Crimson Prisma" : "Prisma"} cho {draft.count} lượt chiêu mộ.</p>}
           {conversionFailed && <p className="warning" role="status">Chưa lưu được lượt quay. Bạn có thể thử lại.</p>}
         </Modal>
       )}

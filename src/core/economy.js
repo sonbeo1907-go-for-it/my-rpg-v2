@@ -1,3 +1,4 @@
+import {recordCaseVictory} from './blair-cases.js';
 import {grantTrialMilestones} from './unrecorded-rewards.js';
 import {settleTrialReward} from './unrecorded-trials.js';
 import {mergeRateUpPity,resolveRecruitmentBanner,rateUpPityKey,drawBannerCharacter,rateUpSnapshot,validateRateUpContent} from './rate-up.js';
@@ -145,13 +146,14 @@ export function claimBattleReward(campaign, battle, content, persist = () => {},
   const settlement=battle.trial?settleTrialReward(campaign,battle,now):null;
   if(settlement?.duplicate){battle.rewardClaimed=true;battle.victoryReward=Object.freeze({});return campaign;}
   const next=structuredClone(settlement?.campaign??campaign);
+  if(encounter?.category==='casebook')recordCaseVictory(next,encounter.id);
   const baseReward=settlement?.reward??prepareVictoryReward(battle,content,battle.rewardRandom??Math.random,campaign);
   const crimsonDrop=settleCrimsonFarm(next,battle,encounter,now);
   const reward=crimsonDrop?{...baseReward,crimsonPrisma:crimsonDrop}:baseReward;
   for(const[field,n]of Object.entries(reward)) next[field]=checkedAdd(next[field]??0,n);
   next.victories = checkedAdd(next.victories, 1);
   if(encounter?.id==='alice_superboss'&&encounter.superLevels&&next.chronicles?.aliceFirstEncounterCleared&&!next.chronicles.aliceDifficultyClears.includes(battle.enemyLevel))next.chronicles.aliceDifficultyClears.push(battle.enemyLevel);
-  if (encounter && !encounter.travelerStory && ["normal","boss"].includes(encounterTier(encounter))) recordDailyClear(next,"quest",now);
+  if (encounter && encounter.category!=='casebook' && !encounter.travelerStory && ["normal","boss"].includes(encounterTier(encounter))) recordDailyClear(next,"quest",now);
   next.claimedFirstClearRewards ??= [];
   const rewards = content.encounters[battle.encounterId]?.firstClearRewards;
   const granted = [];

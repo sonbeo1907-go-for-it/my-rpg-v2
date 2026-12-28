@@ -12,6 +12,7 @@ export function createBattleMusic({ content, audio = document.createElement('aud
   audio.loop = true;
   audio.preload = 'none';
   let active = false, visible = false, playing = false, pending = false, blocked = false, error = false;
+  let prepared = null;
   let track = null, group = null, finished = false, generation = 0;
   audio.volume = volume;
   const state = () => ({ enabled, volume: audio.volume, track, group, finished, active, visible, playing, blocked, error });
@@ -51,12 +52,23 @@ export function createBattleMusic({ content, audio = document.createElement('aud
   });
 
   return {
+    prepare(groupId) {
+      if (active || !enabled) return;
+      const selected = chooseBattleTrack(content, groupId, random);
+      if (prepared === selected && !audio.error) return;
+      audio.preload = 'auto';
+      audio.src = selected;
+      audio.currentTime = content.music[groupId].startAt ?? 0;
+      prepared = selected;
+    },
     start(groupId) {
       const selected = chooseBattleTrack(content, groupId ?? 'normal', random);
       pause(); track = selected; active = true; blocked = false; error = false;
       group = groupId ?? 'normal'; finished = false;
       audio.loop = content.music[group].loop ?? true;
-      audio.src = selected; audio.currentTime = 0;
+      if (prepared !== selected || audio.error) audio.src = selected;
+      prepared = null;
+      audio.currentTime = content.music[group].startAt ?? 0;
       sync();
     },
     stop() { active = false; pause(); audio.currentTime = 0; track = null; group = null; finished = false; blocked = false; error = false; report(); },

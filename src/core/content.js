@@ -613,7 +613,7 @@ export function validateContent(content) {
     if (enemies.some(enemy=>['wing','paladinos'].includes(enemy.northKe5)) && !northKe5FormationAllowed(encounter,enemies))
       fail(id+': invalid Paladinos formation');
     exists('music', encounter.bgm ?? 'normal', id);
-    if(encounter.category!==undefined&&!['bounty','chronicle','east_key','east_hunt','east_super','north_key','north_super','trial','academy_special','mirage'].includes(encounter.category)) fail(id+': invalid quest category');
+    if(encounter.category!==undefined&&!['bounty','chronicle','east_key','east_hunt','east_super','north_key','north_super','trial','academy_special','mirage','casebook'].includes(encounter.category)) fail(id+': invalid quest category');
     if(encounter.rewardPolicy!==undefined&&!['none'].includes(encounter.rewardPolicy))fail(id+': invalid reward policy');
     if(encounter.superLevels!==undefined&&(encounter.rewardTier!=='super'||!encounter.enemies?.every(key=>content.enemies[key]?.boss||content.enemies[key]?.controlImmunities?.includes('stun'))||JSON.stringify(encounter.superLevels)!=='[60,70,80,90]'))fail(id+': invalid super level selection');
     if(encounter.category==='bounty'&&(encounter.rewardTier!=='boss'||encounter.travelerStory||!encounter.requires?.firstClears?.length)) fail(id+': invalid bounty');
@@ -637,6 +637,7 @@ export function validateContent(content) {
     }
   }
   for (const [id, group] of Object.entries(content.music)) {
+    if (group.startAt !== undefined && (!Number.isFinite(group.startAt) || group.startAt < 0)) fail(`${id}: invalid music cue`);
     if (group.loop !== undefined && typeof group.loop !== 'boolean') fail(`${id}: invalid music loop`);
     if (!Array.isArray(group.tracks) || !group.tracks.length
       || new Set(group.tracks).size !== group.tracks.length

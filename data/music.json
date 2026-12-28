@@ -314,6 +314,7 @@
     "tracks": [
       "/bgm/gacha_reveal_ost.mp3"
     ],
+    "startAt": 1.65,
     "loop": true
   }
 ]

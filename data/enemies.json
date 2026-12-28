@@ -2704,5 +2704,128 @@
         "enemy.mirror_collapse"
       ]
     }
+  },
+  {
+    "id": "glass_guard",
+    "name": "Hộ vệ đoàn xe",
+    "element": "plain",
+    "role": "Viện Bạch Kính",
+    "stats": {
+      "maxHp": 3200,
+      "maxMp": 78,
+      "attack": 29,
+      "magic": 16,
+      "defense": 24,
+      "resistance": 22,
+      "speed": 16
+    },
+    "referenceLevel": 1,
+    "weaknesses": [
+      "water",
+      "earth"
+    ],
+    "abilities": [
+      "glass.baton"
+    ]
+  },
+  {
+    "id": "glass_agent",
+    "name": "Nhân viên thu hồi",
+    "element": "fire",
+    "role": "Viện Bạch Kính",
+    "stats": {
+      "maxHp": 4700,
+      "maxMp": 78,
+      "attack": 32,
+      "magic": 16,
+      "defense": 24,
+      "resistance": 22,
+      "speed": 19
+    },
+    "referenceLevel": 1,
+    "weaknesses": [
+      "wind",
+      "dark"
+    ],
+    "abilities": [
+      "glass.spark",
+      "glass.baton"
+    ]
+  },
+  {
+    "id": "glass_warden",
+    "name": "Cai ngục Bạch Kính",
+    "element": "earth",
+    "role": "Viện Bạch Kính",
+    "stats": {
+      "maxHp": 7600,
+      "maxMp": 78,
+      "attack": 34,
+      "magic": 16,
+      "defense": 24,
+      "resistance": 22,
+      "speed": 15
+    },
+    "referenceLevel": 1,
+    "weaknesses": [
+      "wind",
+      "light"
+    ],
+    "abilities": [
+      "glass.heel",
+      "glass.baton"
+    ]
+  },
+  {
+    "id": "glass_lock",
+    "name": "Khóa dẫn nhiệt",
+    "element": "light",
+    "role": "Viện Bạch Kính",
+    "stats": {
+      "maxHp": 5200,
+      "maxMp": 78,
+      "attack": 24,
+      "magic": 16,
+      "defense": 24,
+      "resistance": 22,
+      "speed": 11
+    },
+    "referenceLevel": 1,
+    "weaknesses": [
+      "dark",
+      "plain"
+    ],
+    "abilities": [
+      "glass.spark"
+    ],
+    "initialStatuses": [
+      {
+        "status": "glass_bond"
+      }
+    ]
+  },
+  {
+    "id": "glass_veyr",
+    "name": "Veyr, Viện trưởng Bạch Kính",
+    "element": "fire",
+    "role": "Viện Bạch Kính",
+    "stats": {
+      "maxHp": 24500,
+      "maxMp": 78,
+      "attack": 38,
+      "magic": 16,
+      "defense": 24,
+      "resistance": 22,
+      "speed": 18
+    },
+    "referenceLevel": 1,
+    "weaknesses": [
+      "earth",
+      "water"
+    ],
+    "abilities": [
+      "glass.bell",
+      "glass.heel"
+    ]
   }
 ]

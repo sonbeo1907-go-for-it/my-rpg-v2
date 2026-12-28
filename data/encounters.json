@@ -2356,5 +2356,84 @@
     "referenceLevel": 1,
     "hpScalingVersion": 2,
     "hpScalingProfile": "boss"
+  },
+  {
+    "id": "blair_depot",
+    "name": "Kho xe trong lửa",
+    "description": "Hồ sơ Blair · Lời Nguyền Của Lọ Lem",
+    "category": "casebook",
+    "rewardPolicy": "none",
+    "enemyLevel": 55,
+    "fixedEnemyLevel": 55,
+    "referenceLevel": 1,
+    "hpScalingVersion": 2,
+    "enemies": [
+      "glass_guard",
+      "glass_guard"
+    ],
+    "bgm": "normal",
+    "dungeonEligible": false,
+    "hpReferenceLevel": 55,
+    "rewardTier": "normal"
+  },
+  {
+    "id": "blair_letters",
+    "name": "Tiền công lần cuối",
+    "description": "Hồ sơ Blair · Lời Nguyền Của Lọ Lem",
+    "category": "casebook",
+    "rewardPolicy": "none",
+    "enemyLevel": 55,
+    "fixedEnemyLevel": 55,
+    "referenceLevel": 1,
+    "hpScalingVersion": 2,
+    "enemies": [
+      "glass_guard",
+      "glass_agent",
+      "glass_guard"
+    ],
+    "bgm": "normal",
+    "dungeonEligible": false,
+    "hpReferenceLevel": 55,
+    "rewardTier": "normal"
+  },
+  {
+    "id": "blair_coach",
+    "name": "Chuyến xe dự phòng",
+    "description": "Hồ sơ Blair · Lời Nguyền Của Lọ Lem",
+    "category": "casebook",
+    "rewardPolicy": "none",
+    "enemyLevel": 55,
+    "fixedEnemyLevel": 55,
+    "referenceLevel": 1,
+    "hpScalingVersion": 2,
+    "enemies": [
+      "glass_agent",
+      "glass_warden",
+      "glass_agent"
+    ],
+    "bgm": "normal",
+    "dungeonEligible": false,
+    "hpReferenceLevel": 55,
+    "rewardTier": "normal"
+  },
+  {
+    "id": "blair_furnace",
+    "name": "Veyr và Lò Ban Ơn",
+    "description": "Hồ sơ Blair · Lời Nguyền Của Lọ Lem",
+    "category": "casebook",
+    "rewardPolicy": "none",
+    "enemyLevel": 55,
+    "fixedEnemyLevel": 55,
+    "referenceLevel": 1,
+    "hpScalingVersion": 2,
+    "enemies": [
+      "glass_lock",
+      "glass_veyr",
+      "glass_lock"
+    ],
+    "bgm": "boss",
+    "dungeonEligible": false,
+    "hpReferenceLevel": 55,
+    "rewardTier": "normal"
   }
 ]

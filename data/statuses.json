@@ -2768,5 +2768,23 @@
     "name": "Cuộn Dây Cộng Hưởng",
     "kind": "buff",
     "durationClock": "main_turn"
+  },
+  {
+    "id": "blair_sight",
+    "name": "Đường Ngắm",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "modifiers": {
+      "attack": 0.35
+    }
+  },
+  {
+    "id": "glass_bond",
+    "name": "Ban Ơn",
+    "kind": "buff",
+    "cover": true,
+    "coverTeam": true,
+    "persistent": true,
+    "taunt": true
   }
 ]

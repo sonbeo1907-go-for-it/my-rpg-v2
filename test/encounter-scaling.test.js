@@ -1,3 +1,4 @@
+import {openCaseBattles} from './fixtures/blair.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';
@@ -110,7 +111,8 @@ test('all authored encounters and five selectable difficulties wire the same imm
  save.storyFlags.push('illusion.sinister_unlocked','eastern_hunts_unlocked',...Object.values(content.encounters).map(e=>e.requires?.storyFlag).filter(Boolean));
  for(const encounter of Object.values(content.encounters).filter(e=>!['chronicle','mirage'].includes(e.category))){
   save.party=encounter.requiredPartyIds?.length?[...encounter.requiredPartyIds]:['arthur','iris','elaine','garrek'];
-  const selectable=!encounter.travelerStory&&encounter.rewardTier!=='super';
+  if(encounter.category==='casebook')openCaseBattles(save);
+  const selectable=encounter.category!=='casebook'&&!encounter.travelerStory&&encounter.rewardTier!=='super';
   const east=['east_key','east_hunt','north_key'].includes(encounter.category);
   for(const difficulty of selectable?(east?encounter.allowedDifficulties:Object.keys(content.progressionRules.default.questDifficulties).filter(key=>!/^(east|north)_/.test(key))):['medium']){
    const battle=createBattle(content,save,encounter.id,()=>.99,{questDifficulty:difficulty});

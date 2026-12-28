@@ -16996,5 +16996,153 @@
     "rankable": false,
     "fixedReason": "Kỹ năng của Kính Chủ Vô Diện.",
     "growthGroups": []
+  },
+  {
+    "id": "blair.trace",
+    "name": "Đạn Vạch Dấu",
+    "description": "Bắn một địch và nạp 1 viên Thủy Đạn.",
+    "target": "enemy",
+    "cost": {
+      "mp": 5
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "water",
+        "multiplier": 1.6
+      },
+      {
+        "type": "resource",
+        "to": "self",
+        "resource": "cartridge",
+        "amount": 1
+      }
+    ],
+    "skillLineId": "blair.trace",
+    "growthProfile": "damage",
+    "rankable": true
+  },
+  {
+    "id": "blair.reload",
+    "name": "Lên Đạn Trong Sương",
+    "description": "Nạp 2 viên Thủy Đạn và tăng ATK bản thân trong 4 lượt chính.",
+    "target": "self",
+    "cost": {
+      "mp": 12
+    },
+    "effects": [
+      {
+        "type": "resource",
+        "to": "self",
+        "resource": "cartridge",
+        "amount": 2
+      },
+      {
+        "type": "status",
+        "status": "blair_sight",
+        "duration": 4
+      }
+    ],
+    "skillLineId": "blair.reload",
+    "growthProfile": "stat_buff",
+    "rankable": true,
+    "cooldown": 2
+  },
+  {
+    "id": "blair.verdict",
+    "name": "Phát Súng Khép Hồ Sơ",
+    "description": "Tiêu 3 viên Thủy Đạn, bắn một phát quyết định vào một địch.",
+    "target": "enemy",
+    "cost": {
+      "mp": 15,
+      "resource": {
+        "id": "cartridge",
+        "amount": 3
+      }
+    },
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "water",
+        "multiplier": 7.8
+      }
+    ],
+    "skillLineId": "blair.verdict",
+    "growthProfile": "damage",
+    "rankable": true
+  },
+  {
+    "id": "glass.baton",
+    "name": "Gậy Bọc Đồng",
+    "description": "Gậy Bọc Đồng",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "plain",
+        "multiplier": 1.25
+      }
+    ],
+    "skillLineId": "glass.baton",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Kỹ năng của kẻ địch."
+  },
+  {
+    "id": "glass.spark",
+    "name": "Tàn Than",
+    "description": "Tàn Than",
+    "target": "all_enemies",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 0.65
+      }
+    ],
+    "skillLineId": "glass.spark",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Kỹ năng của kẻ địch."
+  },
+  {
+    "id": "glass.bell",
+    "name": "Chuông Chuyển Ca",
+    "description": "Chuông Chuyển Ca",
+    "target": "all_enemies",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "multiplier": 1.05
+      }
+    ],
+    "skillLineId": "glass.bell",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Kỹ năng của kẻ địch."
+  },
+  {
+    "id": "glass.heel",
+    "name": "Gót Thủy Tinh",
+    "description": "Gót Thủy Tinh",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "light",
+        "multiplier": 1.8
+      }
+    ],
+    "skillLineId": "glass.heel",
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Kỹ năng của kẻ địch."
   }
 ]

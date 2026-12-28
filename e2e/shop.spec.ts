@@ -286,8 +286,10 @@ test("a Crimson shortfall converts Core and summons in one save with purple fill
   const before = await saved(page);
   const draw = page.getByRole("button", {name:/Chiêu mộ 10 lần/});
   await draw.click();
-  const dialog = page.getByRole("dialog", {name:"Đổi Crimson Prisma để chiêu mộ?"});
+  const dialog = page.getByRole("dialog", {name:"Chiêu mộ 10 lần"});
   const confirm = dialog.getByRole("button", {name:"Đổi và quay 10 lần"});
+  await expect(dialog.locator(".summon-balance dd").last().locator("[data-currency=core]")).toHaveAttribute("aria-label","1 Prisma Core");
+  await dialog.screenshot({path:"test-results/conversion-funded.png"});
   await expect(dialog.locator(".conversion-quote [data-currency=core]")).toHaveAttribute("aria-label","7 Prisma Core");
   await expect(dialog.locator(".conversion-quote [data-currency=crimson]")).toHaveAttribute("aria-label","7 Crimson Prisma");
   await dialog.getByRole("button", {name:"Hủy"}).click();
@@ -400,4 +402,51 @@ test("an active monthly pass pays once when the player returns on the next Vietn
   await expect(reward).toHaveCount(0);
   await expect(page.locator(".core-offers [data-currency=core]")).toContainText("2");
   expect((await saved(page)).prismaCore).toBe(2);
+});
+
+test("reveal music plays during the awakening screen and continues into results", async ({page}) => {
+  await seed(page, {coins:0,prisma:0,recruitmentShards:0,crimsonPrisma:10});
+  await page.addInitScript(() => {
+    localStorage.setItem("northern-prisma.settings.v1", JSON.stringify({musicEnabled:true,controlMode:"mouse"}));
+    const play = HTMLMediaElement.prototype.play;
+    const players = new Set<HTMLMediaElement>();
+    (window as any).gachaPlayers = players;
+    HTMLMediaElement.prototype.play = function() {
+      if (this.src.includes("/bgm/gacha_")) players.add(this);
+      return play.call(this);
+    };
+  });
+  const playing = () => page.evaluate(()=>Array.from((window as any).gachaPlayers as Set<HTMLMediaElement>)
+    .filter(a=>!a.paused && a.currentTime>0).map(a=>new URL(a.src).pathname));
+  await page.goto("/recruitment?banner=characters");
+  await page.getByRole("button",{name:/Chiêu mộ 10 lần/}).click();
+  await expect(page.locator(".stone-awakening")).toBeVisible();
+  await expect.poll(playing,{timeout:1400}).toEqual(["/bgm/gacha_reveal_ost.mp3"]);
+  const cursor = () => page.evaluate(()=>Array.from((window as any).gachaPlayers as Set<HTMLMediaElement>)
+    .find(a=>a.src.endsWith("/gacha_reveal_ost.mp3"))!.currentTime);
+  await expect.poll(cursor,{timeout:650}).toBeGreaterThan(1.67);
+  const elapsed=await cursor();
+  await expect(page.locator(".stone-awakening")).toBeVisible();
+  expect(await playing()).toEqual(["/bgm/gacha_reveal_ost.mp3"]);
+  await page.getByRole("button",{name:"Bỏ qua → Kết quả"}).click();
+  await expect(page.locator(".summon-result")).toHaveCount(10);
+  expect(await playing()).toEqual(["/bgm/gacha_reveal_ost.mp3"]);
+  expect(await cursor()).toBeGreaterThan(elapsed);
+});
+
+test("summon exchange fits compact and scaled windows with a real shortfall", async ({page})=>{
+  await seed(page,{coins:0,prisma:0,crimsonPrisma:0,prismaCore:0,recruitmentShards:0});
+  await page.goto("/recruitment?banner=characters");
+  await page.getByRole("button",{name:/Chiêu mộ 1 lần/}).click();
+  const dialog=page.getByRole("dialog");
+  for(const [width,height] of [[1707,960],[768,720],[390,780],[320,568]]){
+    await page.setViewportSize({width,height});
+    await dialog.screenshot({path:"test-results/conversion-"+width+".png"});
+    expect((await dialog.boundingBox())!.width).toBeLessThanOrEqual(540);
+    expect(await dialog.evaluate(d=>d.clientWidth>=d.scrollWidth && d.clientHeight>=d.scrollHeight)).toBe(true);
+  }
+  await expect(dialog.getByRole("link",{name:/Xem gói Core/})).toHaveAttribute("href","/shop?tab=core");
+  await dialog.getByRole("link",{name:/Xem gói Core/}).click();
+  await expect(page.getByRole("heading",{name:"Mua Prisma Core"})).toBeVisible();
+  expect((await saved(page)).gacha.totalPulls).toBe(17);
 });

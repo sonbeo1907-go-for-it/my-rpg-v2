@@ -551,12 +551,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [content]);
   useEffect(() => {
     music.current?.setHomeMusic(selectedHomeScene(campaign).music);
+  }, [campaign?.homeScene, campaign?.claimedFirstClearRewards]);
+  // A successful draw replaces the campaign while the awakening still uses /recruitment.
+  useEffect(() => {
     music.current?.setRoute(entered ? path : "/");
     const sync = () => music.current?.setVisible(!document.hidden);
     sync();
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
-  }, [path, entered, campaign?.homeScene, campaign?.claimedFirstClearRewards]);
+  }, [path, entered]);
   async function transact(
     operation: (current: any) => any,
     message = "Đã lưu thay đổi.",

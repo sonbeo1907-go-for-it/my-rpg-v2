@@ -1,3 +1,4 @@
+import {caseAvailable} from './blair-cases.js';
 import {chronicleEncounterAllowed} from './chronicle-rules.js';
 import {requiredEncounterPartyIds} from './party.js';
 import { encounterTier, victoryCoinReward } from './economy.js';
@@ -16,6 +17,7 @@ export function questUnlockFlag(encounter) {
 export function isQuestUnlocked(encounter, campaign) {
   if (!encounter || encounter.category==='mirage') return false;
   if(encounter.category==='academy_special'){const r=campaign?.tournaments?.activeRun;return Boolean(r?.firstClearAtCreation&&!r.outcome&&['available','active'].includes(r.specialEncounter?.status)&&encounter.id==='academy_trial_'+r.specialEncounter.characterId);}
+  if(encounter.category==='casebook')return caseAvailable(campaign,encounter.id);
   if(encounter.category==='east_super')return eastSuperUnlocked(campaign);
   if(encounter.category==='north_super'&&!encounter.requires?.firstClear)return false;
   if(encounter.id==='miraebolis_superboss'&&campaign?.chronicles?.books?.book2?.finaleCleared)return true;
@@ -36,6 +38,7 @@ export function assertEncounterParty(encounter, campaign, content) {
     throw new Error(`Trận này bắt buộc có ${required.map(id => content.characters[id].name).join(', ')} trong đội hình.`);
 }
 export function encounterReturnPath(content, id,difficultyId,enemyLevel,selection) {
+  if(content.encounters[id]?.category==='casebook')return '/chronicles/blair?book=cinderella';
   if(content.encounters[id]?.category==='training')return '/chronicles/training';
   if(content.encounters[id]?.trialId){const query=new URLSearchParams();if(selection){query.set('level',String(selection.level));for(const[k,n]of Object.entries(selection.conditions))query.set(k,String(n));}return '/chronicles/'+(content.trials[content.encounters[id].trialId]?.family==='imprisoned_god'?'imprisoned':'unrecorded')+'/'+content.encounters[id].trialId+(query.size?'?'+query:'');}
   if(content.encounters[id]?.category==='chronicle'){const e=content.chronicleEvents[content.encounters[id].chronicleEventId];return e.bookId==='book2'?'/chronicles/book2':'/chronicles/book1?location='+e.locationId+'&scene=1';}
@@ -61,7 +64,7 @@ export function questCatalog(content, campaign, filters = {}) {
       const east = ['east_key','east_hunt','east_super'].includes(encounter.category);
       const north = ['north_key','north_super'].includes(encounter.category);
       return isQuestUnlocked(encounter, campaign)
-        && encounter.category!=='academy_special'
+        && encounter.category!=='academy_special' && encounter.category!=='casebook'
         && !encounter.travelerStory
         && (!encounter.trialId&&(category==='north'?north:!north&&(category==='east'?east:category === 'bounty' ? encounter.category==='bounty' : !east && encounter.category!=='bounty' && (category === 'sinister' ? tier === 'super' : tier !== 'super'))))
         && (!query || encounter.name.toLocaleLowerCase('vi').includes(query))

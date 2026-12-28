@@ -1,3 +1,4 @@
+import {openCaseBattles} from './fixtures/blair.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/load-content.mjs';
@@ -11,6 +12,7 @@ const content = await loadContent();
 function setup(encounter, party = ['arthur'], random = () => .99) {
   const campaign = createCampaign(content);
   campaign.storyFlags.push('illusion.sinister_unlocked','east_campaign_completed');campaign.chronicles.aliceFirstEncounterCleared=true;campaign.chronicles.eventClearIds.push('book1.j04');
+  if(content.encounters[encounter].category==='casebook')openCaseBattles(campaign);
   campaign.party = party;
   if (content.encounters[encounter].travelerStory) {
     campaign.claimedFirstClearRewards = content.travelerStories[content.encounters[encounter].travelerStory].chapters.slice(0,-1);

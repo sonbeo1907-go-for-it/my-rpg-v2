@@ -6950,5 +6950,38 @@
         ]
       }
     }
+  },
+  {
+    "id": "blair",
+    "releaseId": 145,
+    "name": "Blair",
+    "title": "Thám Tử Sau Giếng",
+    "affiliation": "northern_village",
+    "role": "DPS vật lí",
+    "roleGroup": "physical_dps",
+    "element": "water",
+    "basicDamageType": "physical",
+    "description": "Thám tử dùng súng lục. Tích đủ 3 viên Thủy Đạn để tung Phát Súng Khép Hồ Sơ. Đọc hết Mở đầu trong Hồ sơ Blair để nhận anh.",
+    "biography": "Ngày dọn tới làng, Blair mang theo một tủ hồ sơ, một khẩu súng lục và hai chiếc ghế. Cái thứ hai được kê sát bàn từ ngày Arthur tới giúp anh sửa một mẩu tin trên báo.",
+    "stats": {
+      "maxHp": 175,
+      "maxMp": 95,
+      "attack": 36,
+      "magic": 9,
+      "defense": 18,
+      "resistance": 18,
+      "speed": 20
+    },
+    "resources": {
+      "cartridge": {
+        "name": "Thủy Đạn",
+        "max": 3
+      }
+    },
+    "abilities": [
+      "blair.trace",
+      "blair.reload",
+      "blair.verdict"
+    ]
   }
 ]

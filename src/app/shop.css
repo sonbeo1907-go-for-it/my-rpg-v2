@@ -118,17 +118,65 @@
   line-height: 1.8;
   margin: 0.7rem 0;
 }
-.conversion-quote,
 .exchange-rate {
   display: flex;
   align-items: center;
   gap: 1.5rem;
   padding: 1.25rem 0;
 }
-.conversion-quote {
-  justify-content: center;
-  border-block: 1px solid var(--line);
+.modal.summon-exchange {
+  width: min(30rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+}
+.summon-exchange > header,
+.summon-exchange > footer {
+  padding: .85rem 1.25rem;
+  background: #162932;
+}
+.summon-exchange h2 { font-size: 1.35rem; }
+.summon-exchange .modal-body {
+  padding: 1rem 1.25rem;
+  max-height: none;
+  font-variant-numeric: tabular-nums;
+}
+.summon-exchange .summon-shortfall { margin: 0; color: var(--text); }
+.summon-exchange .conversion-quote {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: .6rem;
   margin: 1rem 0;
+  padding: 1rem .25rem;
+  border-block: 1px solid var(--line);
+  text-align: center;
+}
+.conversion-quote > div { display: grid; justify-items: center; gap: .42rem; }
+.conversion-quote > div > span:first-child { color: var(--muted); font-size: .85rem; }
+.conversion-quote > span { color: var(--gold-light); font-size: 1.35rem; }
+.summon-exchange .conversion-quote .currency-amount {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: .3rem .45rem;
+}
+.conversion-quote .currency-amount strong { justify-self: start; font-size: 1.55rem; line-height: 1.2; }
+.conversion-quote .currency-amount > .icon { justify-self: end; width: 1.65rem; height: 1.65rem; }
+.summon-exchange .currency-amount small { font-size: .875rem; opacity: 1; }
+.conversion-quote .currency-amount small { grid-column: 1 / -1; }
+.summon-balance { margin: 0; display: grid; gap: .5rem; }
+.summon-balance > div { display: flex; justify-content: space-between; align-items: center; gap: .25rem; }
+.summon-balance dt { font-size: .9rem; }
+.summon-balance dd { margin: 0; display: flex; }
+.summon-balance .warning, .summon-balance .warning .currency-amount { margin: 0; color: #ffc185; }
+.summon-exchange > footer > :last-child { flex: 1; justify-content: center; }
+.modal.summon-exchange > footer > :first-child { flex: 0 0 24%; }
+@media (max-width: 440px) {
+  .summon-exchange > header, .summon-exchange > footer, .summon-exchange .modal-body { padding: .75rem; }
+  .summon-exchange > footer { gap: .5rem; }
+  .modal.summon-exchange > footer > * { font-size: .85rem; padding: .75rem .45rem; }
+  .summon-exchange .conversion-quote { padding: .7rem 0; margin: .8rem 0; gap: .2rem; }
+  .summon-exchange .currency-amount small { font-size: .8rem; }
+  .summon-balance dt { font-size: .82rem; }
 }
 .shop-page {
   max-width: none;
@@ -500,12 +548,6 @@
   }
   .shop-recruitment-heading h2 {
     font-size: 1.4rem;
-  }
-  .conversion-quote {
-    gap: 0.8rem;
-  }
-  .conversion-quote .currency-amount small {
-    font-size: 0.6rem;
   }
   .shop-page .modal-actions {
     flex-wrap: wrap;
