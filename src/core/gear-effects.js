@@ -119,8 +119,12 @@ export function gearMainTurn(b,a,io){if(b.phase!=='main')return;gearSupportCoold
 export function gearGuardReduction(a){return activeStatuses(a).some(s=>s.id==='guard'&&(s.remaining==null||s.remaining>0))?[...recipes(a,'guard_reduction')].reduce((n,r)=>n+r.effect.ratio,0):0;}
 export function gearIncomingMultiplier(b,target,effect,io){let ratio=1;for(const r of recipes(target,'direct_reduction'))if(r.effect.damageType===effect.damageType&&ready(b,target,r)){ratio*=1-r.effect.ratio;activated(b,target,r,io);}return ratio;}
 
-export function gearOutgoingMultiplier(b,a,target,ctx){
+export function gearOutgoingMultiplier(b,a,target,ctx,matchedElements=[]){
  let result=1;
+ // Reuse this hit's weakness match, including exposures reserved by the cast.
+ if(a.combatModes?.[a.activeMode]&&matchedElements.length)
+  for(const {effect} of recipes(a,'mode_element_offense'))
+   if(matchedElements.includes(effect.element))result*=1+effect.weaknessAmp;
  if(activeSkill(ctx)&&ctx.paidMp>0)for(const r of recipes(a,'paid_mp_damage'))result*=1+Math.min(r.effect.cap,Math.floor(ctx.paidMp/r.effect.perMp)*r.effect.ratio);
  const spent=ctx.teamResourceSpent?.sword_soul??0;
  if(spent>0)for(const r of recipes(a,'soul_spend_damage'))result*=1+r.effect.perSpent*spent;

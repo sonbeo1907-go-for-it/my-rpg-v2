@@ -2803,5 +2803,23 @@
     "modifiers": {
       "defense": -0.3
     }
+  },
+  {
+    "id": "kimberly_res_down",
+    "name": "Hơi Ăn Mòn",
+    "kind": "debuff",
+    "modifiers": {
+      "resistance": -0.25
+    }
+  },
+  {
+    "id": "kimberly_dilution",
+    "name": "Pha Loãng",
+    "kind": "debuff",
+    "durationClock": "main_turn",
+    "modifiers": {
+      "attack": -0.2,
+      "magic": -0.2
+    }
   }
 ]

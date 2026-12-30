@@ -11,7 +11,9 @@ export function mpRestoreAmount(effect, maxMp) {
 }
 
 export function baseStatValue(actor,key){
-  return (actor.baseStats?.[key]??actor.stats[key])-(actor.factionGearPercentBonuses?.[key]??0)+(actor.teamStanceBaseBonuses?.[key]??0)+(key==='attack'?(actor.teamCounterBaseAttack??0):0)+signatureBaseGuard(actor,key)+(key==='magic'?(actor.waterSupportBaseMagic??0):0)+(actor.shieldGuardBaseBonuses?.[key]??0)+(actor.lunarBaseBonuses?.[key]??0)+(actor.teamCriticalStage?.baseBonuses?.[key]??0)+(actor.moonlightBaseBonuses?.[key]??0)+(actor.passive?.type==='self_buff_offense'?(actor.passive.baseStatBonuses?.[key]??0):0)+(actor.combatModes?.[actor.activeMode]?.baseStatBonuses?.[key]??0)+activeStatuses({...actor,statuses:actor.statuses??[]}).reduce((sum,s)=>sum+(s.baseStatModifiers?.[key]??0),0);
+  const growth=actor.passive?.debuffGrowth;
+  const bonus=growth?.stat===key?(actor.resourceValues?.[growth.resource]??0)*growth.amount:0;
+  return bonus+(actor.baseStats?.[key]??actor.stats[key])-(actor.factionGearPercentBonuses?.[key]??0)+(actor.teamStanceBaseBonuses?.[key]??0)+(key==='attack'?(actor.teamCounterBaseAttack??0):0)+signatureBaseGuard(actor,key)+(key==='magic'?(actor.waterSupportBaseMagic??0):0)+(actor.shieldGuardBaseBonuses?.[key]??0)+(actor.lunarBaseBonuses?.[key]??0)+(actor.teamCriticalStage?.baseBonuses?.[key]??0)+(actor.moonlightBaseBonuses?.[key]??0)+(actor.passive?.type==='self_buff_offense'?(actor.passive.baseStatBonuses?.[key]??0):0)+(actor.combatModes?.[actor.activeMode]?.baseStatBonuses?.[key]??0)+activeStatuses({...actor,statuses:actor.statuses??[]}).reduce((sum,s)=>sum+(s.baseStatModifiers?.[key]??0),0);
 }
 function signatureBaseGuard(actor,key){
  if(key!=='defense'&&key!=='resistance')return 0;

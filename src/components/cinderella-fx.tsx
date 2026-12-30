@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useRef} from 'react';
+import {createMidnightScene} from './ashlyn-midnight';
 
 const tau=Math.PI*2;
 const clamp=(x:number)=>Math.min(1,Math.max(0,x));
@@ -115,39 +116,7 @@ export function CinderellaFx({frame}:{frame:Scene}){
    }
    c.restore();
   }
-  function gown(p:number){
-   c.save();c.translate(w/2,h*.48);c.scale(u,u);
-   light(0,-35,310);dial(0,-40,263+24*ease(p),-.23+ease(p)*.23);
-   hand(-245,105,2.23,.76);hand(245,105,.91,.76);
-   const fire=ease((p-.29)*2);
-   // Hair streams from charcoal to copper as the hands strike twelve.
-   for(let i=0;i<23;i++){
-    const s=i%2?1:-1,q=i/23,r=44+q*94+fire*72;
-    c.save();c.scale(s,1);
-    path('M0 -153 C66 -163 29 -62 '+r+' '+(-47+q*89+19*Math.sin(i+t*11))+' Q42 17 0 -100Z',
-     'hsl('+(10+q*17)+' '+(fire*100)+'% '+(31+q*26)+'%)');
-    c.restore();
-   }
-   path('M-12 -113Q-48 -143 -15 -167Q29 -183 32 -144Q31 -119 11 -111L14 -98L43 -87L22 -16Q98 87 258 189Q76 292 -258 189Q-122 119 -22 -16L-43 -87L-12 -98Z',
-    grad(-160,250,ink,'#2b0619','#a4131d','#ff4814',gold),gold,2);
-   for(const s of [-1,1]){
-    c.save();c.scale(s,1);
-    path('M27 -88Q49 -100 61 -59L114 -12L168 5L147 16L99 0L39 -29Z',ink,gold,2);
-    path('M0 -71Q27 -94 46 -87L22 -11L0 1Z','#b22219',gold,2);
-    for(let i=0;i<8;i++){
-     const k=i*30;
-     path('M15 -15 Q'+k+' 122 '+(k+58)+' 190 Q'+(k-14)+' 166 15 -15Z',i%2?'#ffbc4080':'#4b0d2e73',gold,1);
-    }
-    c.restore();
-   }
-   path('M-32 -145L-43 -188L-16 -171L0 -205L16 -171L43 -188L32 -145Z',gold,ivory);
-   light(0,-65,45);
-   for(let i=0;i<13;i++){
-    const k=i*37-222;
-    blaze(k-22,228-k*k*.0007,48,fire*.76);
-   }
-   c.restore();
-  }
+  const transform=frame.presentation==='ashlyn_transform'?createMidnightScene(c,dial):null;
   function draw(now:number){
    const p=clamp((now-start)/frame.duration);
    t=p*(frame.presentation==='ashlyn_midnight'?2.4:1.35);
@@ -155,10 +124,10 @@ export function CinderellaFx({frame}:{frame:Scene}){
    if(p>=1)return;
    c.save();
    c.globalAlpha=Math.min(1,p*12,(1-p)*6);
-   const transform=frame.presentation==='ashlyn_transform',midnight=frame.presentation==='ashlyn_midnight';
-   c.fillStyle=transform?'#100416cd':'#1e06174d';c.fillRect(0,0,w,h);
-   if(transform)gown(p);
+   if(transform)transform(p,w,h);
    else{
+    const midnight=frame.presentation==='ashlyn_midnight';
+    c.fillStyle='#1e06174d';c.fillRect(0,0,w,h);
     c.save();c.globalAlpha*=.58;dial(x,y,Math.min(w,h)*.47,-.5+ease(p)*.5);c.restore();
     if(midnight||frame.presentation==='ashlyn_coach'){
      const q=clamp(p/(midnight?.335:.95));
@@ -204,7 +173,7 @@ export function CinderellaFx({frame}:{frame:Scene}){
      }
     }
    }
-   for(let i=1;i<=110;i++){
+   if(!transform)for(let i=1;i<=110;i++){
     const a=(w*(i*.618%1)+t*66) % w,b=h*(1-((i*.213+t*(.12+i%5*.08))%1));
     c.fillStyle=i%3?gold:'#ff6025';c.fillRect(a,b,2*u,(3+i%7)*u);
    }

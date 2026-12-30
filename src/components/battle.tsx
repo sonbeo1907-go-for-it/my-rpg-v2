@@ -21,6 +21,7 @@ import {isBattleFinished} from "../ui/battle-result-model.js";
 import {commandAbilityIds} from '../core/combat-modes.js';
 import { SummonScenes } from './summon-scenes';
 import { FormulaBoards, FormulaForecast, FormulaSkillTag, FormulaScene, FormulaEditControl } from './formula-board';
+import {midnightArt} from "./ashlyn-midnight";
 import { CombatEffects } from "./combat-effects";
 import { AcademicEffects } from './academic-effects';
 import { activeFormula, defaultFormulaEdit, validateFormulaEdit } from '../core/formula-field.js';
@@ -926,6 +927,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
         </div>
       </article>}
       <SummonScenes presentation={battle.presentation} actors={battle.actors} round={battle.round} sessionId={battle.sessionId}/>
+      {battle.actors.some((a:any)=>a.combatModes?.cinderella)&&<link rel="preload" as="image" href={midnightArt}/>}
       <CombatEffects events={events} content={content} sessionId={battle.sessionId} speed={playingTurn?.speed??animationSpeed} onCue={setVisualAction}/>
       <AcademicEffects events={events} sessionId={battle.sessionId} speed={animationSpeed}/>
       <CosmicEffects events={events} sessionId={battle.sessionId} speed={animationSpeed} arena={Boolean(battle.arena)}/>

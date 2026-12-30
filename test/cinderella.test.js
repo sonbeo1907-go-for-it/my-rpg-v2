@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';
 import {createGameSave,encodeGameSave,decodeGameSave} from '../src/core/game-save.js';
 import {createBattle,activeActor,executeAction,executeEnemyTurn} from '../src/core/battle.js';
-import {criticalChance} from '../src/core/critical.js';
+import {craftGear} from '../src/core/gear-forge.js';
+import {gearRecipeUnlocked} from '../src/core/gear-rules.js';
+import {gearRecipeSource,gearRecipeRequirement} from '../src/core/gear-effect-schema.js';
+import {criticalDamageMultiplier,criticalChance} from '../src/core/critical.js';
 import {commandAbilityIds} from '../src/core/combat-modes.js';
 import {battleStat} from '../src/core/stat-values.js';
 import {combatTimeline} from '../src/ui/combat-timeline.js';
@@ -18,11 +21,15 @@ function save(){
  for(const n of blairBooks.flatMap(b=>b.nodes))for(const k of [n,...n.clues??[]])c.storyFlags.push('blair.'+k.id);
  return c;
 }
-function arena(id='forest_patrol'){
+function arena(id='forest_patrol',gear=false){
  const c=save();
  c.storyFlags.push(...reopened.slice(0,5).map(n=>'blair.'+n.id));
  c.party=['ashlyn','blair',null,null];c.partyPresets[0].slots=[...c.party];
  c.unlockedCharacterIds.push('ashlyn','blair');
+ if(gear){
+  c.gear.push({id:'rune_1',typeId:'t4_effect',effectId:'cinder_glass_heel',stats:{}});
+  c.equipment.ashlyn=['rune_1'];
+ }
  const b=createBattle(d,c,id,()=>.98);
  for(const a of b.actors)a.hp=a.stats.maxHp=a.team==='party'?5000:id==='forest_patrol'?50000:a.hp;
  b.actors[1].stats.speed=10;
@@ -58,7 +65,10 @@ test('Clock, ally damage, independent skill advances, eight rounds and midnight 
  assert.equal(a.activeMode,'cinderella');assert.equal(a.mp,120);assert.equal(a.resourceValues.hours,0);
  assert.equal(battleStat(d,a,'attack'),80);assert.equal(criticalChance(a,false,d),50/150);
  assert.ok(commandAbilityIds(a).includes('ashlyn.midnight'));
- assert.ok(combatTimeline(b.events,d,{}).frames.some(f=>f.presentation==='ashlyn_transform'));
+ const entrance=options=>combatTimeline(b.events,d,options).frames.filter(f=>f.presentation==='ashlyn_transform');
+ assert.equal(entrance({}).length,1);
+ assert.equal(entrance({reduced:true}).length,0);
+ assert.ok(entrance({speed:'fast'})[0].duration<entrance({})[0].duration);
  until(b,ally);act(b,'$attack',t);assert.equal(a.resourceValues.hours,0);
  until(b,a);act(b,'ashlyn.midnight',main);
  const damage=b.events.filter(e=>e.type==='damage'&&e.sourceId===a.id);
@@ -134,4 +144,45 @@ test('Unanswered heat hits the named recipient once and does not bypass shield',
  assert.equal(a.hp,5000);
  assert.ok(a.shield<=6750&&a.shield>6000);
  assert.equal(boss.exposedRound,undefined);
+});
+
+test('Glass heel unlocks on the normal last page, persists and uses the standard special forge',()=>{
+ let c=save();
+ const recipe=d.gearEffects.cinder_glass_heel;
+ const options={materialId:'gear_1',effectId:recipe.id};
+ c.gear=[{id:'gear_1',typeId:'t3_focused',stats:{attack:5}}];
+ c.gacha.totalPulls=1;c.coins=20000;c.prismaFragments=5000;
+ c.storyFlags=c.storyFlags.filter(f=>f!=='blair.end');
+ assert.equal(gearRecipeUnlocked(c,recipe),false);
+ assert.throws(()=>craftGear(c,d,options),/chưa mở/);
+ assert.match(gearRecipeRequirement(d,recipe),/kết thường/);
+ assert.equal(gearRecipeSource(recipe),'/chronicles/blair?book=cinderella');
+ c=decodeGameSave(encodeGameSave(fileCaseAction(c,d,'end'),d),d);
+ assert.equal(gearRecipeUnlocked(c,recipe),true);
+ assert.ok(!onFile(c,'review'));
+ assert.equal(craftGear(c,d,options).gear[0].effectId,recipe.id);
+});
+
+test('Glass heel boosts only mode fire crits and hits matching fire weakness, including reserved exposure',()=>{
+ const b=arena('forest_patrol',true),[a,,fire,neutral,physical]=b.actors;
+ const crit=element=>criticalDamageMultiplier(a,d,{element});
+ assert.equal(a.stats.attack,46);
+ assert.equal(crit('fire'),1.5);
+ for(const enemy of [fire,neutral,physical]){
+  enemy.stats.defense=10;enemy.weaknesses=[];enemy.damageTypeWeaknesses=[];
+ }
+ fire.weaknesses=['fire'];physical.damageTypeWeaknesses=['physical'];
+ until(b,a);a.resourceValues.hours=12;act(b,'ashlyn.mend');
+ assert.equal(crit('fire'),1.9);assert.equal(crit('water'),1.5);
+ until(b,a);act(b,'ashlyn.chime',neutral);
+ const hits=()=>b.events.filter(e=>e.type==='damage'&&e.sourceId===a.id);
+ const [boosted,normal,typeOnly]=hits().map(e=>e.amount);
+ assert.ok(Math.abs(normal*1.5-typeOnly)<2);
+ assert.ok(Math.abs(typeOnly*1.4-boosted)<2);
+ until(b,a);act(b,'ashlyn.midnight',neutral);
+ assert.equal(hits().length,7);
+ for(const segment of [hits().slice(0,3),hits().slice(3,6)])
+  assert.equal(new Set(segment.map(e=>e.amount)).size,1);
+ for(const enemy of [fire,neutral,physical])assert.equal(enemy.statuses.find(s=>s.id==='exposure_fire').stacks,2);
+ until(b,a,9);assert.equal(crit('fire'),1.5);
 });

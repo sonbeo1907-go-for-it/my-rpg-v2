@@ -1,5 +1,5 @@
 export const BOUNTY_ENCOUNTERS=Object.freeze(["bounty_bell_lock_guardian","bounty_ash_cloaked_swordsman","bounty_salt_marsh_witch","bounty_slag_iron_bull","bounty_black_script_cleric"]);
-import {validGearEffect} from './gear-effect-schema.js';
+import {validGearEffect,BLAIR_NORMAL_END} from './gear-effect-schema.js';
 import {factionGearMember} from './faction-gear.js';
 export const GEAR_STAT_KEYS=['maxHp','maxMp','attack','magic','defense','resistance','speed'];
 export function gearItemStatBonuses(content,item,affiliation){
@@ -32,7 +32,7 @@ export function validateT4Content(content){
  for(const type of ['t4_stats','t4_effect'])if(!whole(r.dismantleYield?.[type]))errors.push('blacksmith: invalid T4 salvage yield');
  for(const t of Object.values(content.gearEffects)){
   if(!t.name?.trim()||!t.description?.trim()||!['common','special'].includes(t.costClass)||typeof t.effectGroup!=='string'||!t.effectGroup.trim()||!Number.isSafeInteger(t.cooldownRounds)||t.cooldownRounds<0||!whole(t.dismantleYield)||!validGearEffect(t,content)||['oncePerRound','oncePerEncounter'].some(key=>t[key]!==undefined&&typeof t[key]!=='boolean'))errors.push('gearEffects: invalid recipe '+t.id);
-  if(t.requires?.storyFlag&&!Object.values(content.upgrades).some(u=>u.requires?.storyFlag===t.requires.storyFlag))errors.push('gearEffects: invalid story unlock '+t.id);
+  if(t.requires?.storyFlag&&t.requires.storyFlag!==BLAIR_NORMAL_END&&!Object.values(content.upgrades).some(u=>u.requires?.storyFlag===t.requires.storyFlag))errors.push('gearEffects: invalid story unlock '+t.id);
   if(t.requires?.firstClear&&!content.encounters[t.requires.firstClear]?.firstClearRewards?.some(r=>r.type==='gear_recipe'&&r.recipeId===t.id))errors.push('gearEffects: invalid boss unlock '+t.id);
   if(t.requires?.anyBounty!==undefined&&t.requires.anyBounty!==true)errors.push('gearEffects: invalid bounty unlock '+t.id);
   if(t.requires?.trialScore&&(!content.encounters[t.requires.trialScore.encounterId]?.trialId||t.requires.trialScore.minimum!==12))errors.push('gearEffects: invalid trial unlock '+t.id);

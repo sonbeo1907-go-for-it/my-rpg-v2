@@ -17421,5 +17421,98 @@
     "rankable": false,
     "fixedReason": "Đòn đánh của Cinderella.",
     "skillLineId": "cinder.cinders"
+  },
+  {
+    "id": "kimberly.retort",
+    "name": "Chưng Cất Cuồng Phong",
+    "description": "Vào dạng trong 5 vòng rồi đánh một địch, giảm 25% RES trong 6 lượt. Hồi chiêu từ lúc kích hoạt.",
+    "target": "enemy",
+    "cost": {
+      "mp": 20
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "enter_mode",
+        "mode": "distillation",
+        "to": "self"
+      },
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "wind",
+        "scalingStat": "magic",
+        "multiplier": 2.5,
+        "onHitStatus": {
+          "status": "kimberly_res_down",
+          "duration": 6
+        }
+      }
+    ],
+    "skillLineId": "kimberly.retort",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "growthAdapter": "mode_command",
+    "rankable": true
+  },
+  {
+    "id": "kimberly.solvent",
+    "name": "Dung Môi Tiêu Lực",
+    "description": "Đánh một địch, giảm 20% ATK và MAG trong 3 lượt chính.",
+    "target": "enemy",
+    "cost": {
+      "mp": 6
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "wind",
+        "scalingStat": "magic",
+        "multiplier": 2,
+        "onHitStatus": {
+          "status": "kimberly_dilution",
+          "duration": 3
+        }
+      }
+    ],
+    "skillLineId": "kimberly.solvent",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "kimberly.catalyst",
+    "name": "Xúc Tác Giòn Vỡ",
+    "description": "Đánh một địch và gây Suy Yếu trong 3 lượt chính. Mục tiêu nhận thêm 20% sát thương trực tiếp.",
+    "target": "enemy",
+    "cost": {
+      "mp": 10
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "wind",
+        "scalingStat": "magic",
+        "multiplier": 4.2,
+        "onHitStatus": {
+          "status": "danisa_weakened",
+          "duration": 3
+        }
+      }
+    ],
+    "skillLineId": "kimberly.catalyst",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
   }
 ]

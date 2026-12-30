@@ -13,6 +13,8 @@ export function validGearEffect(recipe,content){
  const exact=(object,expected)=>object&&Object.keys(object).length===Object.keys(expected).length&&Object.entries(expected).every(([key,value])=>object[key]===value);
  const flatOffense=amount=>['attack','magic'].some(stat=>exact(e.baseBonuses,{[stat]:amount}));
  const durationBuff=(stats)=>content.statuses[e.status]?.kind==='buff'&&content.statuses[e.status]?.durationClock==='main_turn'&&exact(content.statuses[e.status]?.modifiers,stats)&&e.duration===3;
+ if(e.type==='mode_element_offense')return recipe.cooldownRounds===0&&recipe.hook===undefined&&
+  exact(e.baseBonuses,{attack:8})&&e.element==='fire'&&e.criticalDamageBonus===.4&&e.weaknessAmp===.4;
  if(e.type==='counter_team_mp')
   return recipe.oncePerTeamRound===true&&recipe.cooldownRounds===0&&exact(e.modifiers,{maxMp:.15})&&e.ratio===.10;
  if(e.type==='counter_critical_damage')
@@ -95,13 +97,16 @@ export function validGearEffect(recipe,content){
  if(['ally_buff_mp','emergency_heal','healed_mp','ally_weakness_shield'].includes(e.type)&&recipe.oncePerRound!==true)return false;
  return true;
 }
-export function gearEffectTiming(recipe){if(recipe.effect?.type==='first_turn_team_offense')return 'Lượt chính đầu vòng';if(recipe.effect?.type==='faction_loadout')return ({turn:'Cuối lượt',round:'Cuối vòng'})[recipe.effect.mpRestore?.clock]??'Luôn hoạt động';if(recipe.effect?.type==='moonlight_follow_up')return 'Xóa buff: 1 lần / vòng / đội';if(recipe.effect?.type==='shield_team_resilience')return 'Luôn hoạt động';if(recipe.oncePerTeamRound)return '1 lần / vòng / đội';if(['counter_critical_damage','critical_chance','shielded_offense','crit_tradeoff','element_critical_damage','moonlit_offense','moonlit_vitality','moonlit_recovery','moonlit_protection','moonlit_blessing_damage','paid_mp_damage','skill_shield_boost','skill_heal_boost','full_hp_offense','low_hp_offense'].includes(recipe.effect?.type))return 'Luôn hoạt động';return ['soul_creation_mp','soul_spend_damage'].includes(recipe.effect?.type)||recipe.hook==='base_stats'?'Luôn hoạt động':recipe.oncePerEncounter?'1 lần / trận':recipe.oncePerRound?'1 lần / vòng':recipe.cooldownRounds?`${recipe.cooldownRounds} vòng`:'Không hồi chiêu';}
+export function gearEffectTiming(recipe){if(recipe.effect?.type==='mode_element_offense')return 'Trong dạng chiến đấu';if(recipe.effect?.type==='first_turn_team_offense')return 'Lượt chính đầu vòng';if(recipe.effect?.type==='faction_loadout')return ({turn:'Cuối lượt',round:'Cuối vòng'})[recipe.effect.mpRestore?.clock]??'Luôn hoạt động';if(recipe.effect?.type==='moonlight_follow_up')return 'Xóa buff: 1 lần / vòng / đội';if(recipe.effect?.type==='shield_team_resilience')return 'Luôn hoạt động';if(recipe.oncePerTeamRound)return '1 lần / vòng / đội';if(['counter_critical_damage','critical_chance','shielded_offense','crit_tradeoff','element_critical_damage','moonlit_offense','moonlit_vitality','moonlit_recovery','moonlit_protection','moonlit_blessing_damage','paid_mp_damage','skill_shield_boost','skill_heal_boost','full_hp_offense','low_hp_offense'].includes(recipe.effect?.type))return 'Luôn hoạt động';return ['soul_creation_mp','soul_spend_damage'].includes(recipe.effect?.type)||recipe.hook==='base_stats'?'Luôn hoạt động':recipe.oncePerEncounter?'1 lần / trận':recipe.oncePerRound?'1 lần / vòng':recipe.cooldownRounds?`${recipe.cooldownRounds} vòng`:'Không hồi chiêu';}
+export const BLAIR_NORMAL_END='blair.end';
 export function gearRecipeRequirement(content,recipe){
+ if(recipe.requires?.storyFlag===BLAIR_NORMAL_END)return 'Hoàn thành kết thường của vụ Lọ Lem trong Hồ sơ Blair.';
  if(recipe.requires?.anyBounty)return 'Chiến thắng một Truy Nã bất kỳ để mở.';
  if(recipe.requires?.trialScore)return 'Đạt 12 điểm tại '+content.encounters[recipe.requires.trialScore.encounterId].name+' để mở.';
  return recipe.requires?.firstClear?'Hoàn thành '+(content.encounters[recipe.requires.firstClear]?.name??'nhiệm vụ yêu cầu')+' để mở.':recipe.requires?.storyFlag?'Hoàn thành vĩ thanh Arthur để mở công thức.':'Công thức đã sẵn sàng.';
 }
 export function gearRecipeSource(recipe){
+ if(recipe.requires?.storyFlag===BLAIR_NORMAL_END)return '/chronicles/blair?book=cinderella';
  if(recipe.requires?.anyBounty)return '/quests?tab=bounty';
  if(recipe.requires?.trialScore){const id=recipe.requires.trialScore.encounterId;return id.startsWith('imprisoned_')?'/chronicles/imprisoned/'+id.slice('imprisoned_'.length):'/chronicles/unrecorded/'+id.replace('song_','');}
  const id=recipe.requires?.firstClear;

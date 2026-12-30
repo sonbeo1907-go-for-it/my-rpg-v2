@@ -30,6 +30,8 @@ export function criticalDamageMultiplier(actor,content,effect,extraBonus=0){
  bonuses.push(actor?.teamCriticalDamageBonus??0,...missingHpCriticalBonuses(actor,'damageRatio'),actor?.passive?.type==='critical_breaker'?actor.passive.damageBonus:0);
  if(effect){
   const elements=damageElements(effect);
+  if(mode)for(const {effect:gear} of guardianRecipes(actor,'mode_element_offense'))
+   if(elements.includes(gear.element))bonuses.push(gear.criticalDamageBonus);
   for(const recipe of guardianRecipes(actor,'element_critical_damage'))if(elements.includes(recipe.effect.element))bonuses.push(recipe.effect.ratio);
  }
  for(const status of activeStatuses(actor??{})){

@@ -10,6 +10,7 @@
 - [Ellen, Sabrina, Bryan và trang bị Phản Công](VALMONT_STAFF.md)
 - [Xyannua · Luận Chứng và Thấu Hiểu Nguyên Ngữ](XYANNUA.md)
 - [Elma · Điện Tích và Quá Tải](ELMA.md)
+- [Kimberly · Tinh Chất và Chưng Cất Cuồng Phong](KIMBERLY.md)
 - [Ba trang bị Nguyệt từ Protomut](PROTOMUT_LUNAR_GEAR.md)
 - [Danisa và Trấn Phái Hồn Kiếm](DANISA_AND_SOUL_SIGNATURES.md)
 - [Protomut · trận chiến, thưởng tuần và khung tên](PROTOMUT_IMPLEMENTATION_PLAN.md)

@@ -7,9 +7,14 @@
 - Ashlyn thuộc nhóm Chiêu Mộ Nhân Vật và có thể nhận bằng Vé Chiêu Mộ theo quy tắc chung. Kết truyện trao khung tên **Bên cửa sổ**. Chiêu Mộ Cơ Bản giữ nguyên danh sách.
 - Đầu trận, đồng hồ chỉ 0 giờ. Khi một đồng đội khác gây sát thương lên HP hoặc khiên địch, Ashlyn còn sống được cộng 3 giờ một lần mỗi vòng chung. Sát thương định kỳ có chủ sở hữu cũng được tính. Nhiều hit, Lượt Thêm và Vòng Phụ cùng dùng hạn mức đó. Hai kỹ năng thứ hai và ba tăng riêng 3 giờ mỗi lần thi triển. Trần 12 giờ.
 - Mũi Khâu Cuối luôn hồi 50% ATK. Đủ 12 giờ thì đặt lại đồng hồ, hồi đầy MP và đổi tên hiển thị thành Cinderella. Tám vòng tính cả vòng biến hình, không phụ thuộc số lượt hành động hay choáng. Trong dạng, đồng hồ ngừng chạy, ATK căn bản +12, ATK +60%, Bạo Kích theo ATK. Hết dạng, gục hoặc kết thúc trận thì quy tắc kết thúc dạng chung có hiệu lực. Khi chuyển phòng trong chuỗi liên tục áp dụng quy tắc giữ dạng chung.
+- Chuyển dạng toàn màn hình dùng minh họa `public/art/ashlyn-midnight.png`. Hai kim gặp nhau ở XII, xích bung ra, để lộ mái tóc trắng tro, vòng gai, váy trắng, đai lá nguyệt quế gắn đồng hồ và đôi kiếm kim đồng hồ giữa lửa. Đồng hồ, dây xích, lửa và tàn tro được vẽ riêng trong `ashlyn-midnight.ts`.
 - Kim Giờ Xuyên Giáp giảm DEF 30% trong 5 vòng. Chiêu thứ hai gắn 3 Sơ Hở Hỏa. Đúng Nửa Đêm gây 200% và 420% ATK toàn địch, sau đó 750% ATK vào đúng mục tiêu đã chọn. VFX toàn màn hình theo tốc độ trận, bỏ qua khi giảm chuyển động.
 - Blair có Bạo Kích theo ATK căn bản. Đòn vật lý bạo kích bỏ qua 20% DEF.
 - Nhạc riêng của trận là `public/bgm/cinderella_boss.mp3`. Cơ chế hai gót nằm ở `src/core/cinderella.js`. Xả đơn bằng 45% HP tối đa. Xả diện rộng bằng 7,5% HP tối đa mỗi vạch, tối đa 60% trước khiên. Kiểm thử ở `test/cinderella.test.js` và `e2e/blair.spec.ts`.
+
+## Công thức từ kết thường
+
+Khép trang **Xin đính chính** ở cuối vụ Lọ Lem mở **Gót Hài Tro Đỏ** tại Thợ Rèn. Save đã có `blair.end` nhận quyền rèn ngay. Gear IV đặc biệt này cho +8 ATK căn bản ở mọi dạng. Trong dạng chiến đấu, đòn Hỏa được cộng 40 điểm phần trăm sát thương Bạo Kích theo trần chung. Nếu đánh trúng điểm yếu Hỏa tự nhiên hoặc Sơ Hở Hỏa, đòn đó còn được nhân 1,4 kể cả khi không bạo kích. Gear không tiêu thêm Sơ Hở.
 
 ## Mở lại hồ sơ
 

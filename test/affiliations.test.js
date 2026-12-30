@@ -9,7 +9,7 @@ const content=await loadContent();
 const EXPECTED={
  northern_village:['armie','arthur','astraea','benedict','blair','elaine','fiona','garrek','kai','remulia','tobin'],
  hunters_guild:['bennett','brant','chloe','clara','dain','danisa','ember','flammelapis','freya','galliard','henrris','iris','joshua','judy','karin','logia','rowan','senya','sylva','takeshi','tywin','yumia'],
- magic_academy:['ariel','artesia','auguste','aurora','charlotte','clark','drake','elma','eri','finmel','fran','gairyu','kreider','luka','lumine','mariel','monica','nikola','rotary','ruby','xyannua'],
+ magic_academy:['ariel','artesia','auguste','aurora','charlotte','clark','drake','elma','eri','finmel','fran','gairyu','kimberly','kreider','luka','lumine','mariel','monica','nikola','rotary','ruby','xyannua'],
  house_ranoc:['helena','kyle','leonardo','lisbeth'],
  rhett_research_facility:['aisha','amaryllis','arden','noelle','rhett'],
  expedition_corps:['anabel','patricia','vilgard','ardelia','belochkin','chen','angelica','melpiphia','hildegard','stella'],

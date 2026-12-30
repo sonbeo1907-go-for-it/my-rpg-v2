@@ -7079,5 +7079,81 @@
         "presentationScope": "actor"
       }
     }
+  },
+  {
+    "id": "kimberly",
+    "releaseId": 147,
+    "name": "Kimberly",
+    "title": "Thần Đồng Giả Kim",
+    "affiliation": "magic_academy",
+    "tags": [
+      "magic_academy"
+    ],
+    "element": "wind",
+    "role": "Thuật Sư",
+    "roleGroup": "sorcerer",
+    "basicDamageType": "magical",
+    "description": "Dùng gió đưa thuốc thử đến mục tiêu. Mỗi lần gây hiệu ứng bất lợi, Kimberly lại tinh chế được một giọt Tinh Chất.",
+    "biography": "Kimberly là sinh viên năm nhất khoa Giả Kim Thuật của Học viện Ma pháp. Hồi còn chưa biết đọc, cô đã phân biệt được các loại muối bằng màu lửa. Giờ cô đang tìm cách chưng cất một cơn gió.",
+    "stats": {
+      "maxHp": 160,
+      "maxMp": 140,
+      "attack": 10,
+      "magic": 35,
+      "defense": 18,
+      "resistance": 22,
+      "speed": 18
+    },
+    "abilities": [
+      "kimberly.retort",
+      "kimberly.solvent",
+      "kimberly.catalyst"
+    ],
+    "resources": {
+      "essence": {
+        "name": "Tinh Chất",
+        "max": 4
+      }
+    },
+    "passive": {
+      "type": "attack_status",
+      "name": "Từng Giọt Tinh Chất",
+      "description": "Mỗi lần gây debuff lên địch, kể cả Choáng, nhận 1 Tinh Chất (+5 MAG căn bản đến hết trận, tối đa 4 tầng). Mọi đòn đánh có thể gây Choáng 2 lượt theo MAG hiện tại.",
+      "statusId": "stunned",
+      "duration": 2,
+      "chanceScaling": {
+        "stat": "magic",
+        "basis": "dynamic",
+        "at": 160,
+        "cap": 0.8
+      },
+      "debuffGrowth": {
+        "resource": "essence",
+        "stat": "magic",
+        "amount": 5
+      }
+    },
+    "combatModes": {
+      "distillation": {
+        "name": "Chưng Cất Cuồng Phong",
+        "summary": "5 vòng · +10 MAG căn bản · +12% Tỷ lệ Bạo Kích",
+        "lifetime": "rounds",
+        "durationRounds": 5,
+        "exitMpRatio": 0,
+        "presentationScope": "actor",
+        "baseStatBonuses": {
+          "magic": 10
+        },
+        "statModifiers": {
+          "criticalChanceBonus": 0.12
+        },
+        "allowedAbilities": [
+          "$attack",
+          "kimberly.solvent",
+          "kimberly.catalyst",
+          "$defend"
+        ]
+      }
+    }
   }
 ]

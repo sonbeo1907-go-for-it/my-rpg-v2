@@ -172,6 +172,12 @@ export function validateContent(content) {
     if (native?.type === 'target_debuff_damage' && (!native.name || !native.description || !Number.isFinite(native.ratio) || native.ratio<=0 || !Number.isFinite(native.cap) || native.cap<native.ratio || native.cap>3)) fail(id+': invalid debuff damage passive');
     if (native?.type==='dot_potency_bonus' && (!native.name || !native.description || !Number.isFinite(native.ratio) || native.ratio<=0 || native.ratio>1 || !Array.isArray(native.statusIds) || !native.statusIds.length || new Set(native.statusIds).size!==native.statusIds.length || native.statusIds.some(key=>!content.statuses[key]?.damageOverTime))) fail(id+': invalid periodic damage passive');
     if (native?.type==='attack_status' && (!native.name || !native.description || content.statuses[native.statusId]?.kind!=='debuff' || !Number.isInteger(native.duration) || native.duration<1)) fail(id+': invalid attack status passive');
+    if (native?.type==='attack_status'&&native.chanceScaling!==undefined&&
+        (!content.statuses[native.statusId]?.skipTurn||!validStatusChance(native.chanceScaling)))fail(id+': invalid passive control probability');
+    if (native?.debuffGrowth!==undefined) {
+      const growth=native.debuffGrowth;
+      if(!actor.resources?.[growth?.resource]||!Object.hasOwn(actor.stats,growth.stat)||!Number.isSafeInteger(growth.amount)||growth.amount<1)fail(id+': invalid debuff stat growth');
+    }
     if (native?.type==='shield_survival_followup') {
       const follow=content.abilities[native.followUpAbility];
       if (!native.name || !native.description || native.oncePerRound!==true || follow?.activation!=='passive' || follow.target!=='all_enemies' || follow.cost || follow.cooldown || !follow.effects?.length || follow.effects.some(effect=>effect.type!=='damage')) fail(id+': invalid shield survival follow-up');

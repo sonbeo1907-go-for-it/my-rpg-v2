@@ -57,7 +57,8 @@ function Desk({book:original}:{book:Book}){
     if(current?.id==='after'&&!battle)setSelected(current);
   },[current,battle]);
   const inBattle=battle&&(!battle.outcome||(battle.outcome==='victory'&&!battle.rewardClaimed));
-  const save=(input:object={})=>transact(c=>fileCaseAction(c,content,selected!.id,input),'');
+  const save=(input:object={})=>transact(c=>fileCaseAction(c,content,selected!.id,input),
+    selected?.id==='end'&&!onFile(campaign,'end')?'Đã mở công thức rèn '+content.gearEffects.cinder_glass_heel.name+'.':'');
   const close=()=>setSelected(null);
   return <main className="page blair">
     <PageHeader title={book.title} subtitle={'Blair · '+book.label} back={path}/>

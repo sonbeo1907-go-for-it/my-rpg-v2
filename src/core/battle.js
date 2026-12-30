@@ -2169,7 +2169,7 @@ function resolveHit(
   // Offense snapshot for retaliation excludes DEF/RES, elemental resistance,
   // reduction, cover reduction, incoming gear and shield. Weakness and attacker bonuses remain.
   const counterRawBase=!reaction&&target.passive?.type==='received_damage_counter'&&attacker.team!==target.team?
-    Math.max(0,power*multiplier+flatSkillBonus+speedDamageBonus(attacker,effect.damageType,stat(battle,attacker,'speed',actionContext.automatic),effect.speedMultiplier??0))*lunarMultiplier*hitGrowthMultiplier*weaknessMultiplier*gearOutgoingMultiplier(battle,attacker,target,actionContext)*(1+trialOffenseBonus(battle,attacker))*bossFireMultiplier(attacker,effect)*(attacker.boss?.phases[attacker.bossState.phase-1].damageMultiplier??1)*Math.max(.1,1+skillDamageBonus(battle.content,attacker,target,actionContext.automatic,effect.damageType,damageElements(effect),actionContext.skill,actionContext.reactionKind)+alteredDefenseBonus(battle.content,attacker,target)+(actionContext.sharedDamageBonus??0)+(effect.spentResourceDamageBonus??0)+exposureBonus+skillWeaknessDamageBonus+targetHpDamageBonus+shieldedDamageBonus(battle,attacker)+debuffDamageBonus(attacker.passive,debuffTypeCount(battle.content,target))+buffDamageBonus(attacker.passive,buffTypeCount(battle.content,target))+intrinsic.damage+lowHpDamageBonus(attacker.passive,attacker.hp/attacker.stats.maxHp)+(actionContext.mortgageDamageBonus??0))*actionMultiplier*(attacker.passive?.type==='hp_difference_damage'?1+Math.min(attacker.passive.cap,Math.abs(attacker.hp/attacker.stats.maxHp-target.hp/target.stats.maxHp)):1):0;
+    Math.max(0,power*multiplier+flatSkillBonus+speedDamageBonus(attacker,effect.damageType,stat(battle,attacker,'speed',actionContext.automatic),effect.speedMultiplier??0))*lunarMultiplier*hitGrowthMultiplier*weaknessMultiplier*gearOutgoingMultiplier(battle,attacker,target,actionContext,matchedElements)*(1+trialOffenseBonus(battle,attacker))*bossFireMultiplier(attacker,effect)*(attacker.boss?.phases[attacker.bossState.phase-1].damageMultiplier??1)*Math.max(.1,1+skillDamageBonus(battle.content,attacker,target,actionContext.automatic,effect.damageType,damageElements(effect),actionContext.skill,actionContext.reactionKind)+alteredDefenseBonus(battle.content,attacker,target)+(actionContext.sharedDamageBonus??0)+(effect.spentResourceDamageBonus??0)+exposureBonus+skillWeaknessDamageBonus+targetHpDamageBonus+shieldedDamageBonus(battle,attacker)+debuffDamageBonus(attacker.passive,debuffTypeCount(battle.content,target))+buffDamageBonus(attacker.passive,buffTypeCount(battle.content,target))+intrinsic.damage+lowHpDamageBonus(attacker.passive,attacker.hp/attacker.stats.maxHp)+(actionContext.mortgageDamageBonus??0))*actionMultiplier*(attacker.passive?.type==='hp_difference_damage'?1+Math.min(attacker.passive.cap,Math.abs(attacker.hp/attacker.stats.maxHp-target.hp/target.stats.maxHp)):1):0;
   const counterRaw=counterRawBase*stageMultiplier*encounterOffenseMultiplier(battle,attacker,target,actionContext)*critical.multiplier;
   const directVulnerability = incomingDamageMultiplier(modifier(battle, target, "directDamageTakenBonus"))
     * damageTakenUseMultiplier(battle, target, actionContext);
@@ -2188,7 +2188,7 @@ function resolveHit(
           defense * 0.55,
       ) * hitGrowthMultiplier * stageMultiplier *
         elementalResistance(target,effect) *
-        weaknessMultiplier * gearOutgoingMultiplier(battle,attacker,target,actionContext) * gearIncomingMultiplier(battle,target,effect,gearIO) *
+        weaknessMultiplier * gearOutgoingMultiplier(battle,attacker,target,actionContext,matchedElements) * gearIncomingMultiplier(battle,target,effect,gearIO) *
         (1+trialOffenseBonus(battle,attacker))*bossFireMultiplier(attacker, effect) * (attacker.boss?.phases[attacker.bossState.phase-1].damageMultiplier ?? 1) *
         Math.max(
           0.1,
@@ -2378,7 +2378,8 @@ function resolveHit(
   if (living(target) && attacker.team!==target.team && vitalityDamage+absorbed>0 && attacker.passive?.type==="attack_status") {
     const {statusId,duration}=attacker.passive;
     const upgrade=exclusivePassive(attacker,'attack_status_upgrade');
-    const options=upgrade?{appliedModifiers:Object.fromEntries(Object.entries(battle.content.statuses[statusId].modifiers??{}).map(([key,n])=>[key,n*upgrade.ratio]))}:undefined;
+    const options={chanceScaling:attacker.passive.chanceScaling};
+    if(upgrade)options.appliedModifiers=Object.fromEntries(Object.entries(battle.content.statuses[statusId].modifiers??{}).map(([key,n])=>[key,n*upgrade.ratio]));
     if (applyStatus(battle,target,statusId,duration*(upgrade?.ratio??1),attacker.id,options)) announcePassive(battle,attacker,target.id);
   }
   if (!living(target)) {
@@ -2486,6 +2487,15 @@ function applyStatus(
     applied.potency = periodicPotency(definition,source,key=>stat(battle,source,key));
   }
   target.statuses.push(applied);
+  // Count each successful application once, including a stun or a refresh, after wards and immunity.
+  const growth=source?.passive?.debuffGrowth;
+  if(growth&&definition.kind==='debuff'&&source.team!==target.team&&living(source)&&living(target)){
+    const {resource}=growth;
+    const before=source.resourceValues[resource];
+    gainResource(battle,source,resource,1,source.id);
+    const value=source.resourceValues[resource];
+    if(value>before)emitEvent(battle,{type:'resource',sourceId,targetId:sourceId,resource,amount:value-before,value});
+  }
   if(definition.kind==='debuff'&&debuffBatch(battle))witnessedDebuff(battle,target,{...specialIO,announce:announcePassive,maxMp:battleMaxMp});
   if(definition.healingDebt){
     emitEvent(battle,{type:'life_debt_applied',sourceId,targetId:target.id,amount:debtAdded,remaining:lifeDebt(target)});

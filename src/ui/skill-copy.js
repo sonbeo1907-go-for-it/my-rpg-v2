@@ -453,7 +453,16 @@ export function passivePresentation(actor,content) {
     case 'target_buff_damage':summary='Trừng phạt những đặc ân mà đối thủ đang mang.';facts.push('+'+pct(p.ratio)+' sát thương/loại buff địch · tối đa +'+pct(p.cap));rules.push('Đếm từng loại buff đang hoạt động, không đếm số tầng hoặc số chỉ số trong một buff.','Khiên, dạng chiến đấu và hiệu ứng bàn đấu không tính là buff trạng thái. Xét lại mỗi hit; xóa buff sẽ giảm bonus ở đòn sau.');break;
     case 'ally_skill_counter':summary='Phản đòn khi kỹ năng địch làm hại đồng đội khác.';facts.push('Phản đòn: '+pct(exclusiveDamageEffect(actor,p.counterAbility,content.abilities[p.counterAbility].effects[0]).multiplier)+' ATK · Ám · 1 lần/vòng');rules.push('Chờ toàn bộ chiêu; cần đánh trúng HP hoặc khiên của ít nhất một đồng đội khác. Người đó gục vẫn kích hoạt.','Đánh thường, chỉ đánh bản thân, né, độc và phản ứng khác không kích hoạt.','Bản thân và kẻ tấn công phải còn sống. Vòng Chính/Vòng Phụ dùng chung giới hạn; không tạo chuỗi phản đòn.');break;
     case 'dot_potency_bonus':summary='Nọc độc tự gây bào mòn con mồi mạnh hơn.';facts.push('+'+pct(p.ratio)+' sát thương '+p.statusIds.map(id=>content.statuses[id].name).join(', '));rules.push('Chốt khi gắn độc; không tăng độc do đồng đội tạo.','Mỗi tầng cùng loại dùng lượng độc mỗi tầng mới nhất; dùng lại làm mới thời hạn.');break;
-    case 'attack_status':{const ratio=exclusivePassive(actor,'attack_status_upgrade')?.ratio??1;summary='Mỗi đòn trực tiếp trúng địch làm suy yếu sức tấn công của họ.';facts.push(...Object.entries(content.statuses[p.statusId].modifiers).map(([key,n])=>signed(n*ratio)+' '+statName(key)),p.duration*ratio+' lượt chính của mục tiêu');rules.push('Tính đánh thường và kỹ năng; trúng khiên vẫn kích hoạt. Né, hồi máu và sát thương định kỳ không kích hoạt.','Mỗi mục tiêu tính riêng; làm mới, không cộng tầng.');break;}
+    case 'attack_status':{
+      if(p.chanceScaling){
+        const q=p.chanceScaling;
+        const chance=statusApplicationChance(content,{...actor,statuses:actor.statuses??[]},q);
+        summary=p.description;
+        facts.push('Tỷ lệ Choáng hiện tại '+Number((chance*100).toFixed(1))+'%', 'Tối đa '+pct(q.cap)+' ở '+q.at+' '+statName(q.stat));
+        rules.push('Choáng và debuff khác trên cùng đòn đánh được tính riêng. Hiệu ứng bị chặn không tạo tầng.');
+        break;
+      }
+      const ratio=exclusivePassive(actor,'attack_status_upgrade')?.ratio??1;summary='Mỗi đòn trực tiếp trúng địch làm suy yếu sức tấn công của họ.';facts.push(...Object.entries(content.statuses[p.statusId].modifiers).map(([key,n])=>signed(n*ratio)+' '+statName(key)),p.duration*ratio+' lượt chính của mục tiêu');rules.push('Tính đánh thường và kỹ năng; trúng khiên vẫn kích hoạt. Né, hồi máu và sát thương định kỳ không kích hoạt.','Mỗi mục tiêu tính riêng; làm mới, không cộng tầng.');break;}
     case 'shield_survival_followup': {
       summary='Đồng đội khác bị đánh mà còn khiên sau toàn bộ chiêu sẽ gọi Liên kích diện rộng.';
       const follow=content.abilities[p.followUpAbility];

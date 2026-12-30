@@ -1760,5 +1760,26 @@
     "requires": {
       "firstClear": "north_ke_06"
     }
+  },
+  {
+    "id": "cinder_glass_heel",
+    "name": "Gót Hài Tro Đỏ",
+    "description": "ATK căn bản +8. Trong dạng chiến đấu, sát thương Hỏa được cộng 40 điểm phần trăm sát thương Bạo Kích và khuếch đại 40% khi đánh trúng điểm yếu Hỏa.",
+    "costClass": "special",
+    "effectGroup": "gear_cinder_glass_heel",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "mode_element_offense",
+      "baseBonuses": {
+        "attack": 8
+      },
+      "element": "fire",
+      "criticalDamageBonus": 0.4,
+      "weaknessAmp": 0.4
+    },
+    "requires": {
+      "storyFlag": "blair.end"
+    }
   }
 ]
