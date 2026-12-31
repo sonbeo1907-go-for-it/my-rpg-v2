@@ -819,11 +819,16 @@ function announcePassive(battle,source,targetId,label=source?.passive?.name) {
   if (source?.passive && label) emitEvent(battle,{type:"passive",sourceId:source.id,targetId,label});
 }
 
-function healHp(battle, target, requested, sourceId, label = "", gearOrigin=null, periodic=false) {
-  if (!living(target)||isInAgony(target)) return 0;
+function healHp(...args) {
+  return resolveHpHealing(...args)?.amount ?? 0;
+}
+
+// A valid heal can land at full HP. Only the actual gain counts toward healing totals.
+function resolveHpHealing(battle, target, requested, sourceId, label = "", gearOrigin=null, periodic=false) {
+  if (!living(target)||isInAgony(target)) return null;
   if(externalHealingBlocked(target,sourceId)){
     emitEvent(battle,{type:'healing_blocked',sourceId,targetId:target.id});
-    write(battle,target.name+': Thế Chấp chỉ cho phép tự hồi HP.');return 0;
+    write(battle,target.name+': Thế Chấp chỉ cho phép tự hồi HP.');return null;
   }
   const effective=receivedSupport(battle.content,target,requested,"healingReceivedReduction");
   const {paid,remaining}=payLifeDebt(target,effective);
@@ -833,20 +838,20 @@ function healHp(battle, target, requested, sourceId, label = "", gearOrigin=null
   }
   const amount = Math.min(Math.max(0,target.stats.maxHp - target.hp),remaining);
   target.hp += amount;
-  if (amount > 0) {
-    const healer=getActor(battle,sourceId);
-    if (label && (healer?.passive?.name===label || healer?.passive?.type==="shield_break_heal")) announcePassive(battle,healer,target.id,label);
-    emitEvent(battle, { type: "heal", targetId: target.id, sourceId, amount });
-    const guard=healer?.passive?.healGuard;
-    if (guard && living(healer) && healer.team===target.team) applyStatus(battle,target,guard.status,guard.duration,sourceId);
-    const source = getActor(battle, sourceId), passive = target.passive;
-    if (passive?.type === "ally_heal_mp" && source && source.id !== target.id && source.team === target.team && procAvailable(battle,target,"ally_heal_mp")) {
-      markProc(battle,target,"ally_heal_mp");
-      announcePassive(battle,target,target.id);
-      gainResource(battle,target,"mp",Math.ceil(battleMaxMp(battle.content,target) * passive.ratio),target.id);
-    }
-  }
   const healer=getActor(battle,sourceId),passive=healer?.passive;
+  if (amount > 0) {
+    if (label && (passive?.name===label || passive?.type==="shield_break_heal")) announcePassive(battle,healer,target.id,label);
+    emitEvent(battle, { type: "heal", targetId: target.id, sourceId, amount });
+  }
+  const guard=passive?.healGuard;
+  if (remaining>0 && guard && living(healer) && healer.team===target.team) {
+    applyStatus(battle,target,guard.status,guard.duration,sourceId);
+  }
+  if (amount>0 && target.passive?.type === "ally_heal_mp" && healer && healer.id !== target.id && healer.team === target.team && procAvailable(battle,target,"ally_heal_mp")) {
+    markProc(battle,target,"ally_heal_mp");
+    announcePassive(battle,target,target.id);
+    gainResource(battle,target,"mp",Math.ceil(battleMaxMp(battle.content,target) * target.passive.ratio),target.id);
+  }
   if(!periodic&&requested>0&&passive?.type==='full_hp_heal_cleanse'&&living(healer)&&healer.team===target.team&&target.hp>=target.stats.maxHp){
     const removed=takeDebuffs(battle.content,target,passive.count);
     if(removed.length){
@@ -856,9 +861,9 @@ function healHp(battle, target, requested, sourceId, label = "", gearOrigin=null
       write(battle,target.name+': '+passive.name+' giải '+removed.map(s=>battle.content.statuses[s.id].name).join(', ')+'.');
     }
   }
-  if(amount>0&&gearOrigin)gearHealingOccurred(battle,getActor(battle,sourceId),target,amount,gearOrigin,gearIO);
+  if(amount>0&&gearOrigin)gearHealingOccurred(battle,healer,target,amount,gearOrigin,gearIO);
   write(battle, `${target.name} hồi ${amount} HP${label ? " từ " + label : ""}.`);
-  return amount;
+  return {amount, available:remaining};
 }
 
 // Healing also restores MP to the healed ally, based on the HP Amaryllis authored for that target.
@@ -2720,11 +2725,11 @@ function applyEffectBody(
       const rawRequested=effect.targetMaxHpRatio!==undefined?Math.round(target.stats.maxHp*effect.targetMaxHpRatio):effect.spentLifeDebtRatio!==undefined?Math.round((actionContext.spentLifeDebt??0)*effect.spentLifeDebtRatio):supportAmount(effect,supportSnapshot??scalingValue(effect,key=>stat(battle,actor,key)),target.hp / target.stats.maxHp <= EMERGENCY_HP_THRESHOLD)+exclusiveHealBonus(battle,actor,target,actionContext.skill,specialIO);
       const healingBoost=actionContext.skill&&!actionContext.skill.id.startsWith('$')?exclusivePassive(actor,'skill_heal_regen')?.healMultiplier??1:1;
       const requested=Math.round(rawRequested*healingBoost*(actionContext.reaction||actionContext.automatic?1:gearSupportMultiplier(actor,'heal',actionContext.skill)));
-      const blocked=externalHealingBlocked(target,actor.id);
-      const healed=healHp(battle,target,requested,actor.id,"",actionContext);
+      const healing=resolveHpHealing(battle,target,requested,actor.id,"",actionContext);
+      if(!healing)continue;
       // MP goes to the healed ally, based on the heal Amaryllis authored for that target.
-      if(!blocked)grantHealMp(battle, actor, target, requested);
-      gearSkillHealed(battle,actor,target,healed,actionContext,gearIO);
+      grantHealMp(battle, actor, target, requested);
+      gearSkillHealed(battle,actor,target,healing,actionContext,gearIO);
     }
     if (effect.type === "shield") {
       if(isInAgony(target)){write(battle,target.name+': Oán Hận chặn nhận khiên.');continue;}

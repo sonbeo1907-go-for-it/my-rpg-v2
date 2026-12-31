@@ -576,7 +576,7 @@ export function passivePresentation(actor,content) {
     case 'end_round_team_mp':
       if(p.healGuard){
         summary=p.description;
-        facts.push('Giảm sát thương khi thực sự hồi HP, kể cả hồi theo lượt.');
+        facts.push('Cả hồi trực tiếp và hồi theo lượt đều cấp bảo hộ khi mục tiêu đã đầy HP.');
         break;
       }
       summary='Cuối vòng, tiếp MP cho toàn đội mà không cần tích tầng.';facts.push('Hồi '+pct(p.ratio)+' MP tối đa/người');rules.push('Sau toàn bộ Vòng Phụ, đúng một lần mỗi vòng; gồm bản thân và chỉ nhận khi còn sống.','Người cấp nội tại phải còn sống. Làm tròn lên, không vượt MP tối đa.');break;

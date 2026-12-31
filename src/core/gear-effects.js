@@ -158,8 +158,8 @@ export function prepareGearHealing(b,actor,targets,skill,ctx){
  ctx.gearHealRatios=new Map(candidates.map(t=>[t.id,t.hp/t.stats.maxHp]));
  ctx.gearHealTargets=new Map([...recipes(actor,'emergency_heal')].map(r=>[r.effectGroup,candidates.find(t=>t.hp/t.stats.maxHp<r.effect.threshold)?.id]));
 }
-export function gearSkillHealed(b,source,target,amount,ctx,io){
- if(!activeSkill(ctx)||!amount||!alive(target))return;
+export function gearSkillHealed(b,source,target,{available,amount},ctx,io){
+ if(!activeSkill(ctx)||!(available>0)||!alive(target))return;
  if(source.team===target.team)for(const r of recipes(source,'paid_heal_offense')){
   if(!(ctx.paidMp>=r.effect.minMp))continue;
   ctx.paidHealTargets??=new Set();
@@ -169,6 +169,8 @@ export function gearSkillHealed(b,source,target,amount,ctx,io){
   io.status(b,target,r.effect.status,r.effect.duration,source.id);
   io.status(b,target,r.effect.ampStatus,undefined,source.id);
  }
+ // Other healing gear still requires HP actually restored.
+ if(!amount)return;
  for(const r of recipes(source,'emergency_heal'))if(ready(b,source,r)&&ctx.gearHealTargets?.get(r.effectGroup)===target.id){activated(b,source,r,io,target.id);io.heal(b,target,Math.round(target.stats.maxHp*r.effect.ratio),source.id);}
  if(source.id===target.id||source.team!==target.team)return;
  for(const r of recipes(target,'healed_mp'))if(ready(b,target,r)&&target.mp<battleMaxMp(b.content,target)){activated(b,target,r,io);regain(b,target,r.effect.amount,io);}

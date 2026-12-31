@@ -18,11 +18,12 @@ Ví dụ ở Rank 1, Morskaya có 280 HP tối đa sẽ lên 420 HP với chiêu
 
 ## Thời điểm và điều kiện
 
-- **Lời Nhắn Trên Bảng Đen** hồi 8% MP tối đa của mỗi thành viên còn sống, gồm Morskaya, sau Vòng Phụ. Morskaya cần còn sống. Khi cô thực sự hồi HP cho một người, người đó giảm 25% sát thương nhận vào trong 3 vòng. Hồi theo lượt cũng làm mới thời hạn. Hồi 0 HP không kích hoạt.
+- **Lời Nhắn Trên Bảng Đen** hồi 8% MP tối đa của mỗi thành viên còn sống, gồm Morskaya, sau Vòng Phụ. Morskaya cần còn sống. Mỗi mục tiêu được Morskaya hồi HP, kể cả chính cô và người đang đầy HP, giảm 25% sát thương nhận vào trong 3 vòng. Hồi theo lượt cũng cấp hoặc làm mới hiệu ứng này.
 - Phòng hộ và tăng DEF, RES tính cả vòng áp dụng. Tăng HP tối đa và hồi theo lượt tính riêng theo lượt chính của người nhận. Lượt Thêm không kích hồi, không trừ thời hạn. Các lượt bị khống chế dùng quy tắc đầu lượt và kết thúc lượt chung. Sát thương định kỳ được xử lý trước hồi theo lượt. Mục tiêu gục không được hồi sinh.
 - Khi hết buff HP tối đa hoặc bị xóa buff, HP hiện tại được giới hạn theo trần mới. Trạng thái dùng cơ chế lưu và dọn dẹp chung của trận.
-- **Dây Cứu Sinh Bellhaven** tăng 25% HP tối đa. Khi kỹ năng chủ động thực trả từ 40 MP và hồi được HP, mỗi người được hồi nhận +48% ATK/MAG trong 3 lượt chính và khuếch đại 30% cho 2 đòn. Hồi theo lượt và Liên kích miễn phí không kích gear. Khi Enciodes giảm chi phí còn 34 MP, chiêu 2 không đủ điều kiện. Chiêu Xin Kể Thêm Một Lần của Nicole nay tốn 36 MP.
+- **Dây Cứu Sinh Bellhaven** tăng 25% HP tối đa. Khi kỹ năng hồi HP chủ động thực trả từ 40 MP, mỗi mục tiêu được hồi, kể cả người đang đầy HP, nhận +48% ATK/MAG trong 3 lượt chính và khuếch đại 30% cho 2 đòn. Hồi theo lượt và Liên kích miễn phí không kích gear. Khi Enciodes giảm chi phí còn 34 MP, chiêu 2 không đủ điều kiện. Chiêu Xin Kể Thêm Một Lần của Nicole nay tốn 36 MP.
 - Mở công thức khi đã đọc trang cuối của nhánh bất kỳ. Nhánh cứu được Morskaya còn thay cảnh chiêu 3. Cả hai mốc được lưu vĩnh viễn qua Viết Lại Hồi Ký, kể cả khi cứu được cô ngay lần đầu.
+- Cả hai hiệu ứng xét lượng hồi còn lại sau giảm hồi phục và trả nợ Thế Chấp, trước khi giới hạn theo HP thiếu. Khi hồi máu bị chặn, bị triệt tiêu hoàn toàn hoặc chỉ dùng để trả nợ, cả hai đều không kích hoạt. Thống kê hồi HP và các hiệu ứng yêu cầu HP thực nhận vẫn chỉ tính lượng HP tăng thật.
 
 ## Hình ảnh và kiểm thử
 

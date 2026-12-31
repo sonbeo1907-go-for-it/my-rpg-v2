@@ -61,7 +61,7 @@ test('Bubble shields and wards the whole party. MP comes once after the extra ph
  assert.equal(m.mp,23);assert.equal(a.mp,before+Math.ceil(.08*a.stats.maxMp));
 });
 
-test('Tide cleanses everyone. Protection and Lifeline require actual healing, including self',()=>{
+test('Tide protects and buffs both an injured ally and the full-HP caster',()=>{
  const {a,b,m,act,advance}=setup(true);
  assert.equal(m.stats.maxHp,350);
  for(const t of [a,m])t.statuses.push({id:'luna_lament',sourceId:'enemy_0',remaining:3,stacks:1});
@@ -71,11 +71,11 @@ test('Tide cleanses everyone. Protection and Lifeline require actual healing, in
  for(const t of [a,m]){
   assert.ok(!status(t,'luna_lament'));
   assert.equal(status(t,'morskaya_tide').expiresAfterRound,3);
+  assert.equal(status(t,'morskaya_guard').expiresAfterRound,3);
+  assert.equal(status(t,'bellhaven_resolve').remaining,3);
+  assert.equal(status(t,'bellhaven_surge').charges,2);
  }
- assert.ok(!status(m,'morskaya_guard')&&!status(m,'bellhaven_resolve'));
- assert.equal(status(a,'morskaya_guard').expiresAfterRound,3);
- assert.equal(status(a,'bellhaven_resolve').remaining,3);
- assert.equal(status(a,'bellhaven_surge').charges,2);
+ assert.deepEqual(b.events.filter(e=>e.type==='heal').map(e=>[e.targetId,e.amount]),[[a.id,70]]);
  assert.equal(b.events.filter(e=>e.gearEffectId==='bellhaven_lifeline').length,1);
  for(let i=0;i<2;i++){
   advance(a,i+1);
@@ -86,10 +86,57 @@ test('Tide cleanses everyone. Protection and Lifeline require actual healing, in
  assert.ok(!status(a,'morskaya_guard')&&!status(a,'morskaya_tide')&&!status(a,'bellhaven_resolve'));
 });
 
-test('Actual expenditure controls the gear. A full team heal only announces the gear once',()=>{
+test('At full HP, Tide grants protection and paid buffs without counting restored HP or triggering actual-heal gear',()=>{
+ const {a,b,m,act}=setup(true);
+ a.gearEffects.push(d.gearEffects.rest_bell);
+ m.gearEffects.push(d.gearEffects.healers_chorus);
+ a.mp=10;
+ act('morskaya.tide');
+ for(const t of [m,a]){
+  assert.equal(t.hp,t.stats.maxHp);
+  assert.equal(status(t,'morskaya_guard')?.expiresAfterRound,3);
+  assert.equal(status(t,'bellhaven_resolve')?.remaining,3);
+  assert.equal(status(t,'bellhaven_surge')?.charges,2);
+ }
+ assert.equal(a.mp,10);
+ assert.equal(m.mp,140);
+ assert.equal(b.events.some(e=>e.type==='heal'),false);
+ assert.deepEqual(b.events.filter(e=>e.gearEffectId).map(e=>e.gearEffectId),['bellhaven_lifeline']);
+});
+
+test('Blocked, fully reduced, debt-only and KO targets receive neither healing buff',()=>{
+ for(const reason of ['blocked','reduced','debt','ko']){
+  const {a,b,m,act}=setup(true);
+  if(reason==='blocked'||reason==='debt'){
+   if(reason==='blocked')a.passive=d.characters.verena.passive;
+   a.statuses.push({id:'life_mortgage',debtHp:90,remaining:null,sourceId:a.id,stacks:1});
+  }
+  if(reason==='reduced')a.trialSupport={heal:0};
+  if(reason==='ko')a.hp=0;
+  act('morskaya.tide');
+  if(reason==='blocked')assert.ok(b.events.some(e=>e.type==='healing_blocked'&&e.targetId===a.id));
+  for(const id of ['morskaya_guard','bellhaven_resolve','bellhaven_surge']){
+   assert.ok(!status(a,id),reason+' '+id);
+   assert.ok(status(m,id));
+  }
+ }
+});
+
+test('Regen refreshes protection on a full-HP main turn without activating Lifeline',()=>{
+ const {b,m,act,advance}=setup(true);
+ act('morskaya.depths');
+ m.hp=m.stats.maxHp;
+ advance(m,2);
+ assert.equal(status(m,'morskaya_guard').expiresAfterRound,4);
+ assert.equal(status(m,'morskaya_regen').remaining,6);
+ assert.ok(!status(m,'bellhaven_resolve')&&!status(m,'bellhaven_surge'));
+ assert.equal(b.events.some(e=>e.gearEffectId==='bellhaven_lifeline'),false);
+});
+
+test('Actual MP expenditure controls Lifeline for both injured and full-HP targets',()=>{
  for(const discounted of [false,true]){
   const {a,b,m,act}=setup(true,discounted);
-  a.hp=m.hp=10;
+  a.hp=10;
   act('morskaya.tide');
   assert.equal(m.mp,discounted?146:140);
   for(const t of [a,m]){
