@@ -13,7 +13,7 @@ import {recordDailyClear} from './daily-commissions.js';
 import { grantQuestExclusive,grantPartyQuestExclusives } from './exclusive-rewards.js';
 import { ownsCharacter, unlockCharacter } from './ownership.js';
 import { requiredEncounterPartyIds } from './party.js';
-import { gearSlotCapacity, unlockDuplicateSlot } from './gear-slots.js';
+import { gearSlotCapacity, grantStoryGearSlots, unlockDuplicateSlot } from './gear-slots.js';
 import { completeStoryEvent } from './story-events.js';
 
 const STAT_KEYS = ['maxHp', 'maxMp', 'attack', 'magic', 'defense', 'resistance', 'speed'];
@@ -181,14 +181,7 @@ export function claimBattleReward(campaign, battle, content, persist = () => {},
   for(const rule of encounter?.partyClearFlags??[]){
     if(partyIds.has(rule.characterId)&&!next.storyFlags.includes(rule.flag))next.storyFlags.push(rule.flag);
   }
-  for(const [characterId,character] of Object.entries(content.characters)){
-    for(const rule of character.gearSlotUnlocks??[]){
-      if(!rule.flags?.every(flag=>next.storyFlags.includes(flag)))continue;
-      if(next.storyFlags.includes(rule.appliedFlag)||!ownsCharacter(next,characterId))continue;
-      for(let index=0;index<(rule.slots??1);index++)unlockDuplicateSlot(next,content,characterId);
-      next.storyFlags.push(rule.appliedFlag);
-    }
-  }
+  for(const characterId of Object.keys(content.characters))grantStoryGearSlots(next,content,characterId);
   if(encounter?.id==='east_ke_08'){next.storyFlags??=[];if(!next.storyFlags.includes('east_campaign_completed'))next.storyFlags.push('east_campaign_completed');}
   granted.push(...grantPartyQuestExclusives(next,battle,content));
   granted.push(...grantTrialMilestones(next,content));

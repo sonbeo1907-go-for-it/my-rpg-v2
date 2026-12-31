@@ -6958,6 +6958,18 @@
     "releaseId": 145,
     "name": "Blair",
     "title": "Thám Tử Sau Giếng",
+    "gearSlotUnlocks": [
+      {
+        "flags": ["blair.end", "blair.after"],
+        "slots": 1,
+        "appliedFlag": "blair.slot.cinderella"
+      },
+      {
+        "flags": ["blair.end", "bh.read.shore"],
+        "slots": 1,
+        "appliedFlag": "blair.slot.bellhaven"
+      }
+    ],
     "affiliation": "northern_village",
     "role": "DPS vật lí",
     "roleGroup": "physical_dps",

@@ -13,6 +13,7 @@ const content=await loadContent();
 function open(){
   const c=createGameSave(content);
   c.storyFlags.push('blair.end','east_campaign_completed');
+  c.unlockedCharacterIds.push('blair');
   return c;
 }
 const reload=c=>decodeGameSave(encodeGameSave(c,content),content);
@@ -41,7 +42,7 @@ function run(c,changes={},until=''){
       c=recordSeaStep(c,id,{choice:key,proof:proof.id,reason:key});
       assert.ok(report(c,n).includes(proof.title));
     }else if(n.kind==='timeline')c=recordSeaStep(c,id,{order:key});
-    else c=recordSeaStep(c,id,{choice:key});
+    else c=recordSeaStep(c,id,{choice:key},content);
   }
   assert.fail('Route did not converge');
 }
@@ -67,7 +68,10 @@ test('Only the first ending of file 01 is required. Partial searches persist and
 });
 test('A first playthrough can reach shore using any one corroborating document and an accurate timeline',()=>{
   for(const [opts,paper] of [[{meal:'below',keeper:'witness',agnes:'print'},'apology'],[{agnes:'print',keeper:'suspect'},'key'],[{meal:'tide',keeper:'rescue'},'copy']]){
-    const c=reload(run(open(),opts));
+    const first=run(open(),opts);
+    assert.equal(first.extraGearSlots.blair,1);
+    const c=reload(first);
+    assert.equal(c.extraGearSlots.blair,1);
     assert.ok(evidence(c).some(q=>q.id===paper));
     assert.deepEqual(savedEndings(c).map(e=>e.variant),['rescued']);
     assert.equal(seaDrawer(c).length,2);
@@ -78,6 +82,7 @@ test('Different failures remain readable. Rewriting only clears the suffix, neve
   let c=reload(run(open(),{lift:'left'}));
   assert.deepEqual(savedEndings(c).map(e=>e.variant),['lever']);
   assert.equal(seaDrawer(c).length,1);
+  assert.equal(c.extraGearSlots.blair,undefined);
   assert.throws(()=>createBattle(content,c,'bh_leviathan'));
   c=run(rewrite(c,'lift'),{lift:'wait'});
   c=run(rewrite(c,'clock'),{clock:['rescue','boat','fall','lit']});
@@ -88,6 +93,9 @@ test('Different failures remain readable. Rewriting only clears the suffix, neve
   for(const id of ['key','copy','apology'])assert.throws(()=>recordSeaStep(c,'order',{choice:'deliberate',proof:id,reason:'deliberate'}));
   c=run(c,{order:'fraud'});
   c=reload(run(rewrite(c,'agnes')));
+  assert.equal(c.extraGearSlots.blair,1);
+  c=reload(run(rewrite(c,'lift')));
+  assert.equal(c.extraGearSlots.blair,1);
   assert.equal(savedEndings(c).length,6);
   assert.equal(drawerPapers(c).length,3);
   assert.equal(seaCurrent(c),undefined);

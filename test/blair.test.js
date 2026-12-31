@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';
 import {createGameSave, encodeGameSave, decodeGameSave} from '../src/core/game-save.js';
 import {fileCaseAction, blairBooks, onFile, caseAvailable, drawerPapers} from '../src/core/blair-cases.js';
+import {equipGear, equipmentSlots} from '../src/core/equipment.js';
 import {dungeonQuestPool} from '../src/core/dungeon.js';
 import {claimBattleReward} from '../src/core/economy.js';
 import {createBattle, activeActor, executeAction} from '../src/core/battle.js';
@@ -37,6 +38,30 @@ test('Orochi gates the desk. Evidence survives a reload and Blair is a single un
   assert.equal(fileCaseAction(c,content,'correction'),c);
   assert.ok(caseAvailable(c,'silver'));
   assert.deepEqual(drawerPapers(c),[]);
+});
+
+test('Legacy saves grant Blair one usable slot per complete pair from the same case, only once',()=>{
+  const slots=c=>equipmentSlots(c,content,'blair');
+  let c=finishOpening();
+  assert.equal(slots(c).length,3);
+  c.storyFlags.push('blair.end','bh.read.foam');
+  c=saveAgain(c);
+  assert.equal(drawerPapers(c).length,2);
+  assert.equal(slots(c).length,3);
+
+  const legacy=structuredClone(c);
+  legacy.storyFlags.push('blair.after','bh.read.shore');
+  const both=saveAgain(legacy);
+  assert.equal(slots(both).length,5);
+  assert.equal(caseAvailable(both,'00'),false);
+  both.gacha.totalPulls=1;
+  both.gear.push({id:'gear_1',typeId:'t2',stats:{attack:3}});
+  const equipped=saveAgain(equipGear(both,content,'blair','gear_1',4));
+  assert.deepEqual(slots(saveAgain(equipped)),[null,null,null,null,'gear_1']);
+  assert.throws(()=>equipGear(equipped,content,'blair','gear_1',5));
+
+  legacy.extraGearSlots.blair=2;
+  assert.equal(slots(saveAgain(saveAgain(legacy))).length,6);
 });
 
 test('case battles, deduction gate, epilogue and saved replay',()=>{

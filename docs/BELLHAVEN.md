@@ -51,6 +51,6 @@ Ba trận ở nhà tời, tháp đèn và bến cảng cố định Lv.55. **Lev
 | `bh.win.` | Cho phép bỏ qua trận đã thắng với cùng lựa chọn hỗ trợ. |
 | `bh.ending.` | Ghi nhận từng biến thể kết thúc để xem lại. |
 
-Ngăn tủ của Blair nhận cuống vé sau kết thúc đầu tiên và chuông đồng sau True Ending. Giấy tờ này đứng ngoài các suy luận Bellhaven. Hồ sơ 00 luôn niêm phong. Bản thảo nội bộ nằm ngoài tài nguyên game. [Morskaya](MORSKAYA.md) có mặt trong Chiêu Mộ ngay cả trước vụ án. Cả hai kết thúc đều mở công thức Dây Cứu Sinh Bellhaven. True Ending còn thay minh họa chiêu 3 vĩnh viễn.
+Ngăn tủ của Blair nhận cuống vé sau kết thúc đầu tiên và chuông đồng sau True Ending. Khi đủ cả hai kỷ vật Bellhaven, Blair mở thêm **1 ô trang bị**. Đi thẳng đến True Ending nhận cả hai kỷ vật. Tải save cũ cũng áp dụng quy tắc này. Viết lại hồi ký giữ ô đã mở và không cấp thêm lần nữa. Giấy tờ này đứng ngoài các suy luận Bellhaven. Hồ sơ 00 luôn niêm phong. Bản thảo nội bộ nằm ngoài tài nguyên game. [Morskaya](MORSKAYA.md) có mặt trong Chiêu Mộ ngay cả trước vụ án. Cả hai kết thúc đều mở công thức Dây Cứu Sinh Bellhaven. True Ending còn thay minh họa chiêu 3 vĩnh viễn.
 
 Kiểm thử bằng `node --test test/bellhaven.test.js test/blair.test.js test/cinderella.test.js` và `e2e/blair.spec.ts` trên bản xuất tĩnh.

@@ -4,7 +4,7 @@
 
 ## Nhân vật và nhịp chiến đấu
 
-- Ashlyn thuộc nhóm Chiêu Mộ Nhân Vật và có thể nhận bằng Vé Chiêu Mộ theo quy tắc chung. Kết truyện trao khung tên **Bên cửa sổ**. Chiêu Mộ Cơ Bản giữ nguyên danh sách.
+- Ashlyn thuộc nhóm Chiêu Mộ Nhân Vật và có thể nhận bằng Vé Chiêu Mộ theo quy tắc chung. Kết truyện trao khung tên **Bên cửa sổ**. Khi khép hậu cảnh, bản sao phiếu cân cùng cuống lệnh điều xe trong Ngăn tủ mở thêm **1 ô trang bị cho Blair**. Thắng trận cuối vẫn cần đọc hết hậu cảnh. Mỗi vụ chỉ thưởng một lần. Save cũ đã đủ hai kỷ vật của cùng vụ tự nhận ô khi tải, tối đa 6 ô. Chiêu Mộ Cơ Bản giữ nguyên danh sách.
 - Đầu trận, đồng hồ chỉ 0 giờ. Khi một đồng đội khác gây sát thương lên HP hoặc khiên địch, Ashlyn còn sống được cộng 3 giờ một lần mỗi vòng chung. Sát thương định kỳ có chủ sở hữu cũng được tính. Nhiều hit, Lượt Thêm và Vòng Phụ cùng dùng hạn mức đó. Hai kỹ năng thứ hai và ba tăng riêng 3 giờ mỗi lần thi triển. Trần 12 giờ.
 - Mũi Khâu Cuối luôn hồi 50% ATK. Đủ 12 giờ thì đặt lại đồng hồ, hồi đầy MP và đổi tên hiển thị thành Cinderella. Tám vòng tính cả vòng biến hình, không phụ thuộc số lượt hành động hay choáng. Trong dạng, đồng hồ ngừng chạy, ATK căn bản +12, ATK +60%, Bạo Kích theo ATK. Hết dạng, gục hoặc kết thúc trận thì quy tắc kết thúc dạng chung có hiệu lực. Khi chuyển phòng trong chuỗi liên tục áp dụng quy tắc giữ dạng chung.
 - Chuyển dạng toàn màn hình dùng minh họa `public/art/ashlyn-midnight.png`. Hai kim gặp nhau ở XII, xích bung ra, để lộ mái tóc trắng tro, vòng gai, váy trắng, đai lá nguyệt quế gắn đồng hồ và đôi kiếm kim đồng hồ giữa lửa. Đồng hồ, dây xích, lửa và tàn tro được vẽ riêng trong `ashlyn-midnight.ts`.

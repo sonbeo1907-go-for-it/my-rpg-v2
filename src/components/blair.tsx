@@ -7,7 +7,7 @@ import {useEffect, useRef, useState} from 'react';
 import {useGame} from '@/runtime/game-context';
 import {Icon, Modal, PageHeader} from './ui';
 import {PartyLink} from './party-link';
-import {reopened,comparisons,enlargements,blairBooks, drawerPapers, caseAvailable, caseEvidence, deskOpen, fileCaseAction, onFile} from '@/core/blair-cases.js';
+import {reopened,comparisons,enlargements,blairBooks, drawerPapers, drawerRewardMessage, caseAvailable, caseEvidence, deskOpen, fileCaseAction, onFile} from '@/core/blair-cases.js';
 
 type Clue = {id:string; title:string; detail:string; thought:string; x:number; y:number; object:string};
 type Entry = {id:string; title:string; kind:string; brief:string; scene?:string; pages?:string[]; clues?:Clue[]; questions?:string[][]};
@@ -27,6 +27,7 @@ function BlairDrawer(){
       <Icon name="scroll"/> Ngăn tủ của Blair <b>{papers.length}</b>
     </button>
     {open&&<Modal title="Ngăn tủ của Blair" className="bl-modal bl-paper bl-drawer-pages" onClose={()=>setOpen(false)}>
+      <p>Thu đủ hai kỷ vật của cùng một vụ án để mở thêm 1 ô trang bị cho Blair.</p>
       {papers.map(paper=><article key={paper.milestone}>
         <ObjectArt type={paper.object}/>
         <small>{paper.source}</small>
@@ -91,7 +92,7 @@ function Desk({book:original}:{book:Book}){
   const inBattle=battle&&(!battle.outcome||(battle.outcome==='victory'&&!battle.rewardClaimed));
   const save=(input:object={})=>transact(c=>fileCaseAction(c,content,selected!.id,input),
     selected?.id==='end'&&!onFile(campaign,'end')?'Đã mở công thức rèn '+content.gearEffects.cinder_glass_heel.name+'. Đã cất cuống lệnh điều xe vào ngăn tủ của Blair.':
-    selected?.id==='after'&&!onFile(campaign,'after')?'Đã cất bản sao phiếu cân vào ngăn tủ của Blair.':'');
+    selected?.id==='after'&&!onFile(campaign,'after')?drawerRewardMessage(campaign,content,'bản sao phiếu cân'):'');
   const close=()=>setSelected(null);
   return <main className="page blair">
     <PageHeader title={book.title} subtitle={'Blair · '+book.label} back={path}/>

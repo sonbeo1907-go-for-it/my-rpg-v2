@@ -85,6 +85,7 @@ test('Clock, ally damage, independent skill advances, eight rounds and midnight 
 test('Review saves each comparison, unlocks case boss and frame, never awards Ashlyn',()=>{
  const reload=c=>decodeGameSave(encodeGameSave(c,d),d);
  let c=save();
+ c.unlockedCharacterIds.push('blair');
  assert.throws(()=>selectNameFrame(c,'window'));
  assert.throws(()=>createBattle(d,c,'blair_midnight'));
  c=fileCaseAction(c,d,'review');
@@ -99,7 +100,11 @@ test('Review saves each comparison, unlocks case boss and frame, never awards As
  const b=createBattle(d,c,'blair_midnight');assert.equal(b.enemyLevel,90);
  b.outcome='victory';c=reload(claimBattleReward(c,b,d));
  assert.equal(drawerPapers(c).length,1);
- c=reload(selectNameFrame(fileCaseAction(c,d,'after'),'window'));
+ assert.equal(c.extraGearSlots.blair,undefined);
+ c=fileCaseAction(c,d,'after');
+ assert.equal(c.extraGearSlots.blair,1);
+ c=reload(selectNameFrame(c,'window'));
+ assert.equal(c.extraGearSlots.blair,1);
  assert.deepEqual(drawerPapers(c).map(p=>p.milestone),['end','after']);
  assert.equal(fileCaseAction(c,d,'after'),c);
  assert.equal(caseAvailable(c,'00'),false);

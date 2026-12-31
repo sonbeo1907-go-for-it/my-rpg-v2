@@ -85,6 +85,7 @@
 .bl-sealed span{margin-right:clamp(18px,3vw,40px);font:italic 1rem var(--bl-font)}
 .bl-drawer{display:flex;align-items:center;justify-content:center;gap:.7em;border-color:#95704a;background:#30231b;color:#f4d7aa;font:600 1rem var(--bl-font)}
 .bl-drawer b{border:1px solid #bf935d;padding:.12em .52em;font-size:.9em}
+.bl-drawer-pages .modal-body>p{color:var(--ink);margin:0 0 1.2rem;padding-bottom:.8rem;border-bottom:1px solid #8b613c88}
 .bl-drawer-pages article{display:flow-root;font:500 1.05rem var(--bl-font)}
 .bl-drawer-pages article+article{border-top:1px solid #8b613c88;margin-top:.5rem;padding-top:1.5rem}
 .bl-drawer-pages svg{float:right;width:min(22%,110px);margin-left:1rem;filter:drop-shadow(2px 4px 4px #502e1b50)}

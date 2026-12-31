@@ -6,6 +6,7 @@ import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {useGame} from '@/runtime/game-context';
 import {Icon,Modal,PageHeader} from './ui';
 import {PartyLink} from './party-link';
+import {drawerRewardMessage} from '@/core/blair-cases.js';
 import {
   seaActs,seaTitle,seaRoute,seaCurrent,seaOpen,filed,readBefore,finishedOnce,
   evidence,decision,offeredProof,report,validateDecision,recordSeaStep,rewrite,canSkipFight,
@@ -104,7 +105,8 @@ function Chapter({entry:n,close,inBattle}:{entry:Entry;close:Close;inBattle:bool
   const {campaign:c,busy,content,startBattle,transact}=useGame();
   const router=useRouter();
   const done=filed(c,n.id)||!!n.variant;
-  const save=(input:object={})=>transact(s=>recordSeaStep(s,n.id,input),'');
+  const save=(input:object={})=>transact(s=>recordSeaStep(s,n.id,input,content),
+    n.id==='shore'&&!readBefore(c,'shore')?drawerRewardMessage(c,content,'chuông đồng'):'');
   const [page,turn]=useState(0);
   const [leaving,leave]=useState(false);
   const [papers,show]=useState(false);

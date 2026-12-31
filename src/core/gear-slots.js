@@ -15,6 +15,18 @@ export function unlockDuplicateSlot(campaign, content, characterId) {
   return true;
 }
 
+// Story rewards use the same capacity limit as duplicates, including on old saves.
+export function grantStoryGearSlots(campaign, content, characterId) {
+  const rules = content.characters[characterId]?.gearSlotUnlocks;
+  if (!rules || !ownsCharacter(campaign, characterId)) return;
+  for (const rule of rules) {
+    if (campaign.storyFlags.includes(rule.appliedFlag)) continue;
+    if (!rule.flags?.every(flag => campaign.storyFlags.includes(flag))) continue;
+    for (let i = 0; i < (rule.slots ?? 1); i++) unlockDuplicateSlot(campaign, content, characterId);
+    campaign.storyFlags.push(rule.appliedFlag);
+  }
+}
+
 export function assertValidSlotUnlocks(campaign, content) {
   const extras = campaign.extraGearSlots;
   const rules = content.economy.default;

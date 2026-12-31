@@ -1,3 +1,4 @@
+import {grantStoryGearSlots} from './gear-slots.js';
 import {enhancementBonuses} from './character-enhancement.js';
 import {normalizeGodLedger} from './imprisoned-rewards.js';
 import {normalizeBestiary,legacyBestiary} from './bestiary.js';
@@ -362,6 +363,7 @@ export function deserializeCampaign(raw, content) {
   )
     throw new Error("Thưởng lần đầu trong save không hợp lệ.");
   result.claimedFirstClearRewards = [...claimed];
+  grantStoryGearSlots(result, content, 'blair');
   if(claimed.includes('east_ke_08')&&!result.storyFlags.includes('east_campaign_completed'))result.storyFlags.push('east_campaign_completed');
   if (claimed.includes('east_ke_03') && !result.unlockedCharacterIds.includes('senya')) result.unlockedCharacterIds.push('senya');
   if (claimed.includes('north_ke_04') && Object.hasOwn(content.characters, 'stella') && !result.unlockedCharacterIds.includes('stella')) result.unlockedCharacterIds.push('stella');

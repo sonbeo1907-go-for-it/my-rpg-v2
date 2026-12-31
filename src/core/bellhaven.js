@@ -1,3 +1,4 @@
+import {grantStoryGearSlots} from './gear-slots.js';
 import {seaActs,seaTitle,seaPapers} from '../../data/bellhaven.js';
 export {seaActs,seaTitle};
 export const seaNodes=seaActs.flatMap((act,index)=>act.nodes.map(node=>({...node,act:index})));
@@ -85,7 +86,7 @@ export function validateDecision(c,node,input){
       throw Error('Giờ trên vé phà, lời bà bếp và lần thấy ông bên đèn đều theo giờ cảng.');
   }
 }
-export function recordSeaStep(c,id,input={}){
+export function recordSeaStep(c,id,input={},content){
   const node=seaCurrent(c);
   if(!seaOpen(c)||!node||node.id!==id)throw Error('Hãy kiểm tra lại trang đang viết.');
   if(decision(node))validateDecision(c,node,input);
@@ -109,6 +110,7 @@ export function recordSeaStep(c,id,input={}){
     add(next,prefix(id)+'time.'+sequence);
   }else if(node.kind==='combat'&&!canSkipFight(c,node))throw Error('Phải thắng trận trong cùng điều kiện trước.');
   complete(next,node);
+  if(content && node.kind==='story')grantStoryGearSlots(next,content,'blair');
   return next;
 }
 export function rewrite(c,id){

@@ -162,6 +162,7 @@ for(const ending of ['end','after']){
   test('Legacy '+ending+' save shows only collected papers and never opens file 00', async({page})=>{
     const save=createGameSave(content);
     save.claimedFirstClearRewards.push('east_ke_08');
+    save.unlockedCharacterIds.push('blair');
     for(const node of [...blairBooks.flatMap(b=>b.nodes),...reopened]){
       save.storyFlags.push('blair.'+node.id);
       for(const clue of node.clues??[])save.storyFlags.push('blair.'+clue.id);
@@ -180,12 +181,16 @@ for(const ending of ['end','after']){
       if(width===390)await page.getByRole('link',{name:/Lời Nguyền/}).click();
       await page.getByRole('button',{name:/Ngăn tủ của Blair/}).click();
       const drawer=page.getByRole('dialog');
+      await expect(drawer.getByText(/Thu đủ hai kỷ vật/)).toBeVisible();
       await expect(drawer.getByText('Cuống lệnh điều xe')).toBeVisible();
       await expect(drawer.locator('article')).toHaveCount(ending==='end'?1:2);
       await expect(drawer.getByText('Chữ ký bên mép phiếu cân')).toHaveCount(ending==='end'?0:1);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
       await drawer.getByRole('button',{name:'Đóng'}).click();
     }
+    await page.goto('/characters/blair/equipment');
+    await expect(page.getByText(/Thu đủ hai kỷ vật/)).toContainText(ending==='end'?'3/6':'4/6');
+    await expect(page.getByRole('button',{name:/Ô 4:/})).toBeEnabled({enabled:ending==='after'});
   });
 }
 

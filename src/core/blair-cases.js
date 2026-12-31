@@ -1,4 +1,5 @@
 import {seaEncounter,seaBattleAvailable,seaVictory,seaDrawer} from './bellhaven.js';
+import { gearSlotCapacity, grantStoryGearSlots } from './gear-slots.js';
 import { unlockCharacter } from './ownership.js';
 import { prologue, cinderella, reopened, comparisons, loosePapers } from '../../data/blair-cases.js';
 
@@ -16,6 +17,12 @@ export const deskOpen = c => c.claimedFirstClearRewards.includes('east_ke_08') |
 export const drawerPapers = campaign => onFile(campaign,'end')
   ? [...loosePapers.filter(paper=>onFile(campaign,paper.milestone)),...seaDrawer(campaign)]
   : [];
+
+export function drawerRewardMessage(campaign, content, item) {
+  const saved = 'Đã cất ' + item + ' vào ngăn tủ.';
+  return gearSlotCapacity(campaign, content, 'blair') < content.economy.default.maxGearSlots
+    ? saved + ' Blair mở thêm 1 ô trang bị.' : saved;
+}
 
 export function caseAvailable(c, id) {
   if(seaEncounter(id))return seaBattleAvailable(c,id);
@@ -58,6 +65,7 @@ export function fileCaseAction(campaign, content, id, input = {}) {
   const next = record(campaign,id);
   if(id==='review')next.storyFlags.push(flag('invoice'));
   if (node === prologue.nodes.at(-1)) unlockCharacter(next,content,'blair');
+  grantStoryGearSlots(next,content,'blair');
   return next;
 }
 

@@ -153,7 +153,7 @@ export function EquipmentPage({ id }: { id: string }) {
     <main className="page">
       <PageHeader
         title={`Trang bị · ${actor.name}`}
-        subtitle={`${capacity}/6 ô đã mở · Mỗi bản trùng mở thêm một ô`}
+        subtitle={`${capacity}/6 ô đã mở · ${id === 'blair' ? 'Thu đủ hai kỷ vật của mỗi vụ án để mở thêm một ô' : 'Mỗi bản trùng mở thêm một ô'}`}
         back={`/characters/${id}${back}`}
       >
         <ElementBadge element={actor.element} />
