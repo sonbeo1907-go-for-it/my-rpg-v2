@@ -1,3 +1,4 @@
+import {seaEncounter} from './bellhaven.js';
 import {caseAvailable} from './blair-cases.js';
 import {chronicleEncounterAllowed} from './chronicle-rules.js';
 import {requiredEncounterPartyIds} from './party.js';
@@ -38,6 +39,7 @@ export function assertEncounterParty(encounter, campaign, content) {
     throw new Error(`Trận này bắt buộc có ${required.map(id => content.characters[id].name).join(', ')} trong đội hình.`);
 }
 export function encounterReturnPath(content, id,difficultyId,enemyLevel,selection) {
+  if(seaEncounter(id))return '/chronicles/blair?book=bellhaven';
   if(content.encounters[id]?.category==='casebook')return '/chronicles/blair?book=cinderella';
   if(content.encounters[id]?.category==='training')return '/chronicles/training';
   if(content.encounters[id]?.trialId){const query=new URLSearchParams();if(selection){query.set('level',String(selection.level));for(const[k,n]of Object.entries(selection.conditions))query.set(k,String(n));}return '/chronicles/'+(content.trials[content.encounters[id].trialId]?.family==='imprisoned_god'?'imprisoned':'unrecorded')+'/'+content.encounters[id].trialId+(query.size?'?'+query:'');}

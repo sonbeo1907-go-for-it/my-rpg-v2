@@ -14811,7 +14811,7 @@
     "description": "Giải toàn bộ hiệu ứng bất lợi, hồi 30% HP và MP tối đa, kéo dài buff còn thời hạn thêm 1 lượt. Ở Trăng Tàn, lượng hồi và thời gian kéo dài gấp đôi.",
     "target": "all_allies",
     "cost": {
-      "mp": 40
+      "mp": 36
     },
     "cooldown": 3,
     "effects": [
@@ -17514,5 +17514,205 @@
       "damage"
     ],
     "rankable": true
+  },
+  {
+    "id": "bell.hook",
+    "name": "Móc Kéo",
+    "description": "Móc Kéo",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "plain",
+        "multiplier": 1
+      }
+    ],
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Đòn đánh tại Bellhaven.",
+    "skillLineId": "bell.hook"
+  },
+  {
+    "id": "bell.salt",
+    "name": "Gió Mặn",
+    "description": "Gió Mặn",
+    "target": "all_enemies",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "wind",
+        "multiplier": 0.54
+      }
+    ],
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Đòn đánh tại Bellhaven.",
+    "skillLineId": "bell.salt"
+  },
+  {
+    "id": "bell.club",
+    "name": "Gậy Canh Đêm",
+    "description": "Gậy Canh Đêm",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "plain",
+        "multiplier": 1.3
+      }
+    ],
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Đòn đánh tại Bellhaven.",
+    "skillLineId": "bell.club"
+  },
+  {
+    "id": "bell.chain",
+    "name": "Xích Hãm",
+    "description": "Xích Hãm",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "water",
+        "multiplier": 1.08
+      }
+    ],
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Đòn đánh tại Bellhaven.",
+    "skillLineId": "bell.chain"
+  },
+  {
+    "id": "bell.surge",
+    "name": "Triều Ngược",
+    "description": "Triều Ngược",
+    "target": "all_enemies",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "magical",
+        "element": "water",
+        "multiplier": 0.65
+      }
+    ],
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Đòn đánh tại Bellhaven.",
+    "skillLineId": "bell.surge"
+  },
+  {
+    "id": "bell.crush",
+    "name": "Hàm Máy",
+    "description": "Hàm Máy",
+    "target": "enemy",
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "water",
+        "multiplier": 1.5
+      }
+    ],
+    "growthProfile": "fixed",
+    "rankable": false,
+    "fixedReason": "Đòn đánh tại Bellhaven.",
+    "skillLineId": "bell.crush"
+  },
+  {
+    "id": "morskaya.bubble",
+    "name": "Một Hơi Thở Dưới Sóng",
+    "description": "Tạo khiên bong bóng theo HP tối đa của Morskaya và cấp 1 Hộ Ấn cho cả đội.",
+    "target": "all_allies",
+    "cost": {
+      "mp": 6
+    },
+    "effects": [
+      {
+        "type": "shield",
+        "scalingStat": "maxHp",
+        "multiplier": 0.3
+      },
+      {
+        "type": "status",
+        "status": "effect_ward"
+      }
+    ],
+    "skillLineId": "morskaya.bubble",
+    "growthProfile": "shield",
+    "rankable": true,
+    "presentation": "morskaya_bubble"
+  },
+  {
+    "id": "morskaya.tide",
+    "name": "Nước Ròng Cuốn Đi",
+    "description": "Hồi HP theo HP tối đa của Morskaya, xóa mọi debuff và tăng 25% DEF, RES cho cả đội trong 3 vòng.",
+    "target": "all_allies",
+    "cost": {
+      "mp": 40
+    },
+    "cooldown": 1,
+    "effects": [
+      {
+        "type": "heal",
+        "scalingStat": "maxHp",
+        "multiplier": 0.2
+      },
+      {
+        "type": "cleanse"
+      },
+      {
+        "type": "status",
+        "status": "morskaya_tide",
+        "duration": 3
+      }
+    ],
+    "skillLineId": "morskaya.tide",
+    "growthGroups": [
+      "heal",
+      "stat_buff"
+    ],
+    "growthProfile": "heal",
+    "rankable": true,
+    "presentation": "morskaya_tide"
+  },
+  {
+    "id": "morskaya.depths",
+    "name": "Nơi Ánh Sáng Chạm Đáy",
+    "description": "Tăng 50% HP tối đa của cả đội trong 6 lượt chính, rồi hồi HP theo HP tối đa mới của Morskaya. Mỗi người hồi 20% HP tối đa của mình ở đầu 6 lượt chính.",
+    "target": "all_allies",
+    "cost": {
+      "mp": 32
+    },
+    "cooldown": 4,
+    "effects": [
+      {
+        "type": "status",
+        "status": "morskaya_capacity",
+        "duration": 6
+      },
+      {
+        "type": "heal",
+        "scalingStat": "maxHp",
+        "multiplier": 0.4
+      },
+      {
+        "type": "status",
+        "status": "morskaya_regen",
+        "duration": 6
+      }
+    ],
+    "skillLineId": "morskaya.depths",
+    "growthGroups": [
+      "stat_buff",
+      "heal"
+    ],
+    "growthProfile": "heal",
+    "rankable": true,
+    "presentation": "morskaya_depths"
   }
 ]

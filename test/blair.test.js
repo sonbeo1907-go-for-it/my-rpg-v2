@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';
 import {createGameSave, encodeGameSave, decodeGameSave} from '../src/core/game-save.js';
-import {fileCaseAction, blairBooks, onFile, caseAvailable} from '../src/core/blair-cases.js';
+import {fileCaseAction, blairBooks, onFile, caseAvailable, drawerPapers} from '../src/core/blair-cases.js';
 import {dungeonQuestPool} from '../src/core/dungeon.js';
 import {claimBattleReward} from '../src/core/economy.js';
 import {createBattle, activeActor, executeAction} from '../src/core/battle.js';
@@ -36,6 +36,7 @@ test('Orochi gates the desk. Evidence survives a reload and Blair is a single un
   assert.ok(c.unlockedCharacterIds.includes('blair'));
   assert.equal(fileCaseAction(c,content,'correction'),c);
   assert.ok(caseAvailable(c,'silver'));
+  assert.deepEqual(drawerPapers(c),[]);
 });
 
 test('case battles, deduction gate, epilogue and saved replay',()=>{
@@ -74,6 +75,7 @@ test('case battles, deduction gate, epilogue and saved replay',()=>{
     assert.ok(onFile(c,n.id));
   }
   assert.equal(fileCaseAction(c,content,'end'),c);
+  assert.deepEqual(drawerPapers(c).map(p=>p.milestone),['end']);
   // The old case did not have the shopping scene.
   c.storyFlags=c.storyFlags.filter(f=>f!=='blair.dress');
   c=saveAgain(c);

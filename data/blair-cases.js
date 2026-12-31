@@ -147,3 +147,19 @@ export const reopened = [
     'Nell ra làm chứng về viện. Đến đoạn kho xe, cô yêu cầu người thư ký chấm lại mực. Blair nộp hai bản khai riêng. Trong bản thứ hai, Ashlyn tự tay ghi tên Oren, rồi ký trọn tên mình dưới lời thú nhận.\n\nNgày tôi chép những dòng này, tòa vẫn chưa tuyên án.',
     'Trước buổi lấy lời khai, tôi được vào thăm. Ash nhìn hai chiếc bánh nho trên bàn cạnh cửa sổ.\n\n“Anh dậy từ lúc nào thế?”\n\n“Năm giờ. Lần trước anh nói nhầm. Sáu giờ rưỡi là họ bán hết rồi.”\n\n“Mai anh lại đến được không?”\n\n“Anh hỏi rồi. Ở đây họ cho gửi đồ ăn cả tuần một lần đấy.”\n\n“Thế thì mai anh cứ đến tay không.”')
 ];
+
+// Loose papers stay outside the case's deduction and replay requirements.
+export const loosePapers = [
+  {
+    milestone: 'end', source: 'Lọ Lem · Xin đính chính', object: 'sheet',
+    title: 'Cuống lệnh điều xe',
+    detail: 'Nghiêng cuống giấy dưới đèn, tôi đọc được mấy chữ hằn từ tờ lệnh trước. “Tuyến 17. Đồi Tây. Giao ở cổng bếp.”',
+    note: 'Tôi đã chép xong địa chỉ thì Blair xoay tờ giấy lại. Anh bảo tôi chép cả con số đứng trước nó.'
+  },
+  {
+    milestone: 'after', source: 'Lọ Lem · Ngày ra làm chứng', object: 'note',
+    title: 'Chữ ký bên mép phiếu cân',
+    detail: 'Ở mặt sau phiếu cân bến P4, người giao ca ký tên N. Kha. Nét sổ của chữ K xuyên xuống dòng dưới, rồi móc ngược lên thành một vòng nhỏ.',
+    note: 'Blair lấy trong ví ra một mảnh giấy gấp tư. Anh chỉ mở vừa đủ cho tôi trông thấy một chữ K thứ hai. Tôi đặt đầu bút vào vòng móc. Hai nét vừa khít.'
+  }
+];

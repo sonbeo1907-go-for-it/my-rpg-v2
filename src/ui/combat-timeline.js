@@ -79,6 +79,17 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
    }
    Object.assign(action,{frame,cue,contactAt:start+lead+(echo?echoContact:0)});
    casts.push(action);
+   if(!reduced&&presentation?.startsWith('morskaya_')){
+    const dive=presentation==='morskaya_depths',bubble=presentation==='morskaya_bubble';
+    const duration=scaleBeat(dive?2850:bubble?940:1360);
+    if(dive)add(event,'cinema',start+lead,{presentation,duration});
+    else for(const [index,targetId] of action.targetIds.entries()){
+     add(event,'water',start+lead+scaleBeat(index*52),{presentation,targetId,duration});
+    }
+    action.custom=true;
+    // Hold all support events, including the ward and on-heal effects, until the water reaches the party.
+    cursor=action.contactAt=start+lead+scaleBeat(dive?2440:bubble?370:640);
+   }
    if(!reduced&&presentation?.startsWith('ashlyn_')){
     const scene=event.abilityId==='cinder.coach'?'ashlyn_coach':presentation;
     const duration=scaleBeat(scene==='ashlyn_midnight'?2400:scene==='ashlyn_pendulum'?940:1150);

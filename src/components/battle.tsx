@@ -22,6 +22,7 @@ import {commandAbilityIds} from '../core/combat-modes.js';
 import { SummonScenes } from './summon-scenes';
 import { FormulaBoards, FormulaForecast, FormulaSkillTag, FormulaScene, FormulaEditControl } from './formula-board';
 import {midnightArt} from "./ashlyn-midnight";
+import {morskayaArt} from "./morskaya-fx";
 import { CombatEffects } from "./combat-effects";
 import { AcademicEffects } from './academic-effects';
 import { activeFormula, defaultFormulaEdit, validateFormulaEdit } from '../core/formula-field.js';
@@ -40,6 +41,7 @@ import { activeStatuses } from "../core/status-state.js";
 import { ELEMENT_NAMES, DAMAGE_TYPE_NAMES } from "../core/content.js";
 import {northKe4Notices} from '../core/north-ke4-rules.js';
 import {northKe5Notices,northKe5Targetable} from '../core/north-ke5-rules.js';
+import {tideNotices} from '../core/bellhaven-tide.js';
 import {heatNotices} from '../core/cinderella.js';
 import {nirvanaNotices} from '../core/nirvana.js';
 import { bossPhase, bossFireMultiplier } from "../core/boss-mechanics.js";
@@ -135,10 +137,12 @@ export function CombatantCard({
   const ownerId=battle.actionTurn?.ownerId??battle.delegatedTurn?.ownerId??battle.activeId;
   const acting = ownerId===actor.id && (!battle.outcome||battle.actionTurn);
   const modeClock = combatModeCountdown(actor, battle.round);
+  const bubble=actor.shield>0 && battle.actors.some((a:any)=>a.id===actor.shieldSourceId&&a.definitionId==='morskaya');
   const voodoo=actor.statuses?.find((s:any)=>content.statuses[s.id]?.turnDelegation&&(s.remaining==null||s.remaining>0));
   return (
     <article
       className={`combatant ${actor.formationSpan===3?"yokai-colossus":""} ${!isAlive(actor) ? "fallen" : ""} ${acting ? "current-turn" : ""} ${actor.shield > 0 ? "has-shield" : ""} ${selected ? "is-target" : ""} ${affected ? "is-affected" : ""} ${hovered ? "turn-hovered" : ""}`}
+      data-bubble-shield={bubble||undefined}
       data-actor-id={actor.id}
       data-team={actor.team}
       data-element={actor.element}
@@ -147,6 +151,7 @@ export function CombatantCard({
       data-boss-art={actor.bossArt} data-god-part={battle.trial?.definition?.family==='imprisoned_god'&&actor.team==='enemy'?actor.definitionId:undefined}
     >
       {battle.trial?.definition?.family==='imprisoned_god'&&actor.team==='enemy'&&<div className={'god-part-portrait '+actor.definitionId} aria-hidden="true"/>}
+      {bubble&&<i className="bellhaven-bubble" aria-hidden="true"/>}
       <MoonlightSeedMark battle={battle} actor={actor}/>
       {modeClock && (
         <span
@@ -231,7 +236,7 @@ export function CombatantCard({
       </div>
       {actor.shield > 0 && (
         <p className="shield-value">
-          <Icon name="shield" />
+          {bubble?<i aria-hidden="true" className="bellhaven-pearl"/>:<Icon name="shield" />}
           Khiên: {actor.shield}
           {actor.shieldExpiresAfterRound !== undefined && <small> · đến cuối vòng {actor.shieldExpiresAfterRound}</small>}
         </p>
@@ -510,6 +515,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
     battle,
     busy,
     runBattle,
+    campaign,
     farm,toggleAutoBattle,stopFarming,abandonBattle,
     battleUI,
     updateBattleUI,
@@ -927,6 +933,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
         </div>
       </article>}
       <SummonScenes presentation={battle.presentation} actors={battle.actors} round={battle.round} sessionId={battle.sessionId}/>
+      {battle.actors.some((a:any)=>a.definitionId==='morskaya')&&<link rel="preload" as="image" href={morskayaArt(campaign)}/>}
       {battle.actors.some((a:any)=>a.combatModes?.cinderella)&&<link rel="preload" as="image" href={midnightArt}/>}
       <CombatEffects events={events} content={content} sessionId={battle.sessionId} speed={playingTurn?.speed??animationSpeed} onCue={setVisualAction}/>
       <AcademicEffects events={events} sessionId={battle.sessionId} speed={animationSpeed}/>
@@ -1059,7 +1066,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
 }
 
 function NorthExpeditionNotices({battle, content}: {battle:any; content:any}) {
- const notices: {id:string;name:string;lines:string[];flight?:{hp:number;maxHp:number};meter?:{hp:number;maxHp:number;label:string}}[]=[...northKe4Notices(battle),...northKe5Notices(battle, content),...nirvanaNotices(battle),...heatNotices(battle)];
+ const notices: {id:string;name:string;lines:string[];flight?:{hp:number;maxHp:number};meter?:{hp:number;maxHp:number;label:string}}[]=[...northKe4Notices(battle),...northKe5Notices(battle, content),...nirvanaNotices(battle),...heatNotices(battle),...tideNotices(battle)];
  if(!notices.length)return null;
  return <section className="enemy-telegraphs" aria-live="polite">{notices.map(({id,name,lines,flight,meter})=>
    <div key={id} data-enemy-telegraph={id}><Icon name="hourglass"/><div><strong>{name}</strong>

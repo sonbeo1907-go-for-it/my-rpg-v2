@@ -2917,5 +2917,147 @@
       "glass.spark"
     ],
     "heatRelay": true
+  },
+  {
+    "id": "bh_looter",
+    "name": "Kẻ vớt xác",
+    "role": "Bến Cá Trắng",
+    "element": "plain",
+    "stats": {
+      "maxHp": 4800,
+      "maxMp": 100,
+      "attack": 24,
+      "magic": 24,
+      "defense": 22,
+      "resistance": 22,
+      "speed": 17
+    },
+    "referenceLevel": 1,
+    "weaknesses": [
+      "wind",
+      "fire"
+    ],
+    "abilities": [
+      "bell.hook"
+    ]
+  },
+  {
+    "id": "bh_watch",
+    "name": "Lính gác tháp đèn",
+    "role": "Đội tuần cảng",
+    "element": "wind",
+    "stats": {
+      "maxHp": 7200,
+      "maxMp": 100,
+      "attack": 25,
+      "magic": 25,
+      "defense": 22,
+      "resistance": 22,
+      "speed": 18
+    },
+    "referenceLevel": 1,
+    "weaknesses": [
+      "earth",
+      "water"
+    ],
+    "abilities": [
+      "bell.salt",
+      "bell.hook"
+    ]
+  },
+  {
+    "id": "bh_bailiff",
+    "name": "Đội trưởng bảo vệ",
+    "role": "Kho chứng từ",
+    "element": "plain",
+    "stats": {
+      "maxHp": 12400,
+      "maxMp": 100,
+      "attack": 28,
+      "magic": 28,
+      "defense": 22,
+      "resistance": 22,
+      "speed": 19
+    },
+    "referenceLevel": 1,
+    "weaknesses": [
+      "fire",
+      "earth"
+    ],
+    "abilities": [
+      "bell.club",
+      "bell.salt"
+    ]
+  },
+  {
+    "id": "bh_port",
+    "name": "Đối trọng trái",
+    "role": "Tời trạm số 7",
+    "element": "water",
+    "stats": {
+      "maxHp": 22000,
+      "maxMp": 100,
+      "attack": 20,
+      "magic": 20,
+      "defense": 22,
+      "resistance": 22,
+      "speed": 13
+    },
+    "referenceLevel": 1,
+    "weaknesses": [
+      "wind",
+      "earth"
+    ],
+    "abilities": [
+      "bell.chain"
+    ]
+  },
+  {
+    "id": "bh_engine",
+    "name": "Leviathan",
+    "role": "Máy phòng vệ trạm số 7",
+    "element": "water",
+    "stats": {
+      "maxHp": 96000,
+      "maxMp": 100,
+      "attack": 28,
+      "magic": 28,
+      "defense": 22,
+      "resistance": 22,
+      "speed": 20
+    },
+    "referenceLevel": 1,
+    "weaknesses": [],
+    "abilities": [
+      "bell.surge",
+      "bell.crush"
+    ],
+    "bossClass": "super",
+    "controlImmunities": [
+      "stun"
+    ]
+  },
+  {
+    "id": "bh_starboard",
+    "name": "Đối trọng phải",
+    "role": "Tời trạm số 7",
+    "element": "water",
+    "stats": {
+      "maxHp": 22000,
+      "maxMp": 100,
+      "attack": 20,
+      "magic": 20,
+      "defense": 22,
+      "resistance": 22,
+      "speed": 13
+    },
+    "referenceLevel": 1,
+    "weaknesses": [
+      "wind",
+      "earth"
+    ],
+    "abilities": [
+      "bell.chain"
+    ]
   }
 ]

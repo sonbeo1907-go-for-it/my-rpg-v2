@@ -1781,5 +1781,30 @@
     "requires": {
       "storyFlag": "blair.end"
     }
+  },
+  {
+    "id": "bellhaven_lifeline",
+    "name": "Dây Cứu Sinh Bellhaven",
+    "description": "HP tối đa +25%. Khi kỹ năng hồi HP tiêu ít nhất 40 MP, người được hồi tăng 48% ATK và MAG trong 3 lượt chính và được khuếch đại 30% sát thương cho 2 đòn tiếp theo.",
+    "costClass": "special",
+    "effectGroup": "gear_bellhaven_lifeline",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "paid_heal_offense",
+      "modifiers": {
+        "maxHp": 0.25
+      },
+      "minMp": 40,
+      "status": "bellhaven_resolve",
+      "duration": 3,
+      "ampStatus": "bellhaven_surge"
+    },
+    "requires": {
+      "anyStoryFlag": [
+        "bh.read.foam",
+        "bh.read.shore"
+      ]
+    }
   }
 ]

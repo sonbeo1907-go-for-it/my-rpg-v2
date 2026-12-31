@@ -13,6 +13,8 @@ Trên Windows, mở **The Prisma Origin** sau khi cài đặt hoặc chạy `src
 | Lên cấp 60 và mở Sức Mạnh Tăng Cường | [Cấp độ và Đột Phá](docs/LEVEL_PROGRESSION.md) |
 | Xem cách tính Bạo Kích và đo sát thương | [Bạo Kích](docs/CRITICAL_DAMAGE.md) · [Khu Luyện Tập](docs/TRAINING_GROUND.md) |
 | Tra tỷ lệ quay, bảo hiểm và đổi tài nguyên | [Chiêu Mộ](docs/CRIMSON_PRISMA.md) · [Tiệm](docs/PRISMA_CORE.md) |
+| Tiếp tục điều tra cùng Blair sau vụ Lọ Lem | [Bellhaven và cách viết lại hồi ký](docs/BELLHAVEN.md#hướng-dẫn-người-chơi) |
+| Chiêu mộ Morskaya và mở trang bị Bellhaven | [Kỹ năng, hồi phục và điều kiện mở khóa](docs/MORSKAYA.md) |
 | Xem các chế độ và điều kiện mở | [Tổng quan](docs/GAMEPLAY_STATUS.md) · [Mục lục](docs/INDEX.md) |
 
 ## Sao lưu hồ sơ Windows

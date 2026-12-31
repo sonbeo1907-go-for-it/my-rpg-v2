@@ -13,6 +13,7 @@ import {HeroGlyph} from './hero-glyph';
 import {AngelicaGlyph} from './angelica-glyph';
 import {useEffect,useRef,useState} from 'react';
 import {CinderellaFx} from './cinderella-fx';
+import {BellhavenDive,WaterCast} from './morskaya-fx';
 import {createPortal} from 'react-dom';
 import {combatTimeline,COMBAT_COLORS} from '../ui/combat-timeline.js';
 
@@ -71,7 +72,9 @@ export function CombatEffects({events,content,sessionId,speed,onCue}:{events:any
   later(()=>{setVisible([]);onCue?.(null);document.querySelector('.battle-page')?.removeAttribute('data-vfx-playing');},plan.duration);
  },[events,content,sessionId,speed]);
  return <>{visible.map(frame=>{
-  if(frame.kind==='cinema')return createPortal(<CinderellaFx frame={frame}/>,document.body,frame.id);
+  if(frame.kind==='water')return createPortal(<WaterCast frame={frame}/>,frame.anchor,frame.id);
+  if(frame.kind==='cinema')return createPortal(frame.presentation==='morskaya_depths'
+    ?<BellhavenDive duration={frame.duration}/>:<CinderellaFx frame={frame}/>,document.body,frame.id);
   const cue=frame.kind==='source'||frame.kind==='passive';
   const color=frame.kind==='heal'?'#87e7a6':frame.kind==='revive'?'#ffd98a':['block','shield','effect_blocked'].includes(frame.kind)?'#78c8ff':frame.kind==='mp_restore'?'#c5a3ff':(COMBAT_COLORS as any)[frame.element]??'#ead69d';
   const text=cue?frame.label:frame.kind==='hurt'?`−${frame.amount}${frame.maxHpDamage?' HP tối đa':''}`:frame.kind==='block'?`Chặn ${frame.absorbed}`:frame.kind==='zero'?'0':frame.kind==='dodge'?'Né!':frame.kind==='heal'?`+${frame.amount} HP`:frame.kind==='revive'?`Hồi sinh · +${frame.amount} HP`:frame.kind==='mp_restore'?`+${frame.amount} MP`:frame.kind==='shield'?`+${frame.amount} Khiên`:frame.kind==='effect_blocked'?'Miễn nhiễm':frame.kind==='cleanse'?'Thanh tẩy':frame.kind==='dispel'?'Xóa '+frame.amount+' buff':frame.kind==='hp_spent'?'−'+frame.amount+' HP (chi phí)':null;

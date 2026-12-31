@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 210">
+  <defs>
+    <linearGradient id="leather" x2=".25" y2="1">
+      <stop stop-color="#ba8251"/><stop offset=".55" stop-color="#8b532e"/><stop offset="1" stop-color="#582e1c"/>
+    </linearGradient>
+    <linearGradient id="paper" x2=".8" y2="1">
+      <stop stop-color="#ffe9b5"/><stop offset="1" stop-color="#c69a66"/>
+    </linearGradient>
+    <radialGradient id="wax" cx=".32" cy=".22" r=".8">
+      <stop stop-color="#e96742"/><stop offset=".57" stop-color="#a02c20"/><stop offset="1" stop-color="#530e0d"/>
+    </radialGradient>
+    <pattern id="grain" width="7" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0 1h3m2 2h2M4 5H1" stroke="#45200b" opacity=".15"/>
+    </pattern>
+  </defs>
+  <g transform="rotate(-6 190 105)">
+    <path fill="#100808" opacity=".48" d="M38 44h301v148H38z"/>
+    <path fill="#704127" stroke="#dfad74" d="M36 178V31h20l15-18h100l13 18h150v147z"/>
+    <path fill="url(#paper)" stroke="#ac8058" d="M44 33l282-9 3 149-281 4z"/>
+    <path fill="url(#paper)" stroke="#654027" d="M45 26l281 14-7 138-273-7z"/>
+    <path fill="url(#leather)" stroke="#381910" stroke-width="2" d="M34 39h300v143H34z"/>
+    <path fill="url(#grain)" d="M34 39h300v143H34z"/>
+    <path d="M40 45h288v131H40z" stroke="#ecbf82" stroke-dasharray="4 3" fill="none"/>
+    <g fill="#c4904d" stroke="#f7ce85">
+      <path d="M33 39h22L33 61zM335 39h-22l22 22zM33 182v-22l22 22zM335 182v-22l-22 22z"/>
+    </g>
+    <path d="M34 113h301M266 31v153" stroke="#471410" stroke-width="7"/>
+    <path d="M34 111h301M264 31v153" stroke="#cf563a" stroke-width="2"/>
+    <g transform="rotate(-6 135 103)">
+      <path fill="url(#paper)" stroke="#6e4126" d="M52 74h181v76H52z"/>
+      <g fill="#8d251b">
+        <path d="M60 81h165v62H60z" stroke="#8d251b" stroke-width="3" fill="none"/>
+        <path d="M66 87h153v50H66z" stroke="#8d251b" fill="none"/>
+        <text x="142" y="120" text-anchor="middle" textLength="143" lengthAdjust="spacingAndGlyphs" font-family="Georgia,serif" font-weight="bold" font-size="22">TUYỆT MẬT</text>
+      </g>
+      <path fill="url(#grain)" d="M52 74h181v76H52z"/>
+    </g>
+    <g transform="translate(266 111)">
+      <ellipse cy="6" rx="33" ry="31" opacity=".48"/>
+      <path fill="url(#wax)" stroke="#d55832" d="M-31-3Q-34-18-19-24Q-10-36 3-30Q23-32 27-16Q38-6 30 5Q30 24 13 28Q0 38-12 29Q-32 26-29 12Q-36 4-31-3"/>
+      <circle r="24" stroke="#5b1510" stroke-width="4" fill="#8c1d13"/>
+      <circle r="22" stroke="#f18151" fill="none"/>
+      <path d="M-8-3v-6a8 8 0 0116 0v6M-12-3h24v16h-24z" stroke="#ffb176" stroke-width="3" fill="none"/>
+      <path d="M0 3v5" stroke="#ffb176" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

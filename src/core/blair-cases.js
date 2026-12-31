@@ -1,5 +1,6 @@
+import {seaEncounter,seaBattleAvailable,seaVictory,seaDrawer} from './bellhaven.js';
 import { unlockCharacter } from './ownership.js';
-import { prologue, cinderella, reopened, comparisons } from '../../data/blair-cases.js';
+import { prologue, cinderella, reopened, comparisons, loosePapers } from '../../data/blair-cases.js';
 
 export const blairBooks = [prologue, cinderella];
 export {reopened,comparisons};
@@ -11,7 +12,13 @@ export const onFile = (campaign, id) => campaign.storyFlags.includes(flag(id))
   || (id === 'dress' && campaign.storyFlags.includes(flag('ball')));
 export const caseEvidence = book => book.nodes.flatMap(node => node.clues ?? []);
 export const deskOpen = c => c.claimedFirstClearRewards.includes('east_ke_08') || c.storyFlags.includes('east_campaign_completed');
+// Existing saves already record the endings. Never derive access to the sealed file from this list.
+export const drawerPapers = campaign => onFile(campaign,'end')
+  ? [...loosePapers.filter(paper=>onFile(campaign,paper.milestone)),...seaDrawer(campaign)]
+  : [];
+
 export function caseAvailable(c, id) {
+  if(seaEncounter(id))return seaBattleAvailable(c,id);
   const index = nodes.findIndex(node => node.id === id);
   return index >= 0 && deskOpen(c) && nodes.slice(0,index).every(n => onFile(c,n.id));
 }
@@ -55,6 +62,7 @@ export function fileCaseAction(campaign, content, id, input = {}) {
 }
 
 export function recordCaseVictory(campaign, id) {
+  if(seaEncounter(id))return seaVictory(campaign,id);
   if (!caseAvailable(campaign,id) || !nodes.some(node => node.id === id && node.kind === 'combat'))
     throw Error('Chưa mở trận chiến trong hồ sơ này.');
   if (!onFile(campaign,id)) campaign.storyFlags.push(flag(id));

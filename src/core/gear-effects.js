@@ -160,6 +160,15 @@ export function prepareGearHealing(b,actor,targets,skill,ctx){
 }
 export function gearSkillHealed(b,source,target,amount,ctx,io){
  if(!activeSkill(ctx)||!amount||!alive(target))return;
+ if(source.team===target.team)for(const r of recipes(source,'paid_heal_offense')){
+  if(!(ctx.paidMp>=r.effect.minMp))continue;
+  ctx.paidHealTargets??=new Set();
+  if(ctx.paidHealTargets.has(target.id))continue;
+  if(!ctx.paidHealTargets.size)activated(b,source,r,io,target.id);
+  ctx.paidHealTargets.add(target.id);
+  io.status(b,target,r.effect.status,r.effect.duration,source.id);
+  io.status(b,target,r.effect.ampStatus,undefined,source.id);
+ }
  for(const r of recipes(source,'emergency_heal'))if(ready(b,source,r)&&ctx.gearHealTargets?.get(r.effectGroup)===target.id){activated(b,source,r,io,target.id);io.heal(b,target,Math.round(target.stats.maxHp*r.effect.ratio),source.id);}
  if(source.id===target.id||source.team!==target.team)return;
  for(const r of recipes(target,'healed_mp'))if(ready(b,target,r)&&target.mp<battleMaxMp(b.content,target)){activated(b,target,r,io);regain(b,target,r.effect.amount,io);}

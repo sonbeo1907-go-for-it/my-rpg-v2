@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440">
+<defs>
+ <linearGradient id="brass" x2=".8" y2="1"><stop stop-color="#f4d095"/><stop offset=".48" stop-color="#77512d"/><stop offset=".75" stop-color="#a17b47"/><stop offset="1" stop-color="#47321e"/></linearGradient>
+ <radialGradient id="lamp"><stop stop-color="#47636a"/><stop offset="1" stop-color="#101d27"/></radialGradient>
+ <pattern id="board" width="64" height="450" patternUnits="userSpaceOnUse"><path d="M0 0v450" stroke="#000" stroke-width="6"/><path d="M3 0v450m12 -70q20 -98 2 -212m28 -18v158" fill="none" stroke="#fff" stroke-width="2" opacity=".25"/></pattern>
+ <g id="wheel"><circle r="103" fill="#101e24" stroke="url(#brass)" stroke-width="15"/><path d="M0 -97v194M-97 0h194M-70 -70L70 70M-70 70L70 -70" stroke="#91764d" stroke-width="12"/><circle r="39" fill="url(#brass)"/><circle r="19" fill="#171a1a"/><circle r="120" fill="none" stroke="#9a8465" stroke-width="19" stroke-dasharray="13 14"/></g>
+</defs>
+<path d="M0 0h1000v440H0z" fill="url(#lamp)"/><path d="M0 0h1000v440H0z" fill="url(#board)" opacity=".48"/>
+<path d="M125 -50v490m750 0V-50" stroke="#152831" stroke-width="95"/>
+<path d="M160 0v440m680 0V0M290 440L710 0M290 0l420 440" fill="none" stroke="#19212b" stroke-width="24"/>
+<path d="M160 0v440m680 0V0M290 440L710 0M290 0l420 440" stroke="#917653" stroke-width="7" stroke-dasharray="6 3"/>
+<use href="#wheel" x="305" y="161"/><use href="#wheel" x="695" y="161"/>
+<path d="M0 360h1000v80H0z" fill="#12252a"/><path d="M0 360h1000M60 392h880" stroke="#ae8454" stroke-width="8"/>
+<path d="M420 382l36 -147h88l36 147" fill="url(#brass)"/>
+<use href="#wheel" transform="translate(500 262) scale(.65)"/>
+<path d="M500 260l78 -102" stroke="#b9965c" stroke-width="11"/><circle cx="578" cy="158" r="18" fill="#b6442c"/>
+<path d="M95 180v80m810 -80v80" stroke="#fbb968" stroke-width="22"/>
+</svg>

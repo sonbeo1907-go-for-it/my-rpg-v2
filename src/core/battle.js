@@ -14,6 +14,8 @@ import {chosenAlly,eligibleSecondaryAlly,extendBeneficial,markWaningBuff,expireW
 import {supportTurnStart,drainHitMp} from './merchant-support.js';
 import {applyRoomEffects,refreshMirageRoom} from './mirage-hazards.js';
 import {respondToEnemyAction,respondToEnemySkill,refreshCounterSupport,healValmontGuards} from './valmont-staff.js';
+import {holdBrake,tideEnd} from './bellhaven-tide.js';
+import {valveKey} from './bellhaven.js';
 import {clearHeat,heatStart,heatEnd,heatDefend,heatDamage,heatAuto} from './cinderella.js';
 import {initializeNirvana,nirvanaRoundStart,nirvanaRoundEnd,nirvanaHit,nirvanaDamageMultiplier,nirvanaWingEffect} from './nirvana.js';
 import {debuffBatch,setDebuffBatch,withDebuffBatch,witnessedDebuff,extendHostileDebuffs,lampkeeperRoundEnd} from './lampkeeper.js';
@@ -262,6 +264,7 @@ export function createBattle(
   const battle = {
     content,
     encounterId,
+    ...(encounterId==='bh_leviathan'?{tide:{level:0,limit:26,releases:valveKey(campaign)?3:0}}:{}),
     training:options.training?structuredClone(options.training):null,
     contributions:{rows:{},events:0},
     tournament:options.tournament?structuredClone(options.tournament):null,
@@ -834,6 +837,8 @@ function healHp(battle, target, requested, sourceId, label = "", gearOrigin=null
     const healer=getActor(battle,sourceId);
     if (label && (healer?.passive?.name===label || healer?.passive?.type==="shield_break_heal")) announcePassive(battle,healer,target.id,label);
     emitEvent(battle, { type: "heal", targetId: target.id, sourceId, amount });
+    const guard=healer?.passive?.healGuard;
+    if (guard && living(healer) && healer.team===target.team) applyStatus(battle,target,guard.status,guard.duration,sourceId);
     const source = getActor(battle, sourceId), passive = target.passive;
     if (passive?.type === "ally_heal_mp" && source && source.id !== target.id && source.team === target.team && procAvailable(battle,target,"ally_heal_mp")) {
       markProc(battle,target,"ally_heal_mp");
@@ -1022,7 +1027,7 @@ function beginActorTurn(battle,actor,delegating=false) {
   }
   for (const status of [...actor.statuses]) {
     const definition = battle.content.statuses[status.id];
-    if (definition.regen) {
+    if (definition.regen && (definition.durationClock!=='main_turn'||battle.phase==='main')) {
       healHp(battle,actor,actor.stats.maxHp*definition.regen*(status.regenHealMultiplier??1),status.sourceId,definition.name,null,true);
       if(status.regenMpRatio&&!isInAgony(actor))gainResource(battle,actor,'mp',Math.ceil(battleMaxMp(battle.content,actor)*status.regenMpRatio),status.sourceId);
     }
@@ -1342,6 +1347,7 @@ function finishMainRound(battle) {
   if(followed&&checkOutcome(battle))return;
   nirvanaRoundEnd(battle,nirvanaIO);
   if(heatEnd(battle,northKe5IO,releaseHeat)&&checkOutcome(battle))return;
+  if(tideEnd(battle,write)){checkOutcome(battle);return;}
   emitEvent(battle, { type: "round_end", round: battle.round });
   write(battle, `— Kết thúc Vòng Chính ${battle.round} —`);
   if(judgeTournamentLimit(battle))return;
@@ -3129,6 +3135,7 @@ function resolveActionBody(
     chargeSupportModes(battle,actor,actionContext);
     northKe5Defend(battle,actor,northKe5IO);
     heatDefend(battle,actor);
+    holdBrake(battle,actor,write);
   }
   gearAfterAction(battle,actor,skill,gearIO,mpBeforeAction);
   if(skill.id==='$defend')switchDefenseStance(battle,actor,modeIO);

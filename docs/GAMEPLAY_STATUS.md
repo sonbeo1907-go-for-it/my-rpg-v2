@@ -16,6 +16,7 @@ Cập nhật ngày 21/12/2026. [Mục lục](INDEX.md) dẫn tới luật chi ti
 | Trang bị | 3–6 ô thường và ô Trấn Phái riêng. [Thợ Rèn](T4_FORGE.md) hỗ trợ rèn, tái rèn và rã tối đa 999 món mỗi lần. |
 | Tài nguyên | [Ủy Thác và thưởng](ECONOMY.md), [Prisma Core](PRISMA_CORE.md) và Tiệm. Thanh toán thật chưa kết nối. |
 | Đấu Trường | Đấu với đội AI ngoại tuyến. Tìm trận, luyện tập, đấu hạng và [Danh Dự](ARENA_RANKED_HONOR.md). |
+| Hồ sơ Blair | Sau Thảo Phạt Phương Đông, đọc Mở đầu rồi điều tra [Lọ Lem](CINDERELLA_FLAGSHIP_PLAN.md). Kết thúc thường mở [Bellhaven](BELLHAVEN.md) với bốn hồi, hai kết thúc và cơ chế viết lại hồi ký. [Morskaya](MORSKAYA.md) thuộc nhóm Chiêu Mộ tăng cơ hội. Hai kết thúc đều mở Dây Cứu Sinh Bellhaven. |
 | Hồ sơ | [Lưu tự động trên Windows](DESKTOP_SAVES.md), dữ liệu chia theo từng phần. [Tạm thoát trận](BESTIARY_AND_BATTLE_MENU.md) giữ trận trong phiên đang mở. |
 
 Tra chỉ số của kẻ địch đã gặp ở **Cài Đặt → Bách Khoa Quái Vật**. Để so sánh sát thương hai đội, giữ cùng số mục tiêu, phòng thủ, điểm yếu và số vòng đã hoàn thành trong Khu Luyện Tập.

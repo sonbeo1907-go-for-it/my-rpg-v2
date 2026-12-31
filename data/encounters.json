@@ -2453,5 +2453,85 @@
       "cinder_ash"
     ],
     "bgm": "cinderella_boss"
+  },
+  {
+    "id": "bh_wreck",
+    "name": "Những kẻ vớt xác",
+    "description": "Hồ sơ Blair · Bellhaven",
+    "category": "casebook",
+    "rewardPolicy": "none",
+    "rewardTier": "normal",
+    "dungeonEligible": false,
+    "enemyLevel": 55,
+    "fixedEnemyLevel": 55,
+    "referenceLevel": 1,
+    "hpScalingVersion": 2,
+    "hpReferenceLevel": 55,
+    "enemies": [
+      "bh_looter",
+      "bh_looter",
+      "bh_looter"
+    ],
+    "bgm": "normal"
+  },
+  {
+    "id": "bh_beacon",
+    "name": "Đêm mất đèn",
+    "description": "Hồ sơ Blair · Bellhaven",
+    "category": "casebook",
+    "rewardPolicy": "none",
+    "rewardTier": "normal",
+    "dungeonEligible": false,
+    "enemyLevel": 55,
+    "fixedEnemyLevel": 55,
+    "referenceLevel": 1,
+    "hpScalingVersion": 2,
+    "hpReferenceLevel": 55,
+    "enemies": [
+      "bh_watch",
+      "bh_watch",
+      "bh_looter"
+    ],
+    "bgm": "normal"
+  },
+  {
+    "id": "bh_quay",
+    "name": "Bến cuối cùng",
+    "description": "Hồ sơ Blair · Bellhaven",
+    "category": "casebook",
+    "rewardPolicy": "none",
+    "rewardTier": "normal",
+    "dungeonEligible": false,
+    "enemyLevel": 55,
+    "fixedEnemyLevel": 55,
+    "referenceLevel": 1,
+    "hpScalingVersion": 2,
+    "hpReferenceLevel": 55,
+    "enemies": [
+      "bh_watch",
+      "bh_bailiff",
+      "bh_watch"
+    ],
+    "bgm": "boss"
+  },
+  {
+    "id": "bh_leviathan",
+    "name": "Leviathan — Kẻ Gánh Cả Đại Dương",
+    "description": "Hồ sơ Blair · Bellhaven",
+    "category": "casebook",
+    "rewardPolicy": "none",
+    "rewardTier": "super",
+    "dungeonEligible": false,
+    "enemyLevel": 90,
+    "fixedEnemyLevel": 90,
+    "referenceLevel": 1,
+    "hpScalingVersion": 2,
+    "hpReferenceLevel": 90,
+    "enemies": [
+      "bh_port",
+      "bh_engine",
+      "bh_starboard"
+    ],
+    "bgm": "miraebolis"
   }
 ]

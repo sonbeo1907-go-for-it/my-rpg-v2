@@ -1,0 +1,60 @@
+.bl-books .bh-cover{grid-column:1/-1;grid-template:1fr/minmax(0,1fr) 1fr;background:#10262d}
+.bl-books .bh-cover img{height:100%;min-height:210px;object-position:57% 50%}
+.bh-desk .bl-brief{padding-top:clamp(145px,20vh,226px);overflow:hidden;background:linear-gradient(178deg,transparent 90px,#e9e4c9 clamp(145px,20vh,226px)),url('/art/bellhaven.svg') top center/100% auto no-repeat,#d4d4bd}
+.bh-desk .bl-brief::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 55px #32241647;pointer-events:none}
+.bh-desk .bl-brief h2{font-size:clamp(1.3rem,2vw,2.1rem)}
+.bh-desk .bl-brief p{margin-block:.6em 1em}
+.bh-desk .bl-index,.bh-desk .bl-drawer{background:#112e35;border-color:#587675;color:#e8dcbb}
+.bh-desk .bl-index small,.bh-desk .bl-itinerary small,.bh-desk .bl-itinerary b{color:#a9cbbf}
+.bh-desk .bl-itinerary>div{max-height:clamp(480px,64svh,820px)}
+.bh-desk .bl-itinerary button[aria-current]{background:linear-gradient(95deg,#25504f,#16313c)}
+.bh-modal.modal{background:linear-gradient(140deg,#153039,#0b1e28);border-color:#ae9063;color:#eee6d1}
+.bh-modal>header{background:#0c2029;border-bottom-color:#816b49}
+.bh-modal>header h2{font-size:clamp(1.12rem,2.4vw,1.65rem);text-wrap:balance}
+.bh-modal>footer{flex-wrap:wrap;gap:.5em}
+.bh-modal :is(p,.bh-prose,.bh-slate){font:500 1.06rem/1.8 var(--bl-font);white-space:pre-line}
+.bh-modal small{color:#bed6c8;letter-spacing:.1em}
+.bh-modal summary{font-weight:600;font-family:var(--bl-font);cursor:pointer;padding:.8em .3em;color:#f3cf90}
+.bh-modal details{border-bottom:1px solid #82948c52}
+.bh-modal section+section,.bh-modal .bh-row+small,.bh-modal .bh-options+small{margin-top:1.6em}
+.bh-modal .bh-row{width:100%;text-align:left;justify-content:flex-start;line-height:1.45;min-height:44px;padding:.6em 1em;margin-top:.45em;white-space:normal}
+.bh-modal button[aria-pressed="true"]{border-color:#e4bf7a;color:#ffdda2;background:#443a2b;box-shadow:inset 3px 0 #ffd48f}
+.bh-modal .bh-options{display:grid;grid-template-columns:1fr 1fr;column-gap:.5em}
+.bh-modal .bh-warning{font:inherit;color:#eec38a;margin:1em 0 0}
+.bh-modal .bh-prose,.bh-modal .bh-slate{padding:1rem 0}
+.bh-modal.bh-letter .modal-body{color:#222d2d;background:linear-gradient(105deg,#9a86632b,transparent 15%,#fcf5da5c 85%,#98805130),repeating-linear-gradient(176deg,#53290606 0 1px,transparent 1px 5px),#e8e4cc;min-height:min(310px,43svh);padding:clamp(22px,4vw,50px);box-shadow:inset 0 0 40px #50423326}
+.bh-letter .bh-prose{font-size:clamp(1.05rem,1.6vw,1.24rem);line-height:1.85}
+.bh-letter small{color:#61533e;padding-bottom:.6em;border-bottom:1px solid #8a775987}
+.bh-modal .bh-slate{background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 2.1em),radial-gradient(ellipse,#365350,#192c32);border:6px ridge #816042;outline:1px solid #593c25;box-shadow:inset 0 0 32px #0009,2px 8px 15px #20140644;color:#f0f7da;font:italic 550 clamp(1.13rem,2vw,1.36rem)/1.85 var(--bl-font);margin:1rem .4rem;padding:1.4em;text-shadow:0 0 4px #bdd4ce5f;animation:bh-write .42s ease-out}
+.bh-foam{display:none}
+.bh-wash{pointer-events:none;animation:bh-fade .65s ease-in forwards;overflow:hidden}
+.bh-wash .bh-foam{display:block;position:absolute;inset:-10% 0;background:radial-gradient(circle at 20% 8%,#def6ea88 1px,transparent 4px) 0 0/41px 75px,radial-gradient(circle at 74% 4%,transparent 4px,#c8ece377 5px,transparent 6px) 0 0/89px 114px,linear-gradient(transparent,#9bc8bbac 13%,#226072 30%,#071923);animation:bh-surge .62s ease-out forwards}
+.bh-investigate.modal{width:min(94vw,890px)}
+.bh-tools{display:flex;align-items:center;gap:.55rem;margin-bottom:1rem}
+.bh-tools small{margin-right:auto}
+.bh-scene{overflow:hidden;position:relative;isolation:isolate;background:url('/art/bellhaven.svg') 50% 56%/cover;height:clamp(230px,39svh,395px);border:1px solid #968263;box-shadow:inset 0 0 46px #0008}
+.bh-scene.bh-room{background-image:url('/art/bellhaven-room.svg')}
+.bh-scene.bh-station{background-image:url('/art/bellhaven-winch.svg')}
+.bh-scene.bh-tower{background-position:80% 30%;background-size:auto 160%}
+.bh-tower::before{content:"";position:absolute;inset:0;border:solid #172025;border-width:20px 30px 15px;border-radius:34% 34% 0 0;box-shadow:inset 0 0 0 3px #926e45;background:linear-gradient(90deg,transparent 32%,#22232a 32% 34%,transparent 34% 66%,#22232a 66% 68%,transparent 68%)}
+.bh-water{position:absolute;inset:auto -5% -6%;height:20%;border-top:2px solid #c3e6d5ad;border-radius:40% 30% 0 0;background:repeating-linear-gradient(177deg,#98b6b732 0 2px,transparent 2px 15px),linear-gradient(#74acab94,#173b4c);transition:height .65s ease}
+.bh-high .bh-water{height:52%}
+.bh-room .bh-water{display:none}
+.bh-scene .bh-find{position:absolute;transform:translate(-50%,-50%);border:1px solid #ffe0a8;background:#102a30ed;color:#f5db98;padding:.4em .55em;border-radius:50%;height:55px;width:55px;box-shadow:0 0 0 4px #ffd27752,0 0 23px #ffcd69b0;display:flex;align-items:center;gap:2px}
+.bh-find[data-found=true]{color:#c8eddb;box-shadow:0 0 0 3px #8fcfc875;border-color:#91cab5}
+.bh-thought{padding:.8em 1em;border-left:3px solid #e2c693;background:#101f27;margin-top:1em;line-height:1.6;animation:bh-write .27s ease-out}
+.bh-thought p{margin:.55em 0 0;color:#ffdfa6}
+.bh-thought small{margin-top:.6em}
+@keyframes bh-write{from{opacity:0;transform:translateY(5px)}}
+@keyframes bh-fade{55%{opacity:.95}to{opacity:0;filter:blur(5px)}}
+@keyframes bh-surge{from{transform:translateY(100%)}to{transform:translateY(-10%)}}
+@media(max-width:760px){
+  .bl-books .bh-cover{grid-template:auto 1fr/1fr}
+  .bl-books .bh-cover img{height:180px;min-height:0}
+  .bh-modal .bh-options{grid-template-columns:1fr}
+  .bh-tools button,.bh-modal>footer button{padding:.55em .65em}
+  .bh-modal .modal-body{padding:1rem}
+  .bh-desk .bl-itinerary>div{max-height:55svh}
+  .bh-scene .bh-find{height:44px;width:44px}
+}
+@media(prefers-reduced-motion:reduce){.bh-modal,.bh-slate,.bh-thought,.bh-foam,.bh-water{transition:none!important;animation:none!important}}

@@ -7155,5 +7155,41 @@
         ]
       }
     }
+  },
+  {
+    "id": "morskaya",
+    "releaseId": 148,
+    "name": "Morskaya",
+    "title": "Người Lặn Tìm Ký Ức",
+    "element": "water",
+    "role": "Hỗ Trợ Phòng Thủ",
+    "roleGroup": "defensive_support",
+    "basicDamageType": "magical",
+    "description": "Bọc đồng đội trong bong bóng nước, hồi HP và giữ cho cả đội đủ MP qua từng vòng.",
+    "biography": "Ở Bellhaven, ai đánh rơi vật quý xuống bến đều tìm Morskaya. Cô không nói được từ thuở lọt lòng. Trên chiếc bảng con đeo bên hông, câu đầu tiên cô viết thường là “Ông đánh rơi nó lúc nước lên hay nước ròng?”",
+    "stats": {
+      "maxHp": 280,
+      "maxMp": 180,
+      "attack": 7,
+      "magic": 8,
+      "defense": 22,
+      "resistance": 24,
+      "speed": 18
+    },
+    "abilities": [
+      "morskaya.bubble",
+      "morskaya.tide",
+      "morskaya.depths"
+    ],
+    "passive": {
+      "type": "end_round_team_mp",
+      "name": "Lời Nhắn Trên Bảng Đen",
+      "description": "Cuối mỗi vòng, cả đội hồi 8% MP tối đa. Người được Morskaya hồi HP giảm 25% sát thương nhận vào trong 3 vòng.",
+      "ratio": 0.08,
+      "healGuard": {
+        "status": "morskaya_guard",
+        "duration": 3
+      }
+    }
   }
 ]

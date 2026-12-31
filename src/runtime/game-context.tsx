@@ -37,7 +37,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { createGameSave } from "../core/game-save.js";
 import { settleDeveloperCoreOrder } from "../core/prisma-core-orders.js";
 import {
@@ -176,6 +176,7 @@ const content = getContent();
 
 export function GameProvider({ children }: { children: ReactNode }) {
   const path = usePathname();
+  const book = useSearchParams().get("book");
   const [campaign, setCampaign] = useState<any>(null);
   const [dailyNow,setDailyNow]=useState(()=>Date.now());
   const dailyAttempt=useRef("");
@@ -306,6 +307,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
             teamResources:structuredClone(current.teamResources??{}),
             moonlight:moonlightSnapshot(current),
             linkedBossState:structuredClone(current.linkedBossState??null),
+            tide:structuredClone(current.tide??null),
             encounterId: current.encounterId,
             northernArtNotice: northernArtNotice(current),
             training:structuredClone(current.training??null),
@@ -554,12 +556,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [campaign?.homeScene, campaign?.claimedFirstClearRewards]);
   // A successful draw replaces the campaign while the awakening still uses /recruitment.
   useEffect(() => {
-    music.current?.setRoute(entered ? path : "/");
+    const route = path === "/chronicles/blair" && book === "bellhaven" ? "/chronicles/blair/bellhaven" : path;
+    music.current?.setRoute(entered ? route : "/");
     const sync = () => music.current?.setVisible(!document.hidden);
     sync();
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
-  }, [path, entered]);
+  }, [path, entered, book]);
   async function transact(
     operation: (current: any) => any,
     message = "Đã lưu thay đổi.",

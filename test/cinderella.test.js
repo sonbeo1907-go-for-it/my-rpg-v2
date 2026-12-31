@@ -12,7 +12,7 @@ import {battleStat} from '../src/core/stat-values.js';
 import {combatTimeline} from '../src/ui/combat-timeline.js';
 import {selectNameFrame} from '../src/core/imprisoned-rewards.js';
 import {claimBattleReward} from '../src/core/economy.js';
-import {fileCaseAction,blairBooks,comparisons,reopened,caseAvailable,onFile} from '../src/core/blair-cases.js';
+import {fileCaseAction,blairBooks,comparisons,reopened,caseAvailable,onFile,drawerPapers} from '../src/core/blair-cases.js';
 
 const d=await loadContent();
 function save(){
@@ -98,7 +98,12 @@ test('Review saves each comparison, unlocks case boss and frame, never awards As
  assert.ok(!caseAvailable(c,'after'));
  const b=createBattle(d,c,'blair_midnight');assert.equal(b.enemyLevel,90);
  b.outcome='victory';c=reload(claimBattleReward(c,b,d));
+ assert.equal(drawerPapers(c).length,1);
  c=reload(selectNameFrame(fileCaseAction(c,d,'after'),'window'));
+ assert.deepEqual(drawerPapers(c).map(p=>p.milestone),['end','after']);
+ assert.equal(fileCaseAction(c,d,'after'),c);
+ assert.equal(caseAvailable(c,'00'),false);
+ assert.throws(()=>fileCaseAction(c,d,'00'));
  assert.ok(c.storyFlags.includes('blair.window_selected'));assert.ok(!c.unlockedCharacterIds.includes('ashlyn'));
 });
 test('Both HP stops, heat redirect, lock retirement and eight accumulated pips',()=>{

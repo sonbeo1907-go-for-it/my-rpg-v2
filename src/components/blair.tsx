@@ -1,11 +1,13 @@
 "use client";
+import {Bellhaven,SeaCover} from './bellhaven';
+import {seaOpen} from '@/core/bellhaven.js';
 import Link from 'next/link';
 import {useRouter, useSearchParams} from 'next/navigation';
 import {useEffect, useRef, useState} from 'react';
 import {useGame} from '@/runtime/game-context';
 import {Icon, Modal, PageHeader} from './ui';
 import {PartyLink} from './party-link';
-import {reopened,comparisons,enlargements,blairBooks, caseAvailable, caseEvidence, deskOpen, fileCaseAction, onFile} from '@/core/blair-cases.js';
+import {reopened,comparisons,enlargements,blairBooks, drawerPapers, caseAvailable, caseEvidence, deskOpen, fileCaseAction, onFile} from '@/core/blair-cases.js';
 
 type Clue = {id:string; title:string; detail:string; thought:string; x:number; y:number; object:string};
 type Entry = {id:string; title:string; kind:string; brief:string; scene?:string; pages?:string[]; clues?:Clue[]; questions?:string[][]};
@@ -15,13 +17,35 @@ const labels:Record<string,string> = {arrange:'Đối chiếu',story:'Truyện',
 const icons:Record<string,string> = {arrange:'scroll',story:'book', search:'scroll', combat:'sword', deduction:'prism'};
 const folio = (i:number) => String(i+1).padStart(2,'0');
 
+function BlairDrawer(){
+  const {campaign}=useGame();
+  const [open,setOpen]=useState(false);
+  const papers=drawerPapers(campaign);
+  if(!papers.length)return null;
+  return <>
+    <button className="bl-drawer" onClick={()=>setOpen(true)} aria-haspopup="dialog">
+      <Icon name="scroll"/> Ngăn tủ của Blair <b>{papers.length}</b>
+    </button>
+    {open&&<Modal title="Ngăn tủ của Blair" className="bl-modal bl-paper bl-drawer-pages" onClose={()=>setOpen(false)}>
+      {papers.map(paper=><article key={paper.milestone}>
+        <ObjectArt type={paper.object}/>
+        <small>{paper.source}</small>
+        <h3>{paper.title}</h3>
+        <p>{paper.detail}</p>
+        <p><i>{paper.note}</i></p>
+      </article>)}
+    </Modal>}
+  </>;
+}
+
 export function BlairLibrary(){
   const {campaign}=useGame();
   const slug=useSearchParams().get('book');
+  if(slug==='bellhaven'&&seaOpen(campaign))return <Bellhaven drawer={<BlairDrawer/>}/>;
   const book=blairBooks.find(b=>b.id===slug);
   if(book && caseAvailable(campaign,book.nodes[0].id))return <Desk key={slug} book={book}/>;
   return <main className="page blair">
-    <PageHeader title="Hồ sơ Blair" subtitle="Theo hồi ký của Arthur" back="/chronicles"/>
+    <PageHeader title="Hồ sơ Blair" subtitle="Theo hồi ký của Arthur" back="/chronicles">{deskOpen(campaign)&&<BlairDrawer/>}</PageHeader>
     <div className="bl-books">{blairBooks.map((b,i)=>{
       const open=caseAvailable(campaign,b.nodes[0].id);
       const through=b.nodes.filter(n=>onFile(campaign,n.id)).length;
@@ -31,7 +55,15 @@ export function BlairLibrary(){
           <strong>{!open ? i?'Đọc xong Mở đầu để mở khóa':'Hoàn thành Bát Kỳ Xà — Đêm Nuốt Trời' : i&&onFile(campaign,'end')&&!onFile(campaign,'after')?'Blair đề nghị xét lại →':through===b.nodes.length?'Đọc lại hồ sơ →':through?'Đọc tiếp →':i?'Mở hồ sơ →':'Bắt đầu · Nhận Blair khi hoàn tất →'}</strong>
         </div></>;
       return open?<Link key={b.id} href={path+'?book='+b.id}>{copy}</Link>:<article key={b.id} aria-disabled="true">{copy}</article>;
-    })}</div>
+    })}
+      <SeaCover/>
+      {/* Display only. No route or playable entry, even after every published case. */}
+      <article className="bl-sealed" aria-disabled="true">
+        <img src="/art/blair-sealed.svg" alt=""/>
+        <div><small>Hồ sơ 00</small><h2>Tuyệt Mật</h2></div>
+        <span>Đã niêm phong</span>
+      </article>
+    </div>
     {!deskOpen(campaign)&&<Link className="button" href="/quests?tab=east">Thảo Phạt Phương Đông →</Link>}
   </main>;
 }
@@ -58,7 +90,8 @@ function Desk({book:original}:{book:Book}){
   },[current,battle]);
   const inBattle=battle&&(!battle.outcome||(battle.outcome==='victory'&&!battle.rewardClaimed));
   const save=(input:object={})=>transact(c=>fileCaseAction(c,content,selected!.id,input),
-    selected?.id==='end'&&!onFile(campaign,'end')?'Đã mở công thức rèn '+content.gearEffects.cinder_glass_heel.name+'.':'');
+    selected?.id==='end'&&!onFile(campaign,'end')?'Đã mở công thức rèn '+content.gearEffects.cinder_glass_heel.name+'. Đã cất cuống lệnh điều xe vào ngăn tủ của Blair.':
+    selected?.id==='after'&&!onFile(campaign,'after')?'Đã cất bản sao phiếu cân vào ngăn tủ của Blair.':'');
   const close=()=>setSelected(null);
   return <main className="page blair">
     <PageHeader title={book.title} subtitle={'Blair · '+book.label} back={path}/>
@@ -72,6 +105,7 @@ function Desk({book:original}:{book:Book}){
           <div className="bl-seal" aria-hidden="true">B</div>
         </section>
         <button className="bl-index" onClick={()=>setEvidence(true)}><Icon name="scroll"/><span>Chứng cứ<small>{clues.length} vật chứng đã ghi</small></span><b>↗</b></button>
+        {!prologue&&<BlairDrawer/>}
       </aside>
       <section className="bl-itinerary">
         <header><h2>Diễn biến</h2><span>{itinerary.filter(n=>onFile(campaign,n.id)).length} / {itinerary.length} màn</span></header>

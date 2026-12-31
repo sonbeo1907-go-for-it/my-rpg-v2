@@ -2821,5 +2821,60 @@
       "attack": -0.2,
       "magic": -0.2
     }
+  },
+  {
+    "id": "morskaya_guard",
+    "name": "Dòng Nước Ôm Lấy",
+    "kind": "buff",
+    "modifiers": {
+      "damageReduction": 0.25
+    },
+    "durationClock": "round"
+  },
+  {
+    "id": "morskaya_tide",
+    "name": "Nước Ròng",
+    "kind": "buff",
+    "modifiers": {
+      "defense": 0.25,
+      "resistance": 0.25
+    },
+    "durationClock": "round"
+  },
+  {
+    "id": "morskaya_capacity",
+    "name": "Hơi Thở Biển Sâu",
+    "kind": "buff",
+    "modifiers": {
+      "maxHp": 0.5
+    },
+    "durationClock": "main_turn"
+  },
+  {
+    "id": "morskaya_regen",
+    "name": "Sóng Vỗ Bờ",
+    "kind": "buff",
+    "durationClock": "main_turn",
+    "regen": 0.2
+  },
+  {
+    "id": "bellhaven_resolve",
+    "name": "Lời Hẹn Bên Bến",
+    "kind": "buff",
+    "modifiers": {
+      "attack": 0.48,
+      "magic": 0.48
+    },
+    "durationClock": "main_turn"
+  },
+  {
+    "id": "bellhaven_surge",
+    "name": "Sóng Dâng",
+    "kind": "buff",
+    "persistent": true,
+    "damageUses": 2,
+    "modifiers": {
+      "damageBonus": 0.3
+    }
   }
 ]

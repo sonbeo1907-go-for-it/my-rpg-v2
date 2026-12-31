@@ -740,3 +740,47 @@
 .battle-page[data-vfx-playing] .combatant:has(.silver-release-hold):not(:has([data-silver-exit-play])) [data-show-after-silver-exit] {
   display:none;
 }
+
+/* Bellhaven. The shield follows the active shield's source, even after a recast. */
+.bellhaven-dive,.bellhaven-water-cast,.bellhaven-bubble,.bellhaven-pearl {
+  pointer-events: none;
+}
+.bellhaven-dive { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1000; }
+.bellhaven-water-cast {
+  position: absolute;
+  inset: -8% -10%;
+  width: 120%;
+  height: 116%;
+  z-index: 4;
+  mask-image: radial-gradient(ellipse closest-side, #000 88%, transparent 112%);
+}
+.battle-page .combatant[data-bubble-shield] {
+  border-color: #75e2eb88;
+  box-shadow: inset 0 0 25px #63dfed20, 0 0 14px #24bfd63d;
+}
+.bellhaven-bubble {
+  position: absolute;
+  inset: -3% -2%;
+  border-radius: 48% 52% 50% 50%;
+  border: 1px solid #9cfcff8c;
+  background: radial-gradient(ellipse closest-side, transparent 77%, #5fdcf011 92%, #61c0f344 98%, #a9faff59);
+  box-shadow: inset 2px 3px 4px #c2fffc77, inset -2px -4px 7px #81abff55;
+}
+.bellhaven-bubble::after,.bellhaven-pearl {
+  display: inline-block;
+  width: 1em; height: 1em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 28% 28%, white 6%, #9effff60 20%, #3db4ef33 50%, #b4ffffab 74%);
+  border: 1px solid #a9feff;
+}
+.bellhaven-bubble::after {
+  content: "";
+  position: absolute;
+  right: 12%; top: 9%;
+  box-shadow: .7em -.9em 0 -.24em #b4fcffb5;
+  animation: bellhaven-float 3s ease-in-out infinite alternate;
+}
+@keyframes bellhaven-float { to { transform: translate(.38em,-.65em); } }
+@media (prefers-reduced-motion: reduce) {
+  .bellhaven-bubble::after { animation: none; }
+}
