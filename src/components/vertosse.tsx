@@ -32,6 +32,7 @@ export function LocalCombatMode({actor}:{actor:any}){
  const silverRelease=last?.mode==='silver_form'&&last.type==='mode_exit'&&actor.hp>0&&events.some((e:any)=>e.type==='reaction'&&e.sourceId===actor.id&&e.abilityId==='yinguang.silver_echo');
  const displayedMode=actor.activeMode??(silverRelease?last.mode:undefined);
  const mode=actor.combatModes?.[displayedMode];
+ if(mode?.renewal)return <span className="local-mode-label ares-warpath" title={mode.summary}>{mode.name} · {actor.modeRenewalTier}/{mode.renewal.maxStacks} · ATK +{Number((actor.modeAppliedModifiers.attack*100).toFixed(1))}%</span>;
  if(mode?.presentationScope==='none')return <span className="local-mode-label">{mode.name}{mode.summary ? ' · '+mode.summary : ''}</span>;
  if(mode?.presentationScope!=='actor'&&!last)return null;
  const Mark=displayedMode==='cinderella'?MidnightDial:displayedMode==='silver_form'?SilverTaiji:MasqueradeMask;

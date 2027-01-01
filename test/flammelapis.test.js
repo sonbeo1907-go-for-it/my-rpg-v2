@@ -57,7 +57,7 @@ test('Flammelapis is a Water physical Hunters Guild sword keeper with 95 MP',()=
  const c=base.characters.flammelapis;
  assert.equal(c.element,'water');
  assert.equal(c.roleGroup,'physical_dps');
- assert.equal(c.affiliation,'hunters_guild');
+ assert.equal(c.affiliation,'hunter_guild');
  assert.equal(c.stats.maxMp,95);
  assert.deepEqual(c.abilities,['flammelapis.slash','flammelapis.edict','flammelapis.tidebreak']);
  assert.equal(c.passive.type,'enemy_shield_mode');

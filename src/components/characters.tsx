@@ -13,7 +13,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useGame } from "../runtime/game-context";
 import {FortressPartyPage} from './fortress-party';
 import { ExclusiveSlot } from "./exclusive-equipment";
-import { characterCatalog, affiliationLabel } from "../core/catalog.js";
+import { characterCatalog, characterAffiliationLabel } from "../core/catalog.js";
 import { resolveCharacter } from "../core/progression.js";
 import {characterBaseStats} from "../ui/character-base-stats.js";
 import {
@@ -197,7 +197,7 @@ export function CharacterDetail({ id }: { id: string }) {
         <section className="panel">
           <ElementBadge element={actor.element} />
           <h2>{actor.role}</h2>
-          <p className="muted">{affiliationLabel(actor.affiliation)}</p>
+          <p className="muted">{characterAffiliationLabel(actor)}</p>
           <p>{actor.description}</p>
           {actor.biography && <RulesDisclosure title="Bối cảnh nhân vật"><p>{actor.biography}</p></RulesDisclosure>}
           <h3>Chỉ số căn bản</h3>

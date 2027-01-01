@@ -1665,6 +1665,30 @@
     }
   },
   {
+    "id": "north_hunter_badge",
+    "name": "Huy Chương Truy Săn",
+    "description": "ATK và MAG căn bản +6. Thành viên Hội Thợ Săn nhận thêm 18% Tỷ Lệ Bạo Kích.",
+    "costClass": "special",
+    "effectGroup": "gear_north_hunter_badge",
+    "cooldownRounds": 0,
+    "dismantleYield": 420,
+    "effect": {
+      "type": "faction_loadout",
+      "affiliations": [
+        "hunter_guild"
+      ],
+      "baseBonuses": {
+        "attack": 6,
+        "magic": 6
+      },
+      "memberMultiplier": 1,
+      "criticalChance": 0.18
+    },
+    "requires": {
+      "firstClear": "north_ke_04"
+    }
+  },
+  {
     "id": "north_spirit_fracture",
     "name": "Ấn Rạn Linh",
     "description": "HP +25%. Sau kỹ năng hoặc Liên kích gây sát thương hiệu ứng, mục tiêu trúng đòn nhận thêm 20% sát thương hiệu ứng trong 2 lượt chính. Có thể làm mới từ nhiều người mặc. Hiệu ứng không cộng dồn.",

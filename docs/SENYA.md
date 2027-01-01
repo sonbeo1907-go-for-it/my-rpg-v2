@@ -1,7 +1,7 @@
 # Senya — Thợ Săn Trong Làng
 
 - **Vai trò:** DPS vật lý hệ Thường, dùng Hồn Kiếm.
-- **Phe:** `hunters_guild`.
+- **Phe:** `hunter_guild`.
 - **Release ID:** 101.
 
 ## Kỹ năng

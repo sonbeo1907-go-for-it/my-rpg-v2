@@ -72,7 +72,8 @@ import {prepareCombatMode,prepareCompanion,roundSummons,expireRoundSummons} from
 import {periodicPotency} from './periodic-damage.js';
 import { activeFormula, formulaAvailability, formulaSnapshot, formulaDamage, validateFormulaEdit, editedFormulaEntries, openFormula, closeFormula, expireFormulaFields, recordFormulaAction } from "./formula-field.js";
 import { expireRoundEffects } from "./round-effects.js";
-import {selectedAllyStatusEffect} from "./ally-observation.js";
+import {recipientStatusEffect,selectedAllyStatusEffect} from "./ally-observation.js";
+import {isGuildHunter} from "./team-bonuses.js";
 import { scalingValue, adjacentAllies, splashEnemies } from "./scaling.js";
 import { statusModifier } from "./stat-values.js";
 import { exclusivePassive, exclusivePassives, exclusiveDamageEffect, procAvailable, markProc } from "./exclusive-hooks.js";
@@ -776,6 +777,13 @@ function startRound(battle) {
     }
   }
   for(const owner of battle.actors){
+    if(living(owner) && owner.passive?.type==='guild_leadership'){
+      for(const ally of battle.actors){
+        if(ally.team!==owner.team || !living(ally) || !isGuildHunter(ally))continue;
+        const max=battleMaxMp(battle.content,ally);
+        if(ally.mp<max)gainResource(battle,ally,'mp',Math.ceil(max*owner.passive.mpRatio),owner.id);
+      }
+    }
     if(growRoundAttack(owner,battle.round))announcePassive(battle,owner,owner.id);
     if(battle.round===1&&living(owner)&&owner.passive?.type==='team_damage_guard'&&owner.passive.entryAbility){
       announcePassive(battle,owner,owner.id);
@@ -939,7 +947,7 @@ function beginActorTurn(battle,actor,delegating=false) {
     const definition = battle.content.statuses[status.id];
     if (!definition.damageOverTime) continue;
     const periodicSource=getActor(battle,status.sourceId),periodicEffect=moonlightDamageEffect(battle,periodicSource,{...definition.damageOverTime});
-    const lunarPeriodic=(1-lunarTeamGearGuard(battle,actor))*lunarBaseDamageMultiplier(battle,periodicSource,periodicEffect)*lunarOutgoingAmp(battle,periodicSource,periodicEffect)*lunarIncomingMultiplier(battle,actor,periodicEffect);
+    const lunarPeriodic=(1+(activeCombatMode(periodicSource)?.damageAmplification??0))*(1-lunarTeamGearGuard(battle,actor))*lunarBaseDamageMultiplier(battle,periodicSource,periodicEffect)*lunarOutgoingAmp(battle,periodicSource,periodicEffect)*lunarIncomingMultiplier(battle,actor,periodicEffect);
     const critical=resolveCritical(battle,periodicSource,periodicEffect,{},false,suppressNorthernCrit(battle,periodicSource,actor));
     const periodicNativeReduction=actor.passive?.appliesToPeriodic?actor.passive.amount:0;
     const requested=Math.floor(Math.floor(incomingDamageByKind(battle,actor,periodicEffect)*lunarPeriodic*status.potency*(status.stacks??1)*bossIncomingMultiplier(actor)*incomingDamageMultiplier(modifier(battle,actor,"damageTakenBonus"))*northernMoonResistance(actor,periodicEffect)*(1-clamp(agonyReduction(actor)+northernAgonyGuard(actor,periodicEffect)+periodicNativeReduction+teamDamageGuard(battle,actor.team),0,.75)))*critical.multiplier*nirvanaDamageMultiplier(periodicSource,actor));
@@ -2204,6 +2212,7 @@ function resolveHit(
         Math.max(
           0.1,
           1 +
+            (activeCombatMode(attacker)?.damageAmplification??0) +
             skillDamageBonus(battle.content,attacker,target,actionContext.automatic,effect.damageType,damageElements(effect),actionContext.skill,actionContext.reactionKind) + alteredDefenseBonus(battle.content,attacker,target) + (actionContext.sharedDamageBonus??0) + (effect.spentResourceDamageBonus??0) + exposureBonus + skillWeaknessDamageBonus + targetHpDamageBonus + shieldedDamageBonus(battle,attacker) + debuffDamageBonus(attacker.passive,debuffTypeCount(battle.content,target)) + buffDamageBonus(attacker.passive,buffTypeCount(battle.content,target)) + intrinsic.damage + lowHpDamageBonus(attacker.passive,attacker.hp/attacker.stats.maxHp)+(actionContext.mortgageDamageBonus??0),
         ) *
         actionMultiplier *
@@ -2591,7 +2600,15 @@ function spawnSummonedEnemy(battle,owner,effect){
   return count;
 }
 
-function applyEffect(battle,actor,targets,effect,spent,area,context){effect=selectedAllyStatusEffect(context?.skill,effect,battle.actors.find(a=>a.id===context?.primaryTargetId),battle.content);const batch=context??debuffBatch(battle);const ctx=batch?.exposures?batch:attackContext(battle,actor);return withDebuffBatch(battle,ctx,()=>applyEffectBody(battle,actor,targets,effect,spent,area,ctx));}
+function applyEffect(battle,actor,targets,effect,spent,area,context){
+  if(context?.skill?.selectedAllyBuffBonus){
+    effect=selectedAllyStatusEffect(context.skill,effect,getActor(battle,context.primaryTargetId),battle.content);
+    if(!effect)return;
+  }
+  const batch=context??debuffBatch(battle);
+  const ctx=batch?.exposures?batch:attackContext(battle,actor);
+  return withDebuffBatch(battle,ctx,()=>applyEffectBody(battle,actor,targets,effect,spent,area,ctx));
+}
 function applyEffectBody(
   battle,
   actor,
@@ -2768,7 +2785,7 @@ function applyEffectBody(
         actor.id,
       );
     if (effect.type === "status") {
-      const statusEffect=providerBuff(effect,target,battle.content);
+      const statusEffect=recipientStatusEffect(providerBuff(effect,target,battle.content),target,battle.content);
       const count = (effect.stacks ?? 1) + (effect.extraStacksIfPresent && actionContext.preMarkedTargets?.has(target.id + ":" + effect.status) ? effect.extraStacksIfPresent : 0);
       const extension = exclusivePassive(actor,"skill_status_duration",actionContext.skillId);
       const duration = statusEffect.duration === undefined ? undefined : statusEffect.duration + (extension?.statusId === effect.status ? extension.extraDuration : 0);
@@ -2782,7 +2799,7 @@ function applyEffectBody(
       }
       if (battle.content.statuses[effect.status].exposedElement) recordCreatedExposure(battle.content,actionContext,applyStatus(battle, target, effect.status, duration, actor.id, {stacks:count}));
       else for (let i = 0; i < count; i++) {
-        const applied = applyStatus(battle, target, effect.status, duration, actor.id, {charges:effect.charges,durationClock:effect.durationClock,...(effect.baseStatModifiers?{baseStatModifiers:effect.baseStatModifiers}:{}),...(effect.flatSkillScaling?{flatSkillBonus:stat(battle,actor,effect.flatSkillScaling.stat)*effect.flatSkillScaling.multiplier}:{}),appliedModifiers:statusEffect.appliedModifiers,linkedAppliedModifiers:effect.linkedAppliedModifiers,debtMaxHpRatio:effect.debtMaxHpRatio,chanceScaling:effect.chanceScaling});
+        const applied = applyStatus(battle, target, effect.status, duration, actor.id, {charges:statusEffect.charges,durationClock:effect.durationClock,...(effect.baseStatModifiers?{baseStatModifiers:effect.baseStatModifiers}:{}),...(effect.flatSkillScaling?{flatSkillBonus:stat(battle,actor,effect.flatSkillScaling.stat)*effect.flatSkillScaling.multiplier}:{}),appliedModifiers:statusEffect.appliedModifiers,linkedAppliedModifiers:effect.linkedAppliedModifiers,debtMaxHpRatio:effect.debtMaxHpRatio,chanceScaling:effect.chanceScaling});
         if (!applied || applied.stacks >= (battle.content.statuses[effect.status].maxStacks ?? 1)) break;
       }
     }

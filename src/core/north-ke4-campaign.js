@@ -99,6 +99,7 @@ export function northernKe4Data(skill, unit, quest) {
           { type: 'gear_recipe', recipeId: 'north_knightly_standard' },
           { type: 'gear_recipe', recipeId: 'north_valmont_signet' },
           { type: 'gear_recipe', recipeId: 'north_moonblood_relic' },
+          { type: 'gear_recipe', recipeId: 'north_hunter_badge' },
           { type: 'gear_recipe', recipeId: 'north_spirit_fracture' },
           { type: 'gear_recipe', recipeId: 'north_vanguard_banner' },
         ],

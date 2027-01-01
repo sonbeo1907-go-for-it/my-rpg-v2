@@ -30,7 +30,7 @@ function battle(encounterId, difficulty, actors, campaign) {
 test('Senya has the agreed sword-soul physical kit', () => {
   const s = content.characters.senya;
   assert.equal(s.element, 'plain');
-  assert.equal(s.affiliation, 'hunters_guild');
+  assert.equal(s.affiliation, 'hunter_guild');
   assert.equal(s.releaseId, 101);
   assert.deepEqual(s.abilities, ['senya.slash', 'senya.hunt', 'senya.fulfill']);
   assert.equal(content.abilities['senya.slash'].cost.mp, 3);

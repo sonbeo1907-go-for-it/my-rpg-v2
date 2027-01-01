@@ -60,7 +60,7 @@ export function skillPresentation(skill,actor,content,choices={}) {
     const effect=skill.effects.find(item=>item.type==='selected_ally_exposure');
     facts.push('Gắn '+effect.stacks+' Sơ Hở theo hệ cơ bản của đồng đội được chọn');
   }
-  if(skill.selectedAllyBuffBonus)rules.push('Chọn đồng đội '+skill.selectedAllyBuffBonus.elements.map(e=>ELEMENT_NAMES[e]).join('/')+': hiệu quả, số lần và thời hạn buff của cả hai ×'+skill.selectedAllyBuffBonus.multiplier+'.');
+  if(skill.selectedAllyBuffBonus?.elements)rules.push('Chọn đồng đội '+skill.selectedAllyBuffBonus.elements.map(e=>ELEMENT_NAMES[e]).join('/')+': hiệu quả, số lần và thời hạn buff của cả hai ×'+skill.selectedAllyBuffBonus.multiplier+'.');
   if(skill.requiresMoonlightPhase)rules.push('Chỉ dùng trong Trăng Tròn của Nguyệt Nhật Hỗn Mang.');
   for(const effect of skill.effects){if(effect.type==='bind_turns'){facts.push('Voodoo · '+effect.duration+' lượt chính của người nhận','Chuyển lượt chính của Rotary cho người liên kết');rules.push('Lượt được chuyển cũng tính thời hạn; Vòng Phụ không giảm.','Rotary hoặc người nhận gục: Voodoo kết thúc. Người nhận bị Choáng vẫn mất lượt được chuyển.');}if(effect.type==='bound_exposure')facts.push('Trúng đòn: +'+effect.stacks+' Sơ Hở theo hệ chính của đồng đội mang Voodoo'+(effect.excludedElements?.length?' · Trừ '+effect.excludedElements.map(e=>ELEMENT_NAMES[e]).join(', '):''));}
   if(skill.chanceFollowUp){const r=skill.chanceFollowUp;facts.push(pct(r.chance)+' cơ hội Liên kích: '+content.abilities[r.abilityId].name);rules.push('Liên kích dùng Rank của chiêu được gọi, không tiêu MP hoặc bắt đầu hồi chiêu. Có thể nối tiếp nếu chiêu được gọi có nhánh Liên kích.');}
@@ -117,6 +117,7 @@ export function skillPresentation(skill,actor,content,choices={}) {
     if(status.bypassEvasion)facts.push(prefix+'Hội Tâm · bỏ qua né tránh'+turns);
     if(mods.length)facts.push(prefix+mods.join(' · ')+turns+(status.consumeOnAttack?' · đòn tấn công kế tiếp':''));
     if(status.kind==='buff'&&(status.elementDamageBonus||['damageBonus','damageBonusPhysical','damageBonusMagical','attackMultiplier','damageVsShielded'].some(k=>(status.modifiers?.[k]??0)>(k==='attackMultiplier'?1:0))))rules.push('Các buff khuếch đại sát thương chỉ lấy mức lớn nhất đủ điều kiện; buff yếu hơn vẫn tiêu lượt dùng theo luật của nó.','Phá Thành chỉ được so sánh khi mục tiêu có khiên. Điểm yếu và nội tại không thuộc nhóm này.');
+    if(effect.hunterBonus)facts.push('Hội Thợ Săn · Khuếch đại '+pct(status.modifiers.damageBonus*effect.hunterBonus.multiplier)+' trong '+effect.charges*effect.hunterBonus.chargeMultiplier+' đòn');
     if(status.counterDamageBonus){
       facts.push('Khuếch đại Phản Công '+pct(status.counterDamageBonus)+' · '+status.damageUses+' lần');
       rules.push('Mỗi Phản Công gây sát thương vào HP hoặc khiên tiêu một lần, kể cả khi trúng nhiều địch.');
@@ -269,6 +270,14 @@ export function skillPresentation(skill,actor,content,choices={}) {
     if(effect.type==='status'||effect.type==='toggle_status')statusFacts(effect);
     if(effect.type==='resource')facts.push(`${prefix}${effect.resource==='mp'?'Hồi':'Tạo'} ${effect.maxMpRatio?(effect.amount?effect.amount+' + ':'')+pct(effect.maxMpRatio)+' MP tối đa':effect.amount+' '+resourceName(actor,effect.resource)}`);
     if(effect.entryResource)facts.push('Đủ '+effect.entryResource.amount+' '+resourceName(actor,effect.entryResource.id)+': tiêu để vào dạng');
+    if(effect.type==='enter_mode'&&actor.combatModes[effect.mode]?.renewal){
+      const mode=actor.combatModes[effect.mode], {maxStacks,attackFactor}=mode.renewal;
+      const attack=(effect.modeAppliedModifiers??mode.statModifiers).attack;
+      const tiers=Array.from({length:maxStacks},(_,i)=>'+'+pct(attack*attackFactor**i)+' ATK · '+(mode.durationRounds+i)+' vòng');
+      facts.push(tiers.join(' → '));
+      rules.push('Dùng lại trong dạng để lên một tầng và làm mới thời hạn. Hết dạng sẽ mất các tầng.');
+      continue;
+    }
     if(effect.type==='enter_mode'&&actor.combatModes[effect.mode]?.skillDamageAmplification)facts.push('Trong dạng: khuếch đại '+pct(actor.combatModes[effect.mode].skillDamageAmplification)+' sát thương kỹ năng');
     if(effect.entryTargetStatus){
       const mark=content.statuses[effect.entryTargetStatus.id];
@@ -288,6 +297,10 @@ export function skillPresentation(skill,actor,content,choices={}) {
     if(effect.onHitStatus?.chanceScaling){const q=effect.onHitStatus.chanceScaling;facts.push('Tỉ lệ Choáng: '+Number((statusApplicationChance(content,{...actor,statuses:actor.statuses??[]},q)*100).toFixed(1))+'% theo '+STAT_LABELS[q.stat]+' '+(q.basis==='base'?'căn bản':'hiện tại')+' · tối đa '+Number(q.cap*100)+'% tại '+q.at+' '+STAT_LABELS[q.stat]+' · boss miễn nhiễm');}
     if(effect.requiresDamageHit)rules.push('Chỉ áp dụng sau khi mục tiêu thực sự nhận sát thương HP hoặc khiên của chiêu; nhiều hit vẫn chỉ cấp một lần sau đòn.');
     if(effect.type==='grant_extra_turn'){
+      if(skill.selectedAllyBuffBonus?.requireForExtraTurn){
+        if(effect.to==='self')facts.push('Chọn thợ săn trong hội để tăng hiệu quả buff thêm 50% và cho cả hai 1 Lượt Thêm.');
+        continue;
+      }
       if(effect.selectAlly)facts.push('Một đồng đội Hồn Kiếm khác còn sống ở ô nhỏ nhất; không có thì chỉ bản thân nhận lượt');
       facts.push((effect.to==='self'||skill.target==='self'?'Bản thân':skill.target==='ally'?'Người được chọn':'Người nhận')+': 1 Lượt Thêm trong Vòng Phụ');
       rules.push('Mỗi người nhận tối đa một Lượt Thêm mỗi vòng.','Trong Vòng Phụ, chỉ bỏ qua hiệu ứng cấp lượt; vẫn tiêu MP và hồi chiêu.');
@@ -599,7 +612,17 @@ export function passivePresentation(actor,content) {
     case 'ally_damage_clock':
       facts.push('Đồng đội khác gây sát thương: +3 giờ, tối đa một lần mỗi vòng.','Đủ 12 giờ, dùng kỹ năng đầu để biến hình. Đồng hồ dừng khi là Cinderella.');
       break;
+    case 'guild_leadership':
+      summary=p.description;
+      facts.push('Tính cả Gilbert và thợ săn kiêm nhiệm khi xuất chiến.');
+      rules.push('Hồi MP theo giới hạn hiện tại của từng thành viên khi Gilbert còn sống.');
+      break;
     case 'critical_breaker':
+      if(p.bonusMode){
+        summary=p.description;
+        facts.push('Xuyên DEF cả khi chưa vào '+actor.combatModes[p.bonusMode].name+'.');
+        break;
+      }
       facts.push(p.criticalScaling==='attack'?'Bạo Kích theo ATK.':'+'+pct(p.damageBonus)+' sát thương Bạo Kích.','Đòn vật lí Bạo Kích xuyên '+pct(p.penetration)+' DEF.');
       break;
     case 'round_attack_growth':

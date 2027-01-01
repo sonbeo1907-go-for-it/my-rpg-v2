@@ -2876,5 +2876,35 @@
     "modifiers": {
       "damageBonus": 0.3
     }
+  },
+  {
+    "id": "gilbert_mark",
+    "name": "Dấu Con Mồi",
+    "kind": "debuff",
+    "durationClock": "main_turn",
+    "modifiers": {
+      "defense": -0.2,
+      "resistance": -0.2
+    }
+  },
+  {
+    "id": "gilbert_pair",
+    "name": "Chung Một Dấu Chân",
+    "kind": "buff",
+    "durationClock": "round",
+    "modifiers": {
+      "attack": 0.4,
+      "magic": 0.4
+    }
+  },
+  {
+    "id": "gilbert_horn",
+    "name": "Hiệu Lệnh Tù Và",
+    "kind": "buff",
+    "persistent": true,
+    "damageUses": 2,
+    "modifiers": {
+      "damageBonus": 0.3
+    }
   }
 ]

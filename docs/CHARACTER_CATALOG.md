@@ -7,7 +7,7 @@ Cột **Nguồn** liệt kê đội khởi đầu, Chiêu Mộ Cơ Bản, Chiêu
 [Phe phái](AFFILIATIONS.md) · [Chiêu Mộ](CRIMSON_PRISMA.md) · [Bộ kỹ năng Elma](ELMA.md)
 
 <!-- roster:start -->
-## Nhân vật có tên (146)
+## Nhân vật có tên (149)
 
 | ID | Tên | Hệ | Vai trò | HP | MP | ATK | MAG | DEF | RES | SPD | Nguồn |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -156,7 +156,10 @@ Cột **Nguồn** liệt kê đội khởi đầu, Chiêu Mộ Cơ Bản, Chiêu
 | `nikola` | Nikola Altes | Quang | DPS ma pháp | 155 | 150 | 8 | 35 | 16 | 22 | 16 | Nhân Vật, Vé |
 | `blair` | Blair | Thủy | DPS vật lí | 175 | 95 | 36 | 9 | 18 | 18 | 20 | — |
 | `ashlyn` | Ashlyn | Hỏa | DPS vật lí | 160 | 120 | 38 | 9 | 18 | 22 | 18 | Nhân Vật, Vé |
-| `kimberly` | [Kimberly](KIMBERLY.md) | Phong | Thuật Sư | 160 | 140 | 10 | 35 | 18 | 22 | 18 | Nhân Vật, Vé |
+| `kimberly` | Kimberly | Phong | Thuật Sư | 160 | 140 | 10 | 35 | 18 | 22 | 18 | Nhân Vật, Vé |
+| `morskaya` | Morskaya | Thủy | Hỗ Trợ Phòng Thủ | 280 | 180 | 7 | 8 | 22 | 24 | 18 | Nhân Vật, Vé |
+| `gilbert` | Gilbert | Hỏa | Đấu sĩ | 220 | 100 | 34 | 10 | 24 | 22 | 18 | Nhân Vật, Vé |
+| `ares` | Ares | Thường | DPS vật lí | 175 | 120 | 38 | 10 | 22 | 18 | 16 | Nhân Vật, Vé |
 
 ## Nhân vật phổ thông (64)
 

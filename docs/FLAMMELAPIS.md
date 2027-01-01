@@ -4,7 +4,7 @@
 
 ## Định danh
 
-Thành viên **Hội Thợ Săn**, chuyên khảo sát kiếm cổ. Trong dữ liệu: `affiliation: "hunters_guild"`, tag nhóm `hunter_guild`. Slug phe và nhãn hiển thị theo [AFFILIATIONS](AFFILIATIONS.md).
+Thành viên **Hội Thợ Săn**, chuyên khảo sát kiếm cổ. Trong dữ liệu: `affiliation: "hunter_guild"`, tag nhóm `hunter_guild`. Slug phe và nhãn hiển thị theo [AFFILIATIONS](AFFILIATIONS.md).
 
 ## Chỉ số thô
 

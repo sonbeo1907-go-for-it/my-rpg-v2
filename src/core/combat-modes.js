@@ -13,8 +13,22 @@ export function commandAbilityIds(actor) {
   return ['$attack',...(actor.normalAbilities && !mode ? actor.normalAbilities : actor.abilities),'$defend'];
 }
 export function enterCombatMode(battle,actor,id,io,appliedModifiers,followUpBonus) {
-  if (actor.activeMode || !actor.combatModes?.[id]) throw new Error('Không thể chuyển dạng.');
-  const mode=actor.combatModes[id];
+  const mode=actor.combatModes?.[id];
+  const refresh=actor.activeMode===id && mode?.renewal;
+  if (!mode || (actor.activeMode && !refresh)) throw new Error('Không thể chuyển dạng.');
+  if (mode.renewal) {
+    const {attackFactor,maxStacks}=mode.renewal;
+    const tier=refresh ? Math.min(maxStacks,(actor.modeRenewalTier??1)+1) : 1;
+    actor.modeRenewalTier=tier;
+    // Recompute from the ranked cast, never from an already multiplied buff.
+    const base=appliedModifiers??mode.statModifiers;
+    appliedModifiers={...base,attack:base.attack*attackFactor**(tier-1)};
+    if(refresh){
+      actor.modeAppliedModifiers=appliedModifiers;
+      refreshRoundCombatMode(battle,actor,io,mode.durationRounds+tier-1);
+      return;
+    }
+  }
   actor.activeMode=id;
   if(mode.initialResource!==undefined)actor.resourceValues[mode.resource]=mode.initialResource;
   if(mode.resetResourceOnEnter)actor.resourceValues[mode.resetResourceOnEnter]=0;
@@ -26,18 +40,18 @@ export function enterCombatMode(battle,actor,id,io,appliedModifiers,followUpBonu
   io.emit(battle,{type:'mode_enter',sourceId:actor.id,mode:id});
   if (mode.entryEffects) io.apply(battle,actor,mode.entryEffects);
 }
-export function refreshRoundCombatMode(battle, actor, io) {
+export function refreshRoundCombatMode(battle, actor, io, duration = activeCombatMode(actor).durationRounds) {
   const mode = activeCombatMode(actor);
-  actor.modeExpiresAfterRound = Math.max(actor.modeExpiresAfterRound ?? 0, battle.round + mode.durationRounds - 1);
+  actor.modeExpiresAfterRound = Math.max(actor.modeExpiresAfterRound ?? 0, battle.round + duration - 1);
   io.emit(battle, {type:'mode_refresh', sourceId:actor.id, mode:actor.activeMode});
-  io.write(battle, actor.name+' làm mới '+mode.name+' trong '+mode.durationRounds+' vòng.');
+  io.write(battle, actor.name+' làm mới '+mode.name+' trong '+duration+' vòng.');
 }
 export function leaveCombatMode(battle,actor,reason,io) {
   const mode=activeCombatMode(actor);
   if (!mode) return false;
   const id=actor.activeMode;
   if(mode.clearResourceOnExit)actor.resourceValues[mode.clearResourceOnExit]=0;
-  delete actor.activeMode;delete actor.modeExpiresAfterRound;delete actor.modeTurnsRemaining;delete actor.modeAppliedModifiers;delete actor.modeFollowUpBonus;delete actor.modeCounterStacks;
+  delete actor.activeMode;delete actor.modeExpiresAfterRound;delete actor.modeTurnsRemaining;delete actor.modeAppliedModifiers;delete actor.modeFollowUpBonus;delete actor.modeCounterStacks;delete actor.modeRenewalTier;
   if(mode.exitCooldown){
     const {abilityId,rounds}=mode.exitCooldown;
     // Match ordinary skill cooldowns: skip the next N round starts, available at R+N+1.

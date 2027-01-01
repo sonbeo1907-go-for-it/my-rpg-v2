@@ -5,6 +5,7 @@
 ## Nội dung gần đây
 
 - [Hồ sơ Blair 02 · Bellhaven, điều tra phân nhánh và Leviathan](BELLHAVEN.md)
+- [Gilbert và Ares · Hội Thợ Săn](HUNTERS_GUILD.md)
 - [Morskaya · Hồi phục, khiên bong bóng và trang bị Bellhaven](MORSKAYA.md)
 - [Hồ sơ Blair 00 · DRAFT nội bộ, có tiết lộ cốt truyện](BLAIR_00_DRAFT.md)
 

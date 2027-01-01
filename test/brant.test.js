@@ -67,7 +67,7 @@ const tauntOf=actor=>actor.statuses.find(status=>status.id==='brant_taunt');
 test('Brant is a Hunters Guild tank with cover guard, area cover and a thick self shield',()=>{
  const c=base.characters.brant;
  assert.equal(c.roleGroup,'tank');
- assert.equal(c.affiliation,'hunters_guild');
+ assert.equal(c.affiliation,'hunter_guild');
  assert.equal(c.element,'plain');
  assert.equal(c.passive.type,'cover_guard');
  assert.equal(c.passive.ratio,0.2);

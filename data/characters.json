@@ -34,7 +34,10 @@
     "id": "iris",
     "name": "Iris",
     "title": "Nhà nghiên cứu thực địa",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
+    "tags": [
+      "hunter_guild"
+    ],
     "element": "plain",
     "role": "Hỗ trợ tấn công",
     "basicDamageType": "magical",
@@ -66,7 +69,10 @@
     "id": "takeshi",
     "name": "Takeshi",
     "title": "Kẻ thách đấu",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
+    "tags": [
+      "hunter_guild"
+    ],
     "element": "wind",
     "role": "DPS né / phản công",
     "description": "Thu hút đòn vật lí để né, phản công và tích Sơ hở cho Hoàn kiếm.",
@@ -186,7 +192,10 @@
     "id": "dain",
     "name": "Dain",
     "title": "Đấu sĩ đại kiếm",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
+    "tags": [
+      "hunter_guild"
+    ],
     "element": "plain",
     "role": "Đấu sĩ",
     "description": "Tích Quyết tâm để tăng ATK, rồi dồn toàn bộ vào Trọng kích.",
@@ -224,7 +233,10 @@
     "id": "rowan",
     "name": "Rowan",
     "title": "Cung thủ",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
+    "tags": [
+      "hunter_guild"
+    ],
     "element": "wind",
     "role": "DPS vật lí tầm xa",
     "description": "Tích Điểm ngắm để bắn xuyên giáp, hoặc dùng Liên xạ đánh nhiều địch.",
@@ -260,7 +272,10 @@
     "id": "freya",
     "name": "Freya",
     "title": "Pháp sư lửa",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
+    "tags": [
+      "hunter_guild"
+    ],
     "element": "fire",
     "role": "DPS ma pháp diện rộng",
     "basicDamageType": "magical",
@@ -361,7 +376,10 @@
     "id": "galliard",
     "name": "Galliard",
     "title": "Khiên sắt",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
+    "tags": [
+      "hunter_guild"
+    ],
     "element": "water",
     "role": "Thủ Hộ giữ đội hình",
     "description": "Khiêu khích địch và củng cố khả năng chịu đòn của toàn đội.",
@@ -1526,7 +1544,7 @@
     "id": "logia",
     "name": "Logia",
     "title": "Độc xà Lôi ảnh",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
     "element": "thunder",
     "role": "DPS vật lí / Độc",
     "roleGroup": "physical_dps",
@@ -1564,7 +1582,8 @@
     "id": "amelia",
     "name": "Amelia",
     "title": "Pháp sư Băng hộ",
-    "affiliation": "hunters_guild_magic_academy",
+    "affiliation": "hunter_guild",
+    "secondaryAffiliation": "magic_academy",
     "element": "water",
     "role": "Hỗ trợ phòng thủ",
     "roleGroup": "defensive_support",
@@ -1602,7 +1621,7 @@
     "id": "chloe",
     "name": "Chloe",
     "title": "Mèo hoang của Hội",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
     "element": "plain",
     "role": "Hỗ trợ tấn công",
     "roleGroup": "offensive_support",
@@ -1638,7 +1657,7 @@
     "id": "sylva",
     "name": "Sylva",
     "title": "Tiếng nói của muông thú",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
     "role": "Thuật Sư",
     "roleGroup": "sorcerer",
     "element": "fire",
@@ -1797,7 +1816,8 @@
     "id": "yufina",
     "name": "Yufina",
     "title": "Quang quyền tân tinh",
-    "affiliation": "hunters_guild_magic_academy",
+    "affiliation": "hunter_guild",
+    "secondaryAffiliation": "magic_academy",
     "role": "DPS ma pháp",
     "roleGroup": "magical_dps",
     "element": "light",
@@ -1890,7 +1910,7 @@
     "id": "karin",
     "name": "Karin",
     "title": "Cuồng đao tuyệt lộ",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
     "role": "DPS vật lí diện rộng",
     "roleGroup": "physical_dps",
     "element": "plain",
@@ -1927,7 +1947,8 @@
     "id": "elise",
     "name": "Elise",
     "title": "Tông đồ Mikaielis",
-    "affiliation": "mikaielis_order",
+    "affiliation": "hunter_guild",
+    "secondaryAffiliation": "mikaielis_order",
     "role": "DPS ma pháp",
     "roleGroup": "magical_dps",
     "element": "water",
@@ -1965,7 +1986,7 @@
     "id": "yumia",
     "name": "Yumia",
     "title": "Người chẳng chịu buông tay",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
     "role": "DPS vật lí phản đòn",
     "roleGroup": "physical_dps",
     "element": "dark",
@@ -2719,7 +2740,10 @@
     "id": "henrris",
     "name": "Henrris",
     "title": "Mũi Tên Bóc Giáp",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
+    "tags": [
+      "hunter_guild"
+    ],
     "role": "DPS vật lí",
     "roleGroup": "physical_dps",
     "element": "wind",
@@ -2751,7 +2775,10 @@
     "id": "joshua",
     "name": "Joshua",
     "title": "Ma Cà Rồng Luôn Có Đường Lui",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
+    "tags": [
+      "hunter_guild"
+    ],
     "role": "DPS vật lí",
     "roleGroup": "physical_dps",
     "element": "fire",
@@ -2810,7 +2837,10 @@
     "id": "bennett",
     "name": "Gregory Bennett",
     "title": "Lao Chớp Xé Trời",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
+    "tags": [
+      "hunter_guild"
+    ],
     "role": "DPS vật lí",
     "roleGroup": "physical_dps",
     "element": "thunder",
@@ -2843,7 +2873,10 @@
     "id": "judy",
     "name": "Judy",
     "title": "Tâm Bão Tích Điện",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
+    "tags": [
+      "hunter_guild"
+    ],
     "role": "DPS ma pháp",
     "roleGroup": "magical_dps",
     "element": "thunder",
@@ -3081,7 +3114,7 @@
         "resistance": 0.2
       }
     },
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
     "tags": [
       "hunter_guild"
     ],
@@ -3171,7 +3204,7 @@
     "id": "flammelapis",
     "name": "Flammelapis",
     "title": "Người giữ kiếm cổ",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
     "element": "water",
     "role": "DPS vật lí",
     "roleGroup": "physical_dps",
@@ -3290,7 +3323,7 @@
     "id": "brant",
     "name": "Brant",
     "title": "Lá chắn của Hội Thợ Săn",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
     "element": "plain",
     "role": "Thủ Hộ che chắn",
     "roleGroup": "tank",
@@ -3333,7 +3366,7 @@
     "id": "ember",
     "name": "Ember",
     "title": "Phù Thủy Của Những Sự Cố",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
     "element": "fire",
     "role": "Hỗ trợ tấn công",
     "roleGroup": "offensive_support",
@@ -4635,14 +4668,14 @@
     "id": "senya",
     "name": "Senya",
     "title": "Thợ Săn Trong Làng",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
     "role": "DPS vật lý",
     "roleGroup": "physical_dps",
     "element": "plain",
     "description": "Một thợ săn trẻ sống trong làng, dùng Hồn Kiếm như một nghi lễ săn đuổi. Càng tiêu Hồn Kiếm, nhịp chém của cậu càng dữ dội.",
     "biography": "Senya lớn lên giữa rừng và làng, học cách đọc dấu chân thú trước khi học cầm kiếm. Với cậu, mỗi Hồn Kiếm không phải của cải để giữ mà là một mũi tên đã rời dây: phải tiêu đi để đổi lấy nhịp săn.",
     "tags": [
-      "hunters_guild",
+      "hunter_guild",
       "sword_soul",
       "village_hunter"
     ],
@@ -5932,9 +5965,9 @@
     "releaseId": 128,
     "name": "Clara",
     "title": "Người Đọc Dấu Vết",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
     "tags": [
-      "hunters_guild"
+      "hunter_guild"
     ],
     "element": "light",
     "role": "Hỗ trợ tấn công",
@@ -6467,9 +6500,9 @@
     "releaseId": 138,
     "name": "Danisa",
     "title": "Hầu Gái Hội Thợ Săn",
-    "affiliation": "hunters_guild",
+    "affiliation": "hunter_guild",
     "tags": [
-      "hunters_guild"
+      "hunter_guild"
     ],
     "element": "thunder",
     "role": "Hỗ trợ tấn công",
@@ -7201,6 +7234,111 @@
       "healGuard": {
         "status": "morskaya_guard",
         "duration": 3
+      }
+    }
+  },
+  {
+    "id": "gilbert",
+    "releaseId": 149,
+    "name": "Gilbert",
+    "title": "Hội Trưởng Hội Thợ Săn",
+    "affiliation": "hunter_guild",
+    "tags": [
+      "hunter_guild"
+    ],
+    "element": "fire",
+    "role": "Đấu sĩ",
+    "roleGroup": "fighter",
+    "basicDamageType": "physical",
+    "description": "Dẫn đầu cuộc săn, tiếp MP cho thợ săn và mở thời cơ để đồng đội cùng tấn công.",
+    "biography": "Gilbert vẫn đích thân dẫn những cuộc săn khó nhất. Trước khi lên đường, vị hội trưởng điểm danh từng người. Lúc về, ông luôn là người bước qua cổng cuối cùng.",
+    "stats": {
+      "maxHp": 220,
+      "maxMp": 100,
+      "attack": 34,
+      "magic": 10,
+      "defense": 24,
+      "resistance": 22,
+      "speed": 18
+    },
+    "abilities": [
+      "gilbert.mark",
+      "gilbert.pair",
+      "gilbert.horn"
+    ],
+    "passive": {
+      "type": "guild_leadership",
+      "name": "Lời Thề Của Hội Trưởng",
+      "description": "Đầu vòng, thành viên Hội Thợ Săn hồi 12% MP tối đa. Có ít nhất 3 thành viên trong đội, kể cả Gilbert, cả đội nhận 10 ATK và MAG căn bản.",
+      "memberThreshold": 3,
+      "modifiers": {
+        "attack": 10,
+        "magic": 10
+      },
+      "mpRatio": 0.12
+    }
+  },
+  {
+    "id": "ares",
+    "releaseId": 150,
+    "name": "Ares",
+    "title": "Lưỡi Đao Bạt Sơn",
+    "affiliation": "hunter_guild",
+    "tags": [
+      "hunter_guild"
+    ],
+    "element": "plain",
+    "role": "DPS vật lí",
+    "roleGroup": "physical_dps",
+    "basicDamageType": "physical",
+    "description": "Duy trì Chiến Ý để tăng dần ATK và dồn sức vào một nhát bổ.",
+    "biography": "Nghe tiếng đao của Ares dội về từ sườn núi, các thợ săn trong hội biết đã đến lúc thu lưới.",
+    "stats": {
+      "maxHp": 175,
+      "maxMp": 120,
+      "attack": 38,
+      "magic": 10,
+      "defense": 22,
+      "resistance": 18,
+      "speed": 16
+    },
+    "abilities": [
+      "ares.fury",
+      "ares.twin",
+      "ares.cleave"
+    ],
+    "passive": {
+      "type": "critical_breaker",
+      "name": "Sức Nặng Chiến Ý",
+      "description": "Đòn vật lí Bạo Kích xuyên 35% DEF. Trong Chiến Ý, khuếch đại 35% mọi sát thương và tăng 35 điểm phần trăm sát thương Bạo Kích.",
+      "damageBonus": 0.35,
+      "bonusMode": "warpath",
+      "penetration": 0.35
+    },
+    "combatModes": {
+      "warpath": {
+        "name": "Chiến Ý Dâng Trào",
+        "summary": "ATK tăng theo tầng · Khuếch đại 35% sát thương · +35% sát thương Bạo Kích",
+        "lifetime": "rounds",
+        "durationRounds": 5,
+        "renewal": {
+          "attackFactor": 1.5,
+          "maxStacks": 3
+        },
+        "damageAmplification": 0.35,
+        "baseStatBonuses": {},
+        "statModifiers": {
+          "attack": 0.4
+        },
+        "allowedAbilities": [
+          "$attack",
+          "ares.fury",
+          "ares.twin",
+          "ares.cleave",
+          "$defend"
+        ],
+        "exitMpRatio": 0,
+        "presentationScope": "none"
       }
     }
   }

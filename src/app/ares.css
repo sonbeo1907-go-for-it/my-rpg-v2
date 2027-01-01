@@ -1,0 +1,50 @@
+/* The timeline places damage at 40%. Hold the blade there as the shockwave expands. */
+.shared-combat-fx.fx-signature:is([data-fx-presentation="ares_cleave"],[data-fx-presentation="ares_twin"]){animation:none;z-index:8}
+.shared-combat-fx.fx-signature svg.ares-cut{width:clamp(240px,145%,580px);height:clamp(235px,150%,530px);opacity:1}
+.ares-cut g,.ares-cut .ares-spark{transform-origin:0 0;animation-duration:var(--vfx-duration);animation-fill-mode:both;animation-timing-function:linear}
+.ares-windup{animation-name:ares-gather}
+.ares-edge{animation-name:ares-blade}
+.ares-bevel{filter:drop-shadow(0 0 4px #ffe097)}
+.ares-ground{animation-name:ares-break}
+.ares-contact{animation-name:ares-impact}
+.ares-spark{animation-name:ares-sparks}
+.ares-rubble{animation-name:ares-chips}
+@keyframes ares-gather{
+ 0%{opacity:0;transform:translate(33px,-45px) scale(.45)}
+ 23%,30%{opacity:1;transform:translate(0,0)}
+ 41%,100%{opacity:0}
+}
+@keyframes ares-blade{
+ 0%,25%{opacity:0;transform:translate(143px,-231px) scale(.48)}
+ 31%{opacity:.9;transform:translate(105px,-155px) scale(.73);animation-timing-function:ease-in}
+ 40%,49%{opacity:1;transform:none}
+ 68%{opacity:.63;transform:translate(-17px,17px) scale(.93)}
+ 87%,100%{opacity:0;transform:translate(-69px,68px) scale(.78)}
+}
+@keyframes ares-break{
+ 0%,39%{opacity:0;transform:scale(.15)}
+ 45%{opacity:1;transform:scale(.57);animation-timing-function:ease-out}
+ 85%,100%{opacity:0;transform:scale(1.32,1.65)}
+}
+@keyframes ares-impact{
+ 0%,39%{opacity:0;transform:scale(.15)}
+ 42%,47%{opacity:1;transform:scale(1)}
+ 66%,100%{opacity:0;transform:scale(.46)}
+}
+@keyframes ares-sparks{
+ 0%,39%{opacity:0;transform:scale(.1)}
+ 46%{opacity:1;transform:scale(.63);animation-timing-function:ease-out}
+ 82%,100%{opacity:0;transform:scale(1.44,.32)}
+}
+@keyframes ares-chips{
+ 0%,40%{opacity:0;transform:scale(.1)}
+ 45%{opacity:1;animation-timing-function:ease-out}
+ 69%{transform:translate(calc(var(--x)*.72),var(--y)) rotate(95deg);opacity:1;animation-timing-function:ease-in}
+ 100%{transform:translate(var(--x),50px) rotate(205deg);opacity:0}
+}
+
+/* Keep a killing blow visible until the blade leaves the card. */
+.battle-page .combatant:has(.ares-cut){z-index:12}
+.battle-page .combatant.fallen:has(.ares-cut){opacity:1;filter:none}
+.battle-page .combatant.fallen:has(.ares-cut)>:not(.shared-combat-fx){opacity:.35}
+.battle-page .combatant .local-mode-label.ares-warpath{padding-top:14px;text-wrap:balance}

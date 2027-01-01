@@ -16,6 +16,10 @@ export function validateSummonDefinition(actor,content,fail) {
  }
  for(const [key,mode] of Object.entries(actor.combatModes??{})) {
   const life=mode.lifetime??'resource';
+  if(mode.renewal!==undefined && (life!=='rounds'||!Number.isInteger(mode.renewal?.maxStacks)||mode.renewal.maxStacks<2||
+    !Number.isFinite(mode.renewal.attackFactor)||mode.renewal.attackFactor<=1||!mode.statModifiers?.attack||
+    !mode.allowedAbilities?.some(skill=>content.abilities[skill]?.effects.some(e=>e.type==='enter_mode'&&e.mode===key))))fail(id+': invalid mode renewal');
+  if(mode.damageAmplification!==undefined&&(!Number.isFinite(mode.damageAmplification)||mode.damageAmplification<=0))fail(id+': invalid mode amplification');
   if(mode.weaknessMultiplier!==undefined&&(!Number.isFinite(mode.weaknessMultiplier)||mode.weaknessMultiplier<=1.5||mode.weaknessMultiplier>2))fail(id+': invalid mode weakness');
   if(mode.penetration&&(!['physical','magical'].includes(mode.penetration.damageType)||!Number.isFinite(mode.penetration.ratio)||mode.penetration.ratio<=0||mode.penetration.ratio>1))fail(id+': invalid mode penetration');
   if(mode.boundStatuses&&(!Array.isArray(mode.boundStatuses)||!mode.boundStatuses.length||new Set(mode.boundStatuses).size!==mode.boundStatuses.length||mode.boundStatuses.some(key=>content.statuses[key]?.kind!=='buff'||!(content.statuses[key].hitDamageGrowth>0||content.statuses[key].criticalScaling||content.statuses[key].taunt===true))))fail(id+': invalid mode-bound buff');

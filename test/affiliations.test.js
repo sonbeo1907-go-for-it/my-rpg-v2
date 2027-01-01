@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {loadContent} from '../scripts/load-content.mjs';
-import {AFFILIATION_LABELS,affiliationLabel,characterCatalog} from '../src/core/catalog.js';
+import {inRateUpGroup,rateUpGroups} from '../src/core/rate-up.js';
+import {AFFILIATION_LABELS,affiliationLabel,characterAffiliationLabel,characterCatalog} from '../src/core/catalog.js';
 import {createGameSave} from '../src/core/game-save.js';
 import {validateContent} from '../src/core/content.js';
 const content=await loadContent();
@@ -8,7 +9,7 @@ const content=await loadContent();
 // Quyết định 04/11/2026: chuẩn hóa phe phái về slug ổn định và bổ sung thành viên.
 const EXPECTED={
  northern_village:['armie','arthur','astraea','benedict','blair','elaine','fiona','garrek','kai','remulia','tobin'],
- hunters_guild:['bennett','brant','chloe','clara','dain','danisa','ember','flammelapis','freya','galliard','henrris','iris','joshua','judy','karin','logia','rowan','senya','sylva','takeshi','tywin','yumia'],
+ hunter_guild:['amelia','elise','yufina','ares','gilbert','bennett','brant','chloe','clara','dain','danisa','ember','flammelapis','freya','galliard','henrris','iris','joshua','judy','karin','logia','rowan','senya','sylva','takeshi','tywin','yumia'],
  magic_academy:['ariel','artesia','auguste','aurora','charlotte','clark','drake','elma','eri','finmel','fran','gairyu','kimberly','kreider','luka','lumine','mariel','monica','nikola','rotary','ruby','xyannua'],
  house_ranoc:['helena','kyle','leonardo','lisbeth'],
  rhett_research_facility:['aisha','amaryllis','arden','noelle','rhett'],
@@ -52,4 +53,20 @@ test('bộ lọc sở hữu: owned là tập con, all bỏ lọc, locked phần 
  assert.ok(all.length>owned.length,'save mặc định phải còn nhân vật chưa sở hữu');
  assert.equal(characterCatalog(content,save,{ownership:'locked'}).length,all.length-owned.length);
  assert.deepEqual(validateContent(content),[]);
+});
+
+test('Hội Thợ Săn dùng chung một mã và giữ nguyên phe kiêm nhiệm',()=>{
+ const actors=Object.values(content.characters);
+ const group=id=>rateUpGroups(content).find(g=>g.id===id);
+ const byTag=actors.filter(a=>a.tags?.includes('hunter_guild')).map(a=>a.id).sort();
+ const byBanner=actors.filter(a=>inRateUpGroup(a,group('hunters'))).map(a=>a.id).sort();
+ assert.deepEqual(byTag,members('hunter_guild'));
+ assert.deepEqual(byBanner,byTag);
+ for(const id of ['amelia','yufina']){
+   assert.ok(inRateUpGroup(content.characters[id],group('academy')));
+   assert.match(characterAffiliationLabel(content.characters[id]),/Hội Thợ Săn \/ Học viện Ma pháp/);
+ }
+ assert.match(characterAffiliationLabel(content.characters.elise),/Hội Thợ Săn \/ Giáo đoàn Mikaielis/);
+ const save=createGameSave(content);
+ assert.deepEqual(characterCatalog(content,save,{ownership:'all',q:'hunter_guild'}).map(a=>a.id).sort(),byTag);
 });

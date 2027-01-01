@@ -40,7 +40,7 @@ test('other factions keep their own affiliation slug',()=>{
 
 test('affiliation label renders Vietnamese and passes unknown values through',()=>{
  assert.equal(affiliationLabel('capital_knights'),'Kị sĩ đoàn Thủ đô');
- assert.equal(affiliationLabel('hunters_guild'),'Hội Thợ Săn');
+ assert.equal(affiliationLabel('hunter_guild'),'Hội Thợ Săn');
  assert.equal(affiliationLabel(undefined),'');
  assert.equal(affiliationLabel(''),'');
 });

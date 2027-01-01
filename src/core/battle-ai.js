@@ -124,7 +124,8 @@ function preparationTurns(b,actor,trial,prepared,skill){
    turns=Math.max(turns,Math.min(turnsLeft(buff),buff.charges??3));
   }
  }
- if(prepared.activeMode&&prepared.activeMode!==actor.activeMode){
+ const renewed=prepared.modeRenewalTier&&prepared.modeExpiresAfterRound>actor.modeExpiresAfterRound;
+ if(prepared.activeMode&&(prepared.activeMode!==actor.activeMode||renewed)){
   const modeTurns=prepared.modeExpiresAfterRound===undefined
    ?prepared.modeTurnsRemaining??3
    :prepared.modeExpiresAfterRound-b.round+extraTurn;
@@ -153,7 +154,15 @@ function scoreSelfPreparation(b,actor,setup,attack,io,tactic){
   try{return Math.max(best,candidateDamage(trial,io.forecast(trial,cmd),actor.team));}
   catch{return best;}
  },0);
- const gain=projected-(attack?.damage??0);
+ let baseline=attack?.damage??0;
+ // Near expiry, compare the renewed attack to turns that would lose the stance.
+ if(actor.modeRenewalTier&&prepared.modeExpiresAfterRound>actor.modeExpiresAfterRound){
+  const remaining=Math.max(0,actor.modeExpiresAfterRound-b.round);
+  const exposedTurns=Math.max(0,turns-remaining);
+  const factor=(1+actor.modeAppliedModifiers.attack)*(1+(actor.combatModes[actor.activeMode].damageAmplification??0));
+  baseline*=1-(1-1/factor)*exposedTurns/turns;
+ }
+ const gain=projected-baseline;
  if(gain<=0)return;
  // Discount later turns, but give real setup more weight than a modest hit now.
  setup.score+=gain*[0,1,1.85,2.5][turns]*tactic.selfSetup;

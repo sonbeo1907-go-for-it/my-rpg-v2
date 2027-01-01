@@ -15,10 +15,11 @@ Hồng Tinh yếu Thổ/Ám. Thằn Lằn Vảy Phiến yếu Hỏa/Phong. Thân
 
 ## Gear IV theo phe
 
-Khi nhận thưởng vượt KE4 lần đầu, Thợ Rèn mở bảy công thức đặc biệt. Mỗi món cần 18.000 Coin, 3.200 Vụn Prisma và một Gear III. Hồ sơ đã nhận thưởng KE4 có thể rèn ngay. Ai cũng dùng được chỉ số cơ bản. Phần thưởng theo phe xét nhãn phe chính thức của chính người mặc.
+Khi nhận thưởng vượt KE4 lần đầu, Thợ Rèn mở tám công thức đặc biệt. Mỗi món cần 18.000 Coin, 3.200 Vụn Prisma và một Gear III. Hồ sơ đã nhận thưởng KE4 có thể rèn ngay. Ai cũng dùng được chỉ số cơ bản. Phần thưởng theo phe xét nhãn phe chính thức của chính người mặc.
 
 | Gear | Mức thường | Phần thưởng theo phe |
 | --- | --- | --- |
+| Huy Chương Truy Săn | +6 ATK và MAG căn bản | Thành viên Hội Thợ Săn nhận thêm 18% tỷ lệ Bạo Kích |
 | Huy Hiệu Người Giữ Đèn | +6 ATK căn bản | Người Giữ Đèn nhận +12 ATK căn bản và +30% ATK |
 | Bí Lục Vườn Phù Thủy | +8 MAG căn bản | Khu Vườn Phù Thủy nhận +16 MAG căn bản, +35% MP tối đa và hồi 10% MP tối đa cuối lượt |
 | Huy Chương Song Binh | +20% ATK/MAG | Kị sĩ đoàn Thủ đô và Sư đoàn Viễn Chinh nhận +40% ATK/MAG và +12% tỷ lệ Bạo Kích |

@@ -158,6 +158,8 @@
       "nikola",
       "kimberly",
       "morskaya",
+      "gilbert",
+      "ares",
       "garrek",
       "elaine"
     ],
@@ -274,8 +276,7 @@
           "title": "Lời gọi nơi biên giới",
           "description": "Những dấu chân trở về cùng một lời hẹn mới.",
           "affiliations": [
-            "hunters_guild",
-            "hunters_guild_magic_academy"
+            "hunter_guild"
           ],
           "art": "/art/rateup-hunters.svg",
           "accent": "#b5c99a"
@@ -286,8 +287,7 @@
           "title": "Khế ước dưới trời sao",
           "description": "Một trang sách mở ra, những vì sao đổi hướng.",
           "affiliations": [
-            "magic_academy",
-            "hunters_guild_magic_academy"
+            "magic_academy"
           ],
           "art": "/art/rateup-academy.svg",
           "accent": "#bab2e8"

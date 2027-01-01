@@ -37,7 +37,7 @@ export function combatModeCountdown(actor, round) {
   const roundBased = lifetime === 'rounds';
   const remaining = roundBased ? actor.modeExpiresAfterRound - round + 1 : actor.modeTurnsRemaining;
   if (!Number.isFinite(remaining) || remaining <= 0) return null;
-  const duration = roundBased ? mode.durationRounds : mode.durationTurns;
+  const duration = roundBased ? mode.durationRounds + ((actor.modeRenewalTier ?? 1) - 1) : mode.durationTurns;
   const unit = roundBased ? 'vòng' : mode.durationClock === 'main_turn' ? 'lượt chính' : 'lượt';
   return {remaining, fraction: Math.min(1, remaining / duration), unit, name: mode.name, roundBased};
 }

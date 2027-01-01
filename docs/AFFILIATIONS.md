@@ -2,12 +2,14 @@
 
 Bảng nhóm theo `affiliation` trong [dữ liệu nhân vật](../data/characters.json). Mỗi nhân vật xuất hiện một lần. Nhãn tiếng Việt lấy từ [danh mục](../src/core/catalog.js). Những người chưa có phe nằm ở hàng riêng.
 
+Hội Thợ Săn thống nhất `affiliation` và thẻ thành viên thành `hunter_guild`. Amelia và Yufina còn thuộc Học viện Ma pháp, Elise còn thuộc Giáo đoàn Mikaielis. Trường `secondaryAffiliation` giữ các phe này trên trang nhân vật và khi xét nhóm chiêu mộ. [Gilbert và Huy Chương Truy Săn](HUNTERS_GUILD.md) xét phe chính.
+
 Một nhân vật có thể có thêm thẻ thành viên. Ví dụ, Stella thuộc Kị sĩ Sư đoàn Viễn Chinh và có thêm thẻ Học viện Ma pháp. Elma thuộc Học viện Ma pháp. Khi kiểm tra trang bị hoặc điều kiện tăng cơ hội, xem cả trường mà quy tắc thực sự sử dụng.
 
 <!-- roster:start -->
 | Mã phe | Tên hiển thị | Số lượng | Thành viên |
 | --- | --- | ---: | --- |
-| `—` | Chưa gắn phe | 65 | Ashlyn, [Nhân vật phổ thông](CHARACTER_CATALOG.md) · 8 nghề, 64 biến thể |
+| `—` | Chưa gắn phe | 66 | Ashlyn, Morskaya, [Nhân vật phổ thông](CHARACTER_CATALOG.md) · 8 nghề, 64 biến thể |
 | `black_rose_mafia` | Băng đảng Mafia Hoa Hồng Đen | 2 | Isabelle D'vorak, Viktor |
 | `capital_knights` | Kị sĩ đoàn Thủ đô | 22 | Albedo Dragun, Benard, Cerise, Charlemagnes, Cyrus, Gahallad, Gawain, Geoffrey, Iwayn, Lanceveil, Lionel, Magaret, Mandred, Nikita, Percival, Rivia, Roland, Sandra, Sieg, Siesta, Valery, Victorina |
 | `capital_theater` | Nhà Hát Thủ Đô | 1 | Robina |
@@ -17,14 +19,12 @@ Một nhân vật có thể có thêm thẻ thành viên. Ví dụ, Stella thu�
 | `house_marquis` | Gia tộc Marquis | 2 | Kanade Hanasato, Wilson Marquis |
 | `house_ranoc` | Gia tộc Ranoc | 4 | Helena Ranoc, Kyle Ranoc, Leonardo Ranoc, Lisbeth Ranoc |
 | `house_valmont` | Gia tộc Valmont | 9 | Bianca Valmont, Bryan, Cedric, Ellen, Heimdall Valmont, Lucien Valmont, Lyon, Sabrina, Seraphine Valmont |
-| `hunters_guild` | Hội Thợ Săn | 22 | Brant, Chloe, Clara, Dain, Danisa, Ember, Flammelapis, Freya, Galliard, Gregory Bennett, Henrris, Iris, Joshua, Judy, Karin, Logia, Rowan, Senya, Sylva, Takeshi, Tywin, Yumia |
-| `hunters_guild_magic_academy` | Hội Thợ Săn / Học viện Ma pháp | 2 | Amelia, Yufina |
+| `hunter_guild` | Hội Thợ Săn | 27 | Amelia, Ares, Brant, Chloe, Clara, Dain, Danisa, Elise, Ember, Flammelapis, Freya, Galliard, Gilbert, Gregory Bennett, Henrris, Iris, Joshua, Judy, Karin, Logia, Rowan, Senya, Sylva, Takeshi, Tywin, Yufina, Yumia |
 | `keijo_mountains` | Núi Keijo | 1 | Izuna |
 | `keijo_shrine` | Đền Keijo | 3 | Amiya, Kaguya, Tsukiha |
 | `lampkeepers` | Người Giữ Đèn | 3 | Elsavetta, Flynn, Phyllis |
 | `mage_circle` | Giới pháp sư | 1 | Aldric Vortan |
 | `magic_academy` | Học viện Ma pháp | 22 | Ariel, Artesia, Auguste, Aurora, Charlotte, Clark, Drake, Elma, Finmel, Fran, Gairyu, Kimberly, Kreider, Luka, Lumine, Mariel, Monica, Nikola Altes, Rotary, Ruby, Shimoe Eri, Xyannua |
-| `mikaielis_order` | Giáo đoàn Mikaielis | 1 | Elise |
 | `moonlight_bloodline` | Dòng máu Nguyệt Quang | 2 | Luna, Shashthi |
 | `northern_forest` | Khu rừng phương Bắc | 1 | Minerva |
 | `northern_village` | Làng Phía Bắc | 11 | Armie, Arthur, Astraea, Benedict, Blair, Elaine, Fiona, Garrek, Kai, Remulia, Tobin Ironroot |

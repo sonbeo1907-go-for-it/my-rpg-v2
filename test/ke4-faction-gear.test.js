@@ -16,7 +16,8 @@ const content=await loadContent();
 const lamp='north_lampkeeper_insignia',witch='north_witch_grimoire',knight='north_knightly_standard';
 const valmont='north_valmont_signet',moon='north_moonblood_relic';
 const fracture='north_spirit_fracture',banner='north_vanguard_banner';
-const items=[lamp,witch,knight,valmont,moon,fracture,banner];
+const hunter='north_hunter_badge';
+const items=[lamp,witch,knight,valmont,moon,hunter,fracture,banner];
 
 function setup(party,effects={}){
   const s=createGameSave(content);
@@ -45,7 +46,7 @@ function compare(actorId,effectId,check){
 }
 const basic=(b,actorId)=>executeAction(b,{actorId,abilityId:'$attack',targetId:'enemy_0'});
 
-test('KE4 first clear unlocks all seven gear recipes and existing claimed clears can use them',()=>{
+test('KE4 first clear unlocks all eight gear recipes and existing claimed clears can use them',()=>{
   const s=createGameSave(content);
   s.claimedFirstClearRewards=['east_ke_08','north_ke_01','north_ke_02','north_ke_03'];
   s.party=['arthur','iris','elaine','garrek'];
@@ -248,4 +249,22 @@ test('the Vanguard banner buffs its team on the first eligible main turn and exp
  executeAction(b,{actorId:arthur.id,abilityId:'$defend',targetId:arthur.id});
  assert.equal(b.round,2);
  assert.ok(!affected('arthur'));
+});
+
+test('Huy Chương Truy Săn gives the base pair to all and 18% gear crit to each hunter',()=>{
+  const hunters=Object.values(content.characters).filter(c=>c.affiliation==='hunter_guild');
+  assert.equal(hunters.length,27);
+  for(const actor of [...hunters,content.characters.qilin,content.characters.arthur,content.characters.stella]){
+    const party=[actor.id,'garrek','elaine','fiona'];
+    const base=setup(party),equipped=setup(party,{[actor.id]:[hunter]});
+    const a=getActor(base.b,actor.id),z=getActor(equipped.b,actor.id);
+    for(const key of ['attack','magic']){
+      assert.equal(battleBaseStat(content,z,key)-battleBaseStat(content,a,key),6,actor.id);
+      assert.equal(characterBaseStats(content,actor.id,equipped.s.characters[actor.id],equipped.s)[key],actor.stats[key]+6,actor.id);
+    }
+    near(criticalChance(z,false,content)-criticalChance(a,false,content),hunters.includes(actor)?.18:0);
+  }
+  const {b}=setup(['ares','arthur','iris','elaine'],{ares:[hunter]});
+  near(criticalChance(getActor(b,'ares'),false,content,.12),.18);
+  near(criticalChance(getActor(b,'ares'),false,content,.20),.20);
 });

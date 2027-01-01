@@ -79,6 +79,7 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
    }
    Object.assign(action,{frame,cue,contactAt:start+lead+(echo?echoContact:0)});
    casts.push(action);
+   if(!reduced&&presentation?.startsWith('ares_'))action.custom=true;
    if(!reduced&&presentation?.startsWith('morskaya_')){
     const dive=presentation==='morskaya_depths',bubble=presentation==='morskaya_bubble';
     const duration=scaleBeat(dive?2850:bubble?940:1360);
@@ -155,6 +156,18 @@ export function combatTimeline(events,content,{speed='normal',reduced=false}={})
   if(!['damage','dodge','heal','mp_restore','shield','status','effect_blocked','cleanse','dispel','hp_spent','revive'].includes(event.type))continue;
   const action=actions.get(event.sourceId);
   let at=Math.max(cursor,action? action.start+lead+(action.presentation?.startsWith('anabel_')?anabelHitDelay(action.presentation,speed,reduced):action.presentation?.startsWith('iaido_')?iaidoHitDelay(action.presentation,event.hitIndex??0,speed,reduced):(event.hitIndex??0)*(action.custom?step:sharedStep)):0);
+  if(!reduced&&action?.presentation?.startsWith('ares_')&&!event.periodic&&
+     (!event.abilityId||event.abilityId===action.abilityId)&&(event.type==='damage'||event.type==='dodge')){
+   const twin=action.presentation==='ares_twin';
+   const duration=scaleBeat(twin?515:940),contactDelay=Math.round(duration*.4);
+   const landed=event.type==='damage'&&(event.amount>0||event.absorbed>0);
+   const strike=action.cuts??0;
+   action.cuts=strike+1;
+   at=Math.max(at,action.start+lead+strike*scaleBeat(305));
+   add(event,'signature',at,{presentation:action.presentation,area:false,custom:true,duration,contactDelay,
+    reverse:strike%2===1,shake:landed?scaleBeat(twin?155:290):0});
+   at+=contactDelay;
+  }
   if(action?.contacts&&!event.periodic&&(!event.abilityId||event.abilityId===action.abilityId))at=action.contacts.get(event.targetId)??at;
   if(action?.strikes&&!event.periodic&&event.abilityId===action.abilityId){
    const n=action.strikes.get(event.targetId)??0;

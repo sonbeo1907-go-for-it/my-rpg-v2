@@ -17714,5 +17714,190 @@
     "growthProfile": "heal",
     "rankable": true,
     "presentation": "morskaya_depths"
+  },
+  {
+    "id": "gilbert.mark",
+    "name": "Rạch Dấu Con Mồi",
+    "description": "Đánh một địch, giảm 20% DEF và RES trong 3 lượt chính.",
+    "target": "enemy",
+    "cost": {
+      "mp": 5
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "scalingStat": "attack",
+        "multiplier": 2
+      },
+      {
+        "type": "status",
+        "status": "gilbert_mark",
+        "duration": 3,
+        "requiresDamageHit": true
+      }
+    ],
+    "skillLineId": "gilbert.mark",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "gilbert.pair",
+    "name": "Chung Một Dấu Chân",
+    "description": "Tăng ATK và MAG của bản thân và một đồng đội trong 4 vòng. Chọn thành viên Hội Thợ Săn tăng hiệu quả thêm 50% và cho cả hai Lượt Thêm.",
+    "target": "ally",
+    "cost": {
+      "mp": 18
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "status",
+        "to": "self",
+        "status": "gilbert_pair",
+        "duration": 4
+      },
+      {
+        "type": "status",
+        "status": "gilbert_pair",
+        "duration": 4
+      },
+      {
+        "type": "grant_extra_turn",
+        "to": "self"
+      },
+      {
+        "type": "grant_extra_turn"
+      }
+    ],
+    "skillLineId": "gilbert.pair",
+    "growthProfile": "stat_buff",
+    "growthGroups": [
+      "stat_buff"
+    ],
+    "rankable": true,
+    "excludeSelf": true,
+    "selectedAllyBuffBonus": {
+      "guild": "hunter_guild",
+      "multiplier": 1.5,
+      "requireForExtraTurn": true
+    }
+  },
+  {
+    "id": "gilbert.horn",
+    "name": "Tù Và Tổng Tiến Công",
+    "description": "Đánh mạnh một địch rồi khuếch đại 30% sát thương cho cả đội trong 2 đòn tiếp theo. Thành viên Hội Thợ Săn nhận 45% trong 4 đòn.",
+    "target": "enemy",
+    "cost": {
+      "mp": 15
+    },
+    "cooldown": 2,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "fire",
+        "scalingStat": "attack",
+        "multiplier": 5.5
+      },
+      {
+        "type": "status",
+        "to": "all_allies",
+        "status": "gilbert_horn",
+        "charges": 2,
+        "hunterBonus": {
+          "multiplier": 1.5,
+          "chargeMultiplier": 2
+        }
+      }
+    ],
+    "skillLineId": "gilbert.horn",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage",
+      "output_buff_mp"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "ares.fury",
+    "name": "Chiến Ý Dâng Trào",
+    "description": "Tăng ATK trong 5 vòng. Tái kích hoạt khi còn Chiến Ý để tăng mức cộng ATK và làm mới thời hạn.",
+    "target": "self",
+    "cost": {
+      "mp": 20
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "enter_mode",
+        "mode": "warpath"
+      }
+    ],
+    "skillLineId": "ares.fury",
+    "growthProfile": "stat_buff",
+    "growthGroups": [
+      "stat_buff"
+    ],
+    "rankable": true,
+    "growthAdapter": "mode_stat_buff"
+  },
+  {
+    "id": "ares.twin",
+    "name": "Song Trảm",
+    "description": "Chém một địch hai nhát liên tiếp.",
+    "presentation": "ares_twin",
+    "target": "enemy",
+    "cost": {
+      "mp": 5
+    },
+    "cooldown": 0,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "plain",
+        "scalingStat": "attack",
+        "multiplier": 1.8,
+        "hits": 2
+      }
+    ],
+    "skillLineId": "ares.twin",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true
+  },
+  {
+    "id": "ares.cleave",
+    "name": "Nhất Kích Bạt Sơn",
+    "description": "Dồn toàn lực bổ xuống một kẻ địch.",
+    "target": "enemy",
+    "cost": {
+      "mp": 18
+    },
+    "cooldown": 3,
+    "effects": [
+      {
+        "type": "damage",
+        "damageType": "physical",
+        "element": "plain",
+        "scalingStat": "attack",
+        "multiplier": 12
+      }
+    ],
+    "skillLineId": "ares.cleave",
+    "growthProfile": "damage",
+    "growthGroups": [
+      "damage"
+    ],
+    "rankable": true,
+    "presentation": "ares_cleave"
   }
 ]

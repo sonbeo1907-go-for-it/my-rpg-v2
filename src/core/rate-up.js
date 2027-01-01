@@ -17,7 +17,8 @@ const allowed = (id, group) => !group.excluded?.includes(id);
 export function inRateUpGroup(actor, group) {
  if (!actor || !allowed(actor.id, group)) return false;
  if (group.moonlight) return isMoonlightCharacter(actor);
- return Boolean(group.tag ? actor.tags?.includes(group.tag) : group.affiliations?.includes(actor.affiliation));
+ return Boolean(group.tag ? actor.tags?.includes(group.tag) :
+   group.affiliations?.some(id=>id===actor.affiliation||id===actor.secondaryAffiliation));
 }
 
 function characterOffer(content, group) {

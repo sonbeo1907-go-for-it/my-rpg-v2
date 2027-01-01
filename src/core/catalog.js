@@ -17,9 +17,8 @@ export const AFFILIATION_LABELS = {
   keijo_shrine: 'Đền Keijo',
   capital_knights: 'Kị sĩ đoàn Thủ đô',
   capital_theater: 'Nhà Hát Thủ Đô',
-  hunters_guild: 'Hội Thợ Săn',
+  hunter_guild: 'Hội Thợ Săn',
   drageshelmfjall_merchants: 'Hội Thương Nhân Drageshelmfjall',
-  hunters_guild_magic_academy: 'Hội Thợ Săn / Học viện Ma pháp',
   magic_academy: 'Học viện Ma pháp',
   house_valmont: 'Gia tộc Valmont',
   house_marquis: 'Gia tộc Marquis',
@@ -37,6 +36,7 @@ export const AFFILIATION_LABELS = {
   rhett_research_facility: 'Viện Nghiên Cứu Tự Xưng của Rhett',
 };
 export const affiliationLabel = value => (value ? (AFFILIATION_LABELS[value] ?? value) : '');
+export const characterAffiliationLabel = actor => [actor.affiliation,actor.secondaryAffiliation].filter(Boolean).map(affiliationLabel).join(' / ');
 const text = value => String(value).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
 const compare = (a, b) => typeof a === 'string' ? a.localeCompare(b, 'vi', { numeric: true }) : a - b;
 export function characterCatalog(content, campaign, filters = {}, ownedOnly = false) {
@@ -52,7 +52,7 @@ export function characterCatalog(content, campaign, filters = {}, ownedOnly = fa
       && availabilityMatches(exclusive,releasedExclusives.has(actor.id))
       && availabilityMatches(mastery,masteryEnabled(content,actor.id))
       && (!role || actor.roleGroup === role || actor.secondaryRoleGroups?.includes(role))
-      && text(`${actor.name} ${actor.title} ${actor.role} ${actor.affiliation ?? ''} ${affiliationLabel(actor.affiliation)}`).includes(text(q));
+      && text(`${actor.name} ${actor.title} ${actor.role} ${actor.affiliation ?? ''} ${characterAffiliationLabel(actor)}`).includes(text(q));
   }).map(actor => resolveCharacter(content, campaign, actor.id)).sort((a, b) => {
     const value=actor=>sort==='name'?actor.name:sort==='level'?actor.level:sort==='releaseId'?(actor.releaseOrder??actor.releaseId):actor.stats[sort]??0;
     const result = compare(value(a),value(b));

@@ -17,7 +17,7 @@ function command(b,a,target,effects){const id='test.support.'+a.id;b.content.abi
 function cast(b,a,id,t=a){b.queue=[a.id,b.actors.find(x=>x.id!==a.id&&x.id!==t.id).id];b.cursor=0;executeAction(b,{actorId:a.id,abilityId:id,targetId:t.id});}
 const fua=(b,e)=>b.events.filter(x=>x.type==='reaction'&&x.sourceId===e.id);
 test('official recruitment, faction labels and old-save reconciliation include both supports without free unlocks',()=>{
- assert.ok(base.banners.standard.characterPool.includes('ember'));assert.ok(base.banners.standard.characterPool.includes('myonne'));assert.equal(base.characters.ember.affiliation,'hunters_guild');assert.equal(base.characters.myonne.affiliation,'drageshelmfjall_merchants');
+ assert.ok(base.banners.standard.characterPool.includes('ember'));assert.ok(base.banners.standard.characterPool.includes('myonne'));assert.equal(base.characters.ember.affiliation,'hunter_guild');assert.equal(base.characters.myonne.affiliation,'drageshelmfjall_merchants');
  const save=createGameSave(base);assert.ok(!save.unlockedCharacterIds.includes('ember'));delete save.characters.ember;delete save.characters.myonne;
  const loaded=decodeGameSave(encodeGameSave(save,base),base);assert.ok(loaded.characters.ember);assert.ok(loaded.characters.myonne);assert.deepEqual(validateContent(base),[]);
 });
