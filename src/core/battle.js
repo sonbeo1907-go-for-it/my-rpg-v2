@@ -1,3 +1,4 @@
+import {blocksFoamDamage,isNorthFoam,northKe8BossJob,settleNorthKe8Return} from './north-ke8-rules.js';
 import {northKe7Incoming} from './north-ke7-rules.js';
 import {initializeNorthKe4,northKe4RoundStart,northKe4Targetable,northKe4Incoming,blockNorthKe4Damage,
   observeNorthKe4Hit,observeNorthKe4Defeat,finishNorthKe4Attack,consumeNorthKe4Stagger,northKe4BossJob,
@@ -24,7 +25,7 @@ import {moonlightCyclePhase,moonlightMagicAmplification,advanceMoonlightCycles} 
 import {lunarGearRoundStart,lunarTeamGearGuard,lunarBaseDamageMultiplier,lunarOutgoingAmp,lunarIncomingMultiplier,moonlightEmpoweredBuff,moonlightAspectAbility,lunarRoundStart,lunarRoundEnd} from './lunar-support.js';
 import {moonlightActivated,moonlightPotencyMultiplier,providerBuff} from './moonlight-synergy.js';
 import {revelationDamageEffect,revelationEffects,moonlightRoundStart,moonlightRoundEnd,moonlightPulseRank} from './moonlight-revelation.js';
-import {moonlightDefinition as moonlightDefinitionForTarget,initializeMoonlight,recordMoonlightDamage,settleMoonlight,pulseMoonlight,expireMoonlight,moonlightDamageEffect,moonlightStat,moonlightTargetHits,commandMoonlight,canCommandMoonlight} from './moonlight-blessings.js';
+import {moonlightDefinition as moonlightDefinitionForTarget,initializeMoonlight,activateMoonlight,recordMoonlightDamage,settleMoonlight,pulseMoonlight,expireMoonlight,moonlightDamageEffect,moonlightStat,moonlightTargetHits,commandMoonlight,canCommandMoonlight} from './moonlight-blessings.js';
 import {judgeTournamentLimit} from './tournament-judging.js';
 import {initializeEncounterBosses,observeEncounterBosses,encounterBossRoundStart,prepareBossRitual,observeBossWeakness,encounterHitMultiplier,encounterOffenseMultiplier,beginBossRitualTurn,finishBossRitualTurn,bossIncomingMultiplier,ritualJobAbility,beginRitualAction,finishEncounterBosses} from './encounter-rituals.js';
 import {teamDamageGuard,growRoundAttack,syncTeamStatAuras,selfBuffOffense} from './knight-passives.js';
@@ -64,7 +65,7 @@ import {specialPassives,specialSkillStatBonuses,specialHitStatBonus,specialResou
 import {resolveRankedAbility,resolveBattleAbility,resolveLinkedPassiveAbility} from './skill-resolver.js';
 import {questDifficulty} from './quest-difficulty.js';
 import {shieldedDamageBonus} from './exclusive-field.js';
-import {evasionChance,hasTrueStrike} from './evasion.js';
+import {evasionChance,hasTrueStrike,isAirborne} from './evasion.js';
 import {guardianRecipes,gearGuardAfterShield,gearShieldBroken,gearHealingOccurred} from './guardian-gear.js';
 import {exposureStatus} from './weakness.js';
 import {initializeGearEncounter,activateRoundGear,activateEndRoundGear,gearFirstMainTurn,gearMainTurn,gearTurnEnd,gearGuardReduction,gearIncomingMultiplier,gearOutgoingMultiplier,gearShieldExtra,gearHpLoss,gearAfterDirectHit,gearObserveWeakness,gearBuffApplied,prepareGearHealing,gearSkillHealed,gearAfterAction,gearAfterAttack,gearSwordSoulCreated,gearAfterCounter,gearSupportMultiplier,prepareGearShielding,gearSoulVigil} from './gear-effects.js';
@@ -135,7 +136,9 @@ const gearIO={status:applyStatus,dispel:dispelBuffs,heal:healHp,restore:gainReso
 const northKe4IO={write,emit:emitEvent,status:applyStatus,heal:healHp,counter:northKe4Counter};
 const nirvanaIO={write,emit:emitEvent,status:applyStatus,heal:healHp,restore:gainResource};
 const northKe5IO={write,emit:emitEvent,status:applyStatus,spawn:spawnSummonedEnemy,detonate:detonateNorthKe5Blast};
+const northKe8IO={write,emit:emitEvent,status:applyStatus,activate:(battle,team,id)=>activateMoonlight(battle,team,id,moonlightIO)};
 function transitionBossPhases(battle,io){
+  settleNorthKe8Return(battle,northKe8IO);
   updateBossPhases(battle,{...io,spawn:spawnSummonedEnemy});
 }
 const living = isAlive;
@@ -950,6 +953,7 @@ function beginActorTurn(battle,actor,delegating=false) {
     if (!definition.damageOverTime) continue;
     const periodicSource=getActor(battle,status.sourceId),periodicEffect=moonlightDamageEffect(battle,periodicSource,{...definition.damageOverTime});
     const lunarPeriodic=(1+(activeCombatMode(periodicSource)?.damageAmplification??0))*(1-lunarTeamGearGuard(battle,actor))*lunarBaseDamageMultiplier(battle,periodicSource,periodicEffect)*lunarOutgoingAmp(battle,periodicSource,periodicEffect)*lunarIncomingMultiplier(battle,actor,periodicEffect);
+    if(blocksFoamDamage(actor,periodicEffect))continue;
     const critical=resolveCritical(battle,periodicSource,periodicEffect,{},false,suppressNorthernCrit(battle,periodicSource,actor));
     const periodicNativeReduction=actor.passive?.appliesToPeriodic?actor.passive.amount:0;
     const requested=Math.floor(Math.floor(incomingDamageByKind(battle,actor,periodicEffect)*lunarPeriodic*status.potency*(status.stacks??1)*bossIncomingMultiplier(actor)*incomingDamageMultiplier(modifier(battle,actor,"damageTakenBonus"))*northernMoonResistance(actor,periodicEffect)*(1-clamp(agonyReduction(actor)+northernAgonyGuard(actor,periodicEffect)+periodicNativeReduction+teamDamageGuard(battle,actor.team),0,.75)))*critical.multiplier*nirvanaDamageMultiplier(periodicSource,actor));
@@ -1212,6 +1216,7 @@ function reviveTeam(battle, actor, effect, actionContext) {
 }
 
 function checkOutcome(battle) {
+  settleNorthKe8Return(battle,northKe8IO);
   settleAllySkillFollowUps(battle);
   retireDefeatedSummons(battle);
   syncGodStats(battle);
@@ -1378,7 +1383,8 @@ export function targetsFor(battle, actor, skill) {
   let targets = battle.actors.filter(
     (target) =>
       living(target) &&
-      (allies ? target.team === actor.team : target.team !== actor.team && northKe4Targetable(battle,target) && northKe5Targetable(target)),
+      (allies ? target.team === actor.team : target.team !== actor.team && northKe4Targetable(battle,target) && northKe5Targetable(target) &&
+        (skill.target==='all_enemies'||!isAirborne(target))),
   );
   if(skill.targetElements)targets=targets.filter(target=>skill.targetElements.includes(target.element));
   if(skill.targetElement)targets=targets.filter(target=>target.element===skill.targetElement);
@@ -1513,12 +1519,12 @@ function coverTarget(battle, target, area = false, reaction = false) {
     const definition = battle.content.statuses[status.id];
     if (definition.cover && (!area || definition.coverArea) && (!reaction || definition.coverReactions)) {
       const source = getActor(battle, status.sourceId);
-      if (source && living(source) && source.id !== target.id) return source;
+      if (source && living(source) && source.id !== target.id && (area||!isAirborne(source))) return source;
     }
   }
   // Team guard: a living ally projects cover onto the whole team while his own status lasts.
   for (const source of battle.actors) {
-    if (source.id === target.id || source.team !== target.team || !living(source)) continue;
+    if (source.id === target.id || source.team !== target.team || !living(source) || (!area&&isAirborne(source))) continue;
     const guardian = source.statuses.some(status => {
       if (status.sourceId !== source.id) return false;
       const definition = battle.content.statuses[status.id];
@@ -2017,6 +2023,7 @@ function resolveHit(
   spent,
   { reaction = false, area = false, actionContext, fixedDamage },
 ) {
+  if(!area&&attacker.team!==originalTarget.team&&isAirborne(originalTarget))return;
   let target = coverTarget(battle, originalTarget, area, reaction);
   if (!living(attacker) || !living(target)) return;
   if(reaction) actionContext.reaction=true;
@@ -2029,6 +2036,10 @@ function resolveHit(
   effect=nirvanaWingEffect(attacker,effect);
   effect={...effect,...damageFlags(effect),damageFlags:damageFlags(effect)};
   target=godCover(battle,target,effect);
+  if(blocksFoamDamage(target,effect)){
+    emitEvent(battle,{type:'effect_blocked',sourceId:attacker.id,targetId:target.id});
+    return;
+  }
   if(!northKe5Targetable(target)||blockNorthKe4Damage(battle,attacker,target,effect,actionContext,northKe4IO))return;
   if(target.id!==originalTarget.id)write(battle,`${target.name} chắn đòn cho ${originalTarget.name}.`);
   if(!actionContext.reaction&&!actionContext.automatic&&actionContext.skillId&&!actionContext.skillId.startsWith('$')&&originalTarget.id===actionContext.primaryTargetId&&[...guardianRecipes(attacker,'single_skill_echo')].length){
@@ -2588,6 +2599,8 @@ function spawnSummonedEnemy(battle,owner,effect){
     const id='summon_'+owner.id+'_'+tag+'_'+battle.summonSerial;
     const add={...structuredClone(definition),definitionId:definition.id,id,team:owner.team,hp:scaled.maxHp,mp:scaled.maxMp,stats:scaled,shield:0,shieldSourceId:null,statuses:[],cooldowns:{},reactionRound:0,followUpRound:0,resourceValues:Object.fromEntries(Object.keys(definition.resources??{}).map(key=>[key,0])),summonedBy:owner.id,addTag:tag};
     add.level=level;
+    initializeBoss(add);
+    if(isNorthFoam(add))add.northFoamReadyRound=battle.round+1;
     if(effect.removeOnDefeat){
       const team=battle.actors.filter(actor=>actor.team===owner.team);
       team.forEach((actor,index)=>{actor.formationSlot??=index;});
@@ -2598,7 +2611,7 @@ function spawnSummonedEnemy(battle,owner,effect){
       let formationSlot=0;while(occupied.has(formationSlot))formationSlot++;
       Object.assign(add,{removeOnDefeat:true,formationSlot});
     }
-    battle.actors.push(add);if(add.northKe5!=='thicket'&&!add.heatRelay&&Array.isArray(battle.queue))battle.queue.push(id);
+    battle.actors.push(add);if(add.northKe5!=='thicket'&&!add.heatRelay&&!isNorthFoam(add)&&Array.isArray(battle.queue))battle.queue.push(id);
     for(const initial of add.initialStatuses??[])applyStatus(battle,add,initial.status,initial.duration,add.id,{stacks:initial.stacks??1,silent:true});
     emitEvent(battle,{type:'summon_enemy',sourceId:owner.id,targetId:add.id,enemyId:definition.id,addTag:tag});
     write(battle,owner.name+' triệu hồi '+definition.name+'.');
@@ -2951,6 +2964,7 @@ function resolveActionBody(
   if(skill.secondaryAllyTarget&&!eligibleSecondaryAlly(actor,chosenAlly(battle,actor,allyTargetId),skill))throw new Error("Hãy chọn một đồng đội hợp lệ.");
   const availability = abilityAvailability(battle, actor, skill);
   if (!availability.ok) throw new Error(availability.reason);
+  if(isNorthFoam(actor)&&skill.id==='north8.foam_crash'&&battle.round<actor.northFoamReadyRound)throw new Error('Bong bóng còn đang tụ nước.');
   const legal = targetsFor(battle, actor, skill);
   const area = targetsAsGroup(skill);
   const targets = selectedTargets(battle,actor,skill,targetId);
@@ -3185,6 +3199,10 @@ function resolveActionBody(
   triggerShieldHitRepeat(battle,actor,skill,actionContext,targets);
   triggerOwnModeFollowup(battle,actor,skill,actionContext);
   triggerPowderFollowups(battle,actor,skill,actionContext);
+  if(isNorthFoam(actor)&&skill.id==='north8.foam_crash'){
+    actor.hp=0;
+    write(battle,actor.name+' tan sau cú lao.');
+  }
   battle.actionCount += 1;
   transitionBossPhases(battle, { write, restoreMp: gainResource, emit:emitEvent });
   recordFormulaAction(battle,actor,skill,modeIO);
@@ -3210,7 +3228,7 @@ function executeBossTurn(battle, actor) {
   battle.events = [];
   const oldStatuses = [...actor.statuses];
   beginBossRitualTurn(actor);
-  const expeditionJob=northKe4BossJob(battle,actor);
+  const expeditionJob=northKe4BossJob(battle,actor)??northKe8BossJob(battle,actor);
   const available=id=>abilityAvailability(battle,actor,battle.content.abilities[id]).ok;
   const jobs = expeditionJob ? [{abilityId:expeditionJob}]
     : northKe5BossJobs(battle,actor,available)??bossTurnJobs(battle,actor,available);
@@ -3303,6 +3321,11 @@ export function executeEnemyTurn(battle,plannedCommand) {
     return;
   }
   if (actor.boss) return executeBossTurn(battle, actor);
+  if(isNorthFoam(actor)){
+    const skill=battle.content.abilities['north8.foam_crash'];
+    const target=battle.round>=actor.northFoamReadyRound&&pickEnemyTarget(battle,actor,skill);
+    return executeAction(battle,{actorId:actor.id,abilityId:target?skill.id:'$defend',targetId:target?target.id:actor.id});
+  }
   const prepared=actor.preparedMove;
   if(prepared){
     if(battle.phase!=='main'||prepared.readyRound>battle.round){executeAction(battle,{actorId:actor.id,abilityId:'$defend',targetId:actor.id});return;}
@@ -3342,6 +3365,7 @@ export function executeEnemyTurn(battle,plannedCommand) {
       : basicAbility(actor));
   const preferredIds = !special && !rotated ? priority?.targetIds : undefined;
   const target = pickEnemyTarget(battle, actor, skill, preferredIds);
+  if(!target)return executeAction(battle,{actorId:actor.id,abilityId:'$defend',targetId:actor.id});
   if(skill.windup){
     battle.events=[];const oldStatuses=[...actor.statuses];actor.preparedMove={abilityId:skill.id,readyRound:battle.round+skill.windup.rounds,targetId:target?.id};
     if(battle.trial)announceTrialMechanic(battle,{write,emit:emitEvent},'warning',actor.name+' đang chuẩn bị',skill.name+' sẽ được thi triển ở vòng '+actor.preparedMove.readyRound+'.');

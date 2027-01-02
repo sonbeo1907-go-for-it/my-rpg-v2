@@ -235,3 +235,5 @@ Hào quang được đồng bộ theo khiên/nguồn sống trước tính chỉ
 - [Chi tiết](HUNTERS_GUILD.md) · [Kiểm thử](../test/hunters-guild.test.js)
 
 Hộ Bầy và Ngủ ở KE7 dùng mốc pha boss và lượt chính của người nhận tương ứng. Xem [Thảo Phạt Phương Bắc KE7](NORTH_KE7.md).
+
+Bay, bong bóng chờ vòng kế tiếp và lần hồi sinh duy nhất của Flynn dùng các ranh giới riêng trong cùng trận. Xem [Thảo Phạt Phương Bắc KE8](NORTH_KE8.md).

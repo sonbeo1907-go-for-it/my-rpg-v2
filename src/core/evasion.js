@@ -13,8 +13,12 @@ export function nativeEvasion(actor,damageType){
   }
   return cap?Math.min(cap,Math.max(0,total)):0;
 }
+export function isAirborne(actor) {
+ return activeStatuses(actor).some(status=>status.id==='airborne'&&(status.remaining==null||status.remaining>0));
+}
 export function evasionChance(actor,effect,physicalBonus=0){
  if(effect.unavoidable)return 0;
+ if(isAirborne(actor)&&['physical','magical'].includes(effect.damageType))return .5;
  const rules=evasionRules(actor),supported=rules.some(rule=>rule.damageTypes.includes(effect.damageType));
  const cap=rules.reduce((best,rule)=>Math.max(best,rule.cap),0),native=nativeEvasion(actor,effect.damageType);
  return Math.min(supported?cap:.85,Math.max(0,native+(effect.damageType==='physical'?physicalBonus:0)));

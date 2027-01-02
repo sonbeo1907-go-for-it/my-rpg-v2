@@ -6,6 +6,7 @@ import {isAlive} from "./actor-life.js";
 import {northKe4HealthFloor,northKe4PhaseBlocked,northKe4PhaseChanged} from './north-ke4-rules.js';
 import {clearHeat} from './cinderella.js';
 import {northKe5HealthFloor,northKe5PhaseChanged} from './north-ke5-rules.js';
+import {northKe8PhaseChanged} from './north-ke8-rules.js';
 import {northKe7PhaseChanged} from './north-ke7-rules.js';
 import {nirvanaHealthFloor} from './nirvana.js';
 // Encounter rules are authored on enemy definitions; no character/encounter IDs in the battle engine.
@@ -49,6 +50,7 @@ export function transitionBossPhases(battle, io) {
     northKe4PhaseChanged(battle,actor,io);
     northKe5PhaseChanged(battle,actor,io);
     northKe7PhaseChanged(battle,actor,io);
+    northKe8PhaseChanged(battle,actor,io);
     clearHeat(battle,actor);
     const phase = bossPhase(actor);
     write(battle, `${actor.name} chuyển Giai đoạn ${state.phase}: ${phase.name}!`);

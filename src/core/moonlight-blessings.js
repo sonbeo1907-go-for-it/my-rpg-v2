@@ -6,6 +6,7 @@ import {moonlightOffenseMultiplier} from './moonlight-synergy.js';
 import {revelationActive} from './moonlight-revelation.js';
 import {isAlive} from './actor-life.js';
 import {factionBlessingStatMultiplier} from './faction-gear.js';
+import {isAirborne} from './evasion.js';
 import {damageElements} from './elements.js';
 
 const pairKey=pair=>[...pair].sort().join(':');
@@ -42,11 +43,13 @@ export function moonlightSourceId(team){return 'moonlight_'+team;}
 export function moonlightDefinition(battle,team){const active=battle.moonlight?.[team]?.active;return active?battle.content.moonlightBlessings?.[active.id]:null;}
 export function moonlightStat(battle,team,readStat){
  const d=moonlightDefinition(battle,team);if(!d)return 0;
- const members=battle.actors.filter(a=>a.team===team&&isAlive(a)&&(battle.content.characters[a.definitionId??a.id]||a.northKe6Role==='lampkeeper')&&d.elements.includes(a.element));
+ const members=battle.actors.filter(a=>a.team===team&&isAlive(a)&&(battle.content.characters[a.definitionId??a.id]||a.northKe6Role==='lampkeeper'||a.northKe8Returned)&&d.elements.includes(a.element));
  const debuffs=d.debuffScaling?battle.actors.filter(a=>a.team!==team&&isAlive(a)).reduce((n,a)=>n+debuffTypeCount(battle.content,a),0):0;
  const ratio=d.debuffScaling?Math.min(d.debuffScaling.maxRatio,d.statRatio+debuffs*d.debuffScaling.perDebuff):d.statRatio;
- const enemySongScale=team==='enemy'&&d.id==='nameless_song'&&members.some(actor=>actor.northKe6Role==='lampkeeper') ? .55 : 1;
- return members.length?members.reduce((n,a)=>n+readStat(a,d.stat),0)/members.length*ratio*moonlightOffenseMultiplier(battle,team,d.id)*factionBlessingStatMultiplier(battle,team,d.id)*enemySongScale:0;
+ let enemyBossScale=1;
+ if(team==='enemy'&&d.id==='nameless_song'&&members.some(actor=>actor.northKe6Role==='lampkeeper'))enemyBossScale=.55;
+ if(team==='enemy'&&d.id==='thunder_wrath'&&members.some(actor=>actor.northKe8Returned))enemyBossScale=.7;
+ return members.length?members.reduce((n,a)=>n+readStat(a,d.stat),0)/members.length*ratio*moonlightOffenseMultiplier(battle,team,d.id)*factionBlessingStatMultiplier(battle,team,d.id)*enemyBossScale:0;
 }
 export function moonlightTargetHits(content,definition,target,fallback=1){return definition.debuffHits?Math.min(definition.debuffHits.max,debuffTypeCount(content,target)):fallback;}
 // Observe real enemy HP/shield damage; never allow a blessing to fuel itself.
@@ -74,14 +77,24 @@ export function settleMoonlight(battle,io){
  for(const [team,state]of Object.entries(battle.moonlight??{})){
   if(state.active||state.slots.length!==2||state.lastActivatedRound===battle.round)continue;
   const d=state.allowed.map(id=>battle.content.moonlightBlessings[id]).find(d=>pairKey(d.elements)===pairKey(state.slots));if(!d)continue;
-  state.slots=[];state.lastActivatedRound=battle.round;state.revision++;
+  activateMoonlight(battle,team,d.id,io);
+ }
+}
+
+// A boss phase can attune its own side directly, with the same clock and presentation.
+export function activateMoonlight(battle,team,blessingId,io){
+ const d=battle.content.moonlightBlessings[blessingId];
+ if(!d||battle.outcome)return false;
+ const state=battle.moonlight[team]??={slots:[],active:null,allowed:[],lastActivatedRound:-1,revision:0};
+ if(state.active)return false;
+ state.slots=[];state.lastActivatedRound=battle.round;state.revision++;
   state.active={id:d.id,startedRound:battle.round,expiresAfterRound:battle.round+d.durationRounds-1,pulses:{},targets:d.targetMode==='anchored_enemies'?battle.actors.filter(a=>a.team!==team&&isAlive(a)).map(a=>a.id):[],followUps:{}};
   const cycle=moonlightCyclePhase(battle,team);if(cycle)state.active.cyclePhaseId=cycle.id;
   io.onActivate?.(battle,team,d);io.sync?.(battle);
   const source=makeSource(battle,team,d,moonlightStat(battle,team,(a,key)=>io.stat(battle,a,key)));
   io.write(battle,'Nguyệt Quang Chúc Phúc — '+d.name+' kích hoạt trong '+d.durationRounds+' vòng.');
   io.emit(battle,{type:'moonlight_enter',sourceId:source.id,team,blessingId:d.id,label:d.name,stat:d.stat,statValue:source.stats[d.stat],targetIds:state.active.targets});
- }
+ return true;
 }
 export function moonlightDamageEffect(battle,source,effect,context){
  const p=source?.passive,rule=source?.moonlightRevelation;
@@ -95,7 +108,7 @@ function performMoonlightAttack(battle,team,phase,io,multiplier,commander){
  const state=battle.moonlight?.[team],active=state?.active,d=moonlightDefinition(battle,team);
  if(!active||!d||state.attackInProgress||battle.outcome||battle.round>active.expiresAfterRound)return false;
  if(!battle.actors.some(a=>a.team===team&&isAlive(a))||!battle.actors.some(a=>a.team!==team&&isAlive(a)))return false;
- const targets=battle.actors.filter(a=>a.team!==team&&isAlive(a)&&(d.targetMode!=='anchored_enemies'||active.targets.includes(a.id))&&(multiplier?.targetMode!=='selected'||a.id===multiplier.primaryTargetId));
+ const targets=battle.actors.filter(a=>a.team!==team&&isAlive(a)&&(d.targetMode!=='anchored_enemies'||active.targets.includes(a.id))&&(multiplier?.targetMode!=='selected'||(a.id===multiplier.primaryTargetId&&!isAirborne(a))));
  if(!targets.length)return false;
  const amount=moonlightStat(battle,team,(a,key)=>io.stat(battle,a,key)),source=makeSource(battle,team,d,amount);
  state.attackInProgress=true;
