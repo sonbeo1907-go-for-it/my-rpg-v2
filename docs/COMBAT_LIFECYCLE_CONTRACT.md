@@ -233,3 +233,5 @@ Hào quang được đồng bộ theo khiên/nguồn sống trước tính chỉ
 - Chiến Ý bắt đầu ở tầng một. Chỉ thi triển thành công khi dạng còn hoạt động mới tăng tầng. Mỗi lần lấy mức cộng ATK ở Rank hiện tại nhân với 1, 1,5 hoặc 2,25. Thời hạn mới tính từ vòng dùng, lần lượt 5, 6 và 7 vòng, kể cả vòng đó. Tái kích hoạt ở tầng ba làm mới 7 vòng. CD ba vòng theo quy tắc dùng ở R thì sớm nhất dùng lại ở R+4.
 - Hết hạn sau Vòng Phụ. Choáng, bỏ lượt, vận chiêu, hành động của boss và Lượt Thêm không thay đổi nhịp. Tầng và hạn đi cùng nhân vật giữa các đợt nối tiếp trong cùng chuyến đi. Gục, rời dạng hoặc hết trận dọn tầng và chỉ số. Dự báo dùng bản sao, trận mới bắt đầu ngoài dạng.
 - [Chi tiết](HUNTERS_GUILD.md) · [Kiểm thử](../test/hunters-guild.test.js)
+
+Hộ Bầy và Ngủ ở KE7 dùng mốc pha boss và lượt chính của người nhận tương ứng. Xem [Thảo Phạt Phương Bắc KE7](NORTH_KE7.md).

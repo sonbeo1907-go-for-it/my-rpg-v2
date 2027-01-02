@@ -47,6 +47,7 @@ export const ROLE_GROUPS = {
 };
 import {validateNorthKe4,northKe4FormationLimit} from './north-ke4-rules.js';
 import {validateNorthKe5,northKe5FormationAllowed} from './north-ke5-rules.js';
+import {northKe7FormationAllowed} from './north-ke7-campaign.js';
 import {northKe6FormationAllowed} from './north-ke6-campaign.js';
 
 export const EFFECT_TYPES = ['extend_buffs','extend_debuffs','command_moonlight','performance_stage','bind_turns','bound_exposure','selected_ally_exposure','restore_team','steal_base_stat','end_mode','team_resource','damage', 'heal', 'shield', 'status', 'toggle_status', 'resource', 'cleanse', 'grant_extra_turn', 'enter_mode', 'turn_order_field', 'formula_field', 'edit_formula', 'end_formula', 'prepare_mode', 'summon_companion', 'summon_enemy', 'dispel', 'revive', 'reduce_cooldowns', 'increase_cooldowns'];
@@ -609,7 +610,7 @@ export function validateContent(content) {
     if (encounter.requires?.firstClears!==undefined && (!Array.isArray(encounter.requires.firstClears)||!encounter.requires.firstClears.length||new Set(encounter.requires.firstClears).size!==encounter.requires.firstClears.length||encounter.requires.firstClears.some(key=>key===id||!content.encounters[key]))) fail(id+': invalid prerequisite chapters');
     if (encounter.requiredPartyIds !== undefined && (!Array.isArray(encounter.requiredPartyIds) || !encounter.requiredPartyIds.length || new Set(encounter.requiredPartyIds).size !== encounter.requiredPartyIds.length || encounter.requiredPartyIds.some(characterId=>!content.characters[characterId]))) fail(`${id}: invalid required party`);
     if (encounter.requiredPartyFirstClearOnly !== undefined &&
-      (encounter.requiredPartyFirstClearOnly !== true || !encounter.requiredPartyIds?.length || !encounter.firstClearRewards?.length))
+      (encounter.requiredPartyFirstClearOnly !== true || !encounter.requiredPartyIds?.length || (encounter.category!=='north_key' && !encounter.firstClearRewards?.length)))
       fail(id + ': invalid first-clear party requirement');
     if (encounter.waves !== undefined) {
       if ((!encounter.travelerStory && !['chronicle','east_key','east_hunt','north_key'].includes(encounter.category)) || !Array.isArray(encounter.waves) || encounter.waves.length<2 || encounter.waves.length>20 || JSON.stringify(encounter.enemies)!==JSON.stringify(encounter.waves[0])) fail(id+': invalid story waves');
@@ -623,7 +624,7 @@ export function validateContent(content) {
     for (const enemy of encounter.enemies ?? []) exists('enemies', enemy, id);
     validateEncounterBosses(encounter,content,fail);
     const enemies=encounter.enemies?.map(enemy=>content.enemies[enemy]).filter(Boolean)??[];
-    if (enemies.some(enemy => enemy.boss) && encounter.enemies.length !== 1 && encounter.bossEncounter?.type!=='linked_bosses' && !northKe4FormationLimit(encounter,enemies) && !northKe5FormationAllowed(encounter,enemies) && !northKe6FormationAllowed(encounter,enemies)) fail(`${id}: scripted boss requires a solo encounter`);
+    if (enemies.some(enemy => enemy.boss) && encounter.enemies.length !== 1 && encounter.bossEncounter?.type!=='linked_bosses' && !northKe4FormationLimit(encounter,enemies) && !northKe5FormationAllowed(encounter,enemies) && !northKe6FormationAllowed(encounter,enemies) && !northKe7FormationAllowed(encounter,enemies)) fail(`${id}: scripted boss requires a solo encounter`);
     if(encounter.rewardTier==='super'&&encounter.enemies?.length===1){const boss=content.enemies[encounter.enemies[0]];if(boss&&!boss.boss&&!boss.controlImmunities?.includes('stun'))fail(id+': superboss requires stun immunity');}
     if (enemies.some(enemy=>enemy.nirvanaPart||enemy.northKe6Role) && !northKe6FormationAllowed(encounter,enemies)) fail(id+': invalid KE6 formation');
     if (enemies.some(enemy=>['wing','paladinos'].includes(enemy.northKe5)) && !northKe5FormationAllowed(encounter,enemies))

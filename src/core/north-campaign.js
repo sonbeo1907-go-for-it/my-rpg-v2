@@ -4,7 +4,9 @@ import { northernKe4Data, northKe4Statuses } from './north-ke4-campaign.js';
 import { northernKe5Data, northKe5Statuses } from './north-ke5-campaign.js';
 import {northernKe6Data,northKe6Statuses} from './north-ke6-campaign.js';
 
-export const northStatuses = [...northHuntStatuses, ...northKe4Statuses, ...northKe5Statuses,...northKe6Statuses];
+import {northernKe7Data,northKe7Statuses} from './north-ke7-campaign.js';
+
+export const northStatuses = [...northHuntStatuses, ...northKe4Statuses, ...northKe5Statuses,...northKe6Statuses,...northKe7Statuses];
 
 // Northern opening: all authored stats are Lv1; difficulty is fixed at Lv50.
 const damage=(multiplier,element='earth',damageType='physical')=>({type:'damage',multiplier,element,damageType});
@@ -50,5 +52,10 @@ const border=northernKe6Data(skill,unit,quest);
 northAbilities.push(...border.abilities);
 northEnemies.push(...border.enemies);
 northEncounters.push(...border.encounters);
+
+const crossing=northernKe7Data(skill,unit,quest,expedition.enemies.find(enemy=>enemy.id==='north4_anabel'));
+northAbilities.push(...crossing.abilities);
+northEnemies.push(...crossing.enemies);
+northEncounters.push(...crossing.encounters);
 
 export const northMusic=[{id:'home_snow_town',name:'Thị Trấn Dưới Tuyết',tracks:['/bgm/bgm_snow_town.mp3'],loop:true}];

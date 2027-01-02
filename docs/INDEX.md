@@ -133,6 +133,7 @@
 - [KE4 · Kị sĩ viễn chinh và Stella](NORTH_KE4_EXPEDITION.md)
 - [KE5 · Paladinos và ba màn phụ](NORTH_KE5.md)
 - [KE6 · Người Giữ Đèn và Nirvana](NORTH_KE6_NIRVANA.md)
+- [KE7 · Lằn Ranh Dưới Chân Núi](NORTH_KE7.md)
 - [Kết quả thử Đại Yêu Ma](EAST_GREAT_YOKAI_PLAYTEST.md)
 - [Thảo Phạt Phương Đông](EAST_EXTERMINATION.md)
 - [Đại Yêu Ma Phương Đông — triển khai, clock và kiểm thử](EAST_GREAT_YOKAI.md)

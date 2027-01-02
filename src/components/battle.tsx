@@ -43,6 +43,7 @@ import {northKe4Notices} from '../core/north-ke4-rules.js';
 import {northKe5Notices,northKe5Targetable} from '../core/north-ke5-rules.js';
 import {tideNotices} from '../core/bellhaven-tide.js';
 import {heatNotices} from '../core/cinderella.js';
+import {northKe7Notices} from '../core/north-ke7-rules.js';
 import {nirvanaNotices} from '../core/nirvana.js';
 import { bossPhase, bossFireMultiplier } from "../core/boss-mechanics.js";
 import { battleMaxMp,battleStat } from "../core/stat-values.js";
@@ -1066,7 +1067,7 @@ export function BattlePage({tournamentResult}:{tournamentResult?:React.ReactNode
 }
 
 function NorthExpeditionNotices({battle, content}: {battle:any; content:any}) {
- const notices: {id:string;name:string;lines:string[];flight?:{hp:number;maxHp:number};meter?:{hp:number;maxHp:number;label:string}}[]=[...northKe4Notices(battle),...northKe5Notices(battle, content),...nirvanaNotices(battle),...heatNotices(battle),...tideNotices(battle)];
+ const notices: {id:string;name:string;lines:string[];flight?:{hp:number;maxHp:number};meter?:{hp:number;maxHp:number;label:string}}[]=[...northKe4Notices(battle),...northKe5Notices(battle, content),...nirvanaNotices(battle),...northKe7Notices(battle),...heatNotices(battle),...tideNotices(battle)];
  if(!notices.length)return null;
  return <section className="enemy-telegraphs" aria-live="polite">{notices.map(({id,name,lines,flight,meter})=>
    <div key={id} data-enemy-telegraph={id}><Icon name="hourglass"/><div><strong>{name}</strong>

@@ -1,3 +1,4 @@
+import {northKe7Incoming} from './north-ke7-rules.js';
 import {initializeNorthKe4,northKe4RoundStart,northKe4Targetable,northKe4Incoming,blockNorthKe4Damage,
   observeNorthKe4Hit,observeNorthKe4Defeat,finishNorthKe4Attack,consumeNorthKe4Stagger,northKe4BossJob,
   northKe4BossCast} from './north-ke4-rules.js';
@@ -911,7 +912,8 @@ function beginTurn(battle) {
 function skipStunnedTurn(battle,actor){
   const stagger=consumeNorthKe4Stagger(battle,actor,northKe4IO);
   if(!stagger&&!flag(battle,actor,'skipTurn'))return false;
-  write(battle, `${actor.name} ${stagger?'mất lượt do vỡ giáp.':'bị choáng, mất lượt hành động.'}`);
+  const asleep=activeStatuses(actor).some(status=>status.id==='north7_sleep')&&battle.phase==='main';
+  write(battle, `${actor.name} ${stagger?'mất lượt do vỡ giáp.':asleep?'ngủ quên, mất lượt chính.':'bị choáng, mất lượt hành động.'}`);
   if(stagger)transitionBossPhases(battle,{write,restoreMp:gainResource,emit:emitEvent});
   finishStatuses(battle,actor,[...actor.statuses],false);battle.actionCount++;
   spendModeTurn(actor,battle.phase);for(const member of battle.actors)checkCombatMode(battle,member,'action_end',modeIO);
@@ -951,7 +953,7 @@ function beginActorTurn(battle,actor,delegating=false) {
     const critical=resolveCritical(battle,periodicSource,periodicEffect,{},false,suppressNorthernCrit(battle,periodicSource,actor));
     const periodicNativeReduction=actor.passive?.appliesToPeriodic?actor.passive.amount:0;
     const requested=Math.floor(Math.floor(incomingDamageByKind(battle,actor,periodicEffect)*lunarPeriodic*status.potency*(status.stacks??1)*bossIncomingMultiplier(actor)*incomingDamageMultiplier(modifier(battle,actor,"damageTakenBonus"))*northernMoonResistance(actor,periodicEffect)*(1-clamp(agonyReduction(actor)+northernAgonyGuard(actor,periodicEffect)+periodicNativeReduction+teamDamageGuard(battle,actor.team),0,.75)))*critical.multiplier*nirvanaDamageMultiplier(periodicSource,actor));
-    const periodicPower=!northKe5Targetable(actor)||blockNorthKe4Damage(battle,periodicSource,actor,periodicEffect,null,northKe4IO)?0:Math.floor(requested*northKe4Incoming(battle,actor,periodicEffect,false));
+    const periodicPower=!northKe5Targetable(actor)||blockNorthKe4Damage(battle,periodicSource,actor,periodicEffect,null,northKe4IO)?0:Math.floor(requested*northKe4Incoming(battle,actor,periodicEffect,false)*northKe7Incoming(battle,actor));
     const periodicCap=applyPvpDamageCap(battle,getActor(battle,status.sourceId),actor,periodicPower,battle.pvpRules?pvpPeriodicContext(battle,getActor(battle,status.sourceId),actor):{},false,modeIO);
     const life=applyLifeDamage(battle,actor,periodicCap.amount>0?periodicCap.amount:status.potency>0&&isInAgony(actor)?1:0,{element:periodicEffect.element,elements:damageElements(periodicEffect),healthFloor:bossHealthFloor(actor)},{write,emit:emitEvent});
     const amount=life.hpLost+life.maxHpLost;
@@ -2230,6 +2232,7 @@ function resolveHit(
     ?Math.floor(amount*critical.multiplier*northKe5WingDamage(attacker)*(shieldedRoar?2:1))
     :Math.floor(fixedDamage*effectDamageVulnerability(battle,target,effect)*directVulnerability);
   amount=Math.floor(amount*nirvanaDamageMultiplier(attacker,target));
+  amount=Math.floor(amount*northKe7Incoming(battle,target));
   if(target.exposedRound===battle.round)amount=Math.floor(amount*1.2);
   const cappedHit=applyPvpDamageCap(battle,attacker,target,amount,actionContext,area,modeIO);amount=cappedHit.amount;
   if (!reaction && attacker.team!==target.team && target.shield>0) actionContext.shieldedAllyHits.add(target.id);
