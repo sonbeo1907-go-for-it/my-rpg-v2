@@ -2591,7 +2591,10 @@ function spawnSummonedEnemy(battle,owner,effect){
     if(effect.removeOnDefeat){
       const team=battle.actors.filter(actor=>actor.team===owner.team);
       team.forEach((actor,index)=>{actor.formationSlot??=index;});
-      const occupied=new Set(team.map(actor=>actor.formationSlot));
+      // Phase changes can summon replacements before checkOutcome retires the defeated adds.
+      const occupied = new Set(team
+        .filter(actor => !actor.removeOnDefeat || living(actor))
+        .map(actor => actor.formationSlot));
       let formationSlot=0;while(occupied.has(formationSlot))formationSlot++;
       Object.assign(add,{removeOnDefeat:true,formationSlot});
     }

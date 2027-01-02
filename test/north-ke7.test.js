@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {splashEnemies} from '../src/core/scaling.js';
 import {loadContent} from '../scripts/load-content.mjs';
 import {activeActor,createBattle,executeAction,executeEnemyTurn,forecastBattleAction} from '../src/core/battle.js';
 import {createGameSave,decodeGameSave,encodeGameSave} from '../src/core/game-save.js';
@@ -127,4 +128,28 @@ test('KE7 reuses Anabel guard and Patricia shields the team while all three must
   assert.ok(vilgard.abilities.includes('north7.vilgard_sweep'));
   assert.ok(vilgard.abilities.includes('north7.vilgard_burst'));
   assert.equal(battle.content.encounters[northKe7Key].victoryEnemyId,undefined);
+});
+
+test('AoE that defeats both adds and crosses a boss floor reuses the two adjacent formation slots',()=>{
+  const {battle,content}=battleFor(northKe7Hunts[0]);
+  const [boss]=foes(battle);
+  const hero=battle.actors.find(actor=>actor.team==='party');
+  const id='test.brood_aoe';
+  hero.abilities.push(id);
+  content.abilities[id]={id,name:'Test AoE',target:'all_enemies',effects:[
+    {type:'damage',damageType:'physical',element:'plain',multiplier:1,gearPower:1000000,unavoidable:true},
+  ]};
+  const cast={actorId:hero.id,abilityId:id,targetId:boss.id};
+  aim(battle,hero);
+  executeAction(battle,cast);
+  assert.equal(boss.bossState.phase,2);
+  assert.deepEqual(foes(battle).map(actor=>actor.formationSlot),[0,1,2]);
+  const defeatedIds=foes(battle).slice(1).map(actor=>actor.id);
+
+  aim(battle,hero);
+  executeAction(battle,cast);
+  assert.equal(boss.bossState.phase,3);
+  assert.deepEqual(foes(battle).map(actor=>actor.formationSlot),[0,1,2]);
+  assert.ok(defeatedIds.every(oldId=>battle.sourceActors.some(actor=>actor.id===oldId)));
+  assert.deepEqual(splashEnemies(battle,hero,boss.id).map(actor=>actor.formationSlot),[0,1]);
 });
