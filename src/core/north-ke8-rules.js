@@ -22,7 +22,7 @@ export function settleNorthKe8Return(battle,io) {
     if(actor.northKe8Role!=='flynn'||actor.hp!==0||actor.northKe8Returned)continue;
     actor.northKe8Returned=true;
     actor.hp=actor.stats.maxHp;
-    io.status(battle,actor,'north8_lantern_resolve',undefined,actor.id);
+    io.status(battle,actor,'north8_lantern_resolve',undefined,actor.id,{bypassBuffRejection:true});
     io.write(battle,'Flynn dựng kích đứng dậy. Ngọn đèn vẫn chưa tắt.');
     io.emit(battle,{type:'revive',sourceId:actor.id,targetId:actor.id,amount:actor.hp});
     io.activate(battle,actor.team,'thunder_wrath');

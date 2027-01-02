@@ -10,6 +10,6 @@ KE7 mở hai màn săn cấp 55. Thắng cả hai để mở **Ngọn Đèn Ch�
 
 - Bay chặn chọn một địch trực tiếp, kể cả chọn ngẫu nhiên. Bay vẫn nhận diện rộng và sát thương lan. Cả đòn vật lí và phép thử né 50%, áp dụng quy tắc chung của đòn chắc chắn trúng. Bay tính theo vòng chung, có khoảng hạ cánh để chọn mục tiêu trực tiếp.
 - Bong bóng nằm trên sân từ lúc được gọi. Vòng Phụ của vòng triệu hồi không kích cú lao. Bong bóng đến lượt từ vòng kế tiếp và dùng quy trình dọn đơn vị triệu hồi sau cú lao hoặc khi bị hạ. Sát thương thường trực tiếp và theo thời gian đều bị chặn.
-- Lần hồi sinh của Flynn là một lần chuyển trạng thái riêng, được xử lý ở ranh giới hành động hoặc trước kiểm tra thắng thua. Dự báo xử lý trên bản sao. Hồi sinh không thêm lượt. Chúc Phúc dùng phe địch, không tiêu nguyên tố của người chơi.
+- Lần hồi sinh của Flynn là một lần chuyển trạng thái riêng, được xử lý ở ranh giới hành động hoặc trước kiểm tra thắng thua. Dự báo xử lý trên bản sao. Đèn Chưa Tắt là hiệu ứng chuyển pha, bỏ qua Phong Ấn và không tiêu tầng Phong Ấn. Hồi sinh không thêm lượt. Chúc Phúc dùng phe địch, không tiêu nguyên tố của người chơi.
 
 [Kiểm thử KE8](../test/north-ke8.test.js)

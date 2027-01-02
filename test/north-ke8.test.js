@@ -114,11 +114,12 @@ test('Bubbles wait until next round, only take effect damage, hit once and leave
  assert.ok(!b.actors.includes(two));
 });
 
-test('Flynn returns once with permanent defense, a live blessing and playable VFX, then loses on the second KO',()=>{
+test('Flynn returns once with defense through Buff Seal, a live blessing and playable VFX, then loses on the second KO',()=>{
  const {b,c,hero}=open(northKe8Key);
  const [boss]=enemies(b);
  const before=battleStat(c,boss,'defense');
  assert.equal(boss.hp,28000);
+ boss.statuses.push({id:'buff_seal',sourceId:hero.id,stacks:1,charges:1,remaining:null});
  const preview=hit(b,hero,boss,{forecast:true});
  assert.ok(preview.moonlight.enemy.active);
  assert.equal(boss.northKe8Returned,undefined);
@@ -126,6 +127,7 @@ test('Flynn returns once with permanent defense, a live blessing and playable VF
  assert.equal(boss.hp,28000);
  assert.equal(battleStat(c,boss,'defense'),before*1.5);
  assert.equal(battleStat(c,boss,'resistance'),boss.stats.resistance*1.5);
+ assert.equal(boss.statuses.find(status=>status.id==='buff_seal')?.charges,1);
  assert.equal(b.moonlight.enemy.active.id,'thunder_wrath');
  assert.equal(b.moonlight.enemy.active.expiresAfterRound,b.round+2);
  assert.ok(moonlightStat(b,'enemy',(a,key)=>battleStat(c,a,key))>0);
